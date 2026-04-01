@@ -5,6 +5,9 @@ include(CMakeDependentOption)
 option(CLIENT "Compile client" ON)
 add_feature_info("Drawpile client (CLIENT)" CLIENT "")
 
+cmake_dependent_option(CLIENT_GUI "Compile client GUI" ON "CLIENT" OFF)
+add_feature_info("Drawpile client GUI (CLIENT_GUI)" CLIENT_GUI "")
+
 # These don't not really need to be reported as a feature
 set(BUILD_LABEL "" CACHE STRING "A custom label to add to the version")
 set(BUILD_VERSION "" CACHE STRING "Version to use, instead of asking git")

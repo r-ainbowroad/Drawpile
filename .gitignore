@@ -18,6 +18,10 @@ CMakeUserPresets.json
 !.github/*
 .DS_Store
 
+# Nix
+/result*
+/repl-result*
+
 # Python venv directories
 env/
 venv/

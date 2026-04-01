@@ -44,7 +44,7 @@ if(APPLE)
 	# in the DMG in a separate directory that users could optionally copy, but
 	# that is more complicated and no one likes spending time writing build
 	# scripts.
-	if(CLIENT)
+	if(CLIENT_GUI)
 		set(CMAKE_INSTALL_BINDIR "${INSTALL_APPCONTENTSDIR}/MacOS")
 		set(CMAKE_INSTALL_MANDIR "${INSTALL_APPDATADIR}/man")
 		set(CMAKE_INSTALL_DOCDIR "${INSTALL_APPDATADIR}/doc")
