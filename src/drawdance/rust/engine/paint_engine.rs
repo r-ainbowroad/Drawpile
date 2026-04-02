@@ -79,6 +79,8 @@ impl PaintEngine {
                 Some(Self::on_playback),
                 None,
                 user.cast(),
+                None,
+                user.cast(),
             )
         };
         pe

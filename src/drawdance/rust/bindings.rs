@@ -6335,6 +6335,12 @@ pub struct DP_AclState {
 pub type DP_PaintEnginePlaybackFn = ::std::option::Option<
     unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, position: ::std::os::raw::c_longlong),
 >;
+pub type DP_PaintEngineSyncCanvasStateFn = ::std::option::Option<
+    unsafe extern "C" fn(
+        user: *mut ::std::os::raw::c_void,
+        cs: *mut DP_CanvasState,
+    ),
+>;
 pub type DP_PaintEngineDumpPlaybackFn = ::std::option::Option<
     unsafe extern "C" fn(
         user: *mut ::std::os::raw::c_void,
@@ -6439,6 +6445,8 @@ extern "C" {
         playback_fn: DP_PaintEnginePlaybackFn,
         dump_playback_fn: DP_PaintEngineDumpPlaybackFn,
         playback_user: *mut ::std::os::raw::c_void,
+        sync_canvas_state_fn: DP_PaintEngineSyncCanvasStateFn,
+        sync_canvas_state_user: *mut ::std::os::raw::c_void,
     ) -> *mut DP_PaintEngine;
 }
 extern "C" {

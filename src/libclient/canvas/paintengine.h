@@ -261,6 +261,7 @@ signals:
 	void playbackAt(long long pos);
 	void
 	dumpPlaybackAt(long long pos, const drawdance::CanvasHistorySnapshot &chs);
+	void canvasStateSynced(const drawdance::CanvasState &cs);
 	void caughtUpTo(int progress);
 	void resetLockSet(bool locked);
 	void recorderStateChanged(bool started);
@@ -289,6 +290,7 @@ private:
 	static void onPlayback(void *user, long long position);
 	static void onDumpPlayback(
 		void *user, long long position, DP_CanvasHistorySnapshot *chs);
+	static void onSyncCanvasState(void *user, DP_CanvasState *cs);
 	static void onAclsChanged(void *user, int aclChangeFlags);
 	static void onLaserTrail(
 		void *user, unsigned int contextId, int persistence, uint32_t color);

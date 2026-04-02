@@ -61,7 +61,8 @@ PaintEngine::PaintEngine(
 		  m_useTileCache ? PaintEngine::onRenderResizeTileCache
 						 : PaintEngine::onRenderResizePixmap,
 		  this, ON_SOFT_RESET_FN, this, PaintEngine::onPlayback,
-		  PaintEngine::onDumpPlayback, this)
+		  PaintEngine::onDumpPlayback, this, PaintEngine::onSyncCanvasState,
+		  this)
 	, m_fps{fps}
 	, m_timerId{0}
 	, m_cache{}
@@ -128,7 +129,8 @@ void PaintEngine::reset(
 		m_useTileCache ? PaintEngine::onRenderResizeTileCache
 					   : PaintEngine::onRenderResizePixmap,
 		this, ON_SOFT_RESET_FN, this, PaintEngine::onPlayback,
-		PaintEngine::onDumpPlayback, this, canvasState, player);
+		PaintEngine::onDumpPlayback, this, PaintEngine::onSyncCanvasState,
+		this, canvasState, player);
 	DP_mutex_lock(m_cacheMutex);
 	if(m_useTileCache) {
 		m_tileCache.clear();
@@ -796,6 +798,12 @@ void PaintEngine::onDumpPlayback(
 	PaintEngine *pe = static_cast<PaintEngine *>(user);
 	emit pe->dumpPlaybackAt(
 		position, drawdance::CanvasHistorySnapshot::inc(chs));
+}
+
+void PaintEngine::onSyncCanvasState(void *user, DP_CanvasState *cs)
+{
+	PaintEngine *pe = static_cast<PaintEngine *>(user);
+	emit pe->canvasStateSynced(drawdance::CanvasState::inc(cs));
 }
 
 void PaintEngine::onAclsChanged(void *user, int aclChangeFlags)

@@ -48,10 +48,10 @@ typedef struct DP_LayerContent DP_TransientLayerContent;
 #endif
 
 typedef void (*DP_PaintEnginePlaybackFn)(void *user, long long position);
-typedef void (*DP_PaintEngineSyncCanvasStateFn)(void *user,
-                                                DP_CanvasState *cs);
 typedef void (*DP_PaintEngineDumpPlaybackFn)(void *user, long long position,
                                              DP_CanvasHistorySnapshot *chs);
+typedef void (*DP_PaintEngineSyncCanvasStateFn)(void *user,
+                                                DP_CanvasState *cs);
 typedef void (*DP_PaintEngineAclsChangedFn)(void *user, int acl_change_flags);
 typedef void (*DP_PaintEngineLaserTrailFn)(void *user, unsigned int context_id,
                                            int persistence, uint32_t color);
