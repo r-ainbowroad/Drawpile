@@ -12,9 +12,7 @@ namespace net {
 class TcpServer final : public Server {
 	Q_OBJECT
 public:
-	explicit TcpServer(int timeoutSecs, QObject *parent = nullptr);
-
-	bool isWebSocket() const override;
+	explicit TcpServer(int timeoutSecs, int proxyMode, Client *client);
 
 	bool hasSslSupport() const override;
 
@@ -30,6 +28,7 @@ protected:
 	QString socketErrorString() const override;
 	bool loginStartTls(LoginHandler *loginstate) override;
 	bool loginIgnoreTlsErrors(const QList<QSslError> &ignore) override;
+	bool isWebSocket() const override;
 
 private:
 	QSslSocket *m_socket;

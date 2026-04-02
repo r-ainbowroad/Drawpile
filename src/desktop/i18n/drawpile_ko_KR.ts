@@ -4,7 +4,7 @@
 <context>
     <name>AbstractWidgetList</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/abstract_widget_list.cpp" line="+67"/>
+        <location filename="../bundled/QtColorWidgets/abstract_widget_list.cpp" line="+52"/>
         <source>Add New</source>
         <translation>새로 추가</translation>
     </message>
@@ -71,19 +71,6 @@
     </message>
 </context>
 <context>
-    <name>AndroidFileDialog</name>
-    <message>
-        <location filename="../ui/androidfiledialog.ui" line="+20"/>
-        <source>Name:</source>
-        <translation>이름:</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Type:</source>
-        <translation>타입:</translation>
-    </message>
-</context>
-<context>
     <name>AvatarImport</name>
     <message>
         <location filename="../ui/avatarimport.ui" line="+14"/>
@@ -94,27 +81,12 @@
 <context>
     <name>BrushDock</name>
     <message>
-        <location filename="../ui/brushdock.ui" line="+74"/>
-        <source>Pixel brush</source>
-        <translation>픽셀 브러시</translation>
+        <location filename="../ui/brushdock.ui" line="+64"/>
+        <source>Brush type</source>
+        <translation>브러시 타입</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Square pixel brush</source>
-        <translation>사각 픽셀 브러시</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Brush</source>
-        <translation>브러시</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>MyPaint Brush</source>
-        <translation>MyPaint 브러시</translation>
-    </message>
-    <message>
-        <location line="+39"/>
+        <location line="+26"/>
         <source>Pick initial color from layer</source>
         <translation>레이어로부터 기본 색 추출</translation>
     </message>
@@ -195,46 +167,6 @@
         <location line="+13"/>
         <source>Smoothing: </source>
         <translation>흐리기: </translation>
-    </message>
-</context>
-<context>
-    <name>BrushPresetProperties</name>
-    <message>
-        <location filename="../ui/brushpresetproperties.ui" line="+17"/>
-        <source>Brush Preset Properties</source>
-        <translation>붓 프레셋 설정</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Name:</source>
-        <translation>이름:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Description:</source>
-        <translation>설명:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Thumbnail:</source>
-        <translation>썸네일:</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Choose File...</source>
-        <translation>파일을 고르시오...</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Will be resized
-to 64x64 pixels.</source>
-        <translation>60 픽셀의 정사각형
-으로 재조절됩니다.</translation>
-    </message>
-    <message>
-        <location line="+75"/>
-        <source>Label:</source>
-        <translation>라벨:</translation>
     </message>
 </context>
 <context>
@@ -360,12 +292,12 @@ to 64x64 pixels.</source>
 <context>
     <name>ColorDialog</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_dialog.ui" line="+14"/>
+        <location filename="../bundled/QtColorWidgets/color_dialog.ui" line="+19"/>
         <source>Select Color</source>
         <translation>색 선택</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>Saturation</source>
         <translation>채도</translation>
     </message>
@@ -406,187 +338,63 @@ to 64x64 pixels.</source>
     </message>
 </context>
 <context>
-    <name>DumpPlaybackDialog</name>
+    <name>FileTypeDialog</name>
     <message>
-        <location filename="../ui/dumpplayback.ui" line="+14"/>
-        <source>Play Debug Dump</source>
-        <translation>디버그 덤프 재생</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source> ms</source>
-        <translation> ms</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Playback Delay: </source>
-        <translation>재생 간격: </translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Play/Pause</source>
-        <translation>재생/일시정지</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Jump</source>
-        <translation>건너뛰기</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Previous Reset</source>
-        <translation>마지막 초기화</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Single Step</source>
-        <translation>한칸 재생</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Next Reset</source>
-        <translation>다음 초기화</translation>
+        <location filename="../ui/filetypedialog.ui" line="+20"/>
+        <source>Name:</source>
+        <translation type="unfinished">이름:</translation>
     </message>
     <message>
         <location line="+13"/>
-        <source>Position: </source>
-        <translation>위치: </translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Status</source>
-        <translation>상태</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>History Size:</source>
-        <translation>기록 크기:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <location line="+7"/>
-        <location line="+28"/>
-        <location line="+21"/>
-        <location line="+14"/>
-        <source>0</source>
-        <translation>0</translation>
-    </message>
-    <message>
-        <location line="-56"/>
-        <source>Local Fork Present:</source>
-        <translation>로컬 분할 작업:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>No</source>
-        <translation>아니오</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Local Fork Size:</source>
-        <translation>로컬 분할 크기:</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Local Fork Start:</source>
-        <translation>로컬 분할 시작점:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>History Offset:</source>
-        <translation>기록 오프셋:</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Local Fork Fallbehind:</source>
-        <translation>로컬 분할 지연:</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>History</source>
-        <translation>기록</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Hide Entries Without State</source>
-        <translation>상태가 없는 목록 가리기</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Hide Gone Entries</source>
-        <translation>사라진 상태 가리기</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Local Fork</source>
-        <translation>로컬 분할</translation>
+        <source>Type:</source>
+        <translation type="unfinished">타입:</translation>
     </message>
 </context>
 <context>
     <name>FileWrangler</name>
     <message>
-        <location filename="../filewrangler.cpp" line="+25"/>
+        <location filename="../filewrangler.cpp" line="+169"/>
         <source>Certificates (%1)</source>
         <translation>인증서 (%1)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Import</source>
         <translation>불러오기</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-135"/>
         <source>Open</source>
         <translation>열기</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Open ORA</source>
-        <translation>ORA 파일 열기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>OpenRaster Image</source>
-        <translation>OpenRaster 이미지</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Paste Image</source>
-        <translation>이미지 붙여넣기</translation>
-    </message>
-    <message>
-        <location line="+8"/>
+        <location line="+30"/>
         <source>Open Debug Dump</source>
         <translation>디버그 덤프 열기</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Import Brush Pack</source>
-        <translation>프러시 팩 불러오기</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Import Session Bans</source>
         <translation>세션 차단 불러오기</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Import Roles</source>
         <translation>역할 불러오기</translation>
     </message>
     <message>
-        <location line="+44"/>
-        <location line="+185"/>
+        <location line="+137"/>
+        <location line="+298"/>
         <source>Save Image</source>
         <translation>이미지 저장</translation>
     </message>
     <message>
-        <location line="-185"/>
+        <location line="-298"/>
         <source>Export Image</source>
         <translation>이미지 내보내기</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Save Pre-Reset Image</source>
         <translation>초기화 이전 이미지 저장</translation>
     </message>
@@ -596,7 +404,7 @@ to 64x64 pixels.</source>
         <translation>선택 범위 저장</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Record Session</source>
         <translation>선택 범위 녹화</translation>
     </message>
@@ -606,12 +414,12 @@ to 64x64 pixels.</source>
         <translation>세션 템플릿 저장</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+20"/>
         <source>Export Animated GIF</source>
         <translation>움직이는 GIF 내보내기</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+35"/>
         <source>Performance Profile</source>
         <translation>퍼포먼스 분석</translation>
     </message>
@@ -621,12 +429,13 @@ to 64x64 pixels.</source>
         <translation>타블렛 이벤트 기록</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+143"/>
         <source>Log File</source>
         <translation>기록 파일</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-171"/>
+        <location line="+36"/>
         <source>Export MP4 Video</source>
         <translation>MP4 동영상 내보내기</translation>
     </message>
@@ -641,32 +450,138 @@ to 64x64 pixels.</source>
         <translation>커스텀 FFmpeg 동영상 내보내기</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-77"/>
         <source>Save Animation Frames</source>
         <translation>애니메이션 프레임 저장</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="-271"/>
+        <source>Add Avatar</source>
+        <translation>아바타 추가</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Import Animation Frames</source>
+        <translation>애니메이션 프레임 불러오기</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 (%2)</source>
+        <translation type="unfinished">%1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Frame Images</source>
+        <translation>프레임 이미지</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Import Animation from Layers</source>
+        <translation>레이어로부터 애니메이션 불러오기</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layered Images</source>
+        <translation type="unfinished">레이어드 이미지</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Import Brushes</source>
+        <translation>브러시 불러오기</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Import Session Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>All Supported Files (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+391"/>
+        <source>Session Settings (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-390"/>
+        <source>Session Bans (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Session Roles (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Error opening temporary file for %1.</source>
+        <translation>%1에 대한 임시 파일을 여는 중 오류가 발생했습니다.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Open Image</source>
+        <translation>이미지 열기</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Set Brush Preset Thumbnail</source>
+        <translation>브러시 프리셋 썸네일 설정</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Paste File</source>
+        <translation>파일 붙여넣기</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reference Image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+168"/>
+        <source>Export Frames in ZIP</source>
+        <translation>ZIP으로 프레임 내보내기</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Export WEBM Video</source>
+        <translation>WEBM 동영상 내보내기</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Export Animated WEBP</source>
+        <translation>애니메이션 WEBP 내보내기</translation>
+    </message>
+    <message>
+        <location line="+43"/>
         <source>Save Image Series</source>
         <translation>이미지 시리즈 저장</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+74"/>
         <source>Export Brushes</source>
         <translation>브러시 내보내기</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Export Session Bans</source>
         <translation>세션 차단 내보내기</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Export Roles</source>
         <translation>역할 내보내기</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+10"/>
+        <source>Export Session Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+38"/>
         <source>The PSD format lacks support for annotations, the animation timeline and some blend modes. If you want those to be retained properly, you must save an ORA file.</source>
         <translation>이 PSD 형식은 설명 기능이나 애니메이션 타임라인 또는 일부 혼합모드를 지원하지 않습니다. 이 기능을 유지하려면 ORA 파일로 내보내야 합니다.</translation>
     </message>
@@ -676,7 +591,7 @@ to 64x64 pixels.</source>
         <translation>이 선택 범위는 병합된 이미지로 저장될 것입니다. 레이어, 애니메이션 타임라인 또는 일부 혼합모드 설정을 유지하려면 ORA 파일로 내보내야 합니다.</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+24"/>
         <source>Save as Selected Format</source>
         <translation>선택한 포맷으로 저장</translation>
     </message>
@@ -691,13 +606,13 @@ to 64x64 pixels.</source>
         <translation>ORA 파일로 저장</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+70"/>
         <location line="+5"/>
         <source>Untitled</source>
         <translation type="unfinished">무제</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+104"/>
         <source>Untitled%1</source>
         <extracomment>%1 will be a file extension, like .ora or .png or something.</extracomment>
         <translation>무제%1</translation>
@@ -706,64 +621,132 @@ to 64x64 pixels.</source>
 <context>
     <name>FillSettings</name>
     <message>
-        <location filename="../ui/fillsettings.ui" line="+45"/>
-        <source>Normal</source>
-        <translation>일반</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Behind</source>
-        <translation>뒤로</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Erase</source>
-        <translation>지우기</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <location line="+13"/>
-        <source> px</source>
-        <translation> px</translation>
-    </message>
-    <message>
-        <location line="-10"/>
+        <location filename="../ui/fillsettings.ui" line="+330"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+310"/>
         <source>Feather: </source>
         <translation>흐리기: </translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>Expand: </source>
-        <translation>팽창: </translation>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+143"/>
+        <source>Size Limit: Unlimited</source>
+        <translation>크기 제한: 제한 없음</translation>
     </message>
     <message>
-        <location line="+23"/>
-        <location line="+43"/>
+        <location filename="../ui/fillsettings.ui" line="-298"/>
+        <location line="+279"/>
+        <location line="+16"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-192"/>
+        <location line="+51"/>
+        <location line="+12"/>
         <source>px</source>
         <translation>px</translation>
     </message>
     <message>
-        <location line="-40"/>
-        <source>Size: </source>
-        <translation>크기: </translation>
-    </message>
-    <message>
-        <location line="+16"/>
+        <location line="-26"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+67"/>
         <source>Source:</source>
         <translation>기준:</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-135"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-115"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-2"/>
+        <source>Opacity: </source>
+        <translation>불투명도: </translation>
+    </message>
+    <message>
+        <location line="+174"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+158"/>
         <source>Mode:</source>
         <translation>혼합모드:</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-289"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-146"/>
         <source>Tolerance: </source>
         <translation>영역 크기: </translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
+        <location line="+3"/>
+        <source>Fill continuous area</source>
+        <translation>연속 영역 채우기</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill all similar colors</source>
+        <translation>모든 유사한 색 채우기</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill entire selection</source>
+        <translation>모든 선택 영역 채우기</translation>
+    </message>
+    <message>
+        <location line="+78"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+59"/>
+        <source>Merged image</source>
+        <translation>이미지 합치기</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+13"/>
+        <source>Merged without background</source>
+        <translation>배경을 제외하고 합치기</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+15"/>
+        <source>Current layer</source>
+        <translation>현재 레이어</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill source layer</source>
+        <translation>채우기 원본 레이어</translation>
+    </message>
+    <message>
+        <location line="+96"/>
+        <location line="+3"/>
+        <source>Apply the pending fill, making it visible for everyone</source>
+        <translation>모두가 볼 수 있도록 보류 중인 채우기를 적용하기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apply</source>
+        <translation>적용하기</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+3"/>
+        <source>Cancel the pending fill, without anyone else seeing its effects</source>
+        <translation>다른 사람에게 효과가 보이지 않도록 보류 중인 채우기를 취소하기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cancel</source>
+        <translation type="unfinished">취소</translation>
+    </message>
+    <message>
+        <location line="-336"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-113"/>
+        <source>Size Limit: </source>
+        <translation>크기 제한 </translation>
+    </message>
+    <message>
+        <location line="+279"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+62"/>
         <source>Close Gaps: </source>
         <translation>틈새 메꾸기: </translation>
     </message>
@@ -837,37 +820,47 @@ to 64x64 pixels.</source>
         <translation>초대</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+17"/>
+        <source>Session</source>
+        <translation type="unfinished">세션</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Copy Invite Link</source>
         <translation>초대 링크 복사</translation>
     </message>
     <message>
-        <location line="+35"/>
-        <source>Web link</source>
-        <translation>웹 링크</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Direct link</source>
-        <translation>다이렉트 링크</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+24"/>
         <source>Include password</source>
         <translation>암호 포함</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>&lt;strong&gt;Note:&lt;/strong&gt; changing the session password will cause the link to stop working! If someone else changes the password, you have to reconnect for this dialog to update.</source>
-        <translation>&lt;strong&gt;알림:&lt;/strong&gt; 암호를 바꿀 시 링크가 작동을 중지할 수 있습니다! 누군가 암호를 변경한다면, 재접속으로 대화창을 경신해야 합니다.</translation>
-    </message>
-    <message>
-        <location line="+29"/>
+        <location line="+23"/>
         <source>You&apos;re hosting a session locally. If others can&apos;t join your session, take a look at &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;the help page on hosting&lt;/a&gt;.</source>
         <translation>로컬 연결로 세션을 호스팅합니다. 상대방이 접속을 못 할 경우, &#xa0;&lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;세션 호스팅 도움말 페이지&lt;/a&gt;를 참조하시기 바랍니다.</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+30"/>
+        <source>Codes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Revoke</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>You&apos;re hosting a session locally, so Drawpile has to find your externally visible IP address to give you an invite link. For more information, check out &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;the help page on hosting&lt;/a&gt;.</source>
         <translation>로컬 연결로 세션을 호스팅하여 외부 아이피 주소가 들어간 초대 링크를 만듭니다. 자세한 설명은&#xa0;&lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;세션 호스팅 도움말 페이지&lt;/a&gt;를 참조하시기 바랍니다.</translation>
     </message>
@@ -878,13 +871,13 @@ to 64x64 pixels.</source>
     </message>
     <message>
         <location line="+37"/>
-        <source>Show this dialog when hosting a session</source>
-        <translation>세션을 호스팅할 때 이 대화창을 표시합니다</translation>
+        <source>Allow session operators to manage invite codes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>You can find this dialog again under &lt;i&gt;Session ▸ Invite…&lt;/i&gt;</source>
-        <translation>&lt;i&gt;세션 ▸ 초대…&lt;/i&gt;에서 이 대화창을 다시 보게끔 할 수 있습니다</translation>
+        <source>Show this dialog when hosting a session</source>
+        <translation>세션을 호스팅할 때 이 대화창을 표시합니다</translation>
     </message>
 </context>
 <context>
@@ -903,7 +896,7 @@ to 64x64 pixels.</source>
 <context>
     <name>KisSliderSpinBoxPrivate</name>
     <message>
-        <location filename="../widgets/kis_slider_spin_box_p.h" line="+369"/>
+        <location filename="../widgets/kis_slider_spin_box_p.h" line="+378"/>
         <source>Toggle between full range and subrange.
 Full range: [%1, %2]
 Subrange: [%3, %4]</source>
@@ -969,11 +962,12 @@ Subrange: [%3, %4]</source>
     </message>
     <message>
         <location line="+7"/>
+        <location line="+55"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
         <source>Blending Mode:</source>
         <translation>레이어 모드:</translation>
     </message>
@@ -993,7 +987,22 @@ Subrange: [%3, %4]</source>
         <translation>자료 가리기</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+7"/>
+        <source>Sketch mode for you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Sketch Opacity:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Sketch Tint:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Collaboration:</source>
         <translation>콜라보레이션:</translation>
     </message>
@@ -1006,6 +1015,21 @@ Subrange: [%3, %4]</source>
         <location line="+7"/>
         <source>Created by:</source>
         <translation>생성 유저:</translation>
+    </message>
+    <message>
+        <location line="+81"/>
+        <source>No tint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Blue tint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Choose…</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1032,20 +1056,43 @@ Subrange: [%3, %4]</source>
     </message>
     <message>
         <location line="+24"/>
-        <source>Drawpile&apos;s dockers can be freely arranged and combined by holding Shift and dragging them at the top. You can save and restore your favorite arrangements here. Make sure your arrangement fits your resolution, otherwise some controls may be pushed off-screen.</source>
-        <translation>드로파일의 도커는 SHIFT를 누른 채 윗부분을 끌어 자유롭게 배열할 수 있습니다. 여기서 만든 선호 배열을 저장하고 복구할 수 있으니, 꼭 기억해 주세요.</translation>
+        <source>Drawpile&apos;s docks can be freely arranged. You can use View &gt; Docks &gt; Arrange Docks to let you drag them more easily. Make sure your arrangement fits your resolution, otherwise some controls may be pushed off-screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkCheck</name>
+    <message>
+        <location filename="../utils/widgetutils.cpp" line="+1129"/>
+        <source>Open Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>This link will take you to the website at &quot;%1&quot;, which is not run by Drawpile. Are you sure you want to go there?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Yes, visit website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No, cancel</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>LoginDialog</name>
     <message>
         <location filename="../ui/logindialog.ui" line="+103"/>
-        <location line="+234"/>
+        <location line="+230"/>
         <source>Incorrect password.</source>
         <translation>암호가 틀립니다.</translation>
     </message>
     <message>
-        <location line="-191"/>
+        <location line="-187"/>
         <source>Password</source>
         <translation>암호</translation>
     </message>
@@ -1065,7 +1112,12 @@ Subrange: [%3, %4]</source>
         <translation>필터</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+13"/>
+        <source>NSFM</source>
+        <translation>NSFM</translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>This session is password-protected.</source>
         <translation>이 세션은 암호를 필요로 합니다.</translation>
     </message>
@@ -1097,7 +1149,7 @@ Subrange: [%3, %4]</source>
     <message>
         <location line="+90"/>
         <source>Continue with this account, but change the avatar, username or password.</source>
-        <translation>이 계정으로 계속하되, 아바타나 사용자이름 또는 비밀번호를 변경합니다.</translation>
+        <translation>이 계정으로 계속하되, 아바타나 사용자 이름 또는 암호를 변경합니다.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -1140,12 +1192,12 @@ Subrange: [%3, %4]</source>
         <translation>역할이 바뀌지 않는 이상 다시 묻지 않기</translation>
     </message>
     <message>
-        <location line="-578"/>
+        <location line="-574"/>
         <source>Show sessions not suitable for minors (NSFM)</source>
-        <translation>미성년자에게 부적합한 세션 보이기 (NSFM)</translation>
+        <translation>미성년자에게 부적합한 세션 표시 (NSFM)</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+86"/>
         <source>Enter the &lt;b&gt;session password&lt;/b&gt;, &lt;i&gt;not&lt;/i&gt; your account password.</source>
         <translation>&lt;b&gt;세션 암호&lt;/b&gt;를 입력하세요, 계정 비밀번호가 &lt;i&gt;아닙니다&lt;/i&gt; .</translation>
     </message>
@@ -1203,7 +1255,7 @@ Subrange: [%3, %4]</source>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.cpp" line="+291"/>
+        <location filename="../mainwindow.cpp" line="+330"/>
         <source>Server out of space</source>
         <translation>서버를 위한 여유공간이 없습니다</translation>
     </message>
@@ -1215,18 +1267,89 @@ Simplify the canvas and reset manually before space runs out.</source>
 용량이 차기 전에 캔버스를 최소화 하고 수동적으로 초기화 하시기 바랍니다.</translation>
     </message>
     <message>
-        <location line="+269"/>
+        <location line="+344"/>
         <source>🙋 %1 joined!</source>
         <translation>🙋&#xa0;안녕, %1!</translation>
     </message>
     <message>
         <location line="+92"/>
-        <location line="+1466"/>
+        <source>disconnect you from the session</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>lose any unsaved changes</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>stop your recording</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>discard your playback</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+15"/>
+        <source>Doing so will %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Doing so will %1 and %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Doing so will %1, %2 and %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Doing so will %1, %2, %3 and %4.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Are you sure you want to continue?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Yes, continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No, cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <location line="+2130"/>
         <source>Untitled</source>
         <translation>무제</translation>
     </message>
     <message>
-        <location line="-1088"/>
+        <location line="-2081"/>
+        <location line="+3793"/>
+        <source>Export Again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-3789"/>
+        <source>Export Again to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+439"/>
         <source>&lt;p&gt;The shortcut &apos;%1&apos; is ambiguous, it matches:&lt;/p&gt;&lt;ul&gt;%2&lt;/ul&gt;</source>
         <translation>&lt;p&gt;이 핫키 &apos;%1&apos; 은 애매합니다, &lt;/p&gt;&lt;ul&gt;%2&lt;/ul&gt;와 일치합니다</translation>
     </message>
@@ -1241,35 +1364,35 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>수정</translation>
     </message>
     <message>
-        <location line="+156"/>
-        <location line="+26"/>
+        <location line="+200"/>
+        <location line="+28"/>
         <source>Exit Drawpile</source>
         <translation>드로파일 종료</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-27"/>
         <source>You are still connected to a drawing session.</source>
         <translation>이 세션에 아직 연결되어 있습니다.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Exit anyway</source>
         <translation>그래도 종료</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+27"/>
-        <location line="+573"/>
+        <location line="+29"/>
+        <location line="+788"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-580"/>
+        <location line="-797"/>
         <source>There are unsaved changes. Save them before exiting?</source>
         <translation>변경사항이 존재합니다. 저장하겠습니까?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
@@ -1279,17 +1402,83 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>버리기</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+131"/>
+        <source>You don&apos;t have permission to cut, paste, fill or delete.</source>
+        <extracomment>&quot;Delete&quot; refers to Edit &gt; Delete, which erases the contents of a selection and the default shortcut is the delete key.</extracomment>
+        <translation>잘라내기, 붙여넣기, 채우기, 삭제 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to resize the canvas.</source>
+        <translation>캔버스 크기 조정 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You don&apos;t have permission to change the session background.</source>
+        <translation>세션 배경 변경 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to create annotations.</source>
+        <translation>어노테이션 생성 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to undo or redo.</source>
+        <translation>실행 취소 또는 다시 실행 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You don&apos;t have permission to do that.</source>
+        <translation>권한이 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>New</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to create a new canvas and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Open Recent File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a recent file and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>Opening file…</source>
         <translation>파일을 열고 있습니다…</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="-1254"/>
+        <source>Open</source>
+        <translation type="unfinished">열기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a new file and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1438"/>
         <source>Saving...</source>
         <translation>저장 중...</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+24"/>
+        <source>Image saving failed</source>
+        <translation>이미지 저장 실패</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Couldn&apos;t save image</source>
         <translation>이미지를 저장할 수 없습니다</translation>
     </message>
@@ -1299,7 +1488,17 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>이미지 저장 완료</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+35"/>
+        <source>Download Complete</source>
+        <translation>다운로드 완료</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Download complete, click on &quot;Save&quot; to save your file.</source>
+        <translation>다운로드 완료, 파일을 저장하기 위해 &quot;Save&quot;를 클릭하세요.</translation>
+    </message>
+    <message>
+        <location line="+67"/>
         <source>This session was hosted with an older version of Drawpile, some newer features won&apos;t be available. Other Drawpile versions will see different results, session resets may cause abrupt changes.</source>
         <translation>이 세션은 이전 버전의 드로파일에서 호스팅되었습니다. 일부 신버전 기능이 지원되지 않으며, 이전 프로그램쪽에서 다른 결과물을 볼 것입니다. 세션 초기화는 변형을 불러올 수 있습니다.</translation>
     </message>
@@ -1319,12 +1518,12 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>세션 템플릿을 내보낼 수 없습니다</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+55"/>
         <source>Saving animation...</source>
         <translation>애니메이션 저장 중…</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+82"/>
         <source>Pause</source>
         <translation>일시정지</translation>
     </message>
@@ -1340,12 +1539,12 @@ Simplify the canvas and reset manually before space runs out.</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1573"/>
+        <location line="+2256"/>
         <source>Record...</source>
         <translation>녹화 중...</translation>
     </message>
     <message>
-        <location line="-1548"/>
+        <location line="-2214"/>
         <source>Unsupported format.</source>
         <translation>미지원된 포맷입니다.</translation>
     </message>
@@ -1360,88 +1559,118 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>알 수 없는 오류.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Error downloading profile.</source>
+        <translation>프로필 다운로드 중 오류가 발생했습니다.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Error closing profile.</source>
         <translation>프로필 종료 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Error opening profile.</source>
         <translation>파일을 여는 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Error downloading tablet event log.</source>
+        <translation>타블렛 이벤트 로그 다운로드 중 오류가 발생했습니다.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Error closing tablet event log.</source>
         <translation>타블렛 이벤트 로그를 닫는 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+25"/>
         <source>Error opening tablet event log.</source>
         <translation>타블렛 이벤트 로그를 여는 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+183"/>
+        <source>You&apos;re already connected to a session! Disconnect first to host one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>No canvas to host! Create one or open a file.</source>
         <translation>호스팅에 필요한 캔버스가 없습니다! 새로 만들거나 파일을 여십시오.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Invalid address</source>
         <translation>잘못된 주소</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+17"/>
         <source>Host Session</source>
         <translation>세션을 호스팅하기</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+127"/>
+        <source>Reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about reconnect to the session and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>Really leave the session?</source>
         <translation>정말로 세션을 나가시겠습니까?</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+1"/>
         <source>Leave</source>
         <translation>나가기</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Stay</source>
         <translation>머물기</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>There is still unsent data! Please wait until transmission completes!</source>
         <translation>데이터가 충분히 발송되지 않았습니다! 전송이 끝날 때 까지 기다려 주십시오!</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+39"/>
         <source>Become Operator</source>
         <translation>관리자 되기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
         <source>Enter operator password</source>
         <translation>관리자 암호를 입력하십시오</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+64"/>
         <source>Terminate session</source>
         <translation>세션 종료</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1868"/>
+        <location line="+2712"/>
         <source>Terminate</source>
         <translation>종료</translation>
     </message>
     <message>
-        <location line="-1781"/>
-        <source>Could not connect to server</source>
-        <translation>서버에 연결 할 수 없습니다</translation>
+        <location line="-2698"/>
+        <source>Join Session</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+1"/>
+        <source>You&apos;re about to connect to a new session and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+141"/>
         <source>Would you like to join the session instead?</source>
         <translation>이 서버에 대신 접속하기를 원하십니까?</translation>
     </message>
@@ -1451,12 +1680,12 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>접속</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+135"/>
         <source>Session blocked by parental controls</source>
         <translation>세션이 자녀보호기능에 의해 차단되어 있습니다</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+36"/>
         <source>Undo Limit... (%1)</source>
         <translation>실행취소 제한.. (%1)</translation>
     </message>
@@ -1466,44 +1695,60 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>세션의 실행취소 제한을 변경합니다, 현재의 제한은 %1 입니다.</translation>
     </message>
     <message>
-        <location line="+423"/>
+        <location line="+33"/>
+        <source>Error</source>
+        <translation>오류</translation>
+    </message>
+    <message>
+        <location line="+489"/>
+        <source>The image could not be loaded: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>The image could not be loaded</source>
         <translation>이미지를 불러올 수 없습니다</translation>
     </message>
     <message>
-        <location line="+236"/>
+        <location line="+252"/>
         <source>User #%1</source>
         <translation>사용자 #%1</translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+50"/>
+        <source>Altering selection…</source>
+        <translation>선택 영역 변경…</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Stop Tablet Event Log</source>
         <translation>타블렛 이벤트 로그 중지</translation>
     </message>
     <message>
-        <location line="+0"/>
-        <location line="+1003"/>
+        <location line="+1"/>
+        <location line="+1601"/>
         <source>Tablet Event Log...</source>
         <translation>타블렛 이벤트 로그...</translation>
     </message>
     <message>
-        <location line="-1000"/>
+        <location line="-1597"/>
         <source>Stop Profile</source>
         <translation>분석 중지</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1001"/>
+        <location line="+1598"/>
         <source>Profile...</source>
         <translation>프로필...</translation>
     </message>
     <message>
-        <location line="-994"/>
+        <location line="-1587"/>
         <source>Set Artificial Lag... (currently %1 ms)</source>
         <translation>인위 랙을 설정합니다... (현재 %1 ms)</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+16"/>
         <source>Set Artificial Lag</source>
         <translation>인위 랙 설정</translation>
     </message>
@@ -1513,7 +1758,7 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>밀리초 단위 인위 랙(0 로 해제):</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Artificial Disconnect</source>
         <translation>인위 접속 해제</translation>
     </message>
@@ -1523,13 +1768,13 @@ Simplify the canvas and reset manually before space runs out.</source>
         <translation>접속 해제 모의를 수초 후에 실험:</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <location line="+956"/>
+        <location line="+16"/>
+        <location line="+1545"/>
         <source>Record Debug Dumps</source>
         <translation>디버그 덤프 녹화</translation>
     </message>
     <message>
-        <location line="-955"/>
+        <location line="-1544"/>
         <source>Debug dumps will record local and remote drawing commands. They can be used to fix network issues, but not much else. If you want to make a regular recording, use File &gt; Record... instead.
 
 Debug dump recording starts on the next canvas reset and the files will be saved in %1
@@ -1542,7 +1787,27 @@ Are you sure youwant to start recording debug dumps?</source>
 정말로 디버그 덤프를 녹화하시겠습니까?</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+17"/>
+        <source>Open Debug Dump</source>
+        <translation type="unfinished">디버그 덤프 열기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a debug dump and close this window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Cause Crash</source>
+        <translation>크래시 원인</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Do you really want to crash Drawpile? This will terminate the program and you will lose any unsaved data!</source>
+        <translation>정말 Drawpile를 크래시하시겠습니까? 저장되지 않은 데이터를 잃고 프로그램이 종료됩니다!</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>About Drawpile</source>
         <translation>드로우파일에 대해</translation>
     </message>
@@ -1572,243 +1837,498 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>%1x%2픽셀² (%3x%4밀리미터²)</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+150"/>
         <source>Toggle Dock %1</source>
         <translation>도커 붙이기 %1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+18"/>
         <source>Lock Docks</source>
         <translation>도커 고정</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+8"/>
+        <source>Show Icons on Tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Vertical Tabs on Sides</source>
         <translation>측면으에서 세로방향 탭으로</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Hide Docks</source>
         <translation>도커 숨기기</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Hold Shift to Arrange</source>
-        <translation>SHIFT키로 재배열</translation>
-    </message>
-    <message>
-        <location line="+9"/>
+        <location line="+16"/>
         <location filename="../widgets/macmenu.cpp" line="-169"/>
         <source>&amp;New</source>
         <translation>&amp;새 파일</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <location filename="../widgets/macmenu.cpp" line="+1"/>
         <source>&amp;Open...</source>
         <translation>&amp;열기...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>&amp;Download Image…</source>
+        <translation>이미지 &amp;다운로드…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Download Selection…</source>
+        <translation>선택 영역 다운로드…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>&amp;Save</source>
         <translation>&amp;저장</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Save &amp;As...</source>
         <translation>&amp; 로 저장...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+14"/>
         <source>Autosave</source>
         <translation>자동 저장</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+9"/>
+        <source>Export &amp;Animation…</source>
+        <translation>&amp;애니메이션 내보내기…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Import Animation &amp;Frames…</source>
+        <translation>애니메이션 &amp;프레임 불러오기…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import Animation from &amp;Layers…</source>
+        <translation>&amp;레이어로부터 애니메이션 불러오기…</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Start...</source>
         <translation>시작...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <location filename="../widgets/macmenu.cpp" line="+9"/>
         <source>&amp;Quit</source>
         <translation>&amp;종료</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+82"/>
         <location filename="../widgets/macmenu.cpp" line="-12"/>
         <source>&amp;File</source>
         <translation>&amp;파일</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <location filename="../widgets/macmenu.cpp" line="+8"/>
         <source>Open &amp;Recent</source>
         <translation>&amp;최근 파일 열기</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+24"/>
         <source>&amp;Import</source>
         <translation>&amp;불러오기</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>&amp;Export</source>
         <translation>&amp;내보내기</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>File Tools</source>
         <translation>파일 편집기</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+50"/>
         <source>&amp;Undo</source>
         <translation>&amp;실행 취소</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>&amp;Redo</source>
         <translation>&amp;다시 실행</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Copy selected area to the clipboard</source>
         <translation>선택영역이 클립보드에 복사됨</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Copy selected area, excluding the background, to the clipboard</source>
         <translation>배경을 제외한 선택영역이 클립보드에 저장됨</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+7"/>
         <source>Copy selected area of the current layer to the clipboard</source>
         <translation>현재 레이어의 선택 영역이 클립보드에 복사됨</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Cut selected area of the current layer to the clipboard</source>
         <translation>선택영역 클립보드로 잘라냄</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>&amp;Paste</source>
         <translation>&amp;붙여넣기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Paste in View Center</source>
         <translation>보이는 화면 중앙에 붙여넣기</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Pic&amp;k From Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>화면에서 &amp;선택</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Paste &amp;From File...</source>
         <translation>&amp;파일에서 붙여넣기..</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Delete Empty Annotations</source>
         <translation>공백 어노테이션 제거</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Resi&amp;ze Canvas...</source>
         <translation>&amp;캔버스 크기 재설정...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Set Session Background...</source>
         <translation>세션 배경 설정...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Set Local Background...</source>
         <translation>로컬 배경 설정...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Clear Local Background</source>
         <translation>로컬 배경 지우기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>&amp;Brush Settings</source>
         <translation>&amp;브러시 설정</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <location filename="../widgets/macmenu.cpp" line="+8"/>
         <source>Prefere&amp;nces</source>
         <translation>&amp;설정</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+72"/>
+        <source>Expand &amp;Up…</source>
+        <translation>위로 &amp;확장…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Down…</source>
+        <translation>아래로 &amp;확장…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Left…</source>
+        <translation>왼쪽으로 &amp;확장…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Right…</source>
+        <translation>오른쪽으로 &amp;확장…</translation>
+    </message>
+    <message>
+        <location line="+170"/>
+        <source>Zoom In On Center</source>
+        <translation>중앙으로 확대</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Zoom Out From Center</source>
+        <translation>중앙에서 축소</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Reset Zoom</source>
+        <translation>확대 &amp;초기화</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset Zoom At Center</source>
+        <translation>중앙에서 확대 초기화</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Fit Canvas</source>
+        <translation>캔버스 &amp;맞추기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fit Canvas &amp;Width</source>
+        <translation>캔버스 %너비 맞추기</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fit Canvas &amp;Height</source>
+        <translation>캔버스 &amp;높이 맞추기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Reset Canvas Rotation</source>
+        <translation>캔버스 회전 &amp;초기화</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Rotate Canvas Counter-Clockwise</source>
+        <translation>시계 역방향으로 캔버스 회전</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Mirror Canvas</source>
+        <translation>캔버스 좌우 반전</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mirror the canvas horizontally</source>
+        <translation>수평으로 캔버스 좌우 반전</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mirror/flip canvas horizontally</source>
+        <translation>수평으로 캔버스 좌우 반전/상하 반전</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Flip Canvas</source>
+        <translation>캔버스 상하 반전</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Flip the canvas upside-down</source>
+        <translation>캔버스 위-아래 상하 반전</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mirror/flip canvas vertically</source>
+        <translation>수직으로 캔버스 좌우 반전/상하 반전</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Hide From Cursor</source>
+        <translation>커서에서 가리기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show &amp;Rulers</source>
+        <translation>&amp;자 표시</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show Selection &amp;Mask</source>
+        <translation>선택 영역 &amp;마스크 표시</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Toggle selection display between a mask and an outline</source>
+        <translation>선택 영역 디스플레이를 마스크와 윤곽선 사이에서 전환</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Fit to Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+116"/>
+        <source>Group View</source>
+        <translation>그룹 표시</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show only the current parent layer group</source>
+        <translation>현재 상위 레이어 그룹만 표시</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Stay Time</source>
+        <translation>지연 시간</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>1 Second</source>
+        <comment>user pointer stay time</comment>
+        <translation>1초</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>10 Seconds</source>
+        <comment>user pointer stay time</comment>
+        <translation>10초</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1 Minute</source>
+        <comment>user pointer stay time</comment>
+        <translation>1분</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1 Hour</source>
+        <comment>user pointer stay time</comment>
+        <translation>1시간</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forever</source>
+        <comment>user pointer stay time</comment>
+        <translation>계속</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Clear Fill Source</source>
+        <translation>채우기 원본 지우기</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Toggle Layer Check State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Check All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Uncheck All</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Select &amp;All</source>
         <translation>&amp;모두 선택</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>&amp;Deselect</source>
         <translation>&amp;선택 해제</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>Expand &amp;Up</source>
-        <translation>&amp;위로 확장</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Down</source>
-        <translation>&amp;아래로 확장</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Left</source>
-        <translation>&amp;왼쪽으로 확장</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Right</source>
-        <translation>&amp;오른쪽으로 확장</translation>
+        <location line="+40"/>
+        <source>Mirror the transformed image horizontally</source>
+        <translation>수평으로 변형된 이미지 좌우 반전</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>mirror/flip transformed image horizontally</source>
+        <translation>수평으로 변형된 이미지 좌우 반전/상하 반전</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Flip the transformed image upside-down</source>
+        <translation>위-아래로 변형된 이미지 상하 반전</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>mirror/flip transformed image vertically</source>
+        <translation>수직으로 변형된 이미지 좌우 반전/상하 반전</translation>
+    </message>
+    <message>
+        <location line="+119"/>
+        <source>Create Layers on Current Key Frame</source>
+        <translation>현재 키 프레임에 레이어 생성</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create Layers on Next Key Frame</source>
+        <translation>다음 키 프레임에 레이어 생성</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create Layers on Previous Key Frame</source>
+        <translation>이전 키 프레임에 레이어 생성</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Create Layers on Key Frame</source>
+        <translation>키 프레임에 레이어 생성</translation>
+    </message>
+    <message>
+        <location line="-697"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+513"/>
         <source>Fill Selection</source>
         <translation>선택영역 채우기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Recolor Selection</source>
         <translation>선택영역 채색</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Color Erase Selection</source>
         <translation>선택영여에서 지정색을 지우기</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="-434"/>
         <source>&amp;Edit</source>
         <translation>&amp;편집</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="-1918"/>
+        <source>Disconnected</source>
+        <translation>연결 끊어짐</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;ve been disconnected from the server.</source>
+        <translation>서버에서 연결이 끊어졌습니다.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connection Failed</source>
+        <translation>연결 실패</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Could not establish a connection to the server.</source>
+        <translation>서버에 연결할 수 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+1414"/>
+        <source>Arrange Docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+516"/>
         <source>&amp;Expand Canvas</source>
         <translation>&amp;캔버스 확장</translation>
     </message>
@@ -1818,7 +2338,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 배경</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+13"/>
         <source>Tablet Driver</source>
         <translation>타블렛 드라이버</translation>
     </message>
@@ -1828,7 +2348,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>도구 편집</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>&amp;Layouts...</source>
         <translation>&amp;레이아웃...</translation>
     </message>
@@ -1868,62 +2388,22 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 아래로 옮기기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Zoom &amp;In</source>
         <translation>&amp;확대</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Zoom &amp;Out</source>
         <translation>&amp;축소</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Normal Size</source>
-        <translation>&amp;보통 크기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Fit Page</source>
-        <translation>&amp;화면에 맞추기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fit Page &amp;Width</source>
-        <translation>&amp;너비로 화면에 맞추기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fit Page &amp;Height</source>
-        <translation>&amp;놓이로 화면에 맟추기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Reset Rotation</source>
-        <translation>&amp;회전 초기화</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+18"/>
         <source>Rotate Canvas Clockwise</source>
         <translation>시계방향으로 캔버스 회전</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Rotate Canvas Counterclockwise</source>
-        <translation>시계 역방향으로 캔버스 회전</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Mirror</source>
-        <translation>가로 반전</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Flip</source>
-        <translation>세로 반전</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+26"/>
         <source>Show &amp;Annotations</source>
         <translation>&amp;어노테이션 표시</translation>
     </message>
@@ -1948,7 +2428,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>아바타 표시</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Show La&amp;ser Trails</source>
         <translation>&amp;레이저 흔적 표시</translation>
     </message>
@@ -1958,17 +2438,17 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>픽셀 &amp;그리드 표시</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+22"/>
         <source>&amp;Full Screen</source>
         <translation>&amp;풀스크린</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+75"/>
         <source>&amp;View</source>
         <translation>&amp;표시</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>&amp;Zoom</source>
         <translation>&amp;확대/축소</translation>
     </message>
@@ -1978,7 +2458,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>회전</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+10"/>
         <source>Normal View</source>
         <translation>일반 표시</translation>
     </message>
@@ -1998,7 +2478,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>현재 레이어만 보이기</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Frame View</source>
         <translation>프레임 보기</translation>
     </message>
@@ -2013,27 +2493,27 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>검열된 레이어 표시</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Layer View Mode</source>
         <translation>레이어 표시 모드</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>User Pointers</source>
         <translation>유저 포인터</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+65"/>
         <source>New Layer</source>
         <translation>새 레이어</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New Layer Group</source>
-        <translation type="unfinished"></translation>
+        <translation>새 레이어 그룹</translation>
     </message>
     <message>
-        <location filename="../docks/layerlistdock.cpp" line="+308"/>
+        <location filename="../docks/layerlistdock.cpp" line="+483"/>
         <location filename="../mainwindow.cpp" line="+1"/>
         <source>Duplicate Layer</source>
         <translation>레이어 복제</translation>
@@ -2051,12 +2531,24 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>레이어 삭제</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+1"/>
+        <source>Toggle Layer &amp;Visibility</source>
+        <translation>레이어 &amp;표시 토글</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../mainwindow.cpp" line="+1"/>
+        <source>Toggle Layer &amp;Sketch Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mainwindow.cpp" line="+1"/>
         <source>Set as Fill Source</source>
         <translation>채우기 원본으로 지정</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Select Above</source>
         <translation>위쪽으로 지정</translation>
     </message>
@@ -2066,12 +2558,88 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>아랬쪽으로 지정</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+13"/>
         <source>&amp;Layer</source>
         <translation>&amp;레이어</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+38"/>
+        <source>&amp;Invert Selection</source>
+        <translation>선택 영역 &amp;반전</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Select Layer &amp;Bounds</source>
+        <translation>레이어 &amp;경계 선택</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>&amp;Layer to Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Expand/Shrink/Feather Selection</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation>&amp;확장/축소/선택 영역 흐리기</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>&amp;Transform</source>
+        <translation>&amp;변형</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Transform the selection, switch back tools afterwards</source>
+        <translation>선택 영역을 변형한 후 도구를 원래대로 전환</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transform Selection &amp;Mask</source>
+        <translation>선택 영역 &amp;마스크 변형</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transform only the selection mask itself, switch back tools afterwards</source>
+        <translation>선택 영역 마스크만을 변형한 후 도구를 원래대로 전환</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Mirror Transform</source>
+        <translation>&amp;좌우 반전 변형</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Flip Transform</source>
+        <translation>&amp;상하 반전 변형</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Rotate Transform Clockwise</source>
+        <translation>시계 방향으로 회전 변형</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rotate Transform &amp;Counter-Clockwise</source>
+        <translation>시계 역방향으로 회전 변형</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Shrink Transform to &amp;Fit View</source>
+        <translation>고정된 뷰에 축소 변형</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>&amp;Stamp Transform</source>
+        <translation>&amp;스탬프 변형</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Selectio&amp;n</source>
+        <translation>&amp;선택</translation>
+    </message>
+    <message>
+        <location line="+31"/>
         <source>Flipbook</source>
         <translation>플립북</translation>
     </message>
@@ -2093,12 +2661,12 @@ Are you sure youwant to start recording debug dumps?</source>
     <message>
         <location line="+1"/>
         <source>Set Key Frame to Current Layer</source>
-        <translation>키프레임을 현재 레이어로 설정</translation>
+        <translation>키 프레임을 현재 레이어로 설정</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Set Blank Key Frame</source>
-        <translation>빈 키프레임 설정</translation>
+        <translation>빈 키 프레임 설정</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2178,12 +2746,12 @@ Are you sure youwant to start recording debug dumps?</source>
     <message>
         <location line="+1"/>
         <source>Next Key Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>다음 키 프레임</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Previous Key Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 키 프레임</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2196,22 +2764,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>트랙 아래로</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Create Layer on Current Key Frame</source>
-        <translation>현재 키 프레임에 래이어 생성</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Create Layer on Next Key Frame</source>
-        <translation>다음 키 프레임에 레이어 생성</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Create Layer on Previous Key Frame</source>
-        <translation>이전 키 프레임에 레이어 생성</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Create Group on Current Key Frame</source>
         <translation>현재 키 프레임에 그룹 생성</translation>
     </message>
@@ -2241,12 +2794,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>&amp;애니메이션</translation>
     </message>
     <message>
-        <location line="+17"/>
-        <source>Create Layer on Key Frame</source>
-        <translation>키 프레임에 레이어 생성</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+23"/>
         <source>Create Group on Key Frame</source>
         <translation>키 프레임에 그룹 생성</translation>
     </message>
@@ -2282,45 +2830,168 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 변경을 방지</translation>
     </message>
     <message>
-        <location line="+396"/>
-        <source>Wheel</source>
-        <extracomment>&quot;Wheel&quot; refers to the color wheel.</extracomment>
-        <translation>색상 휠</translation>
+        <location line="+66"/>
+        <source>&amp;Select</source>
+        <translation>&amp;선택</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <source>Sliders</source>
-        <extracomment>&quot;Sliders&quot; refers to the RGB and HSV sliders.</extracomment>
-        <translation>색상 슬라이더</translation>
+        <location line="+0"/>
+        <source>Select rectangular area</source>
+        <translation>사각형 영역 선택</translation>
     </message>
     <message>
-        <location line="-420"/>
+        <location line="+1"/>
+        <source>&amp;Lasso Select</source>
+        <translation>&amp;올가미 선택</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Select a free-form area</source>
+        <translation>자유롭게 영역 선택</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Magic Wand Select</source>
+        <translation>&amp;마술봉 선택</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Select areas with similar colors</source>
+        <translation>영역을 유사한 색으로 선택</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Transform Tool</source>
+        <translation>&amp;변형된 도구</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transform selection</source>
+        <translation>변형된 선택 영역</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pan</source>
+        <translation>이동</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pan canvas view</source>
+        <translation>캔버스 표시 이동</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>System Information…</source>
+        <translation>시스템 정보…</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Cause Crash…</source>
+        <translation>크래시 원인…</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Choose the current foreground color</source>
+        <translation>현재 전경 색 선택</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose the current background color</source>
+        <translation>현재 배경 색 선택</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Swap current foreground and background color with each other</source>
+        <translation>현재 전경 색과 배경 색을 교체</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Set foreground color to black and background color to white</source>
+        <translation>전경 색을 검은색으로 배경 색을 하얀색으로 설정</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Reset Brush</source>
+        <translation>브러시 &amp;초기화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Reset All Brush &amp;Slots</source>
+        <translation>모든 브러시 &amp;슬롯 초기화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Reset All &amp;Brushes</source>
+        <translation>모든 &amp;브러시 초기화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Next Brush</source>
+        <translation>&amp;다음 브러시</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Previous Brush</source>
+        <translation>&amp;이전 브러시</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Next Brush Tag</source>
+        <translation>다음 브러시 태그</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Previous Brush Tag</source>
+        <translation>이전 브러시 태그</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Next Brush Slot</source>
+        <translation>다음 브러시 슬롯</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Previous Brush Slot</source>
+        <translation>이전 브러시 슬롯</translation>
+    </message>
+    <message>
+        <location line="+143"/>
+        <source>Could not write log file: %1</source>
+        <translation>로그 파일을 작성할 수 없음: %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Could not read log file: %1</source>
+        <translation>로그 파일을 읽을 수 없음: %1</translation>
+    </message>
+    <message>
+        <location line="-339"/>
         <location filename="../widgets/macmenu.cpp" line="+1"/>
         <source>&amp;Join...</source>
         <translation>&amp;참여...</translation>
     </message>
     <message>
-        <location line="-2416"/>
+        <location line="-3547"/>
         <source>Joined the session!</source>
         <translation>세션에 참여했습니다!</translation>
     </message>
     <message>
-        <location line="+379"/>
+        <location line="+589"/>
         <source>Hosting on this computer is not available</source>
         <translation>이 컴퓨터에 호스팅이 지원되지 않습니다</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+138"/>
         <source>Really leave and terminate the session?</source>
         <translation>정말로 세션을 나감으로서 종료하겠습니까?</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+117"/>
         <source>Reason:</source>
         <translation>이유:</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+179"/>
         <source>You&apos;ve been disconnected from the session.</source>
         <translation>세션에서 연결이 끊어졌습니다.</translation>
     </message>
@@ -2330,7 +3001,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>연결 끊어짐: %1</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+77"/>
         <source>Canvas locked</source>
         <translation>캔버스 잠김</translation>
     </message>
@@ -2340,7 +3011,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 잠금 해제됨</translation>
     </message>
     <message>
-        <location line="+361"/>
+        <location line="+432"/>
         <source>Freehand (erase mode, click to reset)</source>
         <translation>프리핸드 (지우기 모드, 클릭해서 초기화)</translation>
     </message>
@@ -2360,78 +3031,58 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>프리핸드 브러시 도구 (투명도 잠김 모드)</translation>
     </message>
     <message>
-        <location line="+629"/>
+        <location line="+890"/>
         <source>Export Image…</source>
         <translation>이미지 내보내기…</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Export Selection...</source>
         <translation>선택 영역 내보내기...</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Import &amp;Drawpile 2.1 Animation…</source>
-        <translation>&amp;드로파일 2.1 애니메이션 불러오기…</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Import &amp;Brushes...</source>
         <translation>&amp;브러시 불러오기...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-16"/>
         <source>Export Session &amp;Template...</source>
         <translation>세션 &amp;탬플릿 내보내기...</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Export Animated &amp;GIF...</source>
-        <translation>애니메이션 &amp;GIF 내보내기...</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Export Animation &amp;Frames...</source>
-        <translation>애니메이션 &amp;프레임 내보내기...</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+19"/>
         <source>Export &amp;Brushes…</source>
         <translation>&amp;브러시 내보내기…</translation>
     </message>
     <message>
-        <location line="+115"/>
+        <location line="+203"/>
         <source>&amp;Copy Merged</source>
         <translation>합쳐서 &amp;복사</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Copy Without Background</source>
         <translation>배경을 제외하고 복사</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Copy From &amp;Layer</source>
         <translation>&amp;레이어에서 복사</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Cu&amp;t From Layer</source>
         <translation>레이어에서 &amp;잘라내기</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>&amp;Stamp Selection</source>
-        <translation>선택 영역 &amp;도장</translation>
-    </message>
-    <message>
-        <location filename="../docks/layerlistdock.cpp" line="-3"/>
-        <location filename="../mainwindow.cpp" line="+408"/>
+        <location filename="../docks/layerlistdock.cpp" line="-10"/>
+        <location filename="../mainwindow.cpp" line="+562"/>
         <source>Layer Properties…</source>
         <translation>레이어 설정…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="+126"/>
+        <location filename="../mainwindow.cpp" line="+298"/>
         <source>Join another user&apos;s drawing session</source>
         <translation>다른 사용자의 세션에 참가</translation>
     </message>
@@ -2607,27 +3258,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스에서 포인팅</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Select (Rectangular)</source>
-        <translation>&amp;선택 (사각형)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Select area for copying</source>
-        <translation>복사를 위한 선택 영역</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Select (Free-Form)</source>
-        <translation>&amp;선택 (자유 올가미)</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Select a free-form area for copying</source>
-        <translation>자유올가미형 복사 영역 선택</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Zoom</source>
         <translation>돋보기</translation>
     </message>
@@ -2647,7 +3278,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>누가 그렸는지 찾기</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>&amp;Tools</source>
         <translation>&amp;도구</translation>
     </message>
@@ -2662,17 +3293,17 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>개발자 도구</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+30"/>
         <source>Set Artificial Lag...</source>
         <translation>인위 랙 설정...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Artifical Disconnect...</source>
         <translation>인위적으로 연결 끊기...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-26"/>
         <source>Open Debug Dump...</source>
         <translation>디버그 덤프 열기...</translation>
     </message>
@@ -2682,7 +3313,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>현황…</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+43"/>
         <source>Toggle Eraser Mode</source>
         <translation>지우개 모드 토글</translation>
     </message>
@@ -2692,12 +3323,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>채색 모드 토글</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Swap Last Colors</source>
-        <translation>마지막으로 선택한 색상 바꾸기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>&amp;Decrease Brush Size</source>
         <translation>브러시 크기 &amp;줄이기</translation>
     </message>
@@ -2707,17 +3333,12 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>브러시 사이즈 &amp;키우기</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Reload Last Brush Preset</source>
-        <translation>마지막 브러시 프레셋 &amp;다시 불러오기</translation>
-    </message>
-    <message>
-        <location line="+20"/>
+        <location line="+65"/>
         <source>Drawing tools</source>
         <translation>그리기 도구</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+52"/>
         <location filename="../widgets/macmenu.cpp" line="+25"/>
         <source>&amp;Homepage</source>
         <translation>&amp;홈페이지</translation>
@@ -2750,12 +3371,12 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>&amp;Qt 에 대해서</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Check For Updates</source>
         <translation>업데이트 확인</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+26"/>
         <source>Missing Log File</source>
         <translation>누락된 로그 파일</translation>
     </message>
@@ -2765,49 +3386,39 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>로그파일이 존재하지 않습니다, 로그 작성을 설정할까요?</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <location line="+8"/>
+        <location line="+14"/>
+        <location line="+5"/>
         <source>Error Saving Log File</source>
         <translation>로그 파일 저장 중 오류</translation>
     </message>
     <message>
-        <location line="-7"/>
-        <source>Could not read source file: %1</source>
-        <translation>원본 파일: %1 를 불러올 수 없습니다</translation>
-    </message>
-    <message>
         <location line="+8"/>
-        <source>Could not open target file: %1</source>
-        <translation>타겟 파일 %1을 열수 없습니다</translation>
-    </message>
-    <message>
-        <location line="+11"/>
         <location filename="../widgets/macmenu.cpp" line="-5"/>
         <source>&amp;Help</source>
         <translation>&amp;도움말</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+31"/>
         <source>Brush slot #%1</source>
         <translation>브러시 슬롯 #%1</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>Swap With Brush Slot #%1</source>
         <translation>브러시 슬롯 #%1으로 바꾸기</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Swatch Color %1</source>
         <translation>색 %1 지정</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Finish action</source>
         <translation>작업 완료하기</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Cancel action</source>
         <translation>작업 취소</translation>
     </message>
@@ -2817,19 +3428,15 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 집중</translation>
     </message>
     <message>
-        <location line="+51"/>
-        <source>Palette</source>
-        <translation>팔레트</translation>
-    </message>
-    <message>
-        <location line="+34"/>
-        <source>Onion Skins</source>
-        <translation>어니언 스킨</translation>
-    </message>
-    <message>
         <location filename="../widgets/macmenu.cpp" line="-13"/>
         <source>Window</source>
         <translation>창</translation>
+    </message>
+    <message>
+        <location filename="../utils/widgetutils.cpp" line="-87"/>
+        <source>%1 (%2)</source>
+        <extracomment>This makes an action and a keyboard shortcut, like &quot;Undo (Ctrl+Z)&quot;. %1 is the action, %2 is the shortcut. You only need to change this if your language uses different spaces or parentheses, otherwise just leave it as-is.</extracomment>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -2961,78 +3568,92 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>QApplication</name>
     <message>
-        <location filename="../dialogs/avatarimport.cpp" line="+59"/>
-        <location filename="../filewrangler.cpp" line="-450"/>
+        <location filename="../filewrangler.cpp" line="-576"/>
         <source>All files (*)</source>
         <translation>모든 파일 (*)</translation>
     </message>
     <message>
-        <location filename="../docks/toolsettingsdock.cpp" line="+77"/>
+        <location filename="../docks/toolsettingsdock.cpp" line="+79"/>
         <source>Freehand</source>
         <translation>프리핸드</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Eraser</source>
         <translation>지우개</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Line</source>
         <translation>선</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Rectangle</source>
         <translation>사각형</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Ellipse</source>
         <translation>타원</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Bezier Curve</source>
         <translation>베지어 곡선</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
         <source>Flood Fill</source>
         <translation>양동이</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Annotation</source>
         <translation>공지</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Color Picker</source>
         <translation>색상 스포이드</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Laser Pointer</source>
         <translation>레이저 포인터</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Selection (Rectangular)</source>
         <translation>선택 (사각형)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Selection (Free-Form)</source>
         <translation>선택 (자유 올가미)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
+        <source>Selection (Magic Wand)</source>
+        <translation>선택 (마술봉)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Transform</source>
+        <translation type="unfinished">변형</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pan</source>
+        <translation>이동</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Zoom</source>
         <translation>돋보기</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Inspector</source>
         <translation>조사 도구</translation>
     </message>
@@ -3044,6 +3665,11 @@ Are you sure youwant to start recording debug dumps?</source>
         <source>Reset session</source>
         <translation>세션 초기화</translation>
     </message>
+    <message>
+        <location line="+50"/>
+        <source>You must be an operator to reset the session.</source>
+        <translation>세션을 초기화하려면 관리자여야 합니다.</translation>
+    </message>
 </context>
 <context>
     <name>ResizeDialog</name>
@@ -3053,61 +3679,9 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>캔버스 크기 조정</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+41"/>
         <source>Keep aspect ratio</source>
         <translation>비율 유지</translation>
-    </message>
-</context>
-<context>
-    <name>SelectionSettings</name>
-    <message>
-        <location filename="../ui/selectsettings.ui" line="+29"/>
-        <source>Interpolation:</source>
-        <translation>화질 조정:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Transform</source>
-        <translation>변형</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <location line="+3"/>
-        <source>Flip Horizontally</source>
-        <translation>가로 반전</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Flip Vertically</source>
-        <translation>세로 반전</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Shrink to View</source>
-        <translation>보이는 만큼 크기 줄이기</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Reset Transform</source>
-        <translation>변형 초기화</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Scale</source>
-        <translation>크기 변형</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Rotate/Shear</source>
-        <translation>회전/기울기</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Distort</source>
-        <translation>왜곡</translation>
     </message>
 </context>
 <context>
@@ -3120,7 +3694,7 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="+6"/>
-        <location line="+26"/>
+        <location line="+29"/>
         <source>Filter</source>
         <translation>필터</translation>
     </message>
@@ -3274,18 +3848,18 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="+32"/>
-        <source>Block new logins</source>
-        <translation>새 로그인 차단</translation>
+        <source>Block new joins</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>No guest logins</source>
-        <translation>계정 미소유 유저 차단</translation>
+        <source>Require a registered account to join</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Allow joining from the web browser</source>
-        <translation type="unfinished"></translation>
+        <translation>웹 브라우저에서의 접속을 허락</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3349,12 +3923,12 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+188"/>
+        <location line="+201"/>
         <source>Trusted</source>
         <translation>신뢰됨</translation>
     </message>
     <message>
-        <location line="-180"/>
+        <location line="-193"/>
         <source>Timeline:</source>
         <translation>타임라인:</translation>
     </message>
@@ -3379,7 +3953,12 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>추방</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+6"/>
+        <source>Only operators can manage bans.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <location line="+82"/>
         <source>Import</source>
         <translation>불러오기</translation>
@@ -3392,12 +3971,11 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="-58"/>
-        <location line="+155"/>
         <source>Remove selected</source>
         <translation>선택목록 삭제</translation>
     </message>
     <message>
-        <location line="-145"/>
+        <location line="+10"/>
         <source>Roles</source>
         <translation>역할</translation>
     </message>
@@ -3412,14 +3990,14 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>안내공지</translation>
     </message>
     <message>
-        <location line="+34"/>
-        <source>Private listing</source>
-        <translation>비밀 등록</translation>
+        <location line="+31"/>
+        <source>Add listing</source>
+        <translation>목록 추가</translation>
     </message>
     <message>
         <location line="+11"/>
-        <source>Public listing</source>
-        <translation>공개 등록</translation>
+        <source>Remove selected listing</source>
+        <translation>선택 목록 삭제</translation>
     </message>
 </context>
 <context>
@@ -3617,7 +4195,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::ColorDialog</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_dialog.cpp" line="+79"/>
+        <location filename="../bundled/QtColorWidgets/color_dialog.cpp" line="+63"/>
         <source>Pick</source>
         <translation>선택</translation>
     </message>
@@ -3625,7 +4203,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::ColorPalette</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette.cpp" line="+429"/>
+        <location filename="../bundled/QtColorWidgets/color_palette.cpp" line="+422"/>
         <source>Unnamed</source>
         <translation>무제</translation>
     </message>
@@ -3633,12 +4211,12 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::ColorPaletteModel</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_model.cpp" line="+70"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_model.cpp" line="+55"/>
         <source>Unnamed</source>
         <translation>무제</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+75"/>
         <source>%1 (%2 colors)</source>
         <translation>%1 (%2 색상)</translation>
     </message>
@@ -3646,47 +4224,47 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::ColorPaletteWidget</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_widget.ui" line="+59"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_widget.ui" line="+64"/>
         <source>Open a new palette from file</source>
         <translation>파일로 부터 팔레트 불러오기</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Create a new palette</source>
         <translation>새 팔레트 생성</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Duplicate the current palette</source>
         <translation>현재 팔레트 복제</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+84"/>
         <source>Delete the current palette</source>
         <translation>현재 팔레트 삭제</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Revert changes to the current palette</source>
         <translation>현재 팔레트에 대한 변경 되돌리기</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Save changes to the current palette</source>
         <translation>현재 팔레트에 변경사항 저장</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+24"/>
         <source>Add a color to the palette</source>
         <translation>팔레트에 색상 추가</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Remove the selected color from the palette</source>
         <translation>팔레트에서 선택 색상 삭제</translation>
     </message>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_widget.cpp" line="+186"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_widget.cpp" line="+181"/>
         <location line="+15"/>
         <source>New Palette</source>
         <translation>새 팔레트</translation>
@@ -3729,7 +4307,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::GradientEditor</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/gradient_editor.cpp" line="+336"/>
+        <location filename="../bundled/QtColorWidgets/gradient_editor.cpp" line="+321"/>
         <source>Add Color</source>
         <translation>색 추가</translation>
     </message>
@@ -3747,7 +4325,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::GradientListModel</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/gradient_list_model.cpp" line="+231"/>
+        <location filename="../bundled/QtColorWidgets/gradient_list_model.cpp" line="+215"/>
         <source>%1 (%2 colors)</source>
         <translation>%1 (%2 색상)</translation>
     </message>
@@ -3755,7 +4333,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>color_widgets::Swatch</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/swatch.cpp" line="+846"/>
+        <location filename="../bundled/QtColorWidgets/swatch.cpp" line="+855"/>
         <source>Clear Color</source>
         <translation>색 비우기</translation>
     </message>
@@ -3776,7 +4354,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>dialogs::AddServerDialog</name>
     <message>
-        <location filename="../dialogs/addserverdialog.cpp" line="+153"/>
+        <location filename="../dialogs/addserverdialog.cpp" line="+130"/>
         <source>&lt;strong&gt;Error:&lt;/strong&gt; %1</source>
         <translation>&lt;strong&gt;오류:&lt;/strong&gt; %1</translation>
     </message>
@@ -3802,72 +4380,418 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
 </context>
 <context>
+    <name>dialogs::AnimationExportDialog</name>
+    <message>
+        <location filename="../dialogs/animationexportdialog.cpp" line="+29"/>
+        <source>Export Animation</source>
+        <translation>애니메이션 내보내기</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Output</source>
+        <translation>출력</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Frames as PNGs</source>
+        <translation>프레임을 PNG로</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Frames as PNGs in ZIP</source>
+        <translation>프레임을 PNG로 ZIP로</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Animated GIF</source>
+        <translation>애니메이션 GIF</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Animated WEBP</source>
+        <translation>애니메이션 WEBP</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>MP4 Video</source>
+        <translation>MP4 동영상</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>WEBM Video</source>
+        <translation>WEBM 동영상</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Format:</source>
+        <translation type="unfinished">포맷:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Loops:</source>
+        <translation>루프:</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Smooth</source>
+        <translation>매끄러운</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Scaling:</source>
+        <translation>크기 조정:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Input</source>
+        <translation type="unfinished">입력</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Frame Range:</source>
+        <translation>프레임 범위:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source> FPS</source>
+        <translation type="unfinished"> FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Framerate:</source>
+        <translation type="unfinished">프레임레이트:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Crop X:</source>
+        <translation>X 잘라내기:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Crop Y:</source>
+        <translation>Y 잘라내기:</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Reset</source>
+        <translation type="unfinished">초기화</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reset inputs to the whole canvas and timeline</source>
+        <translation>입력을 캔버스와 타임라인으로 초기화</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Set from Flipbook</source>
+        <translation>플립북에서 설정</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Set inputs to what is being previewed in the flipbook</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Export</source>
+        <translation type="unfinished">내보내기</translation>
+    </message>
+    <message>
+        <location line="+125"/>
+        <source>Output resolution will be %1x%2 pixels.</source>
+        <translation>출력 해상도는 %1x%2 픽셀입니다.</translation>
+    </message>
+</context>
+<context>
     <name>dialogs::AnimationImportDialog</name>
     <message>
-        <location filename="../dialogs/animationimportdialog.cpp" line="+27"/>
+        <location filename="../dialogs/animationimportdialog.cpp" line="+43"/>
         <source>Import Animation</source>
         <translation>애니메이션 불러오기</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+18"/>
+        <source>Frames</source>
+        <translation>프레임</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Import a series of images as timeline frames.</source>
+        <translation>이미지 시리즈를 타임라인 프레임으로 불러오기.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Importing animation frames is not supported in the web browser version of Drawpile.</source>
+        <translation>Drawpile의 웹 브라우저 버전에서는 애니메이션 프레임 가져오기가 지원되지 않습니다.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Canvas Background:</source>
+        <translation type="unfinished">캔버스 배경:</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Add</source>
+        <translation type="unfinished">추가</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Remove</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Sort</source>
+        <translation>정렬</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Numeric Ascending</source>
+        <translation>숫자 오름차순</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Numeric Descending</source>
+        <translation>숫자 내림차순</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Alphabetic Ascending</source>
+        <translation>알파벳 오름차순</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Alphabetic Descending</source>
+        <translation>알파벳 내림차순</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Layers</source>
+        <translation>레이어</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import the layers of an ORA or PSD file as timeline frames.</source>
+        <translation>ORA 또는 PSD 파일의 레이어를 타임라인 프레임으로 불러오기.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>File to Import:</source>
         <translation>불러올 파일:</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Choose</source>
         <translation>선택</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>Key frame length:</source>
         <extracomment>How many frames each imported key frame gets in the timeline.</extracomment>
         <translation>키 프레임 길이:</translation>
     </message>
     <message>
         <location line="+9"/>
+        <source> FPS</source>
+        <translation type="unfinished"> FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Framerate:</source>
         <translation>프레임레이트:</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+7"/>
         <source>Import</source>
         <translation>불러오기</translation>
     </message>
     <message numerus="yes">
-        <location line="+28"/>
+        <location line="+88"/>
         <source> frame(s)</source>
         <translation>
             <numerusform> 프레임</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+34"/>
         <source>Animation Import Error</source>
         <translation>애니메이션 불러오기 오류</translation>
     </message>
 </context>
 <context>
+    <name>dialogs::ArtisticColorWheelDialog</name>
+    <message>
+        <location filename="../dialogs/artisticcolorwheeldialog.cpp" line="+23"/>
+        <source>Color Circle Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>Continuous hue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hue steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hue angle: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+43"/>
+        <source>°</source>
+        <extracomment>Degree symbol. Unless your language uses a different one, keep as-is.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-40"/>
+        <source>Continuous chroma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Chroma steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Continuous luminance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Luminance steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Saturation steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous lightness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lightness steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Value steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Gamut mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Mask angle: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Mask opacity: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Atmosphere with accent</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Atmospheric triad</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Complementary</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Dominant hue with accent</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Shifted triad</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Split</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Split complementary</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tetradic</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>dialogs::AvatarImport</name>
     <message>
-        <location filename="../dialogs/avatarimport.cpp" line="-2"/>
-        <location line="+10"/>
-        <location line="+5"/>
+        <location filename="../dialogs/avatarimport.cpp" line="+59"/>
+        <location line="+8"/>
         <source>Import Avatar</source>
         <translation>아바타 불러오기</translation>
     </message>
     <message>
-        <location line="-14"/>
-        <source>Images (%1)</source>
-        <translation>이미지 (%1)</translation>
+        <location line="-6"/>
+        <source>Couldn&apos;t read image: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Couldn&apos;t read image</source>
-        <translation>이미지를 읽을 수 없습니다</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Picture is too small</source>
         <translation>이미지가 너무 작습니다</translation>
     </message>
@@ -3875,7 +4799,7 @@ Are you sure youwant to start recording debug dumps?</source>
 <context>
     <name>dialogs::BrushExportDialog</name>
     <message>
-        <location filename="../dialogs/brushexportdialog.cpp" line="+43"/>
+        <location filename="../dialogs/brushexportdialog.cpp" line="+46"/>
         <source>Export Brushes</source>
         <translation>브러시 내보내기</translation>
     </message>
@@ -3886,7 +4810,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>내보내기</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+164"/>
         <source>Brush Export</source>
         <translation>내보낸 브러시</translation>
     </message>
@@ -3911,22 +4835,72 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
 </context>
 <context>
-    <name>dialogs::BrushPresetProperties</name>
+    <name>dialogs::BrushPresetForm</name>
     <message>
-        <location filename="../dialogs/brushpresetproperties.cpp" line="+50"/>
-        <source>Select brush thumbnail</source>
-        <translation>브러시 썸네일 선택</translation>
+        <location filename="../dialogs/brushsettingsdialog.cpp" line="+70"/>
+        <source>Change…</source>
+        <translation type="unfinished">변경…</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Shortcut:</source>
+        <translation type="unfinished">핫키:</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Choose File…</source>
+        <translation type="unfinished">파일 선택…</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Will be resized to 64x64 pixels.</source>
+        <translation type="unfinished">64x64 픽셀로 크기가 조정됩니다.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Thumbnail:</source>
+        <translation type="unfinished">썸네일:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Add Label:</source>
+        <translation type="unfinished">라벨 추가:</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Name:</source>
+        <translation type="unfinished">이름:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Description:</source>
+        <translation type="unfinished">설명:</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>No shortcut assigned</source>
+        <translation type="unfinished">핫키가 할당되지 않음</translation>
     </message>
 </context>
 <context>
     <name>dialogs::BrushSettingsDialog</name>
     <message>
-        <location filename="../dialogs/brushsettingsdialog.cpp" line="+85"/>
+        <location line="+133"/>
         <source>Brush Editor</source>
         <translation>브러시 에디터</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+105"/>
+        <source>Brush</source>
+        <translation type="unfinished">브러시</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Brush metadata settings.</source>
+        <translation>브러시 메타데이터 설정.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>General</source>
         <translation>일반</translation>
     </message>
@@ -3936,27 +4910,41 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>중심 브러시 설정.</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+62"/>
+        <source>Save as New Brush</source>
+        <translation>새 브러시로 저장</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Overwrite Brush</source>
+        <translation>브러시 덮어쓰기</translation>
+    </message>
+    <message>
+        <location line="+80"/>
         <source>Brush Type:</source>
         <translation>브러시 타입:</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+425"/>
         <source>Round Pixel Brush</source>
         <translation>원형 픽셀 브러시</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>Square Pixel Brush</source>
         <translation>사각형 픽셀 브러시</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>Soft Round Brush</source>
         <translation>소프트 원형 브러시</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>MyPaint Brush</source>
         <translation>MyPaint 브러시</translation>
     </message>
@@ -3987,33 +4975,33 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>지우개 모드</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+12"/>
         <source>Pick Initial Color from Layer</source>
         <translation>레이어에서 기본 색 추출</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Lock Alpha (Recolor Mode)</source>
         <translation>알파 잠금 (채색 모드)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Spacing: </source>
         <translation>간격: </translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+127"/>
+        <location line="+129"/>
         <location line="+17"/>
-        <location line="+40"/>
+        <location line="+42"/>
         <location line="+17"/>
-        <location line="+40"/>
-        <location line="+28"/>
+        <location line="+42"/>
+        <location line="+29"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location line="-260"/>
+        <location line="-267"/>
         <source>Stabilization Mode:</source>
         <translation>안정 모드:</translation>
     </message>
@@ -4028,7 +5016,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>평균적 완곡화</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Stabilizer: </source>
         <translation>스태빌리저: </translation>
     </message>
@@ -4055,20 +5043,20 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+405"/>
+        <location line="+419"/>
         <source>Size</source>
         <translation>크기</translation>
     </message>
     <message>
-        <location line="-405"/>
-        <location line="+57"/>
-        <location line="+57"/>
-        <location line="+68"/>
+        <location line="-419"/>
+        <location line="+59"/>
+        <location line="+59"/>
+        <location line="+71"/>
         <source>Input</source>
         <translation>입력</translation>
     </message>
     <message>
-        <location line="-152"/>
+        <location line="-158"/>
         <source>Opacity: </source>
         <translation>불투명도: </translation>
     </message>
@@ -4078,13 +5066,13 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>최소 불투명도: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+350"/>
+        <location line="+11"/>
+        <location line="+362"/>
         <source>Opacity</source>
         <translation>불투명도</translation>
     </message>
     <message>
-        <location line="-320"/>
+        <location line="-331"/>
         <source>Hardness: </source>
         <translation>선명도: </translation>
     </message>
@@ -4094,13 +5082,13 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>최소 선명도: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+298"/>
+        <location line="+11"/>
+        <location line="+308"/>
         <source>Hardness</source>
         <translation>선명도</translation>
     </message>
     <message>
-        <location line="-268"/>
+        <location line="-277"/>
         <source>Smudging: </source>
         <translation>스머징: </translation>
     </message>
@@ -4110,18 +5098,18 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>색상 픽업: 1/</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Minimum Smudging: </source>
         <translation>최소 스머징: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+234"/>
+        <location line="+11"/>
+        <location line="+241"/>
         <source>Smudging</source>
         <translation>스머징</translation>
     </message>
     <message>
-        <location line="-211"/>
+        <location line="-217"/>
         <source>No dynamics</source>
         <translation>다이내믹 끄기</translation>
     </message>
@@ -4152,18 +5140,18 @@ Are you sure youwant to start recording debug dumps?</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+17"/>
-        <location line="+34"/>
+        <location line="+19"/>
+        <location line="+36"/>
         <source>Apply to All</source>
         <translation>모든 요소에 적용</translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-53"/>
         <source>Set the maximum velocity for Size, Opacity, Hardness and Smudging at once.</source>
         <translation>크기, 불투명도, 선명도 그리고 스머징을 위한 최대 속도를 한번에 맞춥니다.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>Maximum velocity set for all settings in this brush.</source>
         <translation>최대 속력값이 이 브러시의 모든 세팅에 적용됨.</translation>
     </message>
@@ -4173,7 +5161,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>크기, 불투명도, 선명도 그리고 스머징을 위한 최대 거리를 한번에 맞춥니다.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>Maximum distance set for all settings in this brush.</source>
         <translation>최대 거리값이 이 브러시의 모든 세팅에 적용됨.</translation>
     </message>
@@ -4183,7 +5171,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>크기, 불투명도, 선명도 그리고 스머징을 위한 현재 커브를 한번에 맞춥니다.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Curve set for all settings in this brush.</source>
         <translation>커브가 이 브러시의 모든 세팅에 적용됨.</translation>
     </message>
@@ -4228,7 +5216,7 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>레이어에 칠할 색상의 혼합모드를 나타냅니다.</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+175"/>
         <source>Slows down the stroke to stabilize it over time. High values give very smooth lines, but they will draw slowly. When you stop moving, the line will catch up your cursor. Tablet smoothing from the input preferences applies as well.</source>
         <translation>스트로크가 안정화 되는 시간동안 느려집니다. 높은 값일수록 부드러운 선을 그리며, 차츰 커서를 따라갈 것입니다. 타블렛 스무딩 입력값도 적용됩니다.</translation>
     </message>
@@ -4248,116 +5236,129 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>안정화 싱크로는 브러시 세팅에서 활성화되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../dialogs/brushsettingsdialog_gen.cpp" line="+12"/>
+        <location filename="../dialogs/brushsettingsdialog_gen.cpp" line="+14"/>
         <source>Pressure</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>압력</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Fine speed</source>
         <comment>mypaintinput</comment>
-        <extracomment>&quot;fine&quot; refers to the accuracy and update frequency of the speed value, as in &quot;fine grained&quot;</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. &quot;fine&quot; refers to the accuracy and update frequency of the speed value, as in &quot;fine grained&quot;</extracomment>
         <translation>세부 스피드</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Gross speed</source>
         <comment>mypaintinput</comment>
-        <extracomment>changes more smoothly but is less accurate than &quot;Fine speed&quot;</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. changes more smoothly but is less accurate than &quot;Fine speed&quot;</extracomment>
         <translation>그로스 스피드</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Random</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>랜덤</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stroke</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>스트로크</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Direction</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>방향</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>전환 방향/기울기</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Ascension</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>증가</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Custom</source>
         <comment>mypaintinput</comment>
-        <extracomment>the input is the output of the &quot;Custom input&quot; setting</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. the input is the output of the &quot;Custom input&quot; setting</extracomment>
         <translation>커스텀</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Direction 360</source>
         <comment>mypaintinput</comment>
-        <extracomment>refers to the direction of the stroke</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. refers to the direction of the stroke</extracomment>
         <translation>360도 방향</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Attack Angle</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>시작 각도</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt X</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>방향 전환/기울기 X</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt Y</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>방향 전환/기울기 Y</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap X</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>그리드맵 X</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap Y</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>그리드맵 Y</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Zoom Level</source>
         <comment>mypaintinput</comment>
-        <extracomment>refers to canvas zoom</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. refers to canvas zoom</extracomment>
         <translation>확대/축소 정도</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Barrel Rotation</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>배럴 회전</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Base Brush Radius</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>기준 브러시 지름</translation>
     </message>
     <message>
@@ -4367,73 +5368,84 @@ Are you sure youwant to start recording debug dumps?</source>
         <translation>알 수 없는 입력</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>The pressure reported by the tablet. Usually between 0.0 and 1.0, but it may get larger when a pressure gain is used. If you use the mouse, it will be 0.5 when a button is pressed and 0.0 otherwise.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>타블렛에서 보고된 압력. 보통 0에서 1로 압력 증폭으로 더 커질 수도 있습니다. 마우스 사용 시 0.5 또는 0으로 고정됩니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How fast you currently move. This can change very quickly. Try &apos;print input values&apos; from the &apos;help&apos; menu to get a feeling for the range; negative values are rare but possible for very low speed.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>얼마나 빨리 움직이고 있는지를 나타내며, 급하게 변할 수 있습니다. &apos;도움말&apos; 메뉴에서 입력값 표시&apos;를 체감할 수 있습니다; 반대 입력값은 아주 낮은 속력에서 드물게 나타납니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as fine speed, but changes slower. Also look at the &apos;gross speed filter&apos; setting.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>보통 속력하고 같으나 느리게 바뀝니다. &apos;그로스 속력 필터&apos; 세팅을 보십시오.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Fast random noise, changing at each evaluation. Evenly distributed between 0 and 1.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>빠르고 임의적인 노이즈, 각 적용점마다 바뀝니다. 0과 1로 균등히 적용됩니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This input slowly goes from zero to one while you draw a stroke. It can also be configured to jump back to zero periodically while you move. Look at the &apos;stroke duration&apos; and &apos;stroke hold time&apos; settings.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>스트로크할 때마다 0에서 1 사이로 입력됩니다. 움직일 때마다 0으로 되돌아갑니다. &apos;스트로크 기간&apos;과 &apos;스트로크 지속 시간&apos;을 참조하십시오.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The angle of the stroke, in degrees. The value will stay between 0.0 and 180.0, effectively ignoring turns of 180 degrees.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>스트로크의 °C 단위 각도. 값은 0에서 180.0으로 고정되며, 180도로 변하는 효과를 무시합니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt. 0 when stylus is parallel to tablet and 90.0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>방향전환시의 스타일러스 기울기. 타블렛에 기울어지면 0, 직선일 때 90도로 변화합니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Right ascension of stylus tilt. 0 when stylus working end points to you, +90 when rotated 90 degrees clockwise, -90 when rotated 90 degrees counterclockwise.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>방향 전환 직후 스타일로스 기울기. 사용자 쪽으로 전환시 0, 시계바향으로 회전할 시 +90, 그 반대는 -90로 돕니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This is a user defined input. Look at the &apos;custom input&apos; setting for details.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>이 부분은 고정된 입력입니다. 자세히는 &apos;사용자 입력&apos; 설정을 참조하십시오.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The angle of the stroke, from 0 to 360 degrees.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>0에서 360도로 스트로크 방향을 설정합니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The difference, in degrees, between the angle the stylus is pointing and the angle of the stroke movement.
 The range is +/-180.0.
 0.0 means the stroke angle corresponds to the angle of the stylus.
 90 means the stroke angle is perpendicular to the angle of the stylus.
 180 means the angle of the stroke is directly opposite the angle of the stylus.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>다른 점은, 스타일러스가 스트로크 방향으로 기울어져 있을 때를 뜻합니다.
 범위는 +/-180.0 입니다.
 0.0는 그리는 방향의 방향에 따라 반응한다는 뜻입니다.
@@ -4441,450 +5453,520 @@ The range is +/-180.0.
 180는 그리는 방향으로부터 반대쪽으로 기울어져 있음을 뜻합니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt on X-Axis. 90/-90 when stylus is parallel to tablet and 0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>X-좌표에서의 방향전환 기울기. 타블렛 쪽으로 누워 있을 때 90/-90, 직각으로 서 있을 때 0을로 나타냅니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt on Y-Axis. 90/-90 when stylus is parallel to tablet and 0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Y-좌표에서의 방향전환 기울기. 타블렛 쪽으로 누워 있을 때 90/-90, 직각으로 서 있을 때 0을로 나타냅니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The X coordinate on a 256 pixel grid. This will wrap around 0-256 as the cursor is moved on the X axis. Similar to &quot;Stroke&quot;. Can be used to add paper texture by modifying opacity, etc.
 The brush size should be considerably smaller than the grid scale for best results.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>X 좌표가 256 픽셀 그리드에 조화됩니다. 그 좌표에서 움직이는 커서가 0-256 주변에 둘러집니다. &quot;스트로크&quot;와 비슷합니다. 투병도 조절 등으로 종이 질감을 표현할수 있습니다.
 브러시 크기는 해당하는 그리드 크기보다 작아야 최상의 결과를 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The Y coordinate on a 256 pixel grid. This will wrap around 0-256 as the cursor is moved on the Y axis. Similar to &quot;Stroke&quot;. Can be used to add paper texture by modifying opacity, etc.
 The brush size should be considerably smaller than the grid scale for best results.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Y 좌표가 256 픽셀 그리드에 조화됩니다. 그 좌표에서 움직이는 커서가 0-256 주변에 둘러집니다. &quot;스트로크&quot;와 비슷합니다. 투병도 조절 등으로 종이 질감을 표현할수 있습니다.
 브러시 크기는 해당하는 그리드 크기보다 작아야 최상의 결과를 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The current zoom level of the canvas view.
 Logarithmic: 0.0 is 100%, 0.69 is 200%, -1.38 is 25%
 For the Radius setting, using a value of -4.15 makes the brush size roughly constant, relative to the level of zoom.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>보이는 캔버스에 대한 현재 확대 정도.
 비례수: 0.0은 100%, 0.69은 200%, -1.38은 25% 입니다.
 둘레 설정을 위해, 변수를 -4.15로 정하는 것은 브러시 사이즈를 지속적이고 상대적인 줌 정도를 크게 잡습니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Barrel rotation of stylus.
 0 when not twisted
 +90 when twisted clockwise 90 degrees
 -90 when twisted counterclockwise 90 degrees</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>스타일러스의 배럴 회전.
 비틀지 않을 시, 0
 시계방향으로 90도 비틀면 +90
 시계 반대방향으로 90도 비틀면 -90</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The base brush radius allows you to change the behavior of a brush as you make it bigger or smaller.
 You can even cancel out dab size increase and adjust something else to make a brush bigger.
 Take note of &quot;Dabs per basic radius&quot; and &quot;Dabs per actual radius&quot;, which behave much differently.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>기준 브러시 반경이 늘어남고 줄어듬에 따라 다르게 작동됩니다.
 살짝 긋는 정도의 사이즈 증가를 취소하거나 다른 것으로 브러시를 크게변경 할 수도 있습니다.
 &quot;짧은 획 당 기준 반경&quot;와 &quot;짧은 획 당 실제 반경&quot;의 차이를 참조하세요.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Opacity</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>불투명도</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Opacity multiply</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>복제 불투명도</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Opacity linearize</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>불투명도 선형화</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>반경</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Hardness</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>선명도</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Pixel feather</source>
         <comment>mypaintsetting</comment>
-        <translation>픽셀 프리기</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Dabs per basic radius</source>
-        <comment>mypaintsetting</comment>
-        <translation>짧은 획 당 기준 반경</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Dabs per actual radius</source>
-        <comment>mypaintsetting</comment>
-        <translation>짧은 획 당 실제 반경</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Dabs per second</source>
-        <comment>mypaintsetting</comment>
-        <translation>초당 짧은 획</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Radius by random</source>
-        <comment>mypaintsetting</comment>
-        <translation>임의 반경</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Fine speed filter</source>
-        <comment>mypaintsetting</comment>
-        <translation>세부 속도 필터</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Gross speed filter</source>
-        <comment>mypaintsetting</comment>
-        <translation>그로스 속도 필터</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Fine speed gamma</source>
-        <comment>mypaintsetting</comment>
-        <translation>세부 속도 감마</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Gross speed gamma</source>
-        <comment>mypaintsetting</comment>
-        <translation>그로스 속도 감마</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Jitter</source>
-        <comment>mypaintsetting</comment>
-        <translation>지터링</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Offset by speed</source>
-        <comment>mypaintsetting</comment>
-        <translation>스피드 오프셋</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Offset by speed filter</source>
-        <comment>mypaintsetting</comment>
-        <translation>스피드 오프셋 필터</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Slow position tracking</source>
-        <comment>mypaintsetting</comment>
-        <translation>좌표 추적 감속</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Slow tracking per dab</source>
-        <comment>mypaintsetting</comment>
-        <translation>한 획당의 추적정도 감속</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Tracking noise</source>
-        <comment>mypaintsetting</comment>
-        <translation>추적 노이즈</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <location line="+137"/>
-        <source>Color hue</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 휴</translation>
-    </message>
-    <message>
-        <location line="-135"/>
-        <location line="+137"/>
-        <source>Color saturation</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 채도</translation>
-    </message>
-    <message>
-        <location line="-135"/>
-        <source>Color value</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 밝기</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Save color</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 저장</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change color hue</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 휴 변경</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change color lightness (HSL)</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 밝기 변경&#xa0;(HSL)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change color satur. (HSL)</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 채도 변경 (HSL)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change color value (HSV)</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 밝기변경 (HSV)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change color satur. (HSV)</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상 채도 변경 (HSV)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge length</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지 길이</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge radius</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지 반경</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Eraser</source>
-        <comment>mypaintsetting</comment>
-        <translation>지우개</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Stroke threshold</source>
-        <comment>mypaintsetting</comment>
-        <translation>스트로크 범위</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Stroke duration</source>
-        <comment>mypaintsetting</comment>
-        <translation>스트로크 지속시간</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Stroke hold time</source>
-        <comment>mypaintsetting</comment>
-        <translation>스트로크 누르기 시간</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Custom input</source>
-        <comment>mypaintsetting</comment>
-        <translation>사용자 입력</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Custom input filter</source>
-        <comment>mypaintsetting</comment>
-        <translation>사용자 입력 필터</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Elliptical dab: ratio</source>
-        <comment>mypaintsetting</comment>
-        <translation>원형 단획: 비율</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Elliptical dab: angle</source>
-        <comment>mypaintsetting</comment>
-        <translation>원형 단획: 각도</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Direction filter</source>
-        <comment>mypaintsetting</comment>
-        <translation>방향 필터</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Lock alpha</source>
-        <comment>mypaintsetting</comment>
-        <translation>알파 잠금</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Colorize</source>
-        <comment>mypaintsetting</comment>
-        <translation>색상화</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Snap to pixel</source>
-        <comment>mypaintsetting</comment>
-        <translation>픽셀에 스냅</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Pressure gain</source>
-        <comment>mypaintsetting</comment>
-        <translation>압력 증폭</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>GridMap Scale</source>
-        <comment>mypaintsetting</comment>
-        <translation>그리드맵 크기</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>GridMap Scale X</source>
-        <comment>mypaintsetting</comment>
-        <translation>그리드맵 크기 X</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>GridMap Scale Y</source>
-        <comment>mypaintsetting</comment>
-        <translation>그리드맵 크기 Y</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge length multiplier</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지 길이 증수</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge bucket</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지 양동이</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Smudge transparency</source>
-        <comment>mypaintsetting</comment>
-        <translation>스머지 투명도</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Offset Y</source>
-        <comment>mypaintsetting</comment>
-        <translation>오프셋 Y</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Offset X</source>
-        <comment>mypaintsetting</comment>
-        <translation>오프셋 X</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset: Direction</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋: 방향</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset: Ascension</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋: 증가</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset: View</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋: 표시</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset Mirrored: Direction</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋 좌우반전: 방향</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset Mirrored: Ascension</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋 좌우반전: 증가</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offset Mirrored: View</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋 좌우반전: 표시</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Angular Offsets Adjustment</source>
-        <comment>mypaintsetting</comment>
-        <translation>각도 오프셋 조정</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Offsets Multiplier</source>
-        <comment>mypaintsetting</comment>
-        <translation>오프셋 증수</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Posterize</source>
-        <comment>mypaintsetting</comment>
-        <translation>포스터화</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Posterization levels</source>
-        <comment>mypaintsetting</comment>
-        <translation>포스터화 레벨</translation>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>픽셀 흐리기</translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Dabs per basic radius</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>짧은 획 당 기준 반경</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dabs per actual radius</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>짧은 획 당 실제 반경</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Dabs per second</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>초당 짧은 획</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Radius by random</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>임의 반경</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fine speed filter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>세부 속도 필터</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Gross speed filter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>그로스 속도 필터</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fine speed gamma</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>세부 속도 감마</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Gross speed gamma</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>그로스 속도 감마</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Jitter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>지터링</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Offset by speed</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스피드 오프셋</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Offset by speed filter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스피드 오프셋 필터</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Slow position tracking</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>좌표 추적 감속</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Slow tracking per dab</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>한 획당의 추적정도 감속</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tracking noise</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>추적 노이즈</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+201"/>
+        <source>Color hue</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 휴</translation>
+    </message>
+    <message>
+        <location line="-198"/>
+        <location line="+201"/>
+        <source>Color saturation</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 채도</translation>
+    </message>
+    <message>
+        <location line="-198"/>
+        <source>Color value</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 밝기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save color</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 저장</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change color hue</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 휴 변경</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change color lightness (HSL)</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 밝기 변경&#xa0;(HSL)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change color satur. (HSL)</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 채도 변경 (HSL)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change color value (HSV)</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 밝기변경 (HSV)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change color satur. (HSV)</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상 채도 변경 (HSV)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge length</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지 길이</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge radius</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지 반경</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Eraser</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>지우개</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stroke threshold</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스트로크 범위</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stroke duration</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스트로크 지속시간</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stroke hold time</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스트로크 누르기 시간</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Custom input</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>사용자 입력</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Custom input filter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>사용자 입력 필터</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Elliptical dab: ratio</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>원형 단획: 비율</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Elliptical dab: angle</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>원형 단획: 각도</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Direction filter</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>방향 필터</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Lock alpha</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>알파 잠금</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Colorize</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>색상화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Snap to pixel</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>픽셀에 스냅</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pressure gain</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>압력 증폭</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>GridMap Scale</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>그리드맵 크기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>GridMap Scale X</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>그리드맵 크기 X</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>GridMap Scale Y</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>그리드맵 크기 Y</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge length multiplier</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지 길이 증수</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge bucket</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지 양동이</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Smudge transparency</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>스머지 투명도</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Offset Y</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>오프셋 Y</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Offset X</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>오프셋 X</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset: Direction</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋: 방향</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset: Ascension</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋: 증가</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset: View</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋: 표시</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset Mirrored: Direction</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋 좌우반전: 방향</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset Mirrored: Ascension</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋 좌우반전: 증가</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offset Mirrored: View</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋 좌우반전: 표시</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Angular Offsets Adjustment</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>각도 오프셋 조정</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Offsets Multiplier</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>오프셋 증수</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Posterize</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>포스터화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Posterization levels</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>포스터화 레벨</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Pigment</source>
         <comment>mypaintsetting</comment>
-        <extracomment>The name Pigment refers to the fact that this kind of color mixing is more similar to how colors mix in physical paint.</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. The name Pigment refers to the fact that this kind of color mixing is more similar to how colors mix in physical paint.</extracomment>
         <translation>피그멘트</translation>
     </message>
     <message>
@@ -4894,458 +5976,519 @@ Take note of &quot;Dabs per basic radius&quot; and &quot;Dabs per actual radius&
         <translation>알 수 없는 세팅</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>0 means brush is transparent, 1 fully visible
 (also known as alpha or opacity)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>브러시의 0은 투명, 1은 완전히 보이는 것을 뜻합니다
 (알파 또는 불투명도)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This gets multiplied with opaque. You should only change the pressure input of this setting. Use &apos;opaque&apos; instead to make opacity depend on speed.
 This setting is responsible to stop painting when there is zero pressure. This is just a convention, the behaviour is identical to &apos;opaque&apos;.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>투명도가 낮아짐에 따라 곱셈됩니다. 이 설정에서 압력만 바꾸십시오. 긋는 속도로 투명도를 조절하는 대신 &apos;불투명&apos; 옵션을 선택하십시오.
 이 세팅은 압력이 0이 되면 페인팅을 멈추도록 되어 있습니다. 관습에 의한 것이므로,&apos;불투명&apos;과 거의 똑같습니다.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Correct the nonlinearity introduced by blending multiple dabs on top of each other. This correction should get you a linear (&quot;natural&quot;) pressure response when pressure is mapped to opaque_multiply, as it is usually done. 0.9 is good for standard strokes, set it smaller if your brush scatters a lot, or higher if you use dabs_per_second.
 0.0 the opaque value above is for the individual dabs
 1.0 the opaque value above is for the final brush stroke, assuming each pixel gets (dabs_per_radius*2) brushdabs on average during a stroke</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Basic brush radius (logarithmic)
  0.7 means 2 pixels
  3.0 means 20 pixels</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Hard brush-circle borders (setting to zero will draw nothing). To reach the maximum hardness, you need to disable Pixel feather.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This setting decreases the hardness when necessary to prevent a pixel staircase effect (aliasing) by making the dab more blurred.
  0.0 disable (for very strong erasers and pixel brushes)
  1.0 blur one pixel (good value)
  5.0 notable blur, thin strokes will disappear</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How many dabs to draw while the pointer moves a distance of one brush radius (more precise: the base value of the radius)</source>
         <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>포인터가 한 브러시 반경의 거리를 움직이는 동안 그리는 짧은 획의 수(반경의 기본값)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as above, but the radius actually drawn is used, which can change dynamically</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Dabs to draw each second, no matter how far the pointer moves</source>
         <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>포인터가 이동하는 거리와 상관없이 초 당 그려지는 짧은 획의 수</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Alter the radius randomly each dab. You can also do this with the by_random input on the radius setting. If you do it here, there are two differences:
 1) the opaque value will be corrected such that a big-radius dabs is more transparent
 2) it will not change the actual radius seen by dabs_per_actual_radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the input fine speed is following the real speed
 0.0 change immediately as your speed changes (not recommended, but try it)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as &apos;fine speed filter&apos;, but note that the range is different</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This changes the reaction of the &apos;fine speed&apos; input to extreme physical speed. You will see the difference best if &apos;fine speed&apos; is mapped to the radius.
 -8.0 very fast speed does not increase &apos;fine speed&apos; much more
 +8.0 very fast speed increases &apos;fine speed&apos; a lot
 For very slow speed the opposite happens.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as &apos;fine speed gamma&apos; for gross speed</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Add a random offset to the position where each dab is drawn
  0.0 disabled
  1.0 standard deviation is one basic radius away
 &lt;0.0 negative values produce no jitter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change position depending on pointer speed
 = 0 disable
 &gt; 0 draw where the pointer moves to
 &lt; 0 draw where the pointer comes from</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the offset goes back to zero when the cursor stops moving</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Slowdown pointer tracking speed. 0 disables it, higher values remove more jitter in cursor movements. Useful for drawing smooth, comic-like outlines.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Similar as above but at brushdab level (ignoring how much time has passed if brushdabs do not depend on time)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Add randomness to the mouse pointer; this usually generates many small lines in random directions; maybe try this together with &apos;slow tracking&apos;</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Color value (brightness, intensity)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>When selecting a brush, the color can be restored to the color that the brush was saved with.
  0.0 do not modify the active color when selecting this brush
  0.5 change active color towards brush color
  1.0 set the active color to the brush color when selected</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color hue.
 -0.1 small clockwise color hue shift
  0.0 disable
  0.5 counterclockwise hue shift by 180 degrees</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color lightness using the HSL color model.
 -1.0 blacker
  0.0 disable
  1.0 whiter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color saturation using the HSL color model.
 -1.0 more grayish
  0.0 disable
  1.0 more saturated</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color value (brightness, intensity) using the HSV color model. HSV changes are applied before HSL.
 -1.0 darker
  0.0 disable
  1.0 brigher</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color saturation using the HSV color model. HSV changes are applied before HSL.
 -1.0 more grayish
  0.0 disable
  1.0 more saturated</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Paint with the smudge color instead of the brush color. The smudge color is slowly changed to the color you are painting on.
  0.0 do not use the smudge color
  0.5 mix the smudge color with the brush color
  1.0 use only the smudge color</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This controls how fast the smudge color becomes the color you are painting on.
 0.0 immediately update the smudge color (requires more CPU cycles because of the frequent color checks)
 0.5 change the smudge color steadily towards the canvas color
 1.0 never change the smudge color</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This modifies the radius of the circle where color is picked up for smudging.
  0.0 use the brush radius
 -0.7 half the brush radius (fast, but not always intuitive)
 +0.7 twice the brush radius
 +1.6 five times the brush radius (slow performance)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>how much this tool behaves like an eraser
  0.0 normal painting
  1.0 standard eraser
  0.5 pixels go towards 50% transparency</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How much pressure is needed to start a stroke. This affects the stroke input only. MyPaint does not need a minimum pressure to start drawing.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How far you have to move until the stroke input reaches 1.0. This value is logarithmic (negative values will not invert the process).</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This defines how long the stroke input stays at 1.0. After that it will reset to 0.0 and start growing again, even if the stroke is not yet finished.
 2.0 means twice as long as it takes to go from 0.0 to 1.0
 9.9 or higher stands for infinite</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Set the custom input to this value. If it is slowed down, move it towards this value (see below). The idea is that you make this input depend on a mixture of pressure/speed/whatever, and then make other settings depend on this &apos;custom input&apos; instead of repeating this combination everywhere you need it.
 If you make it change &apos;by random&apos; you can generate a slow (smooth) random input.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the custom input actually follows the desired value (the one above). This happens at brushdab level (ignoring how much time has passed, if brushdabs do not depend on time).
 0.0 no slowdown (changes apply instantly)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Aspect ratio of the dabs; must be &gt;= 1.0, where 1.0 means a perfectly round dab.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angle by which elliptical dabs are tilted
  0.0 horizontal dabs
  45.0 45 degrees, turned clockwise
  180.0 horizontal again</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>A low value will make the direction input adapt more quickly, a high value will make it smoother</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Do not modify the alpha channel of the layer (paint only where there is paint already)
  0.0 normal painting
  0.5 half of the paint gets applied normally
  1.0 alpha channel fully locked</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Colorize the target layer, setting its hue and saturation from the active brush color while retaining its value and alpha.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Snap brush dab&apos;s center and its radius to pixels. Set this to 1.0 for a thin pixel brush.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This changes how hard you have to press. It multiplies tablet pressure by a constant factor.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the overall scale that the GridMap brush input operates on.
 Logarithmic (same scale as brush radius).
 A scale of 0 will make the grid 256x256 pixels.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the scale that the GridMap brush input operates on - affects X axis only.
 The range is 0-5x.
 This allows you to stretch or compress the GridMap pattern.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the scale that the GridMap brush input operates on - affects Y axis only.
 The range is 0-5x.
 This allows you to stretch or compress the GridMap pattern.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Logarithmic multiplier for the &quot;Smudge length&quot; value.
 Useful to correct for high-definition/large brushes with lots of dabs.
 The longer the smudge length the more a color will spread and will also boost performance dramatically, as the canvas is sampled less often</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>There are 256 buckets that each can hold a color picked up from the canvas.
 You can control which bucket to use to improve variability and realism of the brush.
 Especially useful with the &quot;Custom input&quot; setting to correlate buckets with other settings such as offsets.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Control how much transparency is picked up and smudged, similar to lock alpha.
 1.0 will not move any transparency.
 0.5 will move only 50% transparency and above.
 0.0 will have no effect.
 Negative values do the reverse</source>
         <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Moves the dabs up or down based on canvas coordinates.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Moves the dabs left or right based on canvas coordinates.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the stroke direction to offset the dabs to one side.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the tilt direction to offset the dabs to one side. Requires Tilt.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the view orientation to offset the dabs to one side.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the stroke direction to offset the dabs, but to both sides of the stroke.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the tilt direction to offset the dabs, but to both sides of the stroke. Requires Tilt.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Follows the view orientation to offset the dabs, but to both sides of the stroke.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Change the Angular Offset angle from the default, which is 90 degrees.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Logarithmic multiplier for X, Y, and Angular Offset settings.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Strength of posterization, reducing number of colors based on the &quot;Posterization levels&quot; setting, while retaining alpha.</source>
-        <comment>mypaintsetting</comment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Number of posterization levels (divided by 100).
-0.05 = 5 levels, 0.2 = 20 levels, etc.
-Values above 0.5 may not be noticeable.</source>
-        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Moves the dabs up or down based on canvas coordinates.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>캔버스 좌표를 기준으로 짧은 획을 위아래로 움직입니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Moves the dabs left or right based on canvas coordinates.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation>캔버스 좌표를 기준으로 짧은 획을 좌우로 움직입니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the stroke direction to offset the dabs to one side.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the tilt direction to offset the dabs to one side. Requires Tilt.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the view orientation to offset the dabs to one side.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the stroke direction to offset the dabs, but to both sides of the stroke.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the tilt direction to offset the dabs, but to both sides of the stroke. Requires Tilt.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Follows the view orientation to offset the dabs, but to both sides of the stroke.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change the Angular Offset angle from the default, which is 90 degrees.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Logarithmic multiplier for X, Y, and Angular Offset settings.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Strength of posterization, reducing number of colors based on the &quot;Posterization levels&quot; setting, while retaining alpha.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Number of posterization levels (divided by 100).
+0.05 = 5 levels, 0.2 = 20 levels, etc.
+Values above 0.5 may not be noticeable.</source>
+        <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Subtractive spectral color mixing mode.
 0.0 no spectral mixing
 1.0 only spectral mixing</source>
         <comment>mypaintsetting</comment>
-        <extracomment>If this string is difficult to translate, feel free to change it to something more descriptive. Just try to be succinct and consistent.</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. If this string is difficult to translate, feel free to change it to something more descriptive. Just try to be succinct and consistent.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5354,73 +6497,94 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location filename="../dialogs/canvasshortcutsdialog.cpp" line="+24"/>
         <source>Key Combination</source>
-        <translation type="unfinished"></translation>
+        <translation>키 조합</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mouse Button</source>
-        <translation type="unfinished"></translation>
+        <translation>마우스 버튼</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Mouse Wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>마우스 휠</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Constraint Key</source>
-        <translation type="unfinished"></translation>
+        <translation>제한 키</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Pan Canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>캔버스 이동</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Rotate Canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>캔버스 회전</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Free Rotate Canvas</source>
+        <extracomment>This refers to rotating the canvas without snapping around 0°.</extracomment>
+        <translation>자유롭게 캔버스 회전</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ratchet Rotate Canvas</source>
         <extracomment>This refers to rotating the canvas in 15° steps.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>단계별 캔버스 회전</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Zoom Canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>캔버스 확대</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pick Color</source>
-        <translation type="unfinished"></translation>
+        <translation>색 선택</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Pick Layer</source>
-        <translation type="unfinished"></translation>
+        <translation>레이어 선택</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Change Brush Size</source>
+        <translation>브러시 크기 변경</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Constrain Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>제한 도구</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Center Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>중앙 도구</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Constrain and Center Tool</source>
-        <translation type="unfinished"></translation>
+        <translation>제한 및 중앙 도구</translation>
     </message>
     <message>
         <location line="+98"/>
@@ -5430,37 +6594,42 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+8"/>
         <source>Pressing a mouse or pen button, optionally while also holding down keys. Putting the pen down is like a left click. Example: holding space and pressing left click to pan.</source>
-        <translation type="unfinished"></translation>
+        <translation>필요시에 키를 누르면서 마우스 또는 펜 버튼을 누릅니다. 펜을 놓는 행동은 왼쪽 클릭과 같습니다. 예: 스페이스바를 누른 상태에서 왼쪽 클릭을 눌러 이동하세요.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Turning the mouse wheel or some input device that acts like one, optionally while also holding down keys. Example: scrolling to zoom the canvas.</source>
-        <translation type="unfinished"></translation>
+        <translation>필요시에 키를 누르면서 마우스 휠 또는 다른 입력 장치를 사용하여 회전하세요. 예: 스크롤로 캔버스를 확대.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Keys to hold down to make rectangle, line or selection tools behave differently. Constrain means to e.g. keep the aspect ratio, center means to e.g. center shapes around the origin.</source>
-        <translation type="unfinished"></translation>
+        <translation>직사각형, 선, 선택 도구를 다르게 만들기 위해서 키를 눌러야 합니다. 제한은 예를 들어 비율 유지를 뜻하며, 중앙은 예를 들어 도형을 원점을 기준으로 중앙에 배치하는 것을 뜻합니다.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Unknown type %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 타입 %1.</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+45"/>
         <source>&lt;b&gt;Conflict:&lt;/b&gt; the existing shortcut for &apos;%1&apos; will be overwritten if you proceed.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;충돌:&lt;/b&gt; 진행하면 %1에 할당되어 있는 핫키가 덮어쓰여집니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>You can&apos;t assign a shortcut to a Left Click without any keys since that would interfere with drawing.</source>
+        <translation>드로잉에 방해가 되므로 다른 키 없이 왼쪽 클릭을 핫키에 할당할 수 없습니다.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>You can&apos;t assign just a key combination to this action, change the type to mouse button instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Assign a shortcut to proceed.</source>
-        <translation type="unfinished"></translation>
+        <translation>진행하려면 핫키를 할당하세요.</translation>
     </message>
 </context>
 <context>
@@ -5468,6 +6637,39 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location filename="../dialogs/certificateview.cpp" line="+25"/>
         <source>SSL Certificate for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::CreateInviteCodeDialog</name>
+    <message>
+        <location filename="../dialogs/invitedialog.cpp" line="+426"/>
+        <source>Create Invite Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Uses:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Trusted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Operator</source>
+        <translation type="unfinished">&amp;관리자</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Role:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5500,13 +6702,13 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished">저장</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Save Curve</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Name</source>
         <translation type="unfinished">이름</translation>
     </message>
@@ -5516,7 +6718,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Delete Curve</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5538,12 +6740,12 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+1"/>
         <source>Smooth</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">매끄러운</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Linear</source>
-        <translation type="unfinished"></translation>
+        <translation>선형</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5552,124 +6754,9 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
-    <name>dialogs::DumpPlaybackDialog</name>
-    <message>
-        <location filename="../dialogs/dumpplaybackdialog.cpp" line="+24"/>
-        <source>done</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>undone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>gone</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>unknown</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>local user</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>properties of layer %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>annotation %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>pixels on layer %1, from (%2, %3) to (%4, %5)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>canvas background</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>document metadata type %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>timeline frame %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>everything</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>unknown domain %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <location line="+6"/>
-        <source>Type</source>
-        <translation type="unfinished">타입</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <location line="+6"/>
-        <source>User</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Undo</source>
-        <translation type="unfinished">실행 취소</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>State</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Affected Area</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+236"/>
-        <source>Yes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>No</source>
-        <translation type="unfinished">아니오</translation>
-    </message>
-</context>
-<context>
     <name>dialogs::Flipbook</name>
     <message>
-        <location filename="../dialogs/flipbook.cpp" line="+64"/>
-        <source>Export &amp;GIF…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Export &amp;Frames…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+101"/>
+        <location filename="../dialogs/flipbook.cpp" line="+157"/>
         <source>%</source>
         <translation type="unfinished">%</translation>
     </message>
@@ -5682,8 +6769,64 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::InviteDialog</name>
     <message>
-        <location filename="../dialogs/invitedialog.cpp" line="+106"/>
+        <location filename="../dialogs/invitedialog.cpp" line="-334"/>
+        <location line="+260"/>
+        <source>What are invite codes?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-122"/>
         <source>Invite link copied to clipboard.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+22"/>
+        <source>Invite code link(s) copied to clipboard.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>This server does not support invite codes.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Only server administrators can manage invite codes on this session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Only operators and server administrators can manage invite codes on this session.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Revoke Invite Codes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Really revoke %n selected invite code(s)?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Invite codes let someone join the session via a limited-use link. You can revoke the code later to take away their access again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Someone joining via an invite code bypasses normal session restrictions: they don&apos;t need the session password, can join via web browser, don&apos;t need a registered account and aren&apos;t affected by new joins being blocked.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>They don&apos;t bypass bans or server-wide restrictions.</source>
+        <extracomment>&quot;They&quot; is referring to invite codes.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5700,15 +6843,35 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished">제목:</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Filter Layers:</source>
+        <location line="+8"/>
+        <source>Search…</source>
+        <translation type="unfinished">검색…</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Previous</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Next</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::LayerProperties</name>
     <message>
-        <location filename="../dialogs/layerproperties.cpp" line="+114"/>
+        <location filename="../dialogs/layerproperties.cpp" line="+92"/>
+        <source>New Layer Group</source>
+        <translation type="unfinished">새 레이어 그룹</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>New Layer</source>
+        <translation type="unfinished">새 레이어</translation>
+    </message>
+    <message>
+        <location line="+110"/>
         <source>Pass Through</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5716,7 +6879,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::LayoutsDialog</name>
     <message>
-        <location filename="../dialogs/layoutsdialog.cpp" line="+122"/>
+        <location filename="../dialogs/layoutsdialog.cpp" line="+167"/>
         <source>Current (unsaved)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5736,7 +6899,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+136"/>
         <source>Undelete</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5751,57 +6914,57 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-242"/>
         <source>Default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+2"/>
         <source>Default Animation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+2"/>
         <source>FireAlpaca-esque</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+1"/>
         <source>Horizontal</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Hyena</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Krita-esque</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+2"/>
         <source>MediBang-esque</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Mink</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+2"/>
         <source>Paint.NET-esque</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>SAI-esque</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+1"/>
         <source>Spider</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5809,12 +6972,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::LoginDialog</name>
     <message>
-        <location filename="../dialogs/logindialog.cpp" line="+166"/>
+        <location filename="../dialogs/logindialog.cpp" line="+169"/>
         <source>Report...</source>
         <translation type="unfinished">신고...</translation>
     </message>
     <message>
-        <location line="+147"/>
+        <location line="+157"/>
         <source>Accept</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5850,19 +7013,34 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+9"/>
-        <location line="+15"/>
+        <location line="+12"/>
+        <location line="+12"/>
         <source>Rules</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+15"/>
+        <location line="-16"/>
+        <location line="+22"/>
         <source>Back</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+198"/>
+        <source>You can&apos;t join this session because:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown reason.</source>
+        <translation>알 수 없는 이유.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Can&apos;t join session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>Remove Account</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5872,7 +7050,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+48"/>
         <location line="+161"/>
         <source>Enter the name you want to use.</source>
         <translation type="unfinished"></translation>
@@ -5898,12 +7076,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+530"/>
+        <location line="+552"/>
         <source>Enter the username and password for your account on this server. This is not your drawpile.net account!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-614"/>
+        <location line="-636"/>
         <source>You can continue without an account. If you want to register one anyway, you can do so on %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5958,7 +7136,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+518"/>
+        <location line="+540"/>
         <source>Enter the username and password for your %1 account.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5989,7 +7167,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished">플레이백</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+144"/>
         <source>Building index...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5999,7 +7177,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+165"/>
         <source>Video error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6007,52 +7185,72 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::ResetDialog</name>
     <message>
-        <location filename="../dialogs/resetdialog.cpp" line="+127"/>
+        <location filename="../dialogs/resetdialog.cpp" line="+132"/>
         <source>Reset Session</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>New</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Open...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+33"/>
-        <source>Open Image</source>
+        <location line="+71"/>
+        <source>Error opening file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+1"/>
+        <source>Error opening file: %1 (%2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-3"/>
         <source>Reset</source>
         <translation type="unfinished">초기화</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Couldn&apos;t open file</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::ResizeDialog</name>
     <message>
-        <location filename="../dialogs/resizedialog.cpp" line="+22"/>
+        <location filename="../dialogs/resizedialog.cpp" line="+30"/>
+        <source>Expand up</source>
+        <translation>위로 확장</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand left</source>
+        <translation>왼쪽으로 확장</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand right</source>
+        <translation>오른쪽으로 확장</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand down</source>
+        <translation>아래로 확장</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Resize</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">중앙</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+93"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">오류</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -6061,9 +7259,35 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
+    <name>dialogs::SelectionAlterDialog</name>
+    <message>
+        <location filename="../dialogs/selectionalterdialog.cpp" line="+40"/>
+        <source>px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Feather: </source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation type="unfinished">흐리기: </translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Shrink and feather from canvas edge</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation>캔버스 가장자리로부터 축소와 흐리기</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Feather from canvas edge</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation>캔버스 가장자리로부터 흐리기</translation>
+    </message>
+</context>
+<context>
     <name>dialogs::SessionSettingsDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/sessionsettings.cpp" line="+340"/>
+        <location filename="../dialogs/sessionsettings.cpp" line="+355"/>
         <source>Imported %n session ban(s).</source>
         <translation>
             <numerusform>세션 차단을 %n개 불러왔습니다.</numerusform>
@@ -6079,20 +7303,20 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+477"/>
-        <location line="+9"/>
+        <location line="+469"/>
+        <location line="+12"/>
         <source>Session Ban Import</source>
         <translation>세션 차단 불러오기</translation>
     </message>
     <message>
-        <location line="-465"/>
+        <location line="-467"/>
         <source>Session Ban Export</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Error saving bans to &apos;%1&apos;: %2</source>
-        <translation type="unfinished"></translation>
+        <source>Error saving bans: %1</source>
+        <translation>차단 목록을 저장 중에 오류: %1</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -6107,10 +7331,10 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+1"/>
         <source>Only operators can see this list.</source>
-        <translation type="unfinished"></translation>
+        <translation>관리자만이 이 목록을 볼 수 있습니다.</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source>Operators</source>
         <translation type="unfinished">관리자</translation>
     </message>
@@ -6197,38 +7421,38 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+122"/>
-        <location line="+18"/>
+        <location line="+16"/>
         <source>Set a new password or leave blank to remove.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-16"/>
+        <location line="-14"/>
         <source>Set a password for the session.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Session Password</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Set a password for gaining operator status.</source>
-        <translation type="unfinished"></translation>
+        <translation>관리자 권한을 얻기 위해 암호를 설정하세요.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Operator Password</source>
-        <translation type="unfinished"></translation>
+        <translation>관리자 암호</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <location line="+113"/>
+        <location line="+31"/>
+        <location line="+122"/>
         <source>Error opening &apos;%1&apos;: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-86"/>
+        <location line="-91"/>
         <source>This server does not support importing encrypted bans.</source>
         <translation>이 서버는 암호화된 차단 목록을 지원하지 않습니다.</translation>
     </message>
@@ -6240,12 +7464,12 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+5"/>
         <source>File does not appear to contain any ban data.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일에 차단 데이터가 포함되어 있지 않은 것 같습니다.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+14"/>
         <source>Choose Ban Export Type</source>
-        <translation type="unfinished"></translation>
+        <translation>차단 내보내기 타입 선택</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6263,32 +7487,32 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
-        <location line="+10"/>
-        <location line="+10"/>
+        <location line="+52"/>
+        <location line="+12"/>
+        <location line="+98"/>
         <source>Role Import</source>
         <translation>역할 불러오기</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <source>File &apos;%1&apos; does not contain a valid role export.</source>
+        <location line="-97"/>
+        <source>File does not contain a valid role export.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Error saving roles: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+9"/>
+        <location line="+61"/>
         <source>%n role(s) imported.</source>
         <translation>
             <numerusform>%n개의 역할 목록을 불러왔습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="-61"/>
         <source>Role Export</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Error saving roles to &apos;%1&apos;: %2</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6300,12 +7524,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Undo Limit: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+9"/>
         <source>Choose a new undo limit for this session, the current limit is %1. Undos are shared between all participants. Changing the limit will start the undo stack anew, you won&apos;t be able to undo before the point where you changed it.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6313,12 +7537,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settingsdialog.cpp" line="+32"/>
+        <location filename="../dialogs/settingsdialog.cpp" line="+34"/>
         <source>Preferences</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+55"/>
         <source>General</source>
         <translation type="unfinished">일반</translation>
     </message>
@@ -6329,8 +7553,13 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+2"/>
-        <source>Input</source>
-        <translation type="unfinished">입력</translation>
+        <source>Tablet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Touch</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6338,7 +7567,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Network</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6353,14 +7582,9 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Shortcuts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Canvas Shortcuts</source>
-        <translation type="unfinished"></translation>
+        <translation>핫키</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6371,12 +7595,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::StartDialog</name>
     <message>
-        <location filename="../dialogs/startdialog.cpp" line="+70"/>
+        <location filename="../dialogs/startdialog.cpp" line="+75"/>
         <source>Start</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+66"/>
         <source>Welcome</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6436,7 +7660,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Recent Files</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6446,7 +7670,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Layouts</source>
         <translation type="unfinished">레이아웃</translation>
     </message>
@@ -6466,7 +7690,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Record</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6477,11 +7701,41 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+5"/>
+        <source>Save/Load</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Reload defaults…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Load settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Save settings…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import from file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Export to file…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Check for Updates</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+338"/>
         <source>Checking…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6503,7 +7757,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+29"/>
         <source>Join</source>
         <translation type="unfinished">접속</translation>
     </message>
@@ -6513,15 +7767,28 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::SystemInfoDialog</name>
+    <message>
+        <location filename="../dialogs/systeminfodialog.cpp" line="+27"/>
+        <source>System Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::TouchTestDialog</name>
     <message>
-        <location filename="../dialogs/touchtestdialog.cpp" line="+212"/>
+        <location filename="../dialogs/touchtestdialog.cpp" line="+214"/>
         <source>Enable touch</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6531,7 +7798,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+50"/>
         <source>Error Saving Log</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6544,7 +7811,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::TouchTestView</name>
     <message>
-        <location line="-235"/>
+        <location line="-236"/>
         <source>Touch here.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6566,7 +7833,7 @@ Values above 0.5 may not be noticeable.</source>
         <location line="+9"/>
         <location line="+7"/>
         <source>Unknown</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없음</translation>
     </message>
     <message>
         <location line="-22"/>
@@ -6576,7 +7843,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+2"/>
         <source>Pan Canvas</source>
-        <translation type="unfinished"></translation>
+        <translation>캔버스 이동</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6599,12 +7866,12 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location filename="../dialogs/videoexportdialog.cpp" line="+31"/>
         <source>Image Series</source>
-        <translation type="unfinished"></translation>
+        <translation>이미지 시리즈</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>MP4 Video</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">MP4 동영상</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6614,7 +7881,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+2"/>
         <source>Custom FFmpeg Command</source>
-        <translation type="unfinished"></translation>
+        <translation>커스텀 FFmpeg 명령</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6624,7 +7891,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+1"/>
         <source>Custom:</source>
-        <translation type="unfinished"></translation>
+        <translation>커스텀:</translation>
     </message>
     <message>
         <location line="+80"/>
@@ -6649,64 +7916,9 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
-    <name>dialogs::settingsdialog::CanvasShortcuts</name>
-    <message>
-        <location filename="../dialogs/settingsdialog/canvasshortcuts.cpp" line="+37"/>
-        <source>Search actions…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+74"/>
-        <source>Edit Canvas Shortcut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Add canvas shortcut…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>New Canvas Shortcut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Remove selected canvas shortcut…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Remove canvas shortcut</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Really remove %n canvas shortcut(s)?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Restore defaults…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Restore Canvas Shortcut Defaults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Really restore all canvas shortcuts to their default values?</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>dialogs::settingsdialog::General</name>
     <message>
-        <location filename="../dialogs/settingsdialog/general.cpp" line="+62"/>
+        <location filename="../dialogs/settingsdialog/general.cpp" line="+58"/>
         <source>When enabled, save every %1 minutes</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6717,13 +7929,13 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+99"/>
+        <location line="+144"/>
         <location line="+15"/>
         <source>System</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-148"/>
         <source>Language:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6753,7 +7965,48 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+11"/>
+        <source>Qt Graphics View</source>
+        <extracomment>One of the canvas renderer options. &quot;Qt&quot; is a software framework.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hardware (experimental)</source>
+        <extracomment>One of the canvas renderer options. Hardware meaning it uses the GPU.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Software (experimental)</source>
+        <extracomment>One of the canvas renderer options. Software meaning it uses the CPU.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Default</source>
+        <extracomment>One of the canvas renderer options.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Renderer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Unknown</source>
+        <comment>CanvasImplementation</comment>
+        <extracomment>Refers to an unknown canvas renderer, should never happen.</extracomment>
+        <translation>알 수 없음</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Current renderer: %1. Changes apply after you restart Drawpile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>Keep %1 canvas snapshots</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6768,22 +8021,57 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-93"/>
-        <source>Autosave can be enabled for the current file under File ▸ Autosave.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+61"/>
-        <source>Interpolate when view is zoomed or rotated</source>
+        <location line="+36"/>
+        <source>Blue Apatite</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Canvas view:</source>
+        <source>Indigo</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+1"/>
+        <source>Ocean Deep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pool Table</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rose Quartz</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rust</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Watermelon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1 offline undo levels by default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-196"/>
+        <source>Autosave can be enabled for the current file under File ▸ Autosave.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+106"/>
+        <source>Interpolate when view is zoomed or rotated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Prevent jitter at certain zoom and rotation levels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6803,17 +8091,17 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Krita Bright</source>
         <translation type="unfinished"></translation>
     </message>
@@ -6823,216 +8111,40 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Krita Darker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Qt Fusion</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Hotdog Stand</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+12"/>
         <source>Color scheme:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Use %1 undo levels by default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Session history:</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>dialogs::settingsdialog::Input</name>
-    <message>
-        <location filename="../dialogs/settingsdialog/input.cpp" line="+51"/>
-        <source>Input</source>
-        <translation type="unfinished">입력</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Output</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Global pressure curve:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+11"/>
-        <source>Enable pressure sensitivity</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Tablet:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Compensate jagged curves</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Smoothing: </source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Switch to eraser slot</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Erase with current brush</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Eraser action:</source>
-        <extracomment>Eraser refers to the eraser tip of a tablet pen.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <location filename="../mainwindow.cpp" line="-966"/>
-        <source>KisTablet Windows Ink</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>KisTablet Wintab</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>KisTablet Wintab Relative</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+2"/>
-        <source>Qt5</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+2"/>
-        <source>Qt6 Windows Ink</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>Qt6 Wintab</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Driver:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Touch mode:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Touchscreen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Gestures</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>One-finger input:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-50"/>
-        <location line="+52"/>
-        <source>Do nothing</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-98"/>
-        <source>Capture volume rocker</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Android:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+97"/>
-        <source>Draw</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Pan canvas</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Pinch to zoom</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Twist to rotate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Touch gestures:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Test your tablet here:</source>
+        <source>Session history:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::settingsdialog::Network</name>
     <message>
-        <location filename="../dialogs/settingsdialog/network.cpp" line="+84"/>
-        <source>Hide user list in announcements</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location filename="../dialogs/settingsdialog/network.cpp" line="+89"/>
         <source>Builtin server:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Announce with Zeroconf</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+1"/>
         <source>Host on port %1 if available</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7077,12 +8189,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>If all operators in a session set connection quality to Poor, auto-reset will not work and the server will stop processing updates until the session is manually reset.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
+        <location line="+8"/>
         <source>Network timeout:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7092,7 +8199,22 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Network proxy:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Disabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Receive delay:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7102,7 +8224,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-98"/>
         <source>Chat avatars:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7112,9 +8234,19 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Add</source>
+        <translation type="unfinished">추가</translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Delete selected avatars…</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Remove</source>
+        <translation type="unfinished">삭제</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7204,12 +8336,12 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+15"/>
         <source>Chat message</source>
-        <translation type="unfinished"></translation>
+        <translation>채팅 메시지</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Private message</source>
-        <translation type="unfinished"></translation>
+        <translation>사적 메시지</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -7219,7 +8351,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+12"/>
         <source>Disconnected</source>
-        <translation type="unfinished"></translation>
+        <translation>연결 끊어짐</translation>
     </message>
     <message>
         <location line="+27"/>
@@ -7227,7 +8359,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>%</source>
         <translation type="unfinished">%</translation>
     </message>
@@ -7239,12 +8371,12 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+3"/>
         <source>Use private message notification for mentions</source>
-        <translation type="unfinished"></translation>
+        <translation>멘션을 위한 사적 메시지 알림 사용</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mentions:</source>
-        <translation type="unfinished"></translation>
+        <translation>멘션:</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -7257,7 +8389,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-81"/>
+        <location line="-83"/>
         <source>User joined</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7275,7 +8407,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::settingsdialog::ParentalControls</name>
     <message>
-        <location filename="../dialogs/settingsdialog/parentalcontrols.cpp" line="+57"/>
+        <location filename="../dialogs/settingsdialog/parentalcontrols.cpp" line="+56"/>
         <source>Consider sessions whose titles contain these keywords NSFM.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7366,7 +8498,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+17"/>
         <source>Unlock Parental Controls</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7376,12 +8508,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+2"/>
         <source>Enter password:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Incorrect password.</source>
         <translation type="unfinished">암호가 틀립니다.</translation>
     </message>
@@ -7389,12 +8521,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::settingsdialog::Servers</name>
     <message>
-        <location filename="../dialogs/settingsdialog/servers.cpp" line="+45"/>
+        <location filename="../dialogs/settingsdialog/servers.cpp" line="+107"/>
         <source>Known hosts:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Import trusted certificate…</source>
         <translation>신뢰된 인증서 불러오기…</translation>
     </message>
@@ -7416,28 +8548,34 @@ Values above 0.5 may not be noticeable.</source>
         </translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+122"/>
-        <source>Trust selected hosts</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-95"/>
+        <location line="-82"/>
         <source>List servers:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Add list servers…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+0"/>
+        <location line="+57"/>
+        <source>Add</source>
+        <translation type="unfinished">추가</translation>
+    </message>
+    <message>
+        <location line="-53"/>
         <source>Remove selected list servers…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+0"/>
+        <location line="+58"/>
+        <source>Remove</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location line="-56"/>
         <source>Remove list servers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7449,65 +8587,303 @@ Values above 0.5 may not be noticeable.</source>
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Move up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Move down</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+60"/>
+        <source>Pin</source>
+        <extracomment>This refers to &quot;certificate pinning&quot;, a technical term.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+82"/>
+        <source>Pin selected certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>Unpin</source>
+        <extracomment>This refers to &quot;certificate pinning&quot;, a technical term.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+65"/>
+        <source>Unpin selected certificates</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-35"/>
         <source>Continue</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Import trusted certificates</source>
-        <translation>신뢰된 인증서 불러오기</translation>
+        <location line="+11"/>
+        <source>Import certificates</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Could not save changes to known hosts: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>dialogs::settingsdialog::Shortcuts</name>
+    <name>dialogs::settingsdialog::ShortcutFilterInput</name>
     <message>
-        <location filename="../dialogs/settingsdialog/shortcuts.cpp" line="+34"/>
-        <source>Search actions…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+73"/>
-        <source>Restore Shortcut Defaults</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Restore defaults…</source>
-        <translation type="unfinished"></translation>
+        <location filename="../dialogs/settingsdialog/shortcutfilterinput.cpp" line="+18"/>
+        <source>Search…</source>
+        <translation>검색…</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>Show conflicts only</source>
+        <translation>충돌만 표시</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Shortcuts</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/shortcuts.cpp" line="+194"/>
+        <source>Restore Shortcut Defaults</source>
+        <translation>핫키 기본값 복구</translation>
+    </message>
+    <message>
+        <location line="-4"/>
+        <location line="+168"/>
+        <source>Restore defaults…</source>
+        <translation>기본값으로 복원…</translation>
+    </message>
+    <message>
+        <location line="-163"/>
         <source>Really restore all shortcuts to their default values?</source>
+        <translation>정말 모든 핫키를 기본값으로 복원하시겠습니까?</translation>
+    </message>
+    <message>
+        <location line="+123"/>
+        <location line="+27"/>
+        <source>Edit Canvas Shortcut</source>
+        <translation>캔버스 핫키 편집</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Add canvas shortcut…</source>
+        <translation>캔버스 핫키 추가…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Add</source>
+        <translation type="unfinished">추가</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>New Canvas Shortcut</source>
+        <translation>새 캔버스 핫키</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Edit selected canvas shortcut…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Remove selected canvas shortcut…</source>
+        <translation>선택된 캔버스 핫키 삭제…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Remove</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Remove canvas shortcut</source>
+        <translation>캔버스 핫키 삭제</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Really remove %n canvas shortcut(s)?</source>
+        <translation>
+            <numerusform>정말 %n 캔버스 핫키를 삭제하시겠습니까?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Restore Canvas Shortcut Defaults</source>
+        <translation>캔버스 핫키 기본값으로 복원</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Really restore all canvas shortcuts to their default values?</source>
+        <translation>정말 모든 캔버스 핫키의 기본값으로 복원하시겠습니까?</translation>
+    </message>
+    <message>
+        <location line="+95"/>
+        <source>Actions</source>
+        <translation>액션</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Brushes</source>
+        <translation>브러시</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Canvas</source>
+        <translation>캔버스</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 (%2)</source>
+        <extracomment>This is for showing search feedback in the tabs of the shortcut preferences. %1 is the original tab title, like &quot;Actions&quot; or &quot;Brushes&quot;, %2 is the number of search results in that tab.</extracomment>
+        <translation>%1 (%2)</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Tablet</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/tablet.cpp" line="+30"/>
+        <source>Tablet Tester</source>
+        <translation type="unfinished">타블렛 테스터</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Tablet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Output</source>
+        <translation type="unfinished">출력</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Global pressure curve:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../mainwindow.cpp" line="-1247"/>
+        <source>Windows Ink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Windows Ink Non-Native</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+10"/>
+        <source>Wintab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Wintab Relative</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+10"/>
+        <source>Qt5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+9"/>
+        <source>Qt6 Windows Ink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Qt6 Wintab</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Tablet driver:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enable pressure sensitivity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pen pressure:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Global smoothing: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Smoothing:</source>
+        <translation type="unfinished">부드러움:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Apply global smoothing to mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compensate jagged curves</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Treat as regular pen tip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switch to eraser slot</source>
+        <translation>지우개 슬롯 전환</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Erase with current brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Eraser tip behavior:</source>
+        <extracomment>This refers to the eraser end tablet pen, not a tooltip or something.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::settingsdialog::Tools</name>
     <message>
-        <location filename="../dialogs/settingsdialog/tools.cpp" line="+161"/>
+        <location filename="../dialogs/settingsdialog/tools.cpp" line="+146"/>
         <source>Toggle between previous and current tool</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 도구와 현재 도구를 전환</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keyboard shortcuts:</source>
-        <translation type="unfinished"></translation>
+        <translation>키보드 핫키:</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7515,17 +8891,32 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-61"/>
-        <source>Share one color across all brush slots</source>
+        <location line="+10"/>
+        <source>Switch tool temporarily by holding primary shortcut for %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Attach selected brushes</source>
+        <translation>선택된 브러시 연결</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Brushes:</source>
+        <source>When enabled, changes in a brush slot will be saved to the brush itself automatically. When disabled, the brush itself only changes when you save it explicitly.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+4"/>
+        <source>Brush slots:</source>
+        <translation>브러시 슬롯:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Share one color across all brush slots</source>
+        <translation>모든 브러시 슬롯에 하나의 색을 공유</translation>
+    </message>
+    <message>
+        <location line="-108"/>
         <source>px</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7536,11 +8927,22 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+88"/>
         <source>Enable brush outline</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-71"/>
+        <source>Brush outline:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Same as brush cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Dot</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7555,7 +8957,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Right-handed triangle</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7565,59 +8967,32 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Draw the brush as a %1</source>
+        <location line="+14"/>
+        <source>Show sampling ring</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-98"/>
-        <source>Shape:</source>
+        <location line="+12"/>
+        <source>Color picker:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Triangle</source>
+        <location line="+19"/>
+        <source>ms</source>
+        <extracomment>This stands for millseconds.</extracomment>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+1"/>
-        <source>Square</source>
-        <translation type="unfinished"></translation>
+    <message numerus="yes">
+        <location line="+31"/>
+        <source>Show %1 brush slot(s)</source>
+        <translation>
+            <numerusform>%1 브러시 슬롯 표시</numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Angle:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fixed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Rotating</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Direction:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ascending</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Descending</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
+        <location line="-136"/>
         <source>Color space:</source>
-        <translation type="unfinished"></translation>
+        <translation>색 공간:</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7634,11 +9009,178 @@ Values above 0.5 may not be noticeable.</source>
         <source>HCL (Hue–Chroma–Luminance)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location line="+56"/>
+        <source>Eraser</source>
+        <translation type="unfinished">지우개</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Brush cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Eraser cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Alpha lock cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Touch</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/touch.cpp" line="+25"/>
+        <source>Touch Tester</source>
+        <translation type="unfinished">터치 테스터</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Touch mode:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Touchscreen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gestures</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+41"/>
+        <location line="+20"/>
+        <location line="+13"/>
+        <location line="+9"/>
+        <source>No action</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-82"/>
+        <source>Undo</source>
+        <translation type="unfinished">실행 취소</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Redo</source>
+        <translation type="unfinished">다시 실행</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hide docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle color picker</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle eraser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle erase mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle recolor mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>One-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Two-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Three-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Four-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pick color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>One-finger tap and hold:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Draw</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pan canvas</source>
+        <translation>캔버스 이동</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Guess</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>One-finger touch:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Zoom</source>
+        <translation type="unfinished">돋보기</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Two-finger pinch:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rotate canvas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Free rotate canvas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ratchet rotate canvas</source>
+        <translation>단계별 캔버스 회전</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Two-finger twist:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>dialogs::settingsdialog::UserInterface</name>
     <message>
-        <location filename="../dialogs/settingsdialog/userinterface.cpp" line="+173"/>
+        <location filename="../dialogs/settingsdialog/userinterface.cpp" line="+206"/>
         <source>Override system font size</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7653,8 +9195,13 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-138"/>
+        <location line="-170"/>
         <source>Interface mode:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dynamic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -7663,22 +9210,13 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Small screen (experimental)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Changes to the interface mode apply after you restart Drawpile.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+14"/>
+        <location line="+161"/>
         <source>Disabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-160"/>
         <source>On left-click drag</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7708,27 +9246,52 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Hide scroll bars</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Changes to kinetic scrolling apply after you restart Drawpile.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+22"/>
         <source>Background color behind the canvas</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Color behind canvas:</source>
+        <location line="+71"/>
+        <source>Override system scale factor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-126"/>
+        <source>Small screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>First checker color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Second checker color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Colors behind canvas:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Zoom, rotate, mirror and flip notices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>On-canvas notices:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Show scroll bars on canvas</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7739,21 +9302,21 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+2"/>
+        <source>Prompt when creating layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Ask before deleting layers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Enable high-DPI scaling (experimental)</source>
-        <translation type="unfinished"></translation>
+        <location line="+9"/>
+        <source>Scaling:</source>
+        <translation>크기 조정:</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Override system scale factor (experimental)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+20"/>
         <source>Scale factor: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -7763,7 +9326,27 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished">%</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+18"/>
+        <source>Font size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Vertical sync:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>System</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>%1px</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7773,15 +9356,15 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Changes to scaling and font size apply after you restart Drawpile. Current scale factor is %1%, font size is %2.</source>
+        <location line="+3"/>
+        <source>Changes apply after you restart Drawpile. Current scale factor is %1%, font size is %2.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::startdialog::Browse</name>
     <message>
-        <location filename="../dialogs/startdialog/browse.cpp" line="+62"/>
+        <location filename="../dialogs/startdialog/browse.cpp" line="+61"/>
         <source>You haven&apos;t added any servers yet. You can find some at &lt;a href=&quot;https://drawpile.net/communities/&quot;&gt;drawpile.net/communities&lt;/a&gt;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7818,7 +9401,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+3"/>
         <source>NSFM</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">NSFM</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7846,19 +9429,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
-        <location line="+4"/>
-        <source>Nearby</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <location line="+144"/>
+        <location line="+158"/>
         <source>Loading...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-90"/>
+        <location line="-95"/>
         <source>Join</source>
         <translation type="unfinished">접속</translation>
     </message>
@@ -7883,14 +9459,14 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+92"/>
         <source>Nothing here yet!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Read the message at the top on how to add a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버를 추가하려면 위의 메시지를 읽으세요.</translation>
     </message>
 </context>
 <context>
@@ -7912,12 +9488,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+42"/>
         <source>Canvas background color</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-33"/>
         <source>Background:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -7925,126 +9501,68 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::startdialog::Host</name>
     <message>
-        <location filename="../dialogs/startdialog/host.cpp" line="+116"/>
-        <source>The title is shown in the application title bar and in the session selection dialog</source>
+        <location filename="../dialogs/startdialog/host.cpp" line="+41"/>
+        <source>Session</source>
+        <translation type="unfinished">세션</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Listing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Title:</source>
-        <translation type="unfinished">제목:</translation>
+        <location line="+4"/>
+        <source>Permissions</source>
+        <translation type="unfinished">권한</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Optional. If left blank, no password will be needed to join this session.</source>
+        <location line="+4"/>
+        <source>Roles</source>
+        <translation type="unfinished">역할</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Bans</source>
+        <translation type="unfinished">추방</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <source>Host Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Invalid input(s), please correct the following:</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+55"/>
+        <source>Failed to read file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Generate</source>
+        <location line="+3"/>
+        <source>No file or content received.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Generates a random password.</source>
+        <location line="+82"/>
+        <source>Import Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Password:</source>
-        <translation type="unfinished">암호:</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <source>The built-in server is not available on Android.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>The built-in server is not available on this installation of Drawpile.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+29"/>
-        <source>Enable advanced options</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>An optional user friendly ID for the session</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>ID Alias:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-146"/>
-        <source>A session title is required.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Invalid session title. If you want to join a session using an invite link, &lt;a href=&quot;#&quot;&gt;click here to go to the Join page&lt;/a&gt;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Without a password set, anyone can join your session! If you want to host a private session, choose a password or &lt;a href=&quot;#&quot;&gt;generate one&lt;/a&gt;.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Hosting on your computer requires additional setup! &lt;a href=&quot;#&quot;&gt;Click here for instructions.&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+57"/>
-        <source>Not suitable for minors (NSFM)</source>
-        <translation type="unfinished">미성년자에겐 부적합함 (NSFM)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Marks the session as having age-restricted content.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+65"/>
-        <source>List at:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Announce the session at a public list</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-54"/>
-        <source>Host on this computer</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Use Drawpile&apos;s built-in server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>Host at:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Use an external dedicated server</source>
+        <location line="+0"/>
+        <source>Could not import session settings.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::startdialog::Join</name>
     <message>
-        <location filename="../dialogs/startdialog/join.cpp" line="+25"/>
-        <source>Enter a &lt;strong&gt;session URL&lt;/strong&gt;, &lt;strong&gt;host name&lt;/strong&gt;, &lt;strong&gt;IP address&lt;/strong&gt; or &lt;strong&gt;room code&lt;/strong&gt;:</source>
+        <location filename="../dialogs/startdialog/join.cpp" line="+26"/>
+        <source>Enter a &lt;strong&gt;session URL&lt;/strong&gt;, &lt;strong&gt;host name&lt;/strong&gt; or &lt;strong&gt;IP address&lt;/strong&gt;:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -8052,21 +9570,11 @@ Values above 0.5 may not be noticeable.</source>
         <source>Recent:</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <location line="+45"/>
-        <source>Searching…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+83"/>
-        <source>Roomcode not found!</source>
-        <translation type="unfinished"></translation>
-    </message>
 </context>
 <context>
     <name>dialogs::startdialog::Links</name>
     <message>
-        <location filename="../dialogs/startdialog/links.cpp" line="+31"/>
+        <location filename="../dialogs/startdialog/links.cpp" line="+28"/>
         <source>Help</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8167,7 +9675,17 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>dialogs::startdialog::Welcome</name>
     <message>
-        <location filename="../dialogs/startdialog/welcome.cpp" line="+45"/>
+        <location filename="../dialogs/startdialog/welcome.cpp" line="+50"/>
+        <source>Standalone Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You are running the web browser version of Drawpile in standalone mode. It will &lt;strong&gt;not&lt;/strong&gt; automatically save what you draw, so save often!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Welcome to Drawpile!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8193,114 +9711,644 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
-    <name>docks::BrushPalette</name>
+    <name>dialogs::startdialog::host::Bans</name>
     <message>
-        <location filename="../docks/brushpalettedock.cpp" line="+104"/>
-        <source>Brushes</source>
+        <location filename="../dialogs/startdialog/host/bans.cpp" line="+24"/>
+        <source>No bans imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Remove</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Categories</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/categories.cpp" line="+27"/>
+        <source>Session</source>
+        <translation type="unfinished">세션</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Listing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+13"/>
-        <source>Search</source>
+        <source>Replace announcements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Permissions</source>
+        <translation type="unfinished">권한</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Roles</source>
+        <translation type="unfinished">역할</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Replace role list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Bans</source>
+        <translation type="unfinished">추방</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Replace ban list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ExportDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="+504"/>
+        <source>Export Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pick the sections you want to export:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Export Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Could not export session settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ImportDialog</name>
+    <message>
+        <location line="-113"/>
+        <source>Import Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Pick the sections you want to import:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Listing</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/listing.cpp" line="+37"/>
+        <source>Set title automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Enter a publicly visible title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Title:</source>
+        <translation type="unfinished">제목:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Publicly visible ID for pretty invite links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ID alias:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+283"/>
-        <source>New Brush Preset</source>
+        <source>Announcements:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-282"/>
-        <source>Duplicate Brush Preset</source>
+        <location line="+9"/>
+        <source>Add</source>
+        <translation type="unfinished">추가</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Remove selected</source>
+        <translation type="unfinished">선택목록 삭제</translation>
+    </message>
+    <message>
+        <location line="+139"/>
+        <source>Listing: a title is required for public sessions</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <location line="+302"/>
-        <source>Overwrite Brush Preset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-301"/>
-        <location line="+325"/>
-        <source>Edit Brush Preset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-324"/>
-        <location line="+335"/>
-        <source>Delete Brush Preset</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-334"/>
-        <source>Brush Tags</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Icon Size</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <location line="+224"/>
-        <source>New Tag</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-223"/>
-        <source>Rename Tag</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <location line="+251"/>
-        <source>Delete Tag</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="-249"/>
-        <source>Import Brushes...</source>
-        <translation>브러시 불러오기...</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Export Tag…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Export Brush…</source>
+        <location line="+7"/>
+        <source>Listing: the title is inappropriate.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Listing: the ID alias is inappropriate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::LoadDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="-356"/>
+        <source>Load Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location line="+109"/>
+        <source>Rename</source>
+        <translation type="unfinished">이름 변경</translation>
+    </message>
+    <message>
+        <location line="-102"/>
+        <location line="+140"/>
+        <source>Delete</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location line="-131"/>
+        <source>Pick the sections you want to load:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>Choose a new name for preset %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Conflict</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Preset %1 already exists, do you want to replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Yes, replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>No, keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>Are you sure you want to delete preset %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Yes, delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Permissions</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/permissions.cpp" line="+97"/>
+        <source>Undo Limit: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Cut, paste and fill:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Transform selections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Create annotations:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Manage own layers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Manage all layers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change canvas size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Change background:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>MyPaint brushes:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Laser pointer:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Animation timeline:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Undo and redo:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Kick and ban:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>Everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Registered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Trusted</source>
+        <translation type="unfinished">신뢰됨</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Operators</source>
+        <translation type="unfinished">관리자</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ResetDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="-232"/>
+        <source>Reset</source>
+        <translation type="unfinished">초기화</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Pick the sections you want to reset to their defaults:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Roles</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/roles.cpp" line="+36"/>
+        <source>Define a password to let anyone become operator</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Operator password:</source>
+        <translation type="unfinished">관리자 암호:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No roles imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>Operator</source>
+        <translation type="unfinished">관리자</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Trusted</source>
+        <translation type="unfinished">신뢰됨</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::SaveDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="+282"/>
+        <source>Load Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Name:</source>
+        <translation type="unfinished">이름:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick the sections you want to save:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Save</source>
+        <translation type="unfinished">저장</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Preset %1 already exists, do you want to replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Yes, replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No, keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Session</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/session.cpp" line="+38"/>
+        <source>Personal session, only people you invite can join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Public session, anyone can freely join</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Set a session title in the Listing tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Session password:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Enter or generate a session password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Generate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Not suitable for minors (NSFM)</source>
+        <translation type="unfinished">미성년자에겐 부적합함 (NSFM)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Keep chat history</source>
+        <translation type="unfinished">채팅 내용 저장</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Host or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Builtin server on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Server:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Enter a host or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+130"/>
+        <source>Session: a password is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Session: a server is required</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+70"/>
+        <source>This will host your session on the public Drawpile server. It&apos;s freely available for anyone. To keep space available, sessions will be stopped when they&apos;re inactive for a while or after everybody leaves.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Sessions must comply with the rules, &lt;a href=&quot;https://drawpile.net/pubrules&quot;&gt;click here to view them&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Hosting on your own computer requires additional setup!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;Click here for instructions.&lt;/a&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::SessionSettingsImporter</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/files.cpp" line="+52"/>
+        <source>This file doesn&apos;t contain any valid session settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Invalid session settings format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>File contains session settings to import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Invalid role format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>File contains no roles to import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>docks::BrushPalette</name>
+    <message>
+        <location filename="../docks/brushpalettedock.cpp" line="+101"/>
+        <source>Brushes</source>
+        <translation>브러시</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Search</source>
+        <translation>검색</translation>
+    </message>
+    <message>
+        <location line="+553"/>
+        <source>New Tag</source>
+        <translation>새 태그</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Delete Tag</source>
+        <translation>태그 삭제</translation>
+    </message>
+    <message>
+        <location line="-580"/>
+        <source>&amp;Edit Brush</source>
+        <translation>&amp;브러시 편집</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Reset Brush</source>
+        <translation>브러시 &amp;초기화</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset All &amp;Brushes</source>
+        <translation type="unfinished">모든 &amp;브러시 초기화</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;New Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Overwrite Brush</source>
+        <translation>브러시 &amp;덮어쓰기</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Delete Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Brush &amp;Tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Icon Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ne&amp;w Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rena&amp;me Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>De&amp;lete Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Im&amp;port Brushes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>E&amp;xport Tag…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Export Brush…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>%1x%1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+227"/>
+        <source>Overwrite Brush</source>
+        <translation>브러시 덮어쓰기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Really overwrite brush &apos;%1&apos; with the current one?</source>
+        <translation>정말 브러시 &apos;%1&apos;을 현재 것으로 덮어쓰시겠습니까?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Overwrite</source>
+        <translation>덮어쓰기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+312"/>
+        <location line="+45"/>
+        <source>Keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-294"/>
         <source>Brush Import</source>
         <translation>불러올 브러시</translation>
     </message>
     <message numerus="yes">
-        <location line="+11"/>
+        <location line="+12"/>
         <source>%n brush(es) imported.</source>
         <translation>
             <numerusform>%n개의 브러시를 불러왔습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+14"/>
+        <location line="+13"/>
         <source>%n tag(s) imported: %1</source>
         <translation>
             <numerusform>불러온 %n 태그: %1</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>0 tags imported.</source>
         <translation>태그를 0개 불러왔습니다.</translation>
     </message>
@@ -8312,8 +10360,20 @@ Values above 0.5 may not be noticeable.</source>
         </translation>
     </message>
     <message>
-        <location line="+79"/>
-        <location line="+14"/>
+        <location line="+116"/>
+        <source>No tags</source>
+        <extracomment>This message is shown when trying to assign a brush to tags, but there&apos;s no tags to assign it to.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>No brush selected</source>
+        <extracomment>This message is shown when trying to assign a brush to tags, but no brush is actually selected.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location line="+16"/>
         <source>Tag name:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8323,61 +10383,94 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Really delete tag &apos;%1&apos;? This will not delete the brushes within.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>New Brush</source>
+        <location line="+3"/>
+        <location line="+45"/>
+        <source>Delete</source>
+        <translation type="unfinished">삭제</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>Delete Brush</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source>Really overwrite brush preset &apos;%1&apos; with the current brush?</source>
+        <location line="+1"/>
+        <source>Really delete brush &apos;%1&apos;?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>docks::ColorCircleDock</name>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+25"/>
+        <source>Color Circle</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+35"/>
-        <source>Really delete brush preset &apos;%1&apos;?</source>
+        <location line="+0"/>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Configure…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>docks::ColorPaletteDock</name>
     <message>
-        <location filename="../docks/colorpalette.cpp" line="+186"/>
-        <source>New</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Duplicate</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <location line="+113"/>
+        <location filename="../docks/colorpalette.cpp" line="+372"/>
         <source>Delete</source>
         <translation type="unfinished">삭제</translation>
     </message>
     <message>
-        <location line="-111"/>
-        <source>Rename</source>
-        <translation type="unfinished">이름 변경</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Import...</source>
-        <translation>불러오기...</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Export...</source>
+        <location line="-249"/>
+        <source>New palette</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="-12"/>
+        <source>Color Palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Palette</source>
+        <translation type="unfinished">팔레트</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Duplicate palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rename palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import palette…</source>
+        <translation>팔레트 불러오기…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Export palette…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Add column</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8387,19 +10480,53 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+117"/>
-        <location line="+46"/>
+        <location line="+55"/>
+        <source>Color history</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Show on all color docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Hide on all color docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show only on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Hide only on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>New Palette</source>
         <translation type="unfinished">새 팔레트</translation>
     </message>
     <message>
-        <location line="-46"/>
-        <location line="+46"/>
+        <location line="+0"/>
+        <location line="+47"/>
         <source>Name</source>
         <translation type="unfinished">이름</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+0"/>
+        <source>Rename Palette</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>Import palette</source>
         <translation>팔레트 불러오기</translation>
     </message>
@@ -8426,7 +10553,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+6"/>
         <source>Error</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">오류</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -8442,25 +10569,76 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>docks::ColorSliderDock</name>
     <message>
-        <location filename="../docks/colorsliders.cpp" line="+118"/>
+        <location filename="../docks/colorsliders.cpp" line="+73"/>
+        <source>Color Sliders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sliders</source>
+        <translation type="unfinished">색상 슬라이더</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Color space</source>
+        <translation>색 공간</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+394"/>
+        <source>HSV</source>
+        <extracomment>Color space HSV (hue, chroma, value)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-383"/>
+        <location line="+359"/>
+        <source>HSL</source>
+        <extracomment>Color space HSL (hue, saturation, lightness)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-348"/>
+        <location line="+360"/>
+        <source>HCL</source>
+        <extracomment>Color space HCL (hue, chroma, lightness)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-347"/>
+        <source>Show all sliders at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show hex input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+84"/>
         <source>R</source>
         <extracomment>The &quot;Red&quot; R of RGB.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>G</source>
         <extracomment>The &quot;Green&quot; G of RGB.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>B</source>
         <extracomment>The &quot;Blue&quot; B of RGB.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+132"/>
+        <location line="+19"/>
+        <source>RGB</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+203"/>
         <source>H</source>
         <comment>HSL</comment>
         <extracomment>The &quot;Hue&quot; H of HSL.</extracomment>
@@ -8481,7 +10659,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>H</source>
         <comment>HCL</comment>
         <extracomment>The &quot;Hue&quot; H of HCL.</extracomment>
@@ -8502,7 +10680,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>H</source>
         <comment>HSV</comment>
         <extracomment>The &quot;Hue&quot; H of HSV.</extracomment>
@@ -8524,26 +10702,137 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
+    <name>docks::ColorSpinnerDock</name>
+    <message>
+        <location filename="../docks/colorspinner.cpp" line="+88"/>
+        <source>Shape</source>
+        <translation>도형</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Rotating triangle</source>
+        <translation>삼각형 돌리기</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Rotating square</source>
+        <translation>사각형 돌리기</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Fixed triangle</source>
+        <translation>삼각형 고정하기</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Fixed square</source>
+        <translation>사각형 고정하기</translation>
+    </message>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+6"/>
+        <location filename="../docks/colorspinner.cpp" line="+15"/>
+        <source>Color space</source>
+        <translation>색 공간</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../docks/colorspinner.cpp" line="+3"/>
+        <source>HSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>HSL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>HCL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../docks/colorspinner.cpp" line="-99"/>
+        <source>Color Wheel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wheel</source>
+        <translation type="unfinished">색상 휠</translation>
+    </message>
+    <message>
+        <location line="+110"/>
+        <source>Direction</source>
+        <translation type="unfinished">방향</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ascending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Descending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Alignment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Center</source>
+        <translation type="unfinished">중앙</translation>
+    </message>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>Preview selected color</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>docks::DockBase</name>
+    <message>
+        <location filename="../docks/dockbase.cpp" line="+73"/>
+        <source>Drag here to arrange</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Finish arranging</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>docks::LayerAclMenu</name>
     <message>
-        <location filename="../docks/layeraclmenu.cpp" line="+24"/>
+        <location filename="../docks/layeraclmenu.cpp" line="+14"/>
         <source>Lock this layer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Censor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Access tier:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Operators</source>
-        <translation type="unfinished">관리자</translation>
+        <translation>관리자</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -8561,7 +10850,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+12"/>
         <source>Exclusive access:</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8569,22 +10858,33 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>docks::LayerList</name>
     <message>
-        <location filename="../docks/layerlistdock.cpp" line="-276"/>
+        <location filename="../docks/layerlistdock.cpp" line="-369"/>
         <source>Layers</source>
+        <translation type="unfinished">레이어</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Toggle sketch mode (only visible to you)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+9"/>
+        <location line="+1695"/>
         <source>Opacity: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1694"/>
         <source>%</source>
         <translation type="unfinished">%</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+10"/>
+        <source>Change sketch tint</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+284"/>
         <source>Duplicate Layer Group</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8604,8 +10904,42 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+174"/>
-        <location line="+42"/>
+        <location line="+2"/>
+        <source>Toggle Layer Group &amp;Visibility</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Toggle Layer Group &amp;Sketch Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Check Layer Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Uncheck Layer Group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Check Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Uncheck Layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1366"/>
+        <source>Sketch: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+165"/>
         <source>Layer</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8615,7 +10949,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="-710"/>
         <source>Delete Layer?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8628,12 +10962,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>docks::Navigator</name>
     <message>
-        <location filename="../docks/navigator.cpp" line="+354"/>
+        <location filename="../docks/navigator.cpp" line="+475"/>
         <source>Navigator</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+35"/>
         <source>Show Cursors</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8646,7 +10980,12 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>docks::OnionSkinsDock</name>
     <message>
-        <location filename="../docks/onionskins.cpp" line="+126"/>
+        <location filename="../docks/onionskins.cpp" line="+117"/>
+        <source>Onion Skins</source>
+        <translation type="unfinished">어니언 스킨</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Tint Below</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8678,6 +11017,85 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+42"/>
         <source>Opacity: %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>docks::ReferenceDock</name>
+    <message>
+        <location filename="../docks/reference.cpp" line="+26"/>
+        <source>Reference</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Open…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open a file as a reference image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Paste</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Paste a reference image from the clipboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Close</source>
+        <translation type="unfinished">닫기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close the current reference image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pick color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pan image</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Reset zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Zoom to fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Zoom: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <source>Error</source>
+        <translation type="unfinished">오류</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Could not open reference image: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8715,15 +11133,20 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>docks::ToolSettings</name>
     <message>
-        <location filename="../docks/toolsettingsdock.cpp" line="+13"/>
+        <location filename="../docks/toolsettingsdock.cpp" line="+12"/>
         <source>Tool</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Tool Settings</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>drawingboard::CanvasScene</name>
     <message>
-        <location filename="../scene/canvasscene.cpp" line="+241"/>
+        <location filename="../scene/canvasscene.cpp" line="+331"/>
         <source>Restoring canvas…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8731,7 +11154,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>tabletinput</name>
     <message>
-        <location filename="../tabletinput.cpp" line="+186"/>
+        <location filename="../tabletinput.cpp" line="+151"/>
         <source>Qt tablet input</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8742,6 +11165,11 @@ Values above 0.5 may not be noticeable.</source>
     </message>
     <message>
         <location line="+2"/>
+        <source>KisTablet Windows Ink non-native input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>KisTablet Wintab input</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8751,7 +11179,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Qt6 Windows Ink input</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8764,7 +11192,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>tools::AnnotationSettings</name>
     <message>
-        <location filename="../toolwidgets/annotationsettings.cpp" line="+50"/>
+        <location filename="../toolwidgets/annotationsettings.cpp" line="+59"/>
         <source>Protect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8787,7 +11215,7 @@ Values above 0.5 may not be noticeable.</source>
         <location line="+3"/>
         <location line="+20"/>
         <source>Center</source>
-        <translation type="unfinished"></translation>
+        <translation>중앙</translation>
     </message>
     <message>
         <location line="-17"/>
@@ -8809,16 +11237,68 @@ Values above 0.5 may not be noticeable.</source>
         <source>Bottom</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location line="+81"/>
+        <source>Annotations are hidden. </source>
+        <extracomment>This is part of the sentence &quot;Annotations are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <extracomment>This is part of the sentence &quot;Annotations are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+343"/>
+        <source>You don&apos;t have permission to paste merged annotations.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>tools::BrushSettings</name>
     <message>
-        <location filename="../toolwidgets/brushsettings.cpp" line="+129"/>
-        <source>Brush Settings</source>
+        <location filename="../toolwidgets/brushsettings.cpp" line="-106"/>
+        <source>&amp;Edit Brush…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+6"/>
+        <source>&amp;Reset Brush</source>
+        <translation type="unfinished">브러시 &amp;초기화</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset All Brush &amp;Slots</source>
+        <translation>모든 브러시 &amp;슬롯 초기화</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset All &amp;Brushes</source>
+        <translation type="unfinished">모든 &amp;브러시 초기화</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;New Brush…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Overwrite Brush</source>
+        <translation>브러시 &amp;덮어쓰기</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Delete Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>De&amp;tach Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+84"/>
         <source>Time-Based Stabilizer</source>
         <translation type="unfinished">시간 기준 스태빌라이저</translation>
     </message>
@@ -8858,7 +11338,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+161"/>
         <source>This session is hosted with Drawpile 2.1, MyPaint brushes are unavailable.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -8894,26 +11374,256 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>tools::FillSettings</name>
     <message>
-        <location filename="../toolwidgets/fillsettings.cpp" line="+123"/>
-        <source>Current Layer</source>
+        <location filename="../toolwidgets/fillsettings.cpp" line="+74"/>
+        <source>Fill tool settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Merged Image</source>
+        <location line="+7"/>
+        <source>&amp;Edit pending fills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apply changes in settings, color and layer to fills not yet applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&amp;Confirm fills with second click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lets you apply fills with a click instead of starting another fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+116"/>
+        <source>You don&apos;t have permission to use the fill tool.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+231"/>
+        <source>Size Limit: Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Size Limit: Unlimited</source>
+        <translation type="unfinished">크기 제한: 제한 없음</translation>
+    </message>
+</context>
+<context>
+    <name>tools::LaserPointerSettings</name>
+    <message>
+        <location filename="../toolwidgets/lasersettings.cpp" line="+93"/>
+        <source>You don&apos;t have permission to use the laser pointer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Laser trails are hidden. </source>
+        <extracomment>This is part of the sentence &quot;Laser trails are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <extracomment>This is part of the sentence &quot;Laser trails are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>tools::SelectionSettings</name>
     <message>
-        <location filename="../toolwidgets/selectionsettings.cpp" line="+40"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-140"/>
+        <source>Replace selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Add to selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Intersect with selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Remove from selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Anti-aliasing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Smoothe out selection edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Drag to move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Allow dragging the selection for a quick move operation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+161"/>
+        <source>Select continuous area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Select similar color</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../toolwidgets/transformsettings.cpp" line="+143"/>
+        <source>Fast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quick preview not taking into account layering, opacity or anything else</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Accurate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Preview the transform exactly how will look when applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Too many layers selected for accurate preview, only fast preview is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Preview:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
         <source>Nearest</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Nearest-neighbor interpolation, no smoothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Bilinear</source>
+        <translation>이중 선형</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Smoothed interpolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Sampling:</source>
+        <extracomment>Refers to the transform interpolation, but &quot;interpolation&quot; is uncomfortably long in English, it causes a lot of blank space and the tool settings to get wider. Try to take that into account if possible.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show transform handles instead of just moving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Scale</source>
+        <translation type="unfinished">크기 변형</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shows scaling handles on corners and edges</source>
+        <translation>모서리와 가장 자리에 크기 조정 핸들을 표시</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Distort</source>
+        <translation type="unfinished">왜곡</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shows distortion handles on corners and edges</source>
+        <translation>모서리와 가장 자리에 왜곡 핸들을 표시</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Handles:</source>
+        <extracomment>Refers to the handles on the corners and edges of a transform. Which are either arrows to scale the transformation or squares to distort it.</extracomment>
+        <translation>핸들:</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Mode:</source>
+        <translation type="unfinished">혼합모드:</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Constrain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Center</source>
+        <translation type="unfinished">중앙</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Opacity: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Apply</source>
+        <translation type="unfinished">적용하기</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apply the transformation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cancel</source>
+        <translation type="unfinished">취소</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel the transformation</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -8933,78 +11643,46 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>utils::Recents</name>
     <message>
-        <location filename="../utils/recents.cpp" line="+393"/>
+        <location filename="../utils/recents.cpp" line="+432"/>
         <source>More…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>widgets::CanvasShortcutEdit</name>
+    <name>view::CanvasScene</name>
     <message>
-        <location filename="../widgets/canvasshortcutedit.cpp" line="+269"/>
-        <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Set...</source>
+        <location filename="../view/canvasscene.cpp" line="+573"/>
+        <source>Restoring canvas…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+28"/>
-        <source>Press a key combination. Hit Escape to cancel.</source>
+        <location line="+32"/>
+        <source>Compressing canvas…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Click the desired mouse button into the field above, optionally while holding down keys. Hit Escape to cancel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Turn the mouse wheel or click into in the field above, optionally while holding down keys. Hit Escape to cancel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Hold down the desired key combination and click into the field above. Hit Escape to cancel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Unknown shortcut type %1. Hit Escape to cancel.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Press the Set button to assign a shortcut.</source>
+        <location line="+1"/>
+        <source>Uploading canvas %1%</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>widgets::CanvasView</name>
+    <name>view::CanvasView</name>
     <message>
-        <location filename="../scene/canvasview.cpp" line="+194"/>
-        <source>Reconnect</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+21"/>
-        <source>Do you want to save the canvas as it was before the reset? Since this is a Drawpile 2.1 session, it may have desynchronized!</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Do you want to save the canvas as it was before the reset?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location filename="../view/canvasview.cpp" line="+134"/>
         <source>Save As…</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>view::Lock</name>
     <message>
-        <location line="+60"/>
+        <location filename="../view/lock.cpp" line="+29"/>
+        <source>Out of space, use Session &gt; Reset to fix this</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Reset in progress</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9044,38 +11722,138 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>No layer selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Tool is locked</source>
         <translation type="unfinished"></translation>
     </message>
+</context>
+<context>
+    <name>widgets::BrushPreview</name>
     <message>
-        <location line="+261"/>
+        <location filename="../widgets/brushpreview.cpp" line="+18"/>
+        <source>Click to edit brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>widgets::CanvasShortcutEdit</name>
+    <message>
+        <location filename="../widgets/canvasshortcutedit.cpp" line="+269"/>
+        <source>Cancel</source>
+        <translation type="unfinished">취소</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Set...</source>
+        <translation>설정...</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Press a key combination. Hit Escape to cancel.</source>
+        <translation>키 조합을 누르세요. 취소하려면 Esc키를 누르세요.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Click the desired mouse button into the field above, optionally while holding down keys. Hit Escape to cancel.</source>
+        <translation>필요시에 키를 누르면서 원하는 마우스 버튼을 위의 필드에 클릭하세요. 취소하려면 Esc키를 누르세요.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turn the mouse wheel or click into in the field above, optionally while holding down keys. Hit Escape to cancel.</source>
+        <translation>필요시에 키를 누르면서 마우스 휠을 돌리거나 필드 위를 클릭하세요. 취소하려면 Esc키를 누르세요.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hold down the desired key combination and click into the field above. Hit Escape to cancel.</source>
+        <translation>원하는 키 조합을 누른 상태로 필드 위를 클릭하세요. 취소하려면 Esc키를 누르세요.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown shortcut type %1. Hit Escape to cancel.</source>
+        <translation>알 수 없는 핫키 타입 %1. 취소하려면 Esc를 누르세요.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Press the Set button to assign a shortcut.</source>
+        <translation>핫키를 할당하기 위해 설정 버튼을 누르세요.</translation>
+    </message>
+</context>
+<context>
+    <name>widgets::CanvasView</name>
+    <message>
+        <location filename="../scene/canvasview.cpp" line="+332"/>
+        <location filename="../view/canvasview.cpp" line="-30"/>
+        <source>Reconnect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <location filename="../view/canvasview.cpp" line="+21"/>
+        <source>Do you want to save the canvas as it was before the reset? Since this is a Drawpile 2.1 session, it may have desynchronized!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../view/canvasview.cpp" line="+5"/>
+        <source>Do you want to save the canvas as it was before the reset?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save As…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+375"/>
+        <location filename="../view/canvascontroller.cpp" line="+465"/>
         <source>Vertical flip: ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+0"/>
+        <location filename="../view/canvascontroller.cpp" line="+2"/>
         <source>Vertical flip: OFF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+18"/>
+        <location filename="../view/canvascontroller.cpp" line="+19"/>
         <source>Horizontal mirror: ON</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../view/canvascontroller.cpp" line="+2"/>
         <source>Horizontal mirror: OFF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1762"/>
+        <location line="+1825"/>
+        <location filename="../view/canvascontroller.cpp" line="+1964"/>
         <source>Zoom: %1%</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../view/canvascontroller.cpp" line="+6"/>
         <source>Rotation: %1°</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <location filename="../view/canvascontroller.cpp" line="+34"/>
+        <source>Downloading…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../view/canvascontroller.cpp" line="+3"/>
+        <source>Saving…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -9105,7 +11883,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>widgets::ChatWidget</name>
     <message>
-        <location filename="../chat/chatwidget.cpp" line="+157"/>
+        <location filename="../chat/chatwidget.cpp" line="+164"/>
         <source>Public</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9120,7 +11898,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+44"/>
         <source>Chat (recorded)...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9130,7 +11908,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+310"/>
         <source>%1 joined the session</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9140,14 +11918,14 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+166"/>
         <source>/!: only operators are allowed to send shouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>/!: 관리자만이 외칠 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>/!: can only shout in a public chat.</source>
-        <translation type="unfinished"></translation>
+        <translation>/!: 공개 채팅에서만 외칠 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9157,7 +11935,7 @@ Values above 0.5 may not be noticeable.</source>
     <message>
         <location line="+10"/>
         <source>/alert: only operators are allowed to send alerts.</source>
-        <translation type="unfinished"></translation>
+        <translation>/alert: 관리자만 경고를 보낼 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -9200,7 +11978,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+49"/>
         <source>Available client commands:
 /help - show this message
 /clear - clear chat window
@@ -9214,12 +11992,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+29"/>
         <source>Unknown command: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>알 수 없는 명령: %1</translation>
     </message>
     <message>
-        <location line="-623"/>
+        <location line="-711"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9258,7 +12036,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>widgets::CurveWidget</name>
     <message>
-        <location filename="../widgets/curvewidget.cpp" line="+110"/>
+        <location filename="../widgets/curvewidget.cpp" line="+109"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9304,9 +12082,70 @@ Values above 0.5 may not be noticeable.</source>
     </message>
 </context>
 <context>
+    <name>widgets::DualColorButton</name>
+    <message>
+        <location filename="../widgets/dualcolorbutton.cpp" line="+31"/>
+        <source>Set foreground color…</source>
+        <translation>전경 색 설정…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Set background color…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reset colors to black and white</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Swap foreground and background color</source>
+        <translation>전경 색과 배경 색 교체</translation>
+    </message>
+</context>
+<context>
+    <name>widgets::ExpandShrinkSpinner</name>
+    <message>
+        <location filename="../widgets/expandshrinkspinner.cpp" line="+27"/>
+        <source>px</source>
+        <translation>px</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Expand</source>
+        <translation>확장</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shrink</source>
+        <translation>축소</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Round expansion shape</source>
+        <translation>원형 확장 도형</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Square kernel shape</source>
+        <translation>사각형 커널 도형</translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>Shrink: </source>
+        <translation>축소: </translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Expand: </source>
+        <translation>확장: </translation>
+    </message>
+</context>
+<context>
     <name>widgets::MyPaintInput</name>
     <message>
-        <location filename="../widgets/mypaintinput.cpp" line="+170"/>
+        <location filename="../widgets/mypaintinput.cpp" line="+137"/>
         <source>Output Range: </source>
         <translation type="unfinished"></translation>
     </message>
@@ -9354,22 +12193,32 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+83"/>
-        <source>A previously unvisited host</source>
+        <location line="+88"/>
+        <source>Self-signed certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>Host certificate has not changed since the last visit</source>
+        <source>Known self-signed certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>This is a trusted host</source>
+        <source>Pinned self-signed certificate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+11"/>
+        <source>Valid certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Pinned valid certificate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+169"/>
         <source>not connected</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9394,17 +12243,12 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Room: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location line="+3"/>
         <source>Logging out...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <source>Notice</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9422,7 +12266,7 @@ Values above 0.5 may not be noticeable.</source>
 <context>
     <name>widgets::NotificationBar</name>
     <message>
-        <location filename="../widgets/notifbar.cpp" line="+127"/>
+        <location filename="../widgets/notifbar.cpp" line="+123"/>
         <source>Dismiss (%1)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9455,7 +12299,7 @@ Values above 0.5 may not be noticeable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+203"/>
         <source>Red: %1
 Green: %2
 Blue: %3
@@ -9489,12 +12333,12 @@ Hex: %4</source>
 <context>
     <name>widgets::RecentScrollEntry</name>
     <message>
-        <location filename="../widgets/recentscroll.cpp" line="+26"/>
+        <location filename="../widgets/recentscroll.cpp" line="+28"/>
         <source>No recent files.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>No recent hosts.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9507,7 +12351,7 @@ Hex: %4</source>
 <context>
     <name>widgets::TimelineWidget</name>
     <message>
-        <location filename="../widgets/timelinewidget.cpp" line="+608"/>
+        <location filename="../widgets/timelinewidget.cpp" line="+607"/>
         <source>Blank key frame (duplicate)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9564,12 +12408,12 @@ or via Animation ▸ New Track.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+558"/>
+        <location line="+565"/>
         <source>Track</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+56"/>
         <source>Rename Track</source>
         <translation type="unfinished">트랙 이름 변경</translation>
     </message>
@@ -9579,7 +12423,7 @@ or via Animation ▸ New Track.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+34"/>
         <source>Change Frame Count</source>
         <translation type="unfinished"></translation>
     </message>
@@ -9589,7 +12433,7 @@ or via Animation ▸ New Track.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+11"/>
         <source>Change Framerate</source>
         <translation>프레임레이트 변경</translation>
     </message>
@@ -9624,7 +12468,7 @@ or via Animation ▸ New Track.</source>
     <message>
         <location line="-138"/>
         <source>&amp;Operator</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;관리자</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -9664,27 +12508,27 @@ or via Animation ▸ New Track.</source>
     <message>
         <location line="+4"/>
         <source>&amp;Private Message</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;사적 메시지</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show User &amp;Information</source>
-        <translation type="unfinished"></translation>
+        <translation>사용자 &amp;정보 표시</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Take Current &amp;Brush</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 &amp;브러시 가져오기</translation>
     </message>
     <message>
         <location line="+107"/>
         <source>Moderator</source>
-        <translation type="unfinished"></translation>
+        <translation>관리자</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Bot</source>
-        <translation type="unfinished"></translation>
+        <translation>봇</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -9695,12 +12539,12 @@ or via Animation ▸ New Track.</source>
 <context>
     <name>widgets::ViewStatus</name>
     <message>
-        <location filename="../widgets/viewstatus.cpp" line="+72"/>
+        <location filename="../widgets/viewstatus.cpp" line="+77"/>
         <source>Canvas Rotation</source>
-        <translation type="unfinished"></translation>
+        <translation>캔버스 회전</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+46"/>
         <source>Zoom</source>
         <translation type="unfinished">돋보기</translation>
     </message>

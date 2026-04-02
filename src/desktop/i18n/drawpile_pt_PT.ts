@@ -4,7 +4,7 @@
 <context>
     <name>AbstractWidgetList</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/abstract_widget_list.cpp" line="+67"/>
+        <location filename="../bundled/QtColorWidgets/abstract_widget_list.cpp" line="+52"/>
         <source>Add New</source>
         <translation>Adicionar Novo</translation>
     </message>
@@ -71,19 +71,6 @@
     </message>
 </context>
 <context>
-    <name>AndroidFileDialog</name>
-    <message>
-        <location filename="../ui/androidfiledialog.ui" line="+20"/>
-        <source>Name:</source>
-        <translation>Nome:</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Type:</source>
-        <translation>Tipo:</translation>
-    </message>
-</context>
-<context>
     <name>AvatarImport</name>
     <message>
         <location filename="../ui/avatarimport.ui" line="+14"/>
@@ -94,27 +81,12 @@
 <context>
     <name>BrushDock</name>
     <message>
-        <location filename="../ui/brushdock.ui" line="+74"/>
-        <source>Pixel brush</source>
-        <translation>Pincel pixelado</translation>
+        <location filename="../ui/brushdock.ui" line="+64"/>
+        <source>Brush type</source>
+        <translation>Tipo de pincel</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Square pixel brush</source>
-        <translation>Pincel quadrado</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Brush</source>
-        <translation>Pincel</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>MyPaint Brush</source>
-        <translation>Pincel do MyPaint</translation>
-    </message>
-    <message>
-        <location line="+39"/>
+        <location line="+26"/>
         <source>Pick initial color from layer</source>
         <translation>Escolher a cor do pincel na camada</translation>
     </message>
@@ -195,46 +167,6 @@
         <location line="+13"/>
         <source>Smoothing: </source>
         <translation>Suavização: </translation>
-    </message>
-</context>
-<context>
-    <name>BrushPresetProperties</name>
-    <message>
-        <location filename="../ui/brushpresetproperties.ui" line="+17"/>
-        <source>Brush Preset Properties</source>
-        <translation>Propriedades do Preset de Pincel</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Name:</source>
-        <translation>Nome:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Description:</source>
-        <translation>Descrição:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Thumbnail:</source>
-        <translation>Miniatura:</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Choose File...</source>
-        <translation>Escolher Ficheiro...</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Will be resized
-to 64x64 pixels.</source>
-        <translation>A miniatura será redimensionada 
-para 64x64 pixels.</translation>
-    </message>
-    <message>
-        <location line="+75"/>
-        <source>Label:</source>
-        <translation>Etiqueta:</translation>
     </message>
 </context>
 <context>
@@ -360,12 +292,12 @@ para 64x64 pixels.</translation>
 <context>
     <name>ColorDialog</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_dialog.ui" line="+14"/>
+        <location filename="../bundled/QtColorWidgets/color_dialog.ui" line="+19"/>
         <source>Select Color</source>
         <translation>Escolher Cor</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>Saturation</source>
         <translation>Saturação</translation>
     </message>
@@ -406,212 +338,88 @@ para 64x64 pixels.</translation>
     </message>
 </context>
 <context>
-    <name>DumpPlaybackDialog</name>
+    <name>FileTypeDialog</name>
     <message>
-        <location filename="../ui/dumpplayback.ui" line="+14"/>
-        <source>Play Debug Dump</source>
-        <translation>Reproduzir Dump de Depuração</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source> ms</source>
-        <translation> ms</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Playback Delay: </source>
-        <translation>Atraso na Reprodução: </translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Play/Pause</source>
-        <translation>Play/Pausa</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Jump</source>
-        <translation>Pular</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Previous Reset</source>
-        <translation>Reinício Anterior</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Single Step</source>
-        <translation>Avançar uma vez</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Next Reset</source>
-        <translation>Próximo Reinício</translation>
+        <location filename="../ui/filetypedialog.ui" line="+20"/>
+        <source>Name:</source>
+        <translation>Nome:</translation>
     </message>
     <message>
         <location line="+13"/>
-        <source>Position: </source>
-        <translation>Posição: </translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Status</source>
-        <translation>Estado</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>History Size:</source>
-        <translation>Tamanho do Histórico:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <location line="+7"/>
-        <location line="+28"/>
-        <location line="+21"/>
-        <location line="+14"/>
-        <source>0</source>
-        <translation>0</translation>
-    </message>
-    <message>
-        <location line="-56"/>
-        <source>Local Fork Present:</source>
-        <translation>Bifurcar Presente Localmente:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>No</source>
-        <translation>Não</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Local Fork Size:</source>
-        <translation>Tamanho da Bifurcação Local:</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Local Fork Start:</source>
-        <translation>Início da Bifurcação Local:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>History Offset:</source>
-        <translation>Offset do Histórico:</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Local Fork Fallbehind:</source>
-        <translation>Bifurcar Quedas Localmente:</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>History</source>
-        <translation>Histórico</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Hide Entries Without State</source>
-        <translation>Esconder Entradas Sem Estado</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Hide Gone Entries</source>
-        <translation>Esconder Entradas Perdidas</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Local Fork</source>
-        <translation>Bifurcação Local</translation>
+        <source>Type:</source>
+        <translation>Tipo:</translation>
     </message>
 </context>
 <context>
     <name>FileWrangler</name>
     <message>
-        <location filename="../filewrangler.cpp" line="+25"/>
+        <location filename="../filewrangler.cpp" line="+169"/>
         <source>Certificates (%1)</source>
         <translation>Certificados (%1)</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Import</source>
         <translation>Importar</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-135"/>
         <source>Open</source>
         <translation>Abrir</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Open ORA</source>
-        <translation>Abrir ORA</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>OpenRaster Image</source>
-        <translation>Imagem OpenRaster</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Paste Image</source>
-        <translation>Colar imagem</translation>
-    </message>
-    <message>
-        <location line="+8"/>
+        <location line="+30"/>
         <source>Open Debug Dump</source>
         <translation>Abrir Dump de Depuração</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Import Brush Pack</source>
-        <translation>Importar Pacote de Pincéis</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="+16"/>
         <source>Import Session Bans</source>
         <translation>Importar Banimentos da Sessão</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Import Roles</source>
         <translation>Importar Cargos</translation>
     </message>
     <message>
-        <location line="+44"/>
-        <location line="+185"/>
+        <location line="+137"/>
+        <location line="+298"/>
         <source>Save Image</source>
-        <translation>Gravar Imagem</translation>
+        <translation>Grava Imagem</translation>
     </message>
     <message>
-        <location line="-185"/>
+        <location line="-298"/>
         <source>Export Image</source>
         <translation>Exportar Imagem</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+24"/>
         <source>Save Pre-Reset Image</source>
-        <translation>Gravar Imagem Antes do Reinício</translation>
+        <translation>Grava Imagem Antes do Reinício</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Save Selection</source>
-        <translation>Gravar Seleção</translation>
+        <translation>Grava Seleção</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Record Session</source>
         <translation>Gravar Sessão</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Save Session Template</source>
-        <translation>Gravar Modelo da Sessão</translation>
+        <translation>Grava Modelo da Sessão</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+20"/>
         <source>Export Animated GIF</source>
         <translation>Exportar GIF Animado</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+35"/>
         <source>Performance Profile</source>
         <translation>Perfil de Desempenho</translation>
     </message>
@@ -621,12 +429,13 @@ para 64x64 pixels.</translation>
         <translation>Registo de Eventos da Mesa Digitalizadora</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+143"/>
         <source>Log File</source>
         <translation>Ficheiro do Log</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-171"/>
+        <location line="+36"/>
         <source>Export MP4 Video</source>
         <translation>Exportar Vídeo MP4</translation>
     </message>
@@ -641,32 +450,138 @@ para 64x64 pixels.</translation>
         <translation>Exportar Vídeo Personalizado com FFmpeg</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-77"/>
         <source>Save Animation Frames</source>
-        <translation>Gravar Frames da Animação</translation>
+        <translation>Grava Quadros da Animação</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>Save Image Series</source>
-        <translation>Gravar Série de Imagens</translation>
+        <location line="-271"/>
+        <source>Add Avatar</source>
+        <translation>Adicionar Avatar</translation>
     </message>
     <message>
         <location line="+14"/>
+        <source>Import Animation Frames</source>
+        <translation>Importar Quadros de Animação</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Frame Images</source>
+        <translation>Imagens de Quadro</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Import Animation from Layers</source>
+        <translation>Importar Animação por Camadas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layered Images</source>
+        <translation>Imagens com Camadas</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Import Brushes</source>
+        <translation>Importar Pincéis</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Import Session Settings</source>
+        <translation>Importar Configurações de Sessão</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>All Supported Files (%1)</source>
+        <translation>Todos os Ficheiros Suportados (%1)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+391"/>
+        <source>Session Settings (%1)</source>
+        <translation>Configuração de Sessão (%1)</translation>
+    </message>
+    <message>
+        <location line="-390"/>
+        <source>Session Bans (%1)</source>
+        <translation>Banidos da Sessão (%1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Session Roles (%1)</source>
+        <translation>Cargos da Sessão (%1)</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Error opening temporary file for %1.</source>
+        <translation>Erro ao abrir arquivo temporário para %1.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Open Image</source>
+        <translation>Abrir imagem</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Set Brush Preset Thumbnail</source>
+        <translation type="unfinished">Definir Miniatura para Pincel Predefinido</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Paste File</source>
+        <translation>Colar Ficheiro</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reference Image</source>
+        <translation type="unfinished">Imagem de Referência</translation>
+    </message>
+    <message>
+        <location line="+168"/>
+        <source>Export Frames in ZIP</source>
+        <translation>Exportar Quadros como ZIP</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Export WEBM Video</source>
+        <translation>Exportar Vídeo WEBM</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Export Animated WEBP</source>
+        <translation>Exportar WEBP Animado</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Save Image Series</source>
+        <translation>Grava Série de Imagens</translation>
+    </message>
+    <message>
+        <location line="+74"/>
         <source>Export Brushes</source>
         <translation>Exportar Pincéis</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Export Session Bans</source>
         <translation>Exportar Banimentos de Sessão</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Export Roles</source>
         <translation>Exportar Cargos</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+10"/>
+        <source>Export Session Settings</source>
+        <translation>Exportar Configuração da Sessão</translation>
+    </message>
+    <message>
+        <location line="+38"/>
         <source>The PSD format lacks support for annotations, the animation timeline and some blend modes. If you want those to be retained properly, you must save an ORA file.</source>
         <translation>O formato PSD não tem suporte a anotações, linha do tempo de animação e alguns modos de mistura. Se quiser guardar essas propriedades do seu desenho, grave no formato de ficheiro ORA.</translation>
     </message>
@@ -676,7 +591,7 @@ para 64x64 pixels.</translation>
         <translation>O formato selecionado irá gravar uma imagem em camada única. Se quiser manter as suas camadas, anotações e linha do tempo de animação, grave no formato de ficheiro ORA.</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+24"/>
         <source>Save as Selected Format</source>
         <translation>Gravar como o formato Selecionado</translation>
     </message>
@@ -691,13 +606,13 @@ para 64x64 pixels.</translation>
         <translation>Gravar como ORA</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+70"/>
         <location line="+5"/>
         <source>Untitled</source>
         <translation type="unfinished">Sem Título</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+104"/>
         <source>Untitled%1</source>
         <extracomment>%1 will be a file extension, like .ora or .png or something.</extracomment>
         <translation>SemTitulo%1</translation>
@@ -706,64 +621,132 @@ para 64x64 pixels.</translation>
 <context>
     <name>FillSettings</name>
     <message>
-        <location filename="../ui/fillsettings.ui" line="+45"/>
-        <source>Normal</source>
-        <translation>Normal</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Behind</source>
-        <translation>Atrás do desenho</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Erase</source>
-        <translation>Apagar ao preencher</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <location line="+13"/>
-        <source> px</source>
-        <translation> px</translation>
-    </message>
-    <message>
-        <location line="-10"/>
+        <location filename="../ui/fillsettings.ui" line="+330"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+310"/>
         <source>Feather: </source>
         <translation>Desfocar Borda: </translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>Expand: </source>
-        <translation>Expandir Borda: </translation>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+143"/>
+        <source>Size Limit: Unlimited</source>
+        <translation>Limite de Tamanho: Ilimitado</translation>
     </message>
     <message>
-        <location line="+23"/>
-        <location line="+43"/>
+        <location filename="../ui/fillsettings.ui" line="-298"/>
+        <location line="+279"/>
+        <location line="+16"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-192"/>
+        <location line="+51"/>
+        <location line="+12"/>
         <source>px</source>
         <translation>px</translation>
     </message>
     <message>
-        <location line="-40"/>
-        <source>Size: </source>
-        <translation>Tamanho: </translation>
-    </message>
-    <message>
-        <location line="+16"/>
+        <location line="-26"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+67"/>
         <source>Source:</source>
         <translation>Origem do desfoque:</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-135"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-115"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-2"/>
+        <source>Opacity: </source>
+        <translation type="unfinished">Opacidade: </translation>
+    </message>
+    <message>
+        <location line="+174"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+158"/>
         <source>Mode:</source>
         <translation>Modo:</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="-289"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-146"/>
         <source>Tolerance: </source>
         <translation>Tolerância: </translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
+        <location line="+3"/>
+        <source>Fill continuous area</source>
+        <translation>Preencher área contínua</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill all similar colors</source>
+        <translation>Preencher todas as cores semelhantes</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill entire selection</source>
+        <translation>Preencher seleção inteira</translation>
+    </message>
+    <message>
+        <location line="+78"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+59"/>
+        <source>Merged image</source>
+        <translation>Imagem Unida</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+13"/>
+        <source>Merged without background</source>
+        <translation>Unir sem fundo</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+15"/>
+        <source>Current layer</source>
+        <translation>Camada Atual</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Fill source layer</source>
+        <translation>Preencher camada de origem</translation>
+    </message>
+    <message>
+        <location line="+96"/>
+        <location line="+3"/>
+        <source>Apply the pending fill, making it visible for everyone</source>
+        <translation>Aplicar o preenchimento pendente, fazendo-o visível para todos</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apply</source>
+        <translation>Aplicar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+3"/>
+        <source>Cancel the pending fill, without anyone else seeing its effects</source>
+        <translation>Cancelar o preenchimento pendente, sem que outros vejam seus efeitos</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location line="-336"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-113"/>
+        <source>Size Limit: </source>
+        <translation>Tamanho Limite: </translation>
+    </message>
+    <message>
+        <location line="+279"/>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="+62"/>
         <source>Close Gaps: </source>
         <translation>Fechar Aberturas: </translation>
     </message>
@@ -778,7 +761,7 @@ para 64x64 pixels.</translation>
     <message>
         <location line="+28"/>
         <source>Reset Zoom</source>
-        <translation>Reiniciar Zoom</translation>
+        <translation>Repor Zoom</translation>
     </message>
     <message>
         <location line="-17"/>
@@ -837,37 +820,47 @@ para 64x64 pixels.</translation>
         <translation>Convidar</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+17"/>
+        <source>Session</source>
+        <translation>Sessão</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Copy Invite Link</source>
         <translation>Copiar Ligação de Convite</translation>
     </message>
     <message>
-        <location line="+35"/>
-        <source>Web link</source>
-        <translation>Ligação da Web</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Direct link</source>
-        <translation>Ligação Direta</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+24"/>
         <source>Include password</source>
         <translation>Incluir palavra-passe</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>&lt;strong&gt;Note:&lt;/strong&gt; changing the session password will cause the link to stop working! If someone else changes the password, you have to reconnect for this dialog to update.</source>
-        <translation>&lt;strong&gt;Aviso:&lt;/strong&gt; mudar a palavra-passe da sessão pode fazer a ligação parar de funcionar! Se alguém mudar a palavra-passe, precisa reconectar para esse diálogo atualizar.</translation>
-    </message>
-    <message>
-        <location line="+29"/>
+        <location line="+23"/>
         <source>You&apos;re hosting a session locally. If others can&apos;t join your session, take a look at &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;the help page on hosting&lt;/a&gt;.</source>
         <translation>Está a hospedar uma sessão localmente. Se alguém não conseguir conectar à sua sessão, dê uma olhada na &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;página de ajuda em hospedagem&lt;/a&gt;.</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+30"/>
+        <source>Codes</source>
+        <translation>Códigos</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Create</source>
+        <translation>Criar</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Revoke</source>
+        <translation>Revogar</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Copy</source>
+        <translation>Copiar</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>You&apos;re hosting a session locally, so Drawpile has to find your externally visible IP address to give you an invite link. For more information, check out &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;the help page on hosting&lt;/a&gt;.</source>
         <translation>Está a hospedar uma sessão localmente, então o Drawpile precisa encontrar o seu IP externo para lhe dar uma ligação de convite. Para mais informações, veja também a &lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;página de ajuda em hospedagem&lt;/a&gt;.</translation>
     </message>
@@ -878,13 +871,13 @@ para 64x64 pixels.</translation>
     </message>
     <message>
         <location line="+37"/>
-        <source>Show this dialog when hosting a session</source>
-        <translation>Mostre esse diálogo quando hospedo uma sessão</translation>
+        <source>Allow session operators to manage invite codes</source>
+        <translation>Permitir operadores a gerência de códigos de invite</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>You can find this dialog again under &lt;i&gt;Session ▸ Invite…&lt;/i&gt;</source>
-        <translation>Pode achar esse diálogo novamente em &lt;i&gt;Sessão ▸ Convidar…&lt;/i&gt;</translation>
+        <source>Show this dialog when hosting a session</source>
+        <translation>Mostre esse diálogo quando hospedo uma sessão</translation>
     </message>
 </context>
 <context>
@@ -903,7 +896,7 @@ para 64x64 pixels.</translation>
 <context>
     <name>KisSliderSpinBoxPrivate</name>
     <message>
-        <location filename="../widgets/kis_slider_spin_box_p.h" line="+369"/>
+        <location filename="../widgets/kis_slider_spin_box_p.h" line="+378"/>
         <source>Toggle between full range and subrange.
 Full range: [%1, %2]
 Subrange: [%3, %4]</source>
@@ -969,11 +962,12 @@ Subintervalo: [%3,%4]</translation>
     </message>
     <message>
         <location line="+7"/>
+        <location line="+55"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-45"/>
         <source>Blending Mode:</source>
         <translation>Modo de Mistura:</translation>
     </message>
@@ -993,7 +987,22 @@ Subintervalo: [%3,%4]</translation>
         <translation>Censurar Conteúdo</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+7"/>
+        <source>Sketch mode for you</source>
+        <translation>Modo de esboço para si</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Sketch Opacity:</source>
+        <translation>Opacidade do Esboço:</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Sketch Tint:</source>
+        <translation>Tom do Esboço:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Collaboration:</source>
         <translation>Colaboração:</translation>
     </message>
@@ -1006,6 +1015,21 @@ Subintervalo: [%3,%4]</translation>
         <location line="+7"/>
         <source>Created by:</source>
         <translation>Criada por:</translation>
+    </message>
+    <message>
+        <location line="+81"/>
+        <source>No tint</source>
+        <translation>Sem tom</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Blue tint</source>
+        <translation>Tom azul</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Choose…</source>
+        <translation type="unfinished">Escolha…</translation>
     </message>
 </context>
 <context>
@@ -1032,20 +1056,43 @@ Subintervalo: [%3,%4]</translation>
     </message>
     <message>
         <location line="+24"/>
-        <source>Drawpile&apos;s dockers can be freely arranged and combined by holding Shift and dragging them at the top. You can save and restore your favorite arrangements here. Make sure your arrangement fits your resolution, otherwise some controls may be pushed off-screen.</source>
-        <translation>Os painéis do Drawpile podem ser organizados livremente enquanto aperta Shift e arrasta. Pode gravar e usar as suas organizações favoritas aqui. Cuidado com o tamanho dos painéis, porque se eles não couberem na sua tela, eles ficarão para fora dela.</translation>
+        <source>Drawpile&apos;s docks can be freely arranged. You can use View &gt; Docks &gt; Arrange Docks to let you drag them more easily. Make sure your arrangement fits your resolution, otherwise some controls may be pushed off-screen.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkCheck</name>
+    <message>
+        <location filename="../utils/widgetutils.cpp" line="+1129"/>
+        <source>Open Link</source>
+        <translation>Abrir Link</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>This link will take you to the website at &quot;%1&quot;, which is not run by Drawpile. Are you sure you want to go there?</source>
+        <translation>Este link vai-lhe dirigir à página de web &quot;%1&quot;, da qual não é gerida pelo Drawpile. Tem a certeza que queira abri-la?</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Yes, visit website</source>
+        <translation>Sim, visita a página</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No, cancel</source>
+        <translation>Não, cancela</translation>
     </message>
 </context>
 <context>
     <name>LoginDialog</name>
     <message>
         <location filename="../ui/logindialog.ui" line="+103"/>
-        <location line="+234"/>
+        <location line="+230"/>
         <source>Incorrect password.</source>
         <translation>Palavra-passe incorreta.</translation>
     </message>
     <message>
-        <location line="-191"/>
+        <location line="-187"/>
         <source>Password</source>
         <translation>Palavra-passe</translation>
     </message>
@@ -1065,7 +1112,12 @@ Subintervalo: [%3,%4]</translation>
         <translation>Filtrar</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+13"/>
+        <source>NSFM</source>
+        <translation type="unfinished">+18</translation>
+    </message>
+    <message>
+        <location line="+35"/>
         <source>This session is password-protected.</source>
         <translation>Essa sessão é protegida por palavra-passe.</translation>
     </message>
@@ -1140,12 +1192,12 @@ Subintervalo: [%3,%4]</translation>
         <translation>Não pergunte de novo até as regras mudarem</translation>
     </message>
     <message>
-        <location line="-578"/>
+        <location line="-574"/>
         <source>Show sessions not suitable for minors (NSFM)</source>
         <translation>Mostrar sessões com conteúdo adulto (NSFM/+18)</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="+86"/>
         <source>Enter the &lt;b&gt;session password&lt;/b&gt;, &lt;i&gt;not&lt;/i&gt; your account password.</source>
         <translation>Digite a &lt;b&gt;palavra-passe da sessão&lt;/b&gt;, &lt;i&gt;não é&lt;/i&gt; a palavra-passe da sua conta.</translation>
     </message>
@@ -1204,7 +1256,7 @@ Subintervalo: [%3,%4]</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../mainwindow.cpp" line="+291"/>
+        <location filename="../mainwindow.cpp" line="+330"/>
         <source>Server out of space</source>
         <translation>Servidor sem memória disponível</translation>
     </message>
@@ -1216,18 +1268,89 @@ Simplify the canvas and reset manually before space runs out.</source>
 Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre acabe de novo.</translation>
     </message>
     <message>
-        <location line="+269"/>
+        <location line="+344"/>
         <source>🙋 %1 joined!</source>
         <translation>🙋 %1 entrou!</translation>
     </message>
     <message>
         <location line="+92"/>
-        <location line="+1466"/>
+        <source>disconnect you from the session</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation>desligar da sessão</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>lose any unsaved changes</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation>perder todas as modificações não gravadas</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>stop your recording</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation>para a gravação</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>discard your playback</source>
+        <extracomment>This is an effect of what will happen when closing the window. It will potentially be put into a list with other effects.</extracomment>
+        <translation type="unfinished">descartar a reprodução</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+15"/>
+        <source>Doing so will %1.</source>
+        <translation>Fazendo isso irá %1.</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Doing so will %1 and %2.</source>
+        <translation>Fazendo isso irá %1 e %2.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Doing so will %1, %2 and %3.</source>
+        <translation>Fazendo isso irá %1, %2 e %3.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Doing so will %1, %2, %3 and %4.</source>
+        <translation>Fazendo isso irá %1, %2, %3 e %4.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Are you sure you want to continue?</source>
+        <translation>Tem a certeza que queira continuar?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Yes, continue</source>
+        <translation type="unfinished">Sim, continua</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No, cancel</source>
+        <translation type="unfinished">Não, cancela</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <location line="+2130"/>
         <source>Untitled</source>
         <translation>Sem Título</translation>
     </message>
     <message>
-        <location line="-1088"/>
+        <location line="-2081"/>
+        <location line="+3793"/>
+        <source>Export Again</source>
+        <translation>Exportar novamente</translation>
+    </message>
+    <message>
+        <location line="-3789"/>
+        <source>Export Again to %1</source>
+        <translation>Exportar novamente para %1</translation>
+    </message>
+    <message>
+        <location line="+439"/>
         <source>&lt;p&gt;The shortcut &apos;%1&apos; is ambiguous, it matches:&lt;/p&gt;&lt;ul&gt;%2&lt;/ul&gt;</source>
         <translation>&lt;p&gt;O atalho &apos;%1&apos; já é usado em várias ocasiões:&lt;/p&gt;&lt;ul&gt;%2&lt;/ul&gt;</translation>
     </message>
@@ -1242,35 +1365,35 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Corrigir</translation>
     </message>
     <message>
-        <location line="+156"/>
-        <location line="+26"/>
+        <location line="+200"/>
+        <location line="+28"/>
         <source>Exit Drawpile</source>
         <translation>Sair do Drawpile</translation>
     </message>
     <message>
-        <location line="-25"/>
+        <location line="-27"/>
         <source>You are still connected to a drawing session.</source>
         <translation>Ainda está conectado a uma sessão de desenho.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Exit anyway</source>
         <translation>Sair mesmo assim</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+27"/>
-        <location line="+573"/>
+        <location line="+29"/>
+        <location line="+788"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-580"/>
+        <location line="-797"/>
         <source>There are unsaved changes. Save them before exiting?</source>
         <translation>Existem modificações não gravadas, deseja gravá-las antes de sair?</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Save</source>
         <translation>Gravar</translation>
     </message>
@@ -1280,17 +1403,83 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Descartar</translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+131"/>
+        <source>You don&apos;t have permission to cut, paste, fill or delete.</source>
+        <extracomment>&quot;Delete&quot; refers to Edit &gt; Delete, which erases the contents of a selection and the default shortcut is the delete key.</extracomment>
+        <translation>Você não tem permissão para cortar, colar, preencher ou eliminar.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to resize the canvas.</source>
+        <translation>Você não tem permissão para redimensionar a tela.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You don&apos;t have permission to change the session background.</source>
+        <translation>Você não tem permissão para mudar o plano de fundo da sessão.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to create annotations.</source>
+        <translation>Você não tem permissão para criar anotações.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>You don&apos;t have permission to undo or redo.</source>
+        <translation>Você não tem permissão para desfazer ou refazer.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You don&apos;t have permission to do that.</source>
+        <translation>Você não tem permissão para fazer isso.</translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>New</source>
+        <translation type="unfinished">Novo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to create a new canvas and close this window.</source>
+        <translation>Está prestes a criar uma nova tela e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Open Recent File</source>
+        <translation>Abrir Ficheiro Recente</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a recent file and close this window.</source>
+        <translation>Está prestes a abrir um ficheiro recente e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+102"/>
         <source>Opening file…</source>
         <translation>A abrir ficheiro…</translation>
     </message>
     <message>
-        <location line="+135"/>
+        <location line="-1254"/>
+        <source>Open</source>
+        <translation type="unfinished">Abrir</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a new file and close this window.</source>
+        <translation>Está prestes a abrir um ficheiro novo e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+1438"/>
         <source>Saving...</source>
         <translation>A gravar...</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+24"/>
+        <source>Image saving failed</source>
+        <translation>Falha ao guardar a imagem</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Couldn&apos;t save image</source>
         <translation>Não foi possível gravar a imagem</translation>
     </message>
@@ -1300,7 +1489,17 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Imagem gravada</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+35"/>
+        <source>Download Complete</source>
+        <translation>Download Completo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Download complete, click on &quot;Save&quot; to save your file.</source>
+        <translation>Download completo, clique em &quot;Gravar&quot; para guardar o seu ficheiro.</translation>
+    </message>
+    <message>
+        <location line="+67"/>
         <source>This session was hosted with an older version of Drawpile, some newer features won&apos;t be available. Other Drawpile versions will see different results, session resets may cause abrupt changes.</source>
         <translation>Essa sessão foi hospedada com uma versão antiga do Drawpile, algumas funcionalidades novas não estão disponíveis. Outras versões do Drawpile verão resultados diferentes, reinícios de sessão podem causar mudanças brutas.</translation>
     </message>
@@ -1320,12 +1519,12 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Não foi possível exportar o modelo da sessão</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+55"/>
         <source>Saving animation...</source>
         <translation>A gravar animação...</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+82"/>
         <source>Pause</source>
         <translation>Pausar</translation>
     </message>
@@ -1341,12 +1540,12 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1573"/>
+        <location line="+2256"/>
         <source>Record...</source>
         <translation>Gravar...</translation>
     </message>
     <message>
-        <location line="-1548"/>
+        <location line="-2214"/>
         <source>Unsupported format.</source>
         <translation>Formato sem suporte.</translation>
     </message>
@@ -1361,88 +1560,118 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Erro desconhecido.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Error downloading profile.</source>
+        <translation>Erro ao descarregar o perfil.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Error closing profile.</source>
         <translation>Erro ao fechar perfil.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Error opening profile.</source>
         <translation>Erro ao abrir perfil.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Error downloading tablet event log.</source>
+        <translation>Erro ao descarregar o registo de eventos da mesa digitalizadora.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Error closing tablet event log.</source>
-        <translation>Erro ao fechar log de eventos da mesa digitalizadora.</translation>
+        <translation>Erro ao fechar o registo de eventos da mesa digitalizadora.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+25"/>
         <source>Error opening tablet event log.</source>
-        <translation>Erro ao abrir log de eventos da mesa digitalizadora.</translation>
+        <translation>Erro ao abrir o registo de eventos da mesa digitalizadora.</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+183"/>
+        <source>You&apos;re already connected to a session! Disconnect first to host one.</source>
+        <translation>Já está conectado a uma sessão! Desligue-se dessa para iniciar uma.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>No canvas to host! Create one or open a file.</source>
         <translation>Nenhuma tela de pintura para hospedar! Crie um ou abra um ficheiro.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Invalid address</source>
         <translation>Endereço inválido</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+17"/>
         <source>Host Session</source>
         <translation>Hospedar sessão</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+127"/>
+        <source>Reconnect</source>
+        <translation type="unfinished">Reconectar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about reconnect to the session and close this window.</source>
+        <translation>Está prestes a ligar novamente à sessão e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <source>Really leave the session?</source>
         <translation>Deseja realmente sair da sessão?</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+1"/>
         <source>Leave</source>
         <translation>Sair</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Stay</source>
         <translation>Ficar</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>There is still unsent data! Please wait until transmission completes!</source>
         <translation>Ainda existem dados não enviados, espere o envio terminar!</translation>
     </message>
     <message>
-        <location line="+37"/>
+        <location line="+39"/>
         <source>Become Operator</source>
-        <translation>Virar Operador</translation>
+        <translation>Tornar Operador</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+0"/>
         <source>Enter operator password</source>
         <translation>Digite a palavra-passe de Operador</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+64"/>
         <source>Terminate session</source>
         <translation>Terminar sessão</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1868"/>
+        <location line="+2712"/>
         <source>Terminate</source>
         <translation>Terminar</translation>
     </message>
     <message>
-        <location line="-1781"/>
-        <source>Could not connect to server</source>
-        <translation>Não foi possível conectar ao servidor</translation>
+        <location line="-2698"/>
+        <source>Join Session</source>
+        <translation type="unfinished">Entrar na Sessão</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+1"/>
+        <source>You&apos;re about to connect to a new session and close this window.</source>
+        <translation>Está prestes a ligar a uma nova sessão e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+141"/>
         <source>Would you like to join the session instead?</source>
         <translation>Não quer entrar nessa sessão ao invés disso?</translation>
     </message>
@@ -1452,12 +1681,12 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Entrar numa sessão</translation>
     </message>
     <message>
-        <location line="+117"/>
+        <location line="+135"/>
         <source>Session blocked by parental controls</source>
         <translation>Sessão bloqueada por controle parental</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+36"/>
         <source>Undo Limit... (%1)</source>
         <translation>Limite de Desfazer... (%1)</translation>
     </message>
@@ -1467,44 +1696,60 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Muda quantas vezes é possível desfazer na sessão atual. O limite agora é de %1 ações de desfazer.</translation>
     </message>
     <message>
-        <location line="+423"/>
+        <location line="+33"/>
+        <source>Error</source>
+        <translation type="unfinished">Erro</translation>
+    </message>
+    <message>
+        <location line="+489"/>
+        <source>The image could not be loaded: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
+        <translation>Não foi possível carregar a imagem: %1.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>The image could not be loaded</source>
         <translation>Não foi possível carregar a imagem</translation>
     </message>
     <message>
-        <location line="+236"/>
+        <location line="+252"/>
         <source>User #%1</source>
         <translation>Utilizador Nº%1</translation>
     </message>
     <message>
-        <location line="+34"/>
+        <location line="+50"/>
+        <source>Altering selection…</source>
+        <translation>Alterando a seleção…</translation>
+    </message>
+    <message>
+        <location line="+42"/>
         <source>Stop Tablet Event Log</source>
         <translation>Parar Registo de Eventos da Mesa Digitalizadora</translation>
     </message>
     <message>
-        <location line="+0"/>
-        <location line="+1003"/>
+        <location line="+1"/>
+        <location line="+1601"/>
         <source>Tablet Event Log...</source>
         <translation>Registo de Eventos da Mesa Digitalizadora...</translation>
     </message>
     <message>
-        <location line="-1000"/>
+        <location line="-1597"/>
         <source>Stop Profile</source>
         <translation>Parar Perfil</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+1001"/>
+        <location line="+1598"/>
         <source>Profile...</source>
         <translation>Perfil...</translation>
     </message>
     <message>
-        <location line="-994"/>
+        <location line="-1587"/>
         <source>Set Artificial Lag... (currently %1 ms)</source>
         <translation>Definir Latência Artificial (atualmente %1 ms)</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+16"/>
         <source>Set Artificial Lag</source>
         <translation>Definir Latência Artificial</translation>
     </message>
@@ -1514,7 +1759,7 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Latência Artificial em milissegundos (defina como 0 para desativar):</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
         <source>Artificial Disconnect</source>
         <translation>Desconectar Artificialmente</translation>
     </message>
@@ -1524,13 +1769,13 @@ Simplifique as telas de pintura e reinicie manualmente antes que o espaço livre
         <translation>Simular uma desconexão depois dessa quantidade de segundos:</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <location line="+956"/>
+        <location line="+16"/>
+        <location line="+1545"/>
         <source>Record Debug Dumps</source>
         <translation>Gravar Dump de Depuração</translation>
     </message>
     <message>
-        <location line="-955"/>
+        <location line="-1544"/>
         <source>Debug dumps will record local and remote drawing commands. They can be used to fix network issues, but not much else. If you want to make a regular recording, use File &gt; Record... instead.
 
 Debug dump recording starts on the next canvas reset and the files will be saved in %1
@@ -1543,7 +1788,27 @@ O Dump de Depuração começa no próximo reinício de tela de pintura e os fich
 Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+17"/>
+        <source>Open Debug Dump</source>
+        <translation type="unfinished">Abrir Dump de Depuração</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;re about to open a debug dump and close this window.</source>
+        <translation type="unfinished">Está prestes a abrir um despejo de memoria e a fechar esta janela.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Cause Crash</source>
+        <translation>Causar Falha</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Do you really want to crash Drawpile? This will terminate the program and you will lose any unsaved data!</source>
+        <translation>Deseja mesmo Causar uma Falha no Drawpile? Isto fechará o programa e vai perder todos os dados não gravados!</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>About Drawpile</source>
         <translation>Sobre o Drawpile</translation>
     </message>
@@ -1573,243 +1838,498 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>%1x%2px² (%3x%4mm²)</translation>
     </message>
     <message>
-        <location line="+89"/>
+        <location line="+150"/>
         <source>Toggle Dock %1</source>
         <translation>Ligar Painel de %1</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+18"/>
         <source>Lock Docks</source>
         <translation>Bloquear Painéis</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+8"/>
+        <source>Show Icons on Tabs</source>
+        <translation>Mostrar Ícones nos Separadores</translation>
+    </message>
+    <message>
+        <location line="+11"/>
         <source>Vertical Tabs on Sides</source>
         <translation>Guias Verticais nos Lados</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Hide Docks</source>
         <translation>Esconder painéis</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Hold Shift to Arrange</source>
-        <translation>Segure Shift para Organizar</translation>
-    </message>
-    <message>
-        <location line="+9"/>
+        <location line="+16"/>
         <location filename="../widgets/macmenu.cpp" line="-169"/>
         <source>&amp;New</source>
         <translation>&amp;Novo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <location filename="../widgets/macmenu.cpp" line="+1"/>
         <source>&amp;Open...</source>
         <translation>&amp;Abrir...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>&amp;Download Image…</source>
+        <translation>&amp;Descarregar Imagem…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Download Selection…</source>
+        <translation>Descarregar Seleção…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>&amp;Save</source>
         <translation>&amp;Gravar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Save &amp;As...</source>
         <translation>Gravar &amp;Como...</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+14"/>
         <source>Autosave</source>
         <translation>Gravar automaticamente</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+9"/>
+        <source>Export &amp;Animation…</source>
+        <translation>Exportar &amp;Animação…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Import Animation &amp;Frames…</source>
+        <translation type="unfinished">Importar Quadros de Animação…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import Animation from &amp;Layers…</source>
+        <translation type="unfinished">Importar Animação das Camadas…</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Start...</source>
         <translation>Início...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <location filename="../widgets/macmenu.cpp" line="+9"/>
         <source>&amp;Quit</source>
         <translation>&amp;Sair</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+82"/>
         <location filename="../widgets/macmenu.cpp" line="-12"/>
         <source>&amp;File</source>
         <translation>&amp;Ficheiro</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <location filename="../widgets/macmenu.cpp" line="+8"/>
         <source>Open &amp;Recent</source>
         <translation>Ficheiros &amp;recentes</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+24"/>
         <source>&amp;Import</source>
         <translation>&amp;Importar</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>&amp;Export</source>
         <translation>&amp;Exportar</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+17"/>
         <source>File Tools</source>
         <translation>Ferramentas de ficheiros</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+50"/>
         <source>&amp;Undo</source>
         <translation>Desfa&amp;zer</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>&amp;Redo</source>
         <translation>&amp;Refazer</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Copy selected area to the clipboard</source>
         <translation>Copia a área selecionada</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Copy selected area, excluding the background, to the clipboard</source>
         <translation>Copia a área selecionada sem o fundo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+7"/>
         <source>Copy selected area of the current layer to the clipboard</source>
         <translation>Copia a área selecionada da camada atual</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Cut selected area of the current layer to the clipboard</source>
         <translation>Cortar área selecionada da camada atual e copiar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>&amp;Paste</source>
         <translation>&amp;Colar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Paste in View Center</source>
         <translation>Colar no Meio da Visão</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Pic&amp;k From Screen</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Pe&amp;gar Da Tela</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Paste &amp;From File...</source>
-        <translation>Colar do &amp;ficheiro...</translation>
+        <translation>Colar do &amp;Ficheiro...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+4"/>
         <source>Delete Empty Annotations</source>
         <translation>Apagar anotações vazias</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Resi&amp;ze Canvas...</source>
         <translation>&amp;Alterar tamanho da tela de pintura...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Set Session Background...</source>
         <translation>Definir Fundo da Sessão...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Set Local Background...</source>
         <translation>Definir Fundo Local...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Clear Local Background</source>
         <translation>Limpar Fundo Local</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>&amp;Brush Settings</source>
         <translation>Configurações do Pincel</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <location filename="../widgets/macmenu.cpp" line="+8"/>
         <source>Prefere&amp;nces</source>
         <translation>Preferê&amp;ncias</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+72"/>
+        <source>Expand &amp;Up…</source>
+        <translation>Alargar para &amp;Cima…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Down…</source>
+        <translation>Alargar para &amp;Baixo…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Left…</source>
+        <translation>Alargar para a &amp;Esquerda…</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Expand &amp;Right…</source>
+        <translation>Alargar para a &amp;Direita…</translation>
+    </message>
+    <message>
+        <location line="+170"/>
+        <source>Zoom In On Center</source>
+        <translation>Ampliar Zoom No Centro</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Zoom Out From Center</source>
+        <translation>Reduzir Zoom No Centro</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Reset Zoom</source>
+        <translation>&amp;Repor Zoom</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset Zoom At Center</source>
+        <translation>Repor Zoom No Centro</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Fit Canvas</source>
+        <translation>Encaixar Tamanho da Tela</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Fit Canvas &amp;Width</source>
+        <translation>Encaixar Largura da Tela</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fit Canvas &amp;Height</source>
+        <translation>Encaixar Altura da Tela</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Reset Canvas Rotation</source>
+        <translation>Restaurar Rotação da Tela</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Rotate Canvas Counter-Clockwise</source>
+        <translation>Rodar Tela em Sentido Anti-Horário</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Mirror Canvas</source>
+        <translation>Inverter Tela na Horizontal</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mirror the canvas horizontally</source>
+        <translation>Inverte a tela de forma horizontal</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mirror/flip canvas horizontally</source>
+        <translation>inverter/virar tela horizontalmente</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Flip Canvas</source>
+        <translation>Inverter Tela na Vertical</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Flip the canvas upside-down</source>
+        <translation>Inverte a tela de forma Vertical</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>mirror/flip canvas vertically</source>
+        <translation>inverter/virar tela verticalmente</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Hide From Cursor</source>
+        <translation>Esconder do Ponteiro</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show &amp;Rulers</source>
+        <translation>Mostrar &amp;Réguas</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show Selection &amp;Mask</source>
+        <translation type="unfinished">Mostrar Mascara da Selecção</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Toggle selection display between a mask and an outline</source>
+        <translation>Alternar visualização da seleção entre máscara e linha</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Fit to Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+116"/>
+        <source>Group View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show only the current parent layer group</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Stay Time</source>
+        <translation>Tempo de permanência</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>1 Second</source>
+        <comment>user pointer stay time</comment>
+        <translation>1 Segundo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>10 Seconds</source>
+        <comment>user pointer stay time</comment>
+        <translation>10 Segundos</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1 Minute</source>
+        <comment>user pointer stay time</comment>
+        <translation>1 Minuto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>1 Hour</source>
+        <comment>user pointer stay time</comment>
+        <translation>1 Hora</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forever</source>
+        <comment>user pointer stay time</comment>
+        <translation>Para sempre</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>Clear Fill Source</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Toggle Layer Check State</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Check All</source>
+        <translation type="unfinished">Ativar tudo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Uncheck All</source>
+        <translation type="unfinished">Desativar tudo</translation>
+    </message>
+    <message>
+        <location line="+37"/>
         <source>Select &amp;All</source>
         <translation>Selecionar &amp;Tudo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>&amp;Deselect</source>
         <translation>&amp;Deselecionar</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>Expand &amp;Up</source>
-        <translation>Expandir &amp;acima</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Down</source>
-        <translation>Expandir para &amp;baixo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Left</source>
-        <translation>Expandir à &amp;esquerda</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Expand &amp;Right</source>
-        <translation>Expandir à &amp;direita</translation>
+        <location line="+40"/>
+        <source>Mirror the transformed image horizontally</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>mirror/flip transformed image horizontally</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Flip the transformed image upside-down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>mirror/flip transformed image vertically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+119"/>
+        <source>Create Layers on Current Key Frame</source>
+        <translation>Criar Camadas no Quadro-Chave Atual</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create Layers on Next Key Frame</source>
+        <translation>Criar Camadas no Próximo Quadro-Chave</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create Layers on Previous Key Frame</source>
+        <translation>Criar Camadas no Quadro-Chave Anterior</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Create Layers on Key Frame</source>
+        <translation>Criar Camadas no Quadro-Chave</translation>
+    </message>
+    <message>
+        <location line="-697"/>
         <source>Delete</source>
         <translation>Apagar</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+513"/>
         <source>Fill Selection</source>
         <translation>Preencher seleção</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Recolor Selection</source>
         <translation>Recolorir seleção</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Color Erase Selection</source>
         <translation>Seleção de Apagar Cor</translation>
     </message>
     <message>
-        <location line="+90"/>
+        <location line="-434"/>
         <source>&amp;Edit</source>
         <translation>&amp;Editar</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="-1918"/>
+        <source>Disconnected</source>
+        <translation type="unfinished">Desconectado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You&apos;ve been disconnected from the server.</source>
+        <translation>Você perdeu a ligação ao servidor.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connection Failed</source>
+        <translation>Falha na ligação</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Could not establish a connection to the server.</source>
+        <translation>Não foi possível estabelecer uma ligação ao servidor.</translation>
+    </message>
+    <message>
+        <location line="+1414"/>
+        <source>Arrange Docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+516"/>
         <source>&amp;Expand Canvas</source>
         <translation>&amp;Expandir Tela de Pintura</translation>
     </message>
@@ -1819,7 +2339,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Fundo da Tela de Pintura</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+13"/>
         <source>Tablet Driver</source>
         <translation>Driver da Mesa Digitalizadora</translation>
     </message>
@@ -1829,7 +2349,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Editar ferramentas</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>&amp;Layouts...</source>
         <translation>&amp;Layout dos Painéis...</translation>
     </message>
@@ -1869,62 +2389,22 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mover Tela de Pintura Abaixo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Zoom &amp;In</source>
         <translation>D&amp;iminuir zoom</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Zoom &amp;Out</source>
         <translation>Aumentar z&amp;oom</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Normal Size</source>
-        <translation>Tamanho &amp;normal</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Fit Page</source>
-        <translation>Ajustar à Pagina</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fit Page &amp;Width</source>
-        <translation>Ajustar à Largura</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fit Page &amp;Height</source>
-        <translation>Ajustar à Altura</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Reset Rotation</source>
-        <translation>&amp;Reiniciar rotação</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+18"/>
         <source>Rotate Canvas Clockwise</source>
         <translation>Girar tela de pintura no sentido horário</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Rotate Canvas Counterclockwise</source>
-        <translation>Girar tela de pintura no sentido anti-horário</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Mirror</source>
-        <translation>Espelhar Verticalmente</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Flip</source>
-        <translation>Espelhar Horizontalmente</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+26"/>
         <source>Show &amp;Annotations</source>
         <translation>Mostrar &amp;Anotações</translation>
     </message>
@@ -1949,7 +2429,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mostrar Avatares</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Show La&amp;ser Trails</source>
         <translation>Mostrar traçados de la&amp;ser</translation>
     </message>
@@ -1959,17 +2439,17 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mostrar &amp;grade de pixels</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+22"/>
         <source>&amp;Full Screen</source>
         <translation>&amp;Ecrã inteiro</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+75"/>
         <source>&amp;View</source>
         <translation>&amp;Ver</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+11"/>
         <source>&amp;Zoom</source>
         <translation>&amp;Ampliação</translation>
     </message>
@@ -1979,7 +2459,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Rotação</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+10"/>
         <source>Normal View</source>
         <translation>Visão Normal</translation>
     </message>
@@ -1999,7 +2479,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mostra só a camada atual</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Frame View</source>
         <translation>Visão de Quadro</translation>
     </message>
@@ -2014,27 +2494,27 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mostrar camadas censuradas</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Layer View Mode</source>
         <translation>Modo de Visualização da Camada</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>User Pointers</source>
         <translation>Apontadores dos utilizadores</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+65"/>
         <source>New Layer</source>
         <translation>Nova camada</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New Layer Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Novo Grupo de Camadas</translation>
     </message>
     <message>
-        <location filename="../docks/layerlistdock.cpp" line="+308"/>
+        <location filename="../docks/layerlistdock.cpp" line="+483"/>
         <location filename="../mainwindow.cpp" line="+1"/>
         <source>Duplicate Layer</source>
         <translation>Duplicar camada</translation>
@@ -2043,7 +2523,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <location line="+3"/>
         <location filename="../mainwindow.cpp" line="+1"/>
         <source>Merge Layer</source>
-        <translation>Juntar Camadas</translation>
+        <translation>Unir Camadas</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -2052,12 +2532,24 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Apagar camada</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+1"/>
+        <source>Toggle Layer &amp;Visibility</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../mainwindow.cpp" line="+1"/>
+        <source>Toggle Layer &amp;Sketch Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../mainwindow.cpp" line="+1"/>
         <source>Set as Fill Source</source>
         <translation>Definir como Origem do Preenchimento</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Select Above</source>
         <translation>Selecionar Acima</translation>
     </message>
@@ -2067,19 +2559,95 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Selecionar Abaixo</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+13"/>
         <source>&amp;Layer</source>
         <translation>&amp;Camada</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+38"/>
+        <source>&amp;Invert Selection</source>
+        <translation>&amp;Inverter Seleção</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Select Layer &amp;Bounds</source>
+        <translation>Selecionar &amp;Limites da Camada</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>&amp;Layer to Selection</source>
+        <translation>Se&amp;leção do conteúdo da Camada</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Expand/Shrink/Feather Selection</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>&amp;Transform</source>
+        <translation>&amp;Transformar</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Transform the selection, switch back tools afterwards</source>
+        <translation>Transformar a seleção, retorna depois às ferramentas anteriores</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transform Selection &amp;Mask</source>
+        <translation>Transformar &amp;Máscara de Seleção</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Transform only the selection mask itself, switch back tools afterwards</source>
+        <translation>Transformar somente a máscara de seleção, retorna depois às ferramentas anteriores</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Mirror Transform</source>
+        <translation>Inverter Transfor&amp;mação Verticalmente</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Flip Transform</source>
+        <translation>Inverter Trans&amp;formação Horizontalmente</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;Rotate Transform Clockwise</source>
+        <translation>&amp;Rodar Transformação em Sentido Horário</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rotate Transform &amp;Counter-Clockwise</source>
+        <translation type="unfinished">Rodar Transformação em Sentido Anti-Horário</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Shrink Transform to &amp;Fit View</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>&amp;Stamp Transform</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Selectio&amp;n</source>
+        <translation type="unfinished">Seleção</translation>
+    </message>
+    <message>
+        <location line="+31"/>
         <source>Flipbook</source>
         <translation>Rolar Animação</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show animation preview window</source>
-        <translation>Mostrar janela de previsão da animação</translation>
+        <translation>Mostrar janela de pré-visualização da animação</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2179,12 +2747,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+1"/>
         <source>Next Key Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Próximo Quadro-Chave</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Previous Key Frame</source>
-        <translation type="unfinished"></translation>
+        <translation>Quadro-Chave Anterior</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2197,22 +2765,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Trilha Abaixo</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Create Layer on Current Key Frame</source>
-        <translation>Criar Camada no Quadro-chave Atual</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Create Layer on Next Key Frame</source>
-        <translation>Criar Camada no Próximo Quadro-chave</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Create Layer on Previous Key Frame</source>
-        <translation>Criar Camada no Quadro-chave Anterior</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Create Group on Current Key Frame</source>
         <translation>Criar Grupo no Quadro-chave Atual</translation>
     </message>
@@ -2242,12 +2795,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>&amp;Animação</translation>
     </message>
     <message>
-        <location line="+17"/>
-        <source>Create Layer on Key Frame</source>
-        <translation>Criar Camada no Quadro-chave</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+23"/>
         <source>Create Group on Key Frame</source>
         <translation>Criar Grupo no Quadro-chave</translation>
     </message>
@@ -2283,45 +2831,168 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Prevenir mudanças à tela de pintura</translation>
     </message>
     <message>
-        <location line="+396"/>
-        <source>Wheel</source>
-        <extracomment>&quot;Wheel&quot; refers to the color wheel.</extracomment>
-        <translation>Roda de Cores</translation>
+        <location line="+66"/>
+        <source>&amp;Select</source>
+        <translation>&amp;Selecionar</translation>
     </message>
     <message>
-        <location line="+11"/>
-        <source>Sliders</source>
-        <extracomment>&quot;Sliders&quot; refers to the RGB and HSV sliders.</extracomment>
-        <translation>Controles Deslizantes de Cor</translation>
+        <location line="+0"/>
+        <source>Select rectangular area</source>
+        <translation>Selecionar área retangular</translation>
     </message>
     <message>
-        <location line="-420"/>
+        <location line="+1"/>
+        <source>&amp;Lasso Select</source>
+        <translation>Seleção &amp;Lasso</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Select a free-form area</source>
+        <translation>Selecionar área livremente</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Magic Wand Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Select areas with similar colors</source>
+        <translation>Selecionar áreas com cores semelhantes</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Transform Tool</source>
+        <translation>Ferramenta de &amp;Transformação</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Transform selection</source>
+        <translation>Transformar seleção</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pan</source>
+        <translation>Arrastar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pan canvas view</source>
+        <translation>Arrastar visualização da tela</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>System Information…</source>
+        <translation>Informações do sistema…</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Cause Crash…</source>
+        <translation>Causa Falha…</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Choose the current foreground color</source>
+        <translation>Selecionar a cor primária atual</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose the current background color</source>
+        <translation>Selecionar a cor de fundo atual</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Swap current foreground and background color with each other</source>
+        <translation>Trocar a posição das cores primária e de fundo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Set foreground color to black and background color to white</source>
+        <translation>Definir a cor primária como preto e a cor de fundo como branco</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Reset Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Reset All Brush &amp;Slots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Reset All &amp;Brushes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>&amp;Next Brush</source>
+        <translation type="unfinished">Próximo Pincel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Previous Brush</source>
+        <translation>&amp;Pincel Anterior</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Next Brush Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Previous Brush Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Next Brush Slot</source>
+        <translation>Próximo Slot de Pincel</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Previous Brush Slot</source>
+        <translation>Slot de Pincel Anterior</translation>
+    </message>
+    <message>
+        <location line="+143"/>
+        <source>Could not write log file: %1</source>
+        <translation>Não foi possível escrever o ficheiro de log: %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Could not read log file: %1</source>
+        <translation>Não foi possível ler o ficheiro de log: %1</translation>
+    </message>
+    <message>
+        <location line="-339"/>
         <location filename="../widgets/macmenu.cpp" line="+1"/>
         <source>&amp;Join...</source>
         <translation>&amp;Entrar numa sessão...</translation>
     </message>
     <message>
-        <location line="-2416"/>
+        <location line="-3547"/>
         <source>Joined the session!</source>
         <translation>Entrou na sessão!</translation>
     </message>
     <message>
-        <location line="+379"/>
+        <location line="+589"/>
         <source>Hosting on this computer is not available</source>
         <translation>Não é possível hospedar neste computador</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+138"/>
         <source>Really leave and terminate the session?</source>
         <translation>Deseja mesmo sair e terminar a sessão?</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+117"/>
         <source>Reason:</source>
         <translation>Motivo:</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+179"/>
         <source>You&apos;ve been disconnected from the session.</source>
         <translation>Foi desconectado da Sessão.</translation>
     </message>
@@ -2331,7 +3002,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Desconectado: %1</translation>
     </message>
     <message>
-        <location line="+71"/>
+        <location line="+77"/>
         <source>Canvas locked</source>
         <translation>Ecrã de pintura bloqueada</translation>
     </message>
@@ -2341,7 +3012,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Ecrã de pintura desbloqueada</translation>
     </message>
     <message>
-        <location line="+361"/>
+        <location line="+432"/>
         <source>Freehand (erase mode, click to reset)</source>
         <translation>À mão livre (modo apagar, clique para reiniciar)</translation>
     </message>
@@ -2361,78 +3032,58 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>À mão livre (canal alfa bloqueado)</translation>
     </message>
     <message>
-        <location line="+629"/>
+        <location line="+890"/>
         <source>Export Image…</source>
         <translation>Exportar Imagem…</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+8"/>
         <source>Export Selection...</source>
         <translation>Exportar Seleção...</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Import &amp;Drawpile 2.1 Animation…</source>
-        <translation>Importar Animação do &amp;Drawpile 2.1…</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+24"/>
         <source>Import &amp;Brushes...</source>
         <translation>Importar Pincéis...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-16"/>
         <source>Export Session &amp;Template...</source>
         <translation>Exportar Modelo de Sessão...</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Export Animated &amp;GIF...</source>
-        <translation>Exportar &amp;GIF Animado...</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Export Animation &amp;Frames...</source>
-        <translation>Exportar &amp;Frames da Animação...</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+19"/>
         <source>Export &amp;Brushes…</source>
         <translation>Exportar Pincéis…</translation>
     </message>
     <message>
-        <location line="+115"/>
+        <location line="+203"/>
         <source>&amp;Copy Merged</source>
-        <translation>&amp;Copiar Seleção Mesclando Camadas</translation>
+        <translation>&amp;Copiar com Camadas Unidas</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>Copy Without Background</source>
         <translation>Copiar Sem Fundo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Copy From &amp;Layer</source>
         <translation>Copiar da Camada</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Cu&amp;t From Layer</source>
         <translation>Recortar da Camada</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>&amp;Stamp Selection</source>
-        <translation>Colar Seleção</translation>
-    </message>
-    <message>
-        <location filename="../docks/layerlistdock.cpp" line="-3"/>
-        <location filename="../mainwindow.cpp" line="+408"/>
+        <location filename="../docks/layerlistdock.cpp" line="-10"/>
+        <location filename="../mainwindow.cpp" line="+562"/>
         <source>Layer Properties…</source>
         <translation>Propriedades da Camada…</translation>
     </message>
     <message>
-        <location filename="../mainwindow.cpp" line="+126"/>
+        <location filename="../mainwindow.cpp" line="+298"/>
         <source>Join another user&apos;s drawing session</source>
         <translation>Entrar na sessão de desenho de outro utilizador</translation>
     </message>
@@ -2479,7 +3130,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+2"/>
         <source>Become Operator...</source>
-        <translation>Virar Operador...</translation>
+        <translation>Tornar Operador...</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -2600,7 +3251,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+1"/>
         <source>&amp;Laser Pointer</source>
-        <translation>Apontadores a &amp;laser</translation>
+        <translation>Ponteiro &amp;laser</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -2608,27 +3259,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Apontar coisas na camada de pintura</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Select (Rectangular)</source>
-        <translation>&amp;Seleção retângular</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Select area for copying</source>
-        <translation>Selecionar uma àrea para cópia</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>&amp;Select (Free-Form)</source>
-        <translation>&amp;Seleção livre</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Select a free-form area for copying</source>
-        <translation>Seleciona uma àrea a mão livre para cópia</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+6"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
@@ -2648,7 +3279,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Descubra quem fez isso ou aquilo</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+20"/>
         <source>&amp;Tools</source>
         <translation>Ferramen&amp;tas</translation>
     </message>
@@ -2663,17 +3294,17 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Ferramentas do Programador</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+30"/>
         <source>Set Artificial Lag...</source>
         <translation>Definir Latência Artificial...</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Artifical Disconnect...</source>
         <translation>Desconectar Artificialmente...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-26"/>
         <source>Open Debug Dump...</source>
         <translation>Abrir Dump de Depuração...</translation>
     </message>
@@ -2683,7 +3314,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Estatísticas…</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+43"/>
         <source>Toggle Eraser Mode</source>
         <translation>Ligar/Desligar Modo Apagador</translation>
     </message>
@@ -2693,12 +3324,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Ligar Modo Recolorir</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Swap Last Colors</source>
-        <translation>Trocar últimas cores</translation>
-    </message>
-    <message>
-        <location line="+1"/>
+        <location line="+5"/>
         <source>&amp;Decrease Brush Size</source>
         <translation>&amp;Diminuir tamanho do pincel</translation>
     </message>
@@ -2708,17 +3334,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>&amp;Aumentar Tamanho do Pincel</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>&amp;Reload Last Brush Preset</source>
-        <translation>&amp;Recarregar Último Preset de Pincel</translation>
-    </message>
-    <message>
-        <location line="+20"/>
+        <location line="+65"/>
         <source>Drawing tools</source>
         <translation>Ferramentas de desenho</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+52"/>
         <location filename="../widgets/macmenu.cpp" line="+25"/>
         <source>&amp;Homepage</source>
         <translation>&amp;Página inicial</translation>
@@ -2751,12 +3372,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Sobre o &amp;Qt</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Check For Updates</source>
         <translation>Verificar atualizações</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+26"/>
         <source>Missing Log File</source>
         <translation>Ficheiro de Log Faltando</translation>
     </message>
@@ -2766,49 +3387,39 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>O ficheiro de Log não existe. Deseja ativar o log nas preferências?</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <location line="+8"/>
+        <location line="+14"/>
+        <location line="+5"/>
         <source>Error Saving Log File</source>
         <translation>Erro ao Gravar Ficheiro de Log</translation>
     </message>
     <message>
-        <location line="-7"/>
-        <source>Could not read source file: %1</source>
-        <translation>Não foi possível ler o ficheiro fonte: %1</translation>
-    </message>
-    <message>
         <location line="+8"/>
-        <source>Could not open target file: %1</source>
-        <translation>Não foi possível abrir o ficheiro desejado: %1</translation>
-    </message>
-    <message>
-        <location line="+11"/>
         <location filename="../widgets/macmenu.cpp" line="-5"/>
         <source>&amp;Help</source>
         <translation>&amp;Ajuda</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+31"/>
         <source>Brush slot #%1</source>
         <translation>Predefinição de Pincel #%1</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>Swap With Brush Slot #%1</source>
         <translation>Trocar com o Pincel do Slot #%1</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Swatch Color %1</source>
         <translation>Cor da Amostra %1</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Finish action</source>
         <translation>Terminar ação</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Cancel action</source>
         <translation>Cancelar ação</translation>
     </message>
@@ -2818,19 +3429,15 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Focar na tela de pintura</translation>
     </message>
     <message>
-        <location line="+51"/>
-        <source>Palette</source>
-        <translation>Paleta</translation>
-    </message>
-    <message>
-        <location line="+34"/>
-        <source>Onion Skins</source>
-        <translation>Casca de Cebola</translation>
-    </message>
-    <message>
         <location filename="../widgets/macmenu.cpp" line="-13"/>
         <source>Window</source>
         <translation>Janela</translation>
+    </message>
+    <message>
+        <location filename="../utils/widgetutils.cpp" line="-87"/>
+        <source>%1 (%2)</source>
+        <extracomment>This makes an action and a keyboard shortcut, like &quot;Undo (Ctrl+Z)&quot;. %1 is the action, %2 is the shortcut. You only need to change this if your language uses different spaces or parentheses, otherwise just leave it as-is.</extracomment>
+        <translation type="unfinished">%1 (%2)</translation>
     </message>
 </context>
 <context>
@@ -2962,78 +3569,92 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>QApplication</name>
     <message>
-        <location filename="../dialogs/avatarimport.cpp" line="+59"/>
-        <location filename="../filewrangler.cpp" line="-450"/>
+        <location filename="../filewrangler.cpp" line="-576"/>
         <source>All files (*)</source>
         <translation>Todos os ficheiros (*)</translation>
     </message>
     <message>
-        <location filename="../docks/toolsettingsdock.cpp" line="+77"/>
+        <location filename="../docks/toolsettingsdock.cpp" line="+79"/>
         <source>Freehand</source>
         <translation>À Mão Livre</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Eraser</source>
         <translation>Borracha</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Line</source>
         <translation>Linha</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Rectangle</source>
         <translation>Retângulo</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Ellipse</source>
         <translation>Forma oval</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Bezier Curve</source>
         <translation>Curva de Bezier</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
         <source>Flood Fill</source>
         <translation>Balde de tinta</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Annotation</source>
         <translation>Anotação</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Color Picker</source>
         <translation>Conta-Gotas</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Laser Pointer</source>
-        <translation>Apontador a laser</translation>
+        <translation>Ponteiro laser</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Selection (Rectangular)</source>
         <translation>Seleção retângular</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
         <source>Selection (Free-Form)</source>
         <translation>Seleção livre</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+3"/>
+        <source>Selection (Magic Wand)</source>
+        <translation>Seleção (Varinha Mágica)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Transform</source>
+        <translation type="unfinished">Transformar</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pan</source>
+        <translation>Arrastar</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
         <source>Inspector</source>
         <translation>Inspecionar</translation>
     </message>
@@ -3045,6 +3666,11 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <source>Reset session</source>
         <translation>Reiniciar sessão</translation>
     </message>
+    <message>
+        <location line="+50"/>
+        <source>You must be an operator to reset the session.</source>
+        <translation>Necessita ter o cargo de Operador para reiniciar a sessão.</translation>
+    </message>
 </context>
 <context>
     <name>ResizeDialog</name>
@@ -3054,61 +3680,9 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Alterar tamanho da tela de pintura</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+41"/>
         <source>Keep aspect ratio</source>
         <translation>Manter proporções</translation>
-    </message>
-</context>
-<context>
-    <name>SelectionSettings</name>
-    <message>
-        <location filename="../ui/selectsettings.ui" line="+29"/>
-        <source>Interpolation:</source>
-        <translation>Interpolação:</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Transform</source>
-        <translation>Transformar</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <location line="+3"/>
-        <source>Flip Horizontally</source>
-        <translation>Inverter Horizontalmente</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Flip Vertically</source>
-        <translation>Inverter Verticalmente</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Shrink to View</source>
-        <translation>Encolher para a Visão</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <location line="+3"/>
-        <source>Reset Transform</source>
-        <translation>Reiniciar Transformação</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Scale</source>
-        <translation>Redimensionar</translation>
-    </message>
-    <message>
-        <location line="+10"/>
-        <source>Rotate/Shear</source>
-        <translation>Girar/cortar</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Distort</source>
-        <translation>Distorcer</translation>
     </message>
 </context>
 <context>
@@ -3121,7 +3695,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="+6"/>
-        <location line="+26"/>
+        <location line="+29"/>
         <source>Filter</source>
         <translation>Filtrar</translation>
     </message>
@@ -3206,7 +3780,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+7"/>
         <source>Include chat in session history so new users can see it as well</source>
-        <translation>Incluir conversa do chat no histórico da sessão, assim utilizadores novos podem vê-lo</translation>
+        <translation>Incluir conversa do chat no histórico da sessão, assim utilizadores novos também lo veem</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3226,7 +3800,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+7"/>
         <source>This session contains age-restricted content</source>
-        <translation>Essa sessão contém conteúdo adulto</translation>
+        <translation>Esta sessão contém conteúdo adulto</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -3236,7 +3810,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+7"/>
         <source>Idle timeout:</source>
-        <translation>Tempo limite para ausência:</translation>
+        <translation>Tempo limite de ausência:</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -3246,7 +3820,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+7"/>
         <source>Disable idle timeout</source>
-        <translation>Desativar tempo limite para ausência</translation>
+        <translation>Desativar tempo limite de ausência</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -3275,18 +3849,18 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="+32"/>
-        <source>Block new logins</source>
-        <translation>Bloquear novos logins</translation>
+        <source>Block new joins</source>
+        <translation>Impedir novos participantes</translation>
     </message>
     <message>
         <location line="+7"/>
-        <source>No guest logins</source>
-        <translation>Sem logins de visitantes</translation>
+        <source>Require a registered account to join</source>
+        <translation>Requerer conta registada para participar</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Allow joining from the web browser</source>
-        <translation type="unfinished"></translation>
+        <translation>Permitir entrada pelo navegador da web</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -3331,7 +3905,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     <message>
         <location line="+10"/>
         <source>Laser Pointer:</source>
-        <translation>Apontador Laser:</translation>
+        <translation>Ponteiro Laser:</translation>
     </message>
     <message>
         <location line="+10"/>
@@ -3350,12 +3924,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="+5"/>
-        <location line="+188"/>
+        <location line="+201"/>
         <source>Trusted</source>
         <translation>Confiável</translation>
     </message>
     <message>
-        <location line="-180"/>
+        <location line="-193"/>
         <source>Timeline:</source>
         <translation>Linha do Tempo:</translation>
     </message>
@@ -3380,7 +3954,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Banimentos</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+6"/>
+        <source>Only operators can manage bans.</source>
+        <translation>Somente operadores podem fazer gerência de Banidos.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
         <location line="+82"/>
         <source>Import</source>
         <translation>Importar</translation>
@@ -3393,12 +3972,11 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="-58"/>
-        <location line="+155"/>
         <source>Remove selected</source>
         <translation>Remover selecionados</translation>
     </message>
     <message>
-        <location line="-145"/>
+        <location line="+10"/>
         <source>Roles</source>
         <translation>Cargos</translation>
     </message>
@@ -3413,14 +3991,14 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Anúncios</translation>
     </message>
     <message>
-        <location line="+34"/>
-        <source>Private listing</source>
-        <translation>Listagem privada</translation>
+        <location line="+31"/>
+        <source>Add listing</source>
+        <translation>Adicionar listagem</translation>
     </message>
     <message>
         <location line="+11"/>
-        <source>Public listing</source>
-        <translation>Listagem pública</translation>
+        <source>Remove selected listing</source>
+        <translation>Remover listagem selecionada</translation>
     </message>
 </context>
 <context>
@@ -3618,7 +4196,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::ColorDialog</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_dialog.cpp" line="+79"/>
+        <location filename="../bundled/QtColorWidgets/color_dialog.cpp" line="+63"/>
         <source>Pick</source>
         <translation>Escolher</translation>
     </message>
@@ -3626,7 +4204,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::ColorPalette</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette.cpp" line="+429"/>
+        <location filename="../bundled/QtColorWidgets/color_palette.cpp" line="+422"/>
         <source>Unnamed</source>
         <translation>Sem nome</translation>
     </message>
@@ -3634,12 +4212,12 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::ColorPaletteModel</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_model.cpp" line="+70"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_model.cpp" line="+55"/>
         <source>Unnamed</source>
         <translation>Sem nome</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+75"/>
         <source>%1 (%2 colors)</source>
         <translation>%1 (%2 cores)</translation>
     </message>
@@ -3647,47 +4225,47 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::ColorPaletteWidget</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_widget.ui" line="+59"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_widget.ui" line="+64"/>
         <source>Open a new palette from file</source>
         <translation>Abre uma nova paleta de cores de um ficheiro</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Create a new palette</source>
         <translation>Cria uma nova paleta</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Duplicate the current palette</source>
         <translation>Duplica a paleta atual</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+84"/>
         <source>Delete the current palette</source>
         <translation>Apaga a paleta atual</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Revert changes to the current palette</source>
         <translation>Desfaz mudanças feitas na paleta atual</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Save changes to the current palette</source>
         <translation>Gravar mudanças para esta paleta</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+24"/>
         <source>Add a color to the palette</source>
         <translation>Coloca uma nova cor na paleta</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+11"/>
         <source>Remove the selected color from the palette</source>
         <translation>Remover a cor selecionada da paleta</translation>
     </message>
     <message>
-        <location filename="../bundled/QtColorWidgets/color_palette_widget.cpp" line="+186"/>
+        <location filename="../bundled/QtColorWidgets/color_palette_widget.cpp" line="+181"/>
         <location line="+15"/>
         <source>New Palette</source>
         <translation>Nova paleta</translation>
@@ -3730,7 +4308,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::GradientEditor</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/gradient_editor.cpp" line="+336"/>
+        <location filename="../bundled/QtColorWidgets/gradient_editor.cpp" line="+321"/>
         <source>Add Color</source>
         <translation>Adicionar cor</translation>
     </message>
@@ -3748,7 +4326,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::GradientListModel</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/gradient_list_model.cpp" line="+231"/>
+        <location filename="../bundled/QtColorWidgets/gradient_list_model.cpp" line="+215"/>
         <source>%1 (%2 colors)</source>
         <translation>%1 (%2 cores)</translation>
     </message>
@@ -3756,7 +4334,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>color_widgets::Swatch</name>
     <message>
-        <location filename="../bundled/QtColorWidgets/swatch.cpp" line="+846"/>
+        <location filename="../bundled/QtColorWidgets/swatch.cpp" line="+855"/>
         <source>Clear Color</source>
         <translation>Limpar cor</translation>
     </message>
@@ -3777,7 +4355,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>dialogs::AddServerDialog</name>
     <message>
-        <location filename="../dialogs/addserverdialog.cpp" line="+153"/>
+        <location filename="../dialogs/addserverdialog.cpp" line="+130"/>
         <source>&lt;strong&gt;Error:&lt;/strong&gt; %1</source>
         <translation>&lt;strong&gt;Erro:&lt;/strong&gt; %1</translation>
     </message>
@@ -3803,40 +4381,238 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
 </context>
 <context>
+    <name>dialogs::AnimationExportDialog</name>
+    <message>
+        <location filename="../dialogs/animationexportdialog.cpp" line="+29"/>
+        <source>Export Animation</source>
+        <translation>Exportar Animação</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Output</source>
+        <translation type="unfinished">Saída</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Frames as PNGs</source>
+        <translation>Quadros como PNGs</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Frames as PNGs in ZIP</source>
+        <translation>Quadros como PNGs em ZIP</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Animated GIF</source>
+        <translation>GIF Animado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Animated WEBP</source>
+        <translation>WEBP Animado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>MP4 Video</source>
+        <translation type="unfinished">Vídeo MP4</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>WEBM Video</source>
+        <translation>Vídeo WEBM</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Format:</source>
+        <translation type="unfinished">Formato:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Loops:</source>
+        <translation>Repetições:</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Smooth</source>
+        <translation type="unfinished">Suave</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Scaling:</source>
+        <translation>Redimensionar:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Input</source>
+        <translation type="unfinished">Entrada</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Frame Range:</source>
+        <translation>Intervalo de Quadros:</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source> FPS</source>
+        <translation> FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Framerate:</source>
+        <translation type="unfinished">Quadros por segundo:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Crop X:</source>
+        <translation>Cortar X:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Crop Y:</source>
+        <translation>Cortar Y:</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Reset</source>
+        <translation type="unfinished">Reiniciar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reset inputs to the whole canvas and timeline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Set from Flipbook</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Set inputs to what is being previewed in the flipbook</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Export</source>
+        <translation type="unfinished">Exportar</translation>
+    </message>
+    <message>
+        <location line="+125"/>
+        <source>Output resolution will be %1x%2 pixels.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>dialogs::AnimationImportDialog</name>
     <message>
-        <location filename="../dialogs/animationimportdialog.cpp" line="+27"/>
+        <location filename="../dialogs/animationimportdialog.cpp" line="+43"/>
         <source>Import Animation</source>
         <translation>Importar Animação</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+18"/>
+        <source>Frames</source>
+        <translation>Quadros</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Import a series of images as timeline frames.</source>
+        <translation>Importar uma série de imagens como quadros na linha do tempo.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Importing animation frames is not supported in the web browser version of Drawpile.</source>
+        <translation>Importar quadros de animação não é uma ação suportada na versão web do Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Canvas Background:</source>
+        <translation type="unfinished">Fundo da tela de pintura:</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Add</source>
+        <translation type="unfinished">Adicionar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Sort</source>
+        <translation>Organizar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Numeric Ascending</source>
+        <translation>Numérico Crescente</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Numeric Descending</source>
+        <translation>Numérico Decrescente</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Alphabetic Ascending</source>
+        <translation>Alfabético Crescente</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Alphabetic Descending</source>
+        <translation>Alfabético Decrescente</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Layers</source>
+        <translation type="unfinished">Camadas</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import the layers of an ORA or PSD file as timeline frames.</source>
+        <translation>Importar as camadas de um arquivo ORA ou PSD como quadros na linha do tempo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>File to Import:</source>
         <translation>Ficheiro a Importar:</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Choose</source>
         <translation>Escolher</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>Key frame length:</source>
         <extracomment>How many frames each imported key frame gets in the timeline.</extracomment>
         <translation>Tamanho do Keyframe:</translation>
     </message>
     <message>
         <location line="+9"/>
+        <source> FPS</source>
+        <translation> FPS</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Framerate:</source>
         <translation>Quadros por segundo:</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+7"/>
         <source>Import</source>
         <translation>Importar</translation>
     </message>
     <message numerus="yes">
-        <location line="+28"/>
+        <location line="+88"/>
         <source> frame(s)</source>
         <translation>
             <numerusform> quadro</numerusform>
@@ -3844,32 +4620,180 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         </translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+34"/>
         <source>Animation Import Error</source>
         <translation>Erro ao Importar Animação</translation>
     </message>
 </context>
 <context>
+    <name>dialogs::ArtisticColorWheelDialog</name>
+    <message>
+        <location filename="../dialogs/artisticcolorwheeldialog.cpp" line="+23"/>
+        <source>Color Circle Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>Continuous hue</source>
+        <translation>Matiz Continua</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hue steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hue angle: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+43"/>
+        <source>°</source>
+        <extracomment>Degree symbol. Unless your language uses a different one, keep as-is.</extracomment>
+        <translation>°</translation>
+    </message>
+    <message>
+        <location line="-40"/>
+        <source>Continuous chroma</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Chroma steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Continuous luminance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Luminance steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Saturation steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous lightness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lightness steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Continuous value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Value steps: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>None</source>
+        <translation type="unfinished">Nenhum</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Gamut mask:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Mask angle: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Mask opacity: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Atmosphere with accent</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Atmospheric triad</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Complementary</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Dominant hue with accent</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Shifted triad</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Split</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Split complementary</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tetradic</source>
+        <extracomment>This is the name for a gamut mask, a shape on a color circle.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>dialogs::AvatarImport</name>
     <message>
-        <location filename="../dialogs/avatarimport.cpp" line="-2"/>
-        <location line="+10"/>
-        <location line="+5"/>
+        <location filename="../dialogs/avatarimport.cpp" line="+59"/>
+        <location line="+8"/>
         <source>Import Avatar</source>
         <translation>Importar Avatar</translation>
     </message>
     <message>
-        <location line="-14"/>
-        <source>Images (%1)</source>
-        <translation>Imagens (%1)</translation>
+        <location line="-6"/>
+        <source>Couldn&apos;t read image: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Couldn&apos;t read image</source>
-        <translation>Não foi possível ler a imagem</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Picture is too small</source>
         <translation>A imagem é muito pequena</translation>
     </message>
@@ -3877,7 +4801,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
 <context>
     <name>dialogs::BrushExportDialog</name>
     <message>
-        <location filename="../dialogs/brushexportdialog.cpp" line="+43"/>
+        <location filename="../dialogs/brushexportdialog.cpp" line="+46"/>
         <source>Export Brushes</source>
         <translation>Exportar Pincéis</translation>
     </message>
@@ -3888,7 +4812,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Exportar</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+164"/>
         <source>Brush Export</source>
         <translation>Exportação de Pincel</translation>
     </message>
@@ -3915,22 +4839,72 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
 </context>
 <context>
-    <name>dialogs::BrushPresetProperties</name>
+    <name>dialogs::BrushPresetForm</name>
     <message>
-        <location filename="../dialogs/brushpresetproperties.cpp" line="+50"/>
-        <source>Select brush thumbnail</source>
-        <translation>Selecionar Miniatura de Pincel</translation>
+        <location filename="../dialogs/brushsettingsdialog.cpp" line="+70"/>
+        <source>Change…</source>
+        <translation>Mudar…</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Shortcut:</source>
+        <translation>Atalho:</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Choose File…</source>
+        <translation>Escolha Ficheiro…</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Will be resized to 64x64 pixels.</source>
+        <translation>Será redimensionado para 64x64 pixeis.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Thumbnail:</source>
+        <translation type="unfinished">Miniatura:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Add Label:</source>
+        <translation>Adicionar Etiqueta:</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Name:</source>
+        <translation type="unfinished">Nome:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Description:</source>
+        <translation type="unfinished">Descrição:</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>No shortcut assigned</source>
+        <translation>Sem atalho atribuído</translation>
     </message>
 </context>
 <context>
     <name>dialogs::BrushSettingsDialog</name>
     <message>
-        <location filename="../dialogs/brushsettingsdialog.cpp" line="+85"/>
+        <location line="+133"/>
         <source>Brush Editor</source>
         <translation>Editor de Pincéis</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+105"/>
+        <source>Brush</source>
+        <translation type="unfinished">Pincel</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Brush metadata settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>General</source>
         <translation>Geral</translation>
     </message>
@@ -3940,27 +4914,41 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Configurações principais do pincel.</translation>
     </message>
     <message>
-        <location line="+105"/>
+        <location line="+62"/>
+        <source>Save as New Brush</source>
+        <translation>Gravar como Pincel Novo</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Overwrite Brush</source>
+        <translation>Substituir Pincel</translation>
+    </message>
+    <message>
+        <location line="+80"/>
         <source>Brush Type:</source>
         <translation>Tipo de Pincel:</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+425"/>
         <source>Round Pixel Brush</source>
         <translation>Pincel Circular</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>Square Pixel Brush</source>
         <translation>Pincel Quadrado</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>Soft Round Brush</source>
         <translation>Pincel Circular Suavizado</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../toolwidgets/brushsettings.cpp" line="+4"/>
         <source>MyPaint Brush</source>
         <translation>Pincel do MyPaint</translation>
     </message>
@@ -3991,33 +4979,33 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Modo de Apagador</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+12"/>
         <source>Pick Initial Color from Layer</source>
         <translation>Obter Cor Inicialmente da Camada</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+10"/>
         <source>Lock Alpha (Recolor Mode)</source>
         <translation>Bloquear Alfa (Modo Recolorir)</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Spacing: </source>
         <translation>Espaçamento: </translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+127"/>
+        <location line="+129"/>
         <location line="+17"/>
-        <location line="+40"/>
+        <location line="+42"/>
         <location line="+17"/>
-        <location line="+40"/>
-        <location line="+28"/>
+        <location line="+42"/>
+        <location line="+29"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location line="-260"/>
+        <location line="-267"/>
         <source>Stabilization Mode:</source>
         <translation>Modo de Estabilização:</translation>
     </message>
@@ -4032,7 +5020,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Suavização Média</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Stabilizer: </source>
         <translation>Estabilizador: </translation>
     </message>
@@ -4059,20 +5047,20 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="+10"/>
-        <location line="+405"/>
+        <location line="+419"/>
         <source>Size</source>
         <translation>Tamanho</translation>
     </message>
     <message>
-        <location line="-405"/>
-        <location line="+57"/>
-        <location line="+57"/>
-        <location line="+68"/>
+        <location line="-419"/>
+        <location line="+59"/>
+        <location line="+59"/>
+        <location line="+71"/>
         <source>Input</source>
         <translation>Entrada</translation>
     </message>
     <message>
-        <location line="-152"/>
+        <location line="-158"/>
         <source>Opacity: </source>
         <translation>Opacidade: </translation>
     </message>
@@ -4082,13 +5070,13 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Opacidade Mínima: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+350"/>
+        <location line="+11"/>
+        <location line="+362"/>
         <source>Opacity</source>
         <translation>Opacidade</translation>
     </message>
     <message>
-        <location line="-320"/>
+        <location line="-331"/>
         <source>Hardness: </source>
         <translation>Dureza: </translation>
     </message>
@@ -4098,13 +5086,13 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Dureza Mínima: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+298"/>
+        <location line="+11"/>
+        <location line="+308"/>
         <source>Hardness</source>
         <translation>Dureza</translation>
     </message>
     <message>
-        <location line="-268"/>
+        <location line="-277"/>
         <source>Smudging: </source>
         <translation>Mistura de Cores </translation>
     </message>
@@ -4114,18 +5102,18 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Razão de Mistura: 1/</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Minimum Smudging: </source>
         <translation>Mínimo Valor da Mistura de Cores: </translation>
     </message>
     <message>
-        <location line="+10"/>
-        <location line="+234"/>
+        <location line="+11"/>
+        <location line="+241"/>
         <source>Smudging</source>
         <translation>Mistura de Cores</translation>
     </message>
     <message>
-        <location line="-211"/>
+        <location line="-217"/>
         <source>No dynamics</source>
         <translation>Sem dinâmica</translation>
     </message>
@@ -4156,18 +5144,18 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
     </message>
     <message>
         <location line="+9"/>
-        <location line="+17"/>
-        <location line="+34"/>
+        <location line="+19"/>
+        <location line="+36"/>
         <source>Apply to All</source>
         <translation>Aplicar para Todos</translation>
     </message>
     <message>
-        <location line="-49"/>
+        <location line="-53"/>
         <source>Set the maximum velocity for Size, Opacity, Hardness and Smudging at once.</source>
         <translation>Defina a velocidade máxima para Tamanho, Opacidade, Dureza e Mistura de cores ao mesmo tempo.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>Maximum velocity set for all settings in this brush.</source>
         <translation>Velocidade máxima definida para todas as propriedades deste pincel.</translation>
     </message>
@@ -4177,7 +5165,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Defina a distância máxima para Tamanho, Opacidade, Dureza e Mistura de cores ao mesmo tempo.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+13"/>
         <source>Maximum distance set for all settings in this brush.</source>
         <translation>Distância máxima definida para todas as propriedades deste pincel.</translation>
     </message>
@@ -4187,7 +5175,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Defina essa curva para o Tamanho, a Opacidade, a Dureza e a Mistura de Cores ao mesmo tempo.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Curve set for all settings in this brush.</source>
         <translation>Curva definida para todas as configurações neste pincel.</translation>
     </message>
@@ -4232,7 +5220,7 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Mistura das cores da camada onde o pincel desenha.</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+175"/>
         <source>Slows down the stroke to stabilize it over time. High values give very smooth lines, but they will draw slowly. When you stop moving, the line will catch up your cursor. Tablet smoothing from the input preferences applies as well.</source>
         <translation>Desacelera o desenho da linha para estabilizá-la conforme o tempo. Maiores valores dão linhas muito suaves, mas desenhadas muito devagar. Quando para de mover, a linha alcançará o seu cursor. A suavização de mesa digitalizadora das preferências de entrada também se aplicam.</translation>
     </message>
@@ -4252,116 +5240,129 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>A sincronia de configurações de estabilização com os pinceis está desativada.</translation>
     </message>
     <message>
-        <location filename="../dialogs/brushsettingsdialog_gen.cpp" line="+12"/>
+        <location filename="../dialogs/brushsettingsdialog_gen.cpp" line="+14"/>
         <source>Pressure</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pressão</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Fine speed</source>
         <comment>mypaintinput</comment>
-        <extracomment>&quot;fine&quot; refers to the accuracy and update frequency of the speed value, as in &quot;fine grained&quot;</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. &quot;fine&quot; refers to the accuracy and update frequency of the speed value, as in &quot;fine grained&quot;</extracomment>
         <translation>Ajuste fino de velocidade</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Gross speed</source>
         <comment>mypaintinput</comment>
-        <extracomment>changes more smoothly but is less accurate than &quot;Fine speed&quot;</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. changes more smoothly but is less accurate than &quot;Fine speed&quot;</extracomment>
         <translation>Ajuste de velocidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Random</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Aleatório</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stroke</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Linha</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Direction</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Direção</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Declive/Inclinação</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Ascension</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ascenção</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Custom</source>
         <comment>mypaintinput</comment>
-        <extracomment>the input is the output of the &quot;Custom input&quot; setting</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. the input is the output of the &quot;Custom input&quot; setting</extracomment>
         <translation>Personalizado</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Direction 360</source>
         <comment>mypaintinput</comment>
-        <extracomment>refers to the direction of the stroke</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. refers to the direction of the stroke</extracomment>
         <translation>Direção 360</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Attack Angle</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ângulo de Ataque</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt X</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Declive/Inclinação X</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination/Tilt Y</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Declive/Inclinação Y</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap X</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mapa de Grade X</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap Y</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mapa de Grade Y</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Zoom Level</source>
         <comment>mypaintinput</comment>
-        <extracomment>refers to canvas zoom</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. refers to canvas zoom</extracomment>
         <translation>Nível de Zoom</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Barrel Rotation</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Rotação da Caneta Consigo Mesma</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Base Brush Radius</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Raio da Base do Pincel</translation>
     </message>
     <message>
@@ -4371,73 +5372,84 @@ Tem certeza que quer iniciar a gravação dos Dumps de Depuração?</translation
         <translation>Entrada Desconhecida</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>The pressure reported by the tablet. Usually between 0.0 and 1.0, but it may get larger when a pressure gain is used. If you use the mouse, it will be 0.5 when a button is pressed and 0.0 otherwise.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>A pressão sobre a mesa digitalizadora. Normalmente entre 0.0 e 1.0, mas pode aumentar se um amplificador de pressão é utilizado. Se usa o rato, será 0.5 ao clicar e 0.0 ao soltar.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How fast you currently move. This can change very quickly. Try &apos;print input values&apos; from the &apos;help&apos; menu to get a feeling for the range; negative values are rare but possible for very low speed.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão rápido move. Este valor pode mudar muito rapidamente. Verifique a opção &apos;Mostrar Valores de Entrada&apos; do menu de &apos;Ajuda&apos; para ter um pouco de noção de quanto varia; valores negativos são raros, mas acontecem a velocidades baixas demais.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as fine speed, but changes slower. Also look at the &apos;gross speed filter&apos; setting.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O mesmo que o ajuste de velocidade fina, mas muda mais devagar ainda. Veja também a configuração de &apos;filtro de ajuste de velocidade&apos;.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Fast random noise, changing at each evaluation. Evenly distributed between 0 and 1.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ruído rápido aleatório, que muda a cada ciclo. Distribuído uniformemente entre 0 e 1.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This input slowly goes from zero to one while you draw a stroke. It can also be configured to jump back to zero periodically while you move. Look at the &apos;stroke duration&apos; and &apos;stroke hold time&apos; settings.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Essa entrada vai de 0 a 1 lentamente enquanto desenha um traço. Ela pode ser configurada para voltar a zero periodicamente enquanto move. Veja também as configurações &apos;duração da linha&apos; e &apos;tempo para linha parada&apos;.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The angle of the stroke, in degrees. The value will stay between 0.0 and 180.0, effectively ignoring turns of 180 degrees.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O ângulo da linha desenhada em graus. O valor permanece entre 0.0 e 180.0, efetivamente ignorando voltas de 180 graus.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt. 0 when stylus is parallel to tablet and 90.0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Inclinação da caneta. Vale 0 quando a caneta está paralela à mesa digitalizadora e 90.0 quando está perpendicular.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Right ascension of stylus tilt. 0 when stylus working end points to you, +90 when rotated 90 degrees clockwise, -90 when rotated 90 degrees counterclockwise.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ascenção à direita da inclinação da caneta. Vale 0 quando a caneta aponta para si, +90 quando girada 90 graus no sentido horário, -90 quando girada 90 graus no sentido anti-horário.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This is a user defined input. Look at the &apos;custom input&apos; setting for details.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Essa é uma entrada definida pelo utilizador. Veja a secção &apos;entrada personalizada&apos; para mais detalhes.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The angle of the stroke, from 0 to 360 degrees.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O ângulo da linha desenhada, de 0 a 360 graus.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The difference, in degrees, between the angle the stylus is pointing and the angle of the stroke movement.
 The range is +/-180.0.
 0.0 means the stroke angle corresponds to the angle of the stylus.
 90 means the stroke angle is perpendicular to the angle of the stylus.
 180 means the angle of the stroke is directly opposite the angle of the stylus.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>A diferença em graus entre o ângulo da caneta sobre a mesa e o ângulo do movimento da linha desenhada.
 Varia de -180.0 a +180.0
 0.0 significa que os ângulos são iguais.
@@ -4445,450 +5457,520 @@ Varia de -180.0 a +180.0
 180 signficia que os ângulos são opostos.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt on X-Axis. 90/-90 when stylus is parallel to tablet and 0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Inclinação da caneta no eixo X. Vale 90/-90 quando paralelo e 0 quando perpendicular à mesa digitalizadora.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Declination of stylus tilt on Y-Axis. 90/-90 when stylus is parallel to tablet and 0 when it&apos;s perpendicular to tablet.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Inclinação da caneta no eixo Y. Vale 90/-90 quando paralelo e 0 quando perpendicular à mesa digitalizadora.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The X coordinate on a 256 pixel grid. This will wrap around 0-256 as the cursor is moved on the X axis. Similar to &quot;Stroke&quot;. Can be used to add paper texture by modifying opacity, etc.
 The brush size should be considerably smaller than the grid scale for best results.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>A coordenada X numa grade de 256 pixels. Isso vai valer de 0 a 256, conforme o cursor move no eixo X. Parecido com a &quot;Linha&quot;. Pode ser usado para adicionar textura de papel por modificar a opacidade, etc.
 O tamanho do pincel deve ser consideravelmente menor que a grade para melhores resultados.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The Y coordinate on a 256 pixel grid. This will wrap around 0-256 as the cursor is moved on the Y axis. Similar to &quot;Stroke&quot;. Can be used to add paper texture by modifying opacity, etc.
 The brush size should be considerably smaller than the grid scale for best results.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>A coordenada Y numa grade de 256 pixels. Isso vai valer de 0 a 256, conforme o cursor move no eixo Y. Parecido com a &quot;Linha&quot;. Pode ser usado para adicionar textura de papel por modificar a opacidade, etc.
 O tamanho do pincel deve ser consideravelmente menor que a grade para melhores resultados.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The current zoom level of the canvas view.
 Logarithmic: 0.0 is 100%, 0.69 is 200%, -1.38 is 25%
 For the Radius setting, using a value of -4.15 makes the brush size roughly constant, relative to the level of zoom.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O zoom atual da visualização da tela de pintura.
 O valor é logarítmico: 0.0 é 100%, 0.69 é 200% e -1.38 é 25%.
 Para a configuração do Raio, usar um valor de -4.15 faz o tamanho do pincel quase constante, relativo ao tamanho do nível de zoom.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Barrel rotation of stylus.
 0 when not twisted
 +90 when twisted clockwise 90 degrees
 -90 when twisted counterclockwise 90 degrees</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Rotação da caneta consigo mesma.
 Vale 0 quando não está girada
 +90 quando girada 90 graus no sentido horário
 -90 quando girada 90 graus no sentido anti-horário</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>The base brush radius allows you to change the behavior of a brush as you make it bigger or smaller.
 You can even cancel out dab size increase and adjust something else to make a brush bigger.
 Take note of &quot;Dabs per basic radius&quot; and &quot;Dabs per actual radius&quot;, which behave much differently.</source>
         <comment>mypaintinput</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O raio base do pincel permite que mude o comportamento do pincel conforme aumenta ou diminui o seu tamanho.
 Pode até cancelar o tamanho da pincelada e ajustar outra coisa para fazer um pincel ainda maior.
 Atenção para a &quot;Pincelada por raio básico&quot; e a &quot;Pincelada por raio real&quot;, porque não funcionam nem um pouco parecido.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+11"/>
         <source>Opacity</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Opacidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Opacity multiply</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Multiplicar opacidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Opacity linearize</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Linearizar opacidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Raio</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Hardness</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Dureza</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Pixel feather</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Anti-dureza (&quot;leveza&quot;)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Dabs per basic radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pinceladas por raio básico</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Dabs per actual radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pinceladas por raio real</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Dabs per second</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pinceladas por segundo</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Radius by random</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Raio aleatório</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Fine speed filter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Filtro de velocidade fina</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Gross speed filter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Filtro de velocidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Fine speed gamma</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Gama de velocidades finas</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Gross speed gamma</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Gama de velocidades</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Jitter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Desajeito</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Offset by speed</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Deslocamento por velocidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Offset by speed filter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Deslocamento por filtro de velocidade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Slow position tracking</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Acompanhador de posição lento</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Slow tracking per dab</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Acompanhador lento por pincelada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Tracking noise</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ruído do acompanhamento</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <location line="+137"/>
+        <location line="+3"/>
+        <location line="+201"/>
         <source>Color hue</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Matiz da Cor</translation>
     </message>
     <message>
-        <location line="-135"/>
-        <location line="+137"/>
+        <location line="-198"/>
+        <location line="+201"/>
         <source>Color saturation</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Saturação da Cor</translation>
     </message>
     <message>
-        <location line="-135"/>
+        <location line="-198"/>
         <source>Color value</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Valor da Cor</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Save color</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Gravar Cor</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color hue</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar matiz da cor</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color lightness (HSL)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar luminosidade da cor (HSL)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color satur. (HSL)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar saturação da cor (HSL)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color value (HSV)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar valor da cor (HSV)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color satur. (HSV)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar saturação da cor (HSV)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Misturar Cor</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge length</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Tamanho da Mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Raio da Mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Eraser</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Borracha</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stroke threshold</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Limiar da linha desenhada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stroke duration</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Duração do desenho da linha</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Stroke hold time</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Tempo para Linha Parada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Custom input</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Entrada Personalizada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Custom input filter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Filtro de Entrada Personalizada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Elliptical dab: ratio</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Proporção de Pincelada Elíptica</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Elliptical dab: angle</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ângulo de Pincelada Elíptica</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Direction filter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Filtro de Direção</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Lock alpha</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Bloquear Alfa</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Colorize</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Colorir</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Snap to pixel</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ajustas ao pixel</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Pressure gain</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Amplificador de pressão</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap Scale</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Tamanho do Mapa de Grade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap Scale X</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Tamanho Horizontal do Mapa de Grade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>GridMap Scale Y</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Tamanho Vertical do Mapa de Grade</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge length multiplier</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Multiplicador do tamanho da mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge bucket</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Balde da mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Smudge transparency</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Opacidade da mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Offset Y</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Deslocamento Y</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Offset X</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Deslocamento X</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset: Direction</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Direção do Deslocamento Angular</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset: Ascension</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ascensão do Deslocamento Angular</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset: View</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Visão do Deslocamento Angular</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset Mirrored: Direction</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Direção do Deslocamento Angular Espelhado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset Mirrored: Ascension</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ascensão do Deslocamento Angular Espelhado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offset Mirrored: View</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Visão do Deslocamento Angular Espelhado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angular Offsets Adjustment</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ajuste do Deslocamento Angular</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Offsets Multiplier</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Multiplicador do Deslocamento</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Posterize</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Posterizar</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Posterization levels</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Níveis de Posterização</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Pigment</source>
         <comment>mypaintsetting</comment>
-        <extracomment>The name Pigment refers to the fact that this kind of color mixing is more similar to how colors mix in physical paint.</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. The name Pigment refers to the fact that this kind of color mixing is more similar to how colors mix in physical paint.</extracomment>
         <translation>Pigmento</translation>
     </message>
     <message>
@@ -4898,277 +5980,307 @@ Atenção para a &quot;Pincelada por raio básico&quot; e a &quot;Pincelada por 
         <translation>Configuração Desconhecida</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>0 means brush is transparent, 1 fully visible
 (also known as alpha or opacity)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>0 significa transparente, 1 é 100% visível
 (também conhecido como alfa ou opacidade)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This gets multiplied with opaque. You should only change the pressure input of this setting. Use &apos;opaque&apos; instead to make opacity depend on speed.
 This setting is responsible to stop painting when there is zero pressure. This is just a convention, the behaviour is identical to &apos;opaque&apos;.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Isso é multiplicado com o opaco. Deve mudar somente a entrada de pressão dessa configuração. Use &apos;opaco&apos; ao invés disso para fazer a opacidade depender da velocidade.
 Essa configuração é responsável por parar a pintura quando não há pressão. Isso é só por convenção, o comportamento é igual a &apos;opaco&apos;.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Correct the nonlinearity introduced by blending multiple dabs on top of each other. This correction should get you a linear (&quot;natural&quot;) pressure response when pressure is mapped to opaque_multiply, as it is usually done. 0.9 is good for standard strokes, set it smaller if your brush scatters a lot, or higher if you use dabs_per_second.
 0.0 the opaque value above is for the individual dabs
 1.0 the opaque value above is for the final brush stroke, assuming each pixel gets (dabs_per_radius*2) brushdabs on average during a stroke</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Corrige a falta de linearidade introduzida ao misturar pinceladas uma em cima da outra. Essa correção deve trazer uma resposta à pressão mais linear (&quot;natural&quot;) quando a pressão é mapeada para multiplicar_opaco, como geralmente é feito. 0.9 é bom para linhas comuns, diminua se o seu pincel espalha demais ou se usa &quot;Pinceladas por Segundo&quot;.
 0.0 do valor opaco acima é para pinceladas individuais
 1.0 do valor opaco acima é para a última parte da linha, assumindo cada pixel consegue o dobro de Pinceladas por raio em média durante um desenho de linha</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Basic brush radius (logarithmic)
  0.7 means 2 pixels
  3.0 means 20 pixels</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Raio básico do pincel (logarítmico)
 0.7 significa 2 pixels
 3.0 significa 20 pixels</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Hard brush-circle borders (setting to zero will draw nothing). To reach the maximum hardness, you need to disable Pixel feather.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Dureza das bordas de pincel circular (definir para 0 não vai desenhar nada). Para alcançar a maior dureza, precisa desativar a &quot;Leveza&quot;.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This setting decreases the hardness when necessary to prevent a pixel staircase effect (aliasing) by making the dab more blurred.
  0.0 disable (for very strong erasers and pixel brushes)
  1.0 blur one pixel (good value)
  5.0 notable blur, thin strokes will disappear</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Essa configuração diminui a dureza quando necessário para prevenir o um efeito de &quot;escadinha&quot; (chamado serrilhamento) deixando a pincelada mais borrada.
  0.0 para desativar (para apagadores e pinceis muito fortes)
  1.0 desfocar um pixel (um bom valor)
  5.0 borrão notável, linhas muito finas vão desaparecer</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How many dabs to draw while the pointer moves a distance of one brush radius (more precise: the base value of the radius)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Quantas pinceladas para desenhar enquanto o ponteiro move uma distância de &quot;um raio de pincel&quot; (para ser mais exato: o valor base do raio do pincel)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as above, but the radius actually drawn is used, which can change dynamically</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O mesmo que a opção acima, mas o raio do que foi realmente desenhado é usado, o que pode mudar dinamicamente</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Dabs to draw each second, no matter how far the pointer moves</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pinceladas para desenhar cada segundo, não importa quanto o ponteiro se move</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Alter the radius randomly each dab. You can also do this with the by_random input on the radius setting. If you do it here, there are two differences:
 1) the opaque value will be corrected such that a big-radius dabs is more transparent
 2) it will not change the actual radius seen by dabs_per_actual_radius</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda o raio a cada pincelada. Pode fazer isso também com a opção aleatória nas configurações do Raio, mas se fizer aqui, tem duas diferenças:
 1) o valor opaco vai ser corrigido de tal forma que uma pincelada com raio grande seja mais transparente
 2) não muda o valor visto pelo &quot;Pincelada por Raio Atual&quot;</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the input fine speed is following the real speed
 0.0 change immediately as your speed changes (not recommended, but try it)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão devagar o ajuste de velocidade fina segue o valor da velocidade real
 0.0 muda imediatamente com a mudança de velocidade do pincel (não é recomendado, mas pode tentar fazer isso)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as &apos;fine speed filter&apos;, but note that the range is different</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O mesmo que &apos;filtro de velocidade fina&apos;, mas veja que o intervalo é diferente</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This changes the reaction of the &apos;fine speed&apos; input to extreme physical speed. You will see the difference best if &apos;fine speed&apos; is mapped to the radius.
 -8.0 very fast speed does not increase &apos;fine speed&apos; much more
 +8.0 very fast speed increases &apos;fine speed&apos; a lot
 For very slow speed the opposite happens.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Isso muda a reação da &apos;velocidade fina&apos; para velocidade física extrema. Você verá melhor a diferença se &apos;velocidade fina&apos; estiver mapeada para o raio.
 -8.0 faz com que uma velocidade rápida demais não aumenta igualmente demais &apos;velocidade fina&apos;
 +8.0 faz com que uma velocidade rápida demais aumente &apos;velocidade fina&apos; de forma gigantesca
 Para velocidades muito pequenas, o oposto acontece.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Same as &apos;fine speed gamma&apos; for gross speed</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O mesmo que &apos;gama de velocidade fina&apos; para um intervalo maior</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Add a random offset to the position where each dab is drawn
  0.0 disabled
  1.0 standard deviation is one basic radius away
 &lt;0.0 negative values produce no jitter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Adiciona um deslocamento aleatório para a posição onde cada pincelada é desenhada.
 0.0 desativa
 1.0 o desvio padrão está a um raio básico de distância
 valores negativos não desajeitam a pincelada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change position depending on pointer speed
 = 0 disable
 &gt; 0 draw where the pointer moves to
 &lt; 0 draw where the pointer comes from</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Mudar posição dependendo da velocidade do ponteiro
 Igual a 0 desativa
 Maior que 0 desenha até onde o ponteiro vai
 Menor que 0 desenha de onde o ponteiro vem</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the offset goes back to zero when the cursor stops moving</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão lento o deslocamento volta para 0 quando o cursor para de se mover</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Slowdown pointer tracking speed. 0 disables it, higher values remove more jitter in cursor movements. Useful for drawing smooth, comic-like outlines.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Velocidade de desaceleração do acompanhamento do ponteiro. 0 desativa, valores maiores que 0 diminuem desajeitos ao movimento do cursor. Útil para desenhar mais suavemente, linhas mais cartunescas.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Similar as above but at brushdab level (ignoring how much time has passed if brushdabs do not depend on time)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O mesmo que o acima, mas a nível de pincelada (ignorando quanto tempo se passou, se pinceladas não dependem de tempo)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Add randomness to the mouse pointer; this usually generates many small lines in random directions; maybe try this together with &apos;slow tracking&apos;</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Aumenta aleatorização do ponteiro do rato; normalmente gera muitas linhas pequenas em direções aleatórias; talvez tenta fazer isso com &apos;acompanhamento lento&apos; ligado</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Color value (brightness, intensity)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Valor da cor (brilho, intensidade)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>When selecting a brush, the color can be restored to the color that the brush was saved with.
  0.0 do not modify the active color when selecting this brush
  0.5 change active color towards brush color
  1.0 set the active color to the brush color when selected</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ao selecionar um pincel, a cor pode ser restaurada à cor com que o pincel foi gravado.
 0.0 não muda a cor ativa quando for selecionar este pincel
 0.5 muda a cor ativa na frente da cor do pincel
 1.0 define a cor ativa como a cor do pincel quando seleconada</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change color hue.
 -0.1 small clockwise color hue shift
  0.0 disable
  0.5 counterclockwise hue shift by 180 degrees</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a matiz
 -0.1 mudança pequena no sentido horário na roda de matiz
  0.0 desativa
  -0.5 muda 180 graus no sentido horário na roda de matiz</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color lightness using the HSL color model.
 -1.0 blacker
  0.0 disable
  1.0 whiter</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a luminosidade usando o modelo HSL.
 -1.0 mais escuro
  0.0 desativa
  1.0 mais claro</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color saturation using the HSL color model.
 -1.0 more grayish
  0.0 disable
  1.0 more saturated</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a saturaçãousando o modelo HSL.
 -1.0 mais cinzento
  0.0 desativa
  1.0 mais saturado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color value (brightness, intensity) using the HSV color model. HSV changes are applied before HSL.
 -1.0 darker
  0.0 disable
  1.0 brigher</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda o valor da cor (brilho e intensidade) usando o modelo HSV. Mudanças HSV são feitas antes de mudanças HSL.
 -1.0 mais escuro
  0.0 desativa
  1.0 mais claro</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the color saturation using the HSV color model. HSV changes are applied before HSL.
 -1.0 more grayish
  0.0 disable
  1.0 more saturated</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a saturação usando o modelo HSV. Mudanças HSV são feitas antes de mudanças HSL.
 -1.0 mais cinzento
  0.0 desativa
  1.0 mais saturado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Paint with the smudge color instead of the brush color. The smudge color is slowly changed to the color you are painting on.
  0.0 do not use the smudge color
  0.5 mix the smudge color with the brush color
  1.0 use only the smudge color</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Pintar com a cor da pintura ao invés da cor do pincel. A cor misturada muda lentamente para a cor com que está a pintar.
  0.0 não usar a mistura de cores
  0.5 misturar a cor do pincel com a cor da pintura
  1.0 usar só a cor da pintura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This controls how fast the smudge color becomes the color you are painting on.
 0.0 immediately update the smudge color (requires more CPU cycles because of the frequent color checks)
 0.5 change the smudge color steadily towards the canvas color
 1.0 never change the smudge color</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Esses controles mudam o quão rápido que a cor da mistura vira a cor que está a pintar.
 0.0 muda imediatamente (requer mais ciclos de CPU por causa de verificações de cor)
 0.5 muda a cor da mistura constantemente, frente à cor da pintura
 1.0 nunca muda a cor da mistura</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This modifies the radius of the circle where color is picked up for smudging.
  0.0 use the brush radius
 -0.7 half the brush radius (fast, but not always intuitive)
 +0.7 twice the brush radius
 +1.6 five times the brush radius (slow performance)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Isso modifica o raio do círculo onde as cores são escolhidas para a mistura.
  0.0 usa o raio do pincel
 -0.7 usa metade do raio do pincel (rápido mas nem sempre muito intuitivo)
@@ -5176,167 +6288,186 @@ Menor que 0 desenha de onde o ponteiro vem</translation>
 +1.6 usa o quíntuplo (5 vezes) do valor do pincel (resulta num baixo desempenho)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>how much this tool behaves like an eraser
  0.0 normal painting
  1.0 standard eraser
  0.5 pixels go towards 50% transparency</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão essa ferramenta atua como borracha
  0.0 pincel normal
  1.0 apagador normal
  0.5 a pintura original fica 50% transparente</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How much pressure is needed to start a stroke. This affects the stroke input only. MyPaint does not need a minimum pressure to start drawing.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Quanta pressão é necessária para começar uma linha. Isso afeta só o valor da entrada do desenho da linha. O MyPaint não precisa de pressão mínima para começar a desenhar.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How far you have to move until the stroke input reaches 1.0. This value is logarithmic (negative values will not invert the process).</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão longe moveu até que o valor de entrada do desenho da linha atinja 1.0. Essa valor é logarítmico (valores negativos não vão inverter o processo).</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This defines how long the stroke input stays at 1.0. After that it will reset to 0.0 and start growing again, even if the stroke is not yet finished.
 2.0 means twice as long as it takes to go from 0.0 to 1.0
 9.9 or higher stands for infinite</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Isso define quanto tempo o desenho da linha fica em 1.0. Depois disso esse valor reinicia para 0.0 e volta a crescer, mesmo se a linha não terminou de ser desenhada.
 2.0 vale o dobro de quanto demora para ir de 0.0 a 1.0
 9.9 ou maior vale infinito</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Set the custom input to this value. If it is slowed down, move it towards this value (see below). The idea is that you make this input depend on a mixture of pressure/speed/whatever, and then make other settings depend on this &apos;custom input&apos; instead of repeating this combination everywhere you need it.
 If you make it change &apos;by random&apos; you can generate a slow (smooth) random input.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Defina a entrada personalizada para este valor. Se ele for desacelerando, mova-o para esse valor (veja abaixo). A ideia é que faça essa entrada depender de uma mistura de pressão/velocidade/qualquer coisa e depois fazer outras configurações dependerem dessa &apos;entrada personalizada&apos; ao invés de repetir essa configuração em todo lugar que precisa dessa combinação.
 Se fizê-lo mudar &apos;aleatoriamente&apos; pode gerar uma entrada lenta (suave).</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>How slow the custom input actually follows the desired value (the one above). This happens at brushdab level (ignoring how much time has passed, if brushdabs do not depend on time).
 0.0 no slowdown (changes apply instantly)</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>O quão lento a entrada personalizada realmente segue o valor desejado (o valor acima). Isso acontece a nível de pincelada (ignorando quanto tempo se passou, se pinceladas não dependem de tempo).
 0.0 não desacelera (e as mudanças se aplicam instantaneamente)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Aspect ratio of the dabs; must be &gt;= 1.0, where 1.0 means a perfectly round dab.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Proporção das pinceladas; deve ser &gt;= 1.0, onde 1.0 significa uma pincelada 100% redonda.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Angle by which elliptical dabs are tilted
  0.0 horizontal dabs
  45.0 45 degrees, turned clockwise
  180.0 horizontal again</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Ângulo pelo qual pinceladas elípticas são inclinadas
  0.0 faz pinceladas horizontais
  45.0 faz pinceladas viradas 45 graus no sentido horário
  180.0 faz horizontal de novo</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>A low value will make the direction input adapt more quickly, a high value will make it smoother</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Um valor baixo vai fazer a direção da entrada se adaptar mais rapidamente, um valor maior vai fazer mais suave</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Do not modify the alpha channel of the layer (paint only where there is paint already)
  0.0 normal painting
  0.5 half of the paint gets applied normally
  1.0 alpha channel fully locked</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Não modificar o canal alfa da camada (pinte somente onde já tem desenho)
  0.0 pinta normal
  0.5 faz metade da pintura ser aplicada normalmente
  1.0 bloqueia completamente o canal alfa</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Colorize the target layer, setting its hue and saturation from the active brush color while retaining its value and alpha.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Colore a camada desejada, definir a sua saturação e matiz como do pincel ativo, mas a manter o seu valor e canal alfa.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Snap brush dab&apos;s center and its radius to pixels. Set this to 1.0 for a thin pixel brush.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Encaixa o centro da pincelada e o seu raio para pixels. Defina como 1.0 para um pincel de pixel fino.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>This changes how hard you have to press. It multiplies tablet pressure by a constant factor.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Isso muda o quanto tem que apertar. Multiplica a pressão da mesa digitalizadora por um fator constante.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the overall scale that the GridMap brush input operates on.
 Logarithmic (same scale as brush radius).
 A scale of 0 will make the grid 256x256 pixels.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a escala que a entrada de pincel de Mapa de Grade opera.
 O valor é logarítmico (mesma escala como raio do pincel).
 Uma escala de 0 vai fazer a grade em 256x256 pixels.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the scale that the GridMap brush input operates on - affects X axis only.
 The range is 0-5x.
 This allows you to stretch or compress the GridMap pattern.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a escala tal que a entrada de pincel de Mapa de Grade opera - afeta apenas o eixo X.
 O intervalo é de 0-5x.
 Isso permite que estique ou comprima o molde do Mapa de Grade.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Changes the scale that the GridMap brush input operates on - affects Y axis only.
 The range is 0-5x.
 This allows you to stretch or compress the GridMap pattern.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda a escala tal que a entrada de pincel de Mapa de Grade opera - afeta apenas o eixo Y.
 O intervalo é de 0-5x.
 Isso permite que estique ou comprima o molde do Mapa de Grade.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Logarithmic multiplier for the &quot;Smudge length&quot; value.
 Useful to correct for high-definition/large brushes with lots of dabs.
 The longer the smudge length the more a color will spread and will also boost performance dramatically, as the canvas is sampled less often</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Multiplicador logarítmico para o valor do &quot;Tamanho da mistura&quot;.
 Útil para consertar pincéis largos ou com muita qualidade com muitas pinceladas.
 Quanto maior o tamanho da mistura, maior uma cor vai se espalhar e também melhorar o desempenho drasticamente, já que a tela de pintura é menos estampada com a amostra</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>There are 256 buckets that each can hold a color picked up from the canvas.
 You can control which bucket to use to improve variability and realism of the brush.
 Especially useful with the &quot;Custom input&quot; setting to correlate buckets with other settings such as offsets.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Existem 256 baldes, cada um com uma cor escolhida da tela de pintura.
 Pode controlar que balde usar para melhorar a variabilidade e o quão realista é o pincel.
 Útil especialmente com a &quot;entrada personalizada&quot; para correlacionar pincéis com outras configurações como deslocamentos.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Control how much transparency is picked up and smudged, similar to lock alpha.
 1.0 will not move any transparency.
 0.5 will move only 50% transparency and above.
 0.0 will have no effect.
 Negative values do the reverse</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Controla quanta transparência é escolhida e misturada. Parecida com bloquear alfa.
 1.0 não vai mover nenhuma transparência.
 0.5 só vai mover a partir de 50% da transparência.
@@ -5344,88 +6475,100 @@ Negative values do the reverse</source>
 Valores negativos fazem o inverso</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Moves the dabs up or down based on canvas coordinates.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Move as pinceladas para cima ou para baixo, baseado nas coordenadas da tela de pintura.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Moves the dabs left or right based on canvas coordinates.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Move as pinceladas para a esquerda ou para a direita baseado nas coordenadas da tela de pintura.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the stroke direction to offset the dabs to one side.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a direção da linha para deslocar pinceladas para um só lado.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the tilt direction to offset the dabs to one side. Requires Tilt.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a direção da inclinação para deslocar as pinceladas para um só lado. Requer Inclinação.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the view orientation to offset the dabs to one side.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a orientação da visão para deslocar as pinceladas para um só lado.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the stroke direction to offset the dabs, but to both sides of the stroke.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a direção da linha para deslocar pinceladas, mas para os dois lados da linha.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the tilt direction to offset the dabs, but to both sides of the stroke. Requires Tilt.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a direção da inclinação para deslocar as pinceladas, mas para os dois lados da linha. A Inclinação é necessária.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Follows the view orientation to offset the dabs, but to both sides of the stroke.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Segue a orientação da visão para deslocar as pinceladas, mas para os dois lados da linha.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Change the Angular Offset angle from the default, which is 90 degrees.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Muda o ângulo do Deslocamento Angular do padrão, que é 90 graus.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Logarithmic multiplier for X, Y, and Angular Offset settings.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Multiplicador Logarítmico para as configurações de Deslocamento X, Y e Angular.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Strength of posterization, reducing number of colors based on the &quot;Posterization levels&quot; setting, while retaining alpha.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Força de posterização, reduz a quantidade de cores baseadas nas configurações de &quot;Níveis de posterização&quot;, enquanto mantém o canal alfa.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Number of posterization levels (divided by 100).
 0.05 = 5 levels, 0.2 = 20 levels, etc.
 Values above 0.5 may not be noticeable.</source>
         <comment>mypaintsetting</comment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult.</extracomment>
         <translation>Quantidade de níveis de posterização (dividido por 100).
 0.05 = 5 níveis, 0.2 = 20 níveis, etc.
 Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Subtractive spectral color mixing mode.
 0.0 no spectral mixing
 1.0 only spectral mixing</source>
         <comment>mypaintsetting</comment>
-        <extracomment>If this string is difficult to translate, feel free to change it to something more descriptive. Just try to be succinct and consistent.</extracomment>
+        <extracomment>This text comes from the MyPaint brush engine. You can skip translating it if it&apos;s too difficult. If this string is difficult to translate, feel free to change it to something more descriptive. Just try to be succinct and consistent.</extracomment>
         <translation>Modo de mistura de cor espectral subtrativa.
 0.0 não faz mistura espectral
 1.0 só faz mistura espectral</translation>
@@ -5465,6 +6608,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+3"/>
+        <source>Free Rotate Canvas</source>
+        <extracomment>This refers to rotating the canvas without snapping around 0°.</extracomment>
+        <translation>Rodar Tela Livremente</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Ratchet Rotate Canvas</source>
         <extracomment>This refers to rotating the canvas in 15° steps.</extracomment>
         <translation>Girar Ecrã de Pintura pouco a pouco</translation>
@@ -5488,6 +6637,21 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <location line="+2"/>
         <source>Change Brush Size</source>
         <translation>Mudar Tamanho do Pincel</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation>Mudar Matiz da Cor</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+4"/>
@@ -5530,7 +6694,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Tipo desconhecido %1.</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+45"/>
         <source>&lt;b&gt;Conflict:&lt;/b&gt; the existing shortcut for &apos;%1&apos; will be overwritten if you proceed.</source>
         <translation>&lt;b&gt;Conflito:&lt;/b&gt; o atalho existente para &apos;%1&apos; será substituído se continuar.</translation>
     </message>
@@ -5538,6 +6702,11 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <location line="+5"/>
         <source>You can&apos;t assign a shortcut to a Left Click without any keys since that would interfere with drawing.</source>
         <translation>Não pode associar o Clique Esquerdo sem também associar uma tecla, já que isso pode interferir com a ação de desenhar.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>You can&apos;t assign just a key combination to this action, change the type to mouse button instead.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+3"/>
@@ -5551,6 +6720,39 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <location filename="../dialogs/certificateview.cpp" line="+25"/>
         <source>SSL Certificate for %1</source>
         <translation>Certificado SSL para %1</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::CreateInviteCodeDialog</name>
+    <message>
+        <location filename="../dialogs/invitedialog.cpp" line="+426"/>
+        <source>Create Invite Code</source>
+        <translation>Criar Códigos de Convite</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Uses:</source>
+        <translation type="unfinished">Aplicações:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;None</source>
+        <translation type="unfinished">&amp;Nenhum</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Trusted</source>
+        <translation type="unfinished">Confiável</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Operator</source>
+        <translation type="unfinished">Operador</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Role:</source>
+        <translation>Cargo:</translation>
     </message>
 </context>
 <context>
@@ -5582,13 +6784,13 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Gravar</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Save Curve</source>
         <translation>Gravar Curva</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
@@ -5598,7 +6800,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Renomear Curva</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+17"/>
         <source>Delete Curve</source>
         <translation>Apagar Curva</translation>
     </message>
@@ -5634,124 +6836,9 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
-    <name>dialogs::DumpPlaybackDialog</name>
-    <message>
-        <location filename="../dialogs/dumpplaybackdialog.cpp" line="+24"/>
-        <source>done</source>
-        <translation>feito</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>undone</source>
-        <translation>desfeito</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>gone</source>
-        <translation>perdido</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>unknown</source>
-        <translation>desconhecido</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>local user</source>
-        <translation>utilizador local</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>properties of layer %1</source>
-        <translation>propriedades da camada %1</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>annotation %1</source>
-        <translation>anotação %1</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>pixels on layer %1, from (%2, %3) to (%4, %5)</source>
-        <translation>pixels na camada %1, de (%2, %3) para (%4, %5)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>canvas background</source>
-        <translation>fundo da tela de pintura</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>document metadata type %1</source>
-        <translation>metadados do tipo %1 do documento</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>timeline frame %1</source>
-        <translation>linha do tempo, quadro %1</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>everything</source>
-        <translation>tudo</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>unknown domain %1</source>
-        <translation>domínio desconhecido %1</translation>
-    </message>
-    <message>
-        <location line="+23"/>
-        <location line="+6"/>
-        <source>Type</source>
-        <translation>Tipo</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <location line="+6"/>
-        <source>User</source>
-        <translation>Utilizador</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Undo</source>
-        <translation>Desfazer</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>State</source>
-        <translation>Estado</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Affected Area</source>
-        <translation>Área Afetada</translation>
-    </message>
-    <message>
-        <location line="+236"/>
-        <source>Yes</source>
-        <translation>Sim</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>No</source>
-        <translation>Não</translation>
-    </message>
-</context>
-<context>
     <name>dialogs::Flipbook</name>
     <message>
-        <location filename="../dialogs/flipbook.cpp" line="+64"/>
-        <source>Export &amp;GIF…</source>
-        <translation>Exportar &amp;GIF…</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Export &amp;Frames…</source>
-        <translation>Exportar Quadros…</translation>
-    </message>
-    <message>
-        <location line="+101"/>
+        <location filename="../dialogs/flipbook.cpp" line="+157"/>
         <source>%</source>
         <translation>%</translation>
     </message>
@@ -5764,9 +6851,67 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::InviteDialog</name>
     <message>
-        <location filename="../dialogs/invitedialog.cpp" line="+106"/>
+        <location filename="../dialogs/invitedialog.cpp" line="-334"/>
+        <location line="+260"/>
+        <source>What are invite codes?</source>
+        <translation>O que são códigos de convite?</translation>
+    </message>
+    <message>
+        <location line="-122"/>
         <source>Invite link copied to clipboard.</source>
         <translation>Ligação de convite copiado para a área de trabalho.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+22"/>
+        <source>Invite code link(s) copied to clipboard.</source>
+        <translation>
+            <numerusform>Código de convite copiado para a área de transferência.</numerusform>
+            <numerusform>Códigos de convite copiados para a área de transferência.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>This server does not support invite codes.</source>
+        <translation>Este servidor não tem suporte para códigos de convite.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Only server administrators can manage invite codes on this session.</source>
+        <translation>Somente administradores de servidor podem gerir códigos de convite nesta sessão.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Only operators and server administrators can manage invite codes on this session.</source>
+        <translation>Somente operadores e administradores de servidor podem gerir códigos de convite nesta sessão.</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Revoke Invite Codes</source>
+        <translation>Revogar Códigos de Convite</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Really revoke %n selected invite code(s)?</source>
+        <translation>
+            <numerusform>Realmente revogar %n código de convite selecionado?</numerusform>
+            <numerusform>Realmente revogar %n códigos de convite selecionados?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Invite codes let someone join the session via a limited-use link. You can revoke the code later to take away their access again.</source>
+        <translation>Códigos de convite permitem com que alguém possa participar numa sessão através de um link com validade limitada. Pode depois revogar o código se quiser retirar-lhe o acesso.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Someone joining via an invite code bypasses normal session restrictions: they don&apos;t need the session password, can join via web browser, don&apos;t need a registered account and aren&apos;t affected by new joins being blocked.</source>
+        <translation>Quem entrar via código de convite desvia das restrições de sessão normais: não necessitam palavra-passe, podem ligar sobre navegador da web, não necessitam de uma conta registada e não são afetados pelo impedimento de novos participantes.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>They don&apos;t bypass bans or server-wide restrictions.</source>
+        <extracomment>&quot;They&quot; is referring to invite codes.</extracomment>
+        <translation>Não desvia de restrições pelo servidor inteiro ou se foram banidos.</translation>
     </message>
 </context>
 <context>
@@ -5782,15 +6927,35 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Título:</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Filter Layers:</source>
-        <translation>Filtrar Camadas:</translation>
+        <location line="+8"/>
+        <source>Search…</source>
+        <translation>Pesquisa…</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Previous</source>
+        <translation>Anterior</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Next</source>
+        <translation>Próximo</translation>
     </message>
 </context>
 <context>
     <name>dialogs::LayerProperties</name>
     <message>
-        <location filename="../dialogs/layerproperties.cpp" line="+114"/>
+        <location filename="../dialogs/layerproperties.cpp" line="+92"/>
+        <source>New Layer Group</source>
+        <translation>Novo Grupo de Camadas</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>New Layer</source>
+        <translation type="unfinished">Nova camada</translation>
+    </message>
+    <message>
+        <location line="+110"/>
         <source>Pass Through</source>
         <translation>Ignorar Grupo</translation>
     </message>
@@ -5798,7 +6963,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::LayoutsDialog</name>
     <message>
-        <location filename="../dialogs/layoutsdialog.cpp" line="+122"/>
+        <location filename="../dialogs/layoutsdialog.cpp" line="+167"/>
         <source>Current (unsaved)</source>
         <translation>Atual (não gravado)</translation>
     </message>
@@ -5818,7 +6983,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>%1 (renomeado de %2)</translation>
     </message>
     <message>
-        <location line="+138"/>
+        <location line="+136"/>
         <source>Undelete</source>
         <translation>Recuperar</translation>
     </message>
@@ -5833,57 +6998,57 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Nome do Layout:</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="-242"/>
         <source>Default</source>
         <translation>Padrão</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+2"/>
         <source>Default Animation</source>
         <translation>Animação Padrão</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+2"/>
         <source>FireAlpaca-esque</source>
         <translation>Tipo o FireAlpaca</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+1"/>
         <source>Horizontal</source>
         <translation>Layout Horizontal</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Hyena</source>
         <translation>Hiena</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Krita-esque</source>
         <translation>Tipo o Krita</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+2"/>
         <source>MediBang-esque</source>
         <translation>Tipo o MediBang</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>Mink</source>
         <translation>Mink</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+2"/>
         <source>Paint.NET-esque</source>
         <translation>Tipo o Paint.NET</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+1"/>
         <source>SAI-esque</source>
         <translation>Tipo o Paint Tool SAI</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+1"/>
         <source>Spider</source>
         <translation>Aranha</translation>
     </message>
@@ -5891,12 +7056,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::LoginDialog</name>
     <message>
-        <location filename="../dialogs/logindialog.cpp" line="+166"/>
+        <location filename="../dialogs/logindialog.cpp" line="+169"/>
         <source>Report...</source>
         <translation>Denunciar...</translation>
     </message>
     <message>
-        <location line="+147"/>
+        <location line="+157"/>
         <source>Accept</source>
         <translation>Aceitar</translation>
     </message>
@@ -5932,19 +7097,34 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+9"/>
-        <location line="+15"/>
+        <location line="+12"/>
+        <location line="+12"/>
         <source>Rules</source>
         <translation>Regras</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <location line="+15"/>
+        <location line="-16"/>
+        <location line="+22"/>
         <source>Back</source>
         <translation>Voltar</translation>
     </message>
     <message>
-        <location line="+249"/>
+        <location line="+198"/>
+        <source>You can&apos;t join this session because:</source>
+        <translation>Você não pode entrar nesta sessão porque:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown reason.</source>
+        <translation>Motivo desconhecido.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Can&apos;t join session</source>
+        <translation>Não foi possível entrar na sessão</translation>
+    </message>
+    <message>
+        <location line="+63"/>
         <source>Remove Account</source>
         <translation>Remover Conta</translation>
     </message>
@@ -5954,7 +7134,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Deseja mesmo esquecer essa conta? Isso vai removê-la da sua lista de contas recentes, não irá deletar a conta.</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+48"/>
         <location line="+161"/>
         <source>Enter the name you want to use.</source>
         <translation>Digite o nome que quer usar.</translation>
@@ -5980,12 +7160,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Esse nome de utilizador não pertence a nenhuma conta neste servidor. Essa não é a sua conta no drawpile.net!</translation>
     </message>
     <message>
-        <location line="+530"/>
+        <location line="+552"/>
         <source>Enter the username and password for your account on this server. This is not your drawpile.net account!</source>
         <translation>Digite utilizador e palavra-passe para a sua conta neste servidor. Não é a sua conta do drawpile.net!</translation>
     </message>
     <message>
-        <location line="-614"/>
+        <location line="-636"/>
         <source>You can continue without an account. If you want to register one anyway, you can do so on %1.</source>
         <translation>Pode continuar sem conta. Se quiser registar-se mesmo assim, registe-se em %1.</translation>
     </message>
@@ -6040,7 +7220,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Esse nome de utilizador pertence a outro método de login. Não pode usá-lo para fazer login em %1 neste servidor.</translation>
     </message>
     <message>
-        <location line="+518"/>
+        <location line="+540"/>
         <source>Enter the username and password for your %1 account.</source>
         <translation>Insira o nome de utilizador e palavra-passe para a sua conta %1.</translation>
     </message>
@@ -6071,7 +7251,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Reprodução</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="+144"/>
         <source>Building index...</source>
         <translation>A construir índice...</translation>
     </message>
@@ -6081,7 +7261,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>A construção de índice falhou.</translation>
     </message>
     <message>
-        <location line="+163"/>
+        <location line="+165"/>
         <source>Video error</source>
         <translation>Erro no vídeo</translation>
     </message>
@@ -6089,40 +7269,60 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::ResetDialog</name>
     <message>
-        <location filename="../dialogs/resetdialog.cpp" line="+127"/>
+        <location filename="../dialogs/resetdialog.cpp" line="+132"/>
         <source>Reset Session</source>
         <translation>Reiniciar Sessão</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+14"/>
         <source>New</source>
         <translation>Novo</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Open...</source>
         <translation>Abrir...</translation>
     </message>
     <message>
-        <location line="+33"/>
-        <source>Open Image</source>
-        <translation>Abrir imagem</translation>
+        <location line="+71"/>
+        <source>Error opening file: %1</source>
+        <translation>Erro ao abrir ficheiro: %1</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+1"/>
+        <source>Error opening file: %1 (%2)</source>
+        <translation>Erro ao abrir ficheiro: %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="-3"/>
         <source>Reset</source>
         <translation>Reiniciar</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Couldn&apos;t open file</source>
-        <translation>Não foi possível abrir o ficheiro</translation>
     </message>
 </context>
 <context>
     <name>dialogs::ResizeDialog</name>
     <message>
-        <location filename="../dialogs/resizedialog.cpp" line="+22"/>
+        <location filename="../dialogs/resizedialog.cpp" line="+30"/>
+        <source>Expand up</source>
+        <translation>Alargar para cima</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand left</source>
+        <translation>Alargar para a esquerda</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand right</source>
+        <translation>Alargar para a direita</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Expand down</source>
+        <translation>Alargar para baixo</translation>
+    </message>
+    <message>
+        <location line="+12"/>
         <source>Resize</source>
         <translation>Redimensionar</translation>
     </message>
@@ -6132,7 +7332,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Centralizar</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+93"/>
         <source>Error</source>
         <translation>Erro</translation>
     </message>
@@ -6143,9 +7343,35 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
+    <name>dialogs::SelectionAlterDialog</name>
+    <message>
+        <location filename="../dialogs/selectionalterdialog.cpp" line="+40"/>
+        <source>px</source>
+        <translation type="unfinished">px</translation>
+    </message>
+    <message>
+        <location line="-1"/>
+        <source>Feather: </source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation type="unfinished">Desfocar Borda: </translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Shrink and feather from canvas edge</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Feather from canvas edge</source>
+        <extracomment>&quot;Feather&quot; is a verb here, referring to blurring the selection.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>dialogs::SessionSettingsDialog</name>
     <message numerus="yes">
-        <location filename="../dialogs/sessionsettings.cpp" line="+340"/>
+        <location filename="../dialogs/sessionsettings.cpp" line="+355"/>
         <source>Imported %n session ban(s).</source>
         <translation>
             <numerusform>%n banimento importado.</numerusform>
@@ -6163,20 +7389,20 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+477"/>
-        <location line="+9"/>
+        <location line="+469"/>
+        <location line="+12"/>
         <source>Session Ban Import</source>
         <translation>Importar Banimentos de Sessão</translation>
     </message>
     <message>
-        <location line="-465"/>
+        <location line="-467"/>
         <source>Session Ban Export</source>
         <translation>Exportar Banimentos de Sessão</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Error saving bans to &apos;%1&apos;: %2</source>
-        <translation>Erro ao gravar banimentos para &apos;%1&apos;: %2</translation>
+        <source>Error saving bans: %1</source>
+        <translation>Erro ao gravar banimentos: %1</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -6186,7 +7412,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     <message>
         <location line="+50"/>
         <source>This list shows only registered users.</source>
-        <translation>Essa lista mostra somente utilizadores registados.</translation>
+        <translation>Esta lista mostra somente utilizadores registados.</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6194,7 +7420,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Somente operadores podem ver esta lista.</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+69"/>
         <source>Operators</source>
         <translation>Operadores</translation>
     </message>
@@ -6284,38 +7510,38 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+122"/>
-        <location line="+18"/>
+        <location line="+16"/>
         <source>Set a new password or leave blank to remove.</source>
         <translation>Digite uma nova palavra-passe ou deixe em branco para tirá-la.</translation>
     </message>
     <message>
-        <location line="-16"/>
+        <location line="-14"/>
         <source>Set a password for the session.</source>
         <translation>Coloca uma palavra-passe na sessão.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Session Password</source>
         <translation>Palavra-passe da Sessão</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+13"/>
         <source>Set a password for gaining operator status.</source>
         <translation>Pôr uma palavra-passe para tornar Operador.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
         <source>Operator Password</source>
         <translation>Palavra-passe do Operador</translation>
     </message>
     <message>
-        <location line="+30"/>
-        <location line="+113"/>
+        <location line="+31"/>
+        <location line="+122"/>
         <source>Error opening &apos;%1&apos;: %2</source>
         <translation>Erro ao abrir &apos;%1&apos;: %2</translation>
     </message>
     <message>
-        <location line="-86"/>
+        <location line="-91"/>
         <source>This server does not support importing encrypted bans.</source>
         <translation>Este servidor não consegue importar banimentos criptografados.</translation>
     </message>
@@ -6330,7 +7556,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>O ficheiro não parece ter dados de nenhum banimento.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+14"/>
         <source>Choose Ban Export Type</source>
         <translation>Escolher Tipo de Exportação de Banimento</translation>
     </message>
@@ -6350,34 +7576,34 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Não criptografado</translation>
     </message>
     <message>
-        <location line="+46"/>
-        <location line="+10"/>
-        <location line="+10"/>
+        <location line="+52"/>
+        <location line="+12"/>
+        <location line="+98"/>
         <source>Role Import</source>
         <translation>Importação de Cargos</translation>
     </message>
     <message>
-        <location line="-9"/>
-        <source>File &apos;%1&apos; does not contain a valid role export.</source>
-        <translation>O ficheiro &apos;%1&apos; não contém uma lista exportada de cargos válida.</translation>
+        <location line="-97"/>
+        <source>File does not contain a valid role export.</source>
+        <translation>Ficheiro não contem uma exportação de cargos válida.</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Error saving roles: %1</source>
+        <translation>Erro ao salvar cargos: %1</translation>
     </message>
     <message numerus="yes">
-        <location line="+9"/>
+        <location line="+61"/>
         <source>%n role(s) imported.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n cargo importado.</numerusform>
+            <numerusform>%n cargos importados.</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="-61"/>
         <source>Role Export</source>
         <translation>Exportação de Cargos</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Error saving roles to &apos;%1&apos;: %2</source>
-        <translation>Erro ao gravar cargos para &apos;%1&apos;: %2</translation>
     </message>
 </context>
 <context>
@@ -6388,12 +7614,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Mudar Limite de Ações de Desfazer da Sessão</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Undo Limit: </source>
         <translation>Limite de Desfazer: </translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+9"/>
         <source>Choose a new undo limit for this session, the current limit is %1. Undos are shared between all participants. Changing the limit will start the undo stack anew, you won&apos;t be able to undo before the point where you changed it.</source>
         <translation>Escolha um novo limite de ações de desfazer para essa sessão, o limite atual é %1. Ações de desfazer são partilhadas entre todos os participantes. Mudar o limite vai iniciar um novo histórico de desfazer, ou seja, não vai poder mais desfazer a partir de onde o mudou.</translation>
     </message>
@@ -6401,12 +7627,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::SettingsDialog</name>
     <message>
-        <location filename="../dialogs/settingsdialog.cpp" line="+32"/>
+        <location filename="../dialogs/settingsdialog.cpp" line="+34"/>
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
     <message>
-        <location line="+45"/>
+        <location line="+55"/>
         <source>General</source>
         <translation>Geral</translation>
     </message>
@@ -6417,8 +7643,13 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Input</source>
-        <translation>Entrada</translation>
+        <source>Tablet</source>
+        <translation>Mesa Digitalizadora</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Touch</source>
+        <translation>Ecrã tátil</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6426,7 +7657,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Ferramentas</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Network</source>
         <translation>Rede</translation>
     </message>
@@ -6441,14 +7672,9 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Servidores</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Shortcuts</source>
         <translation>Atalhos</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Canvas Shortcuts</source>
-        <translation>Atalhos da Tela de Pintura</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6459,12 +7685,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::StartDialog</name>
     <message>
-        <location filename="../dialogs/startdialog.cpp" line="+70"/>
+        <location filename="../dialogs/startdialog.cpp" line="+75"/>
         <source>Start</source>
         <translation>Início</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+66"/>
         <source>Welcome</source>
         <translation>Bem-vindo</translation>
     </message>
@@ -6524,7 +7750,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Abrir uma imagem</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Recent Files</source>
         <translation>Ficheiros recentes</translation>
     </message>
@@ -6534,7 +7760,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Reabrir um ficheiro recentemente usado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Layouts</source>
         <translation>Layouts dos Painéis</translation>
     </message>
@@ -6554,7 +7780,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Mudar configurações da aplicação</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+25"/>
         <source>Record</source>
         <translation>Gravar</translation>
     </message>
@@ -6565,11 +7791,41 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+5"/>
+        <source>Save/Load</source>
+        <translation>Gravar/Carregar</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Reload defaults…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Load settings…</source>
+        <translation>Carregar definições…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Save settings…</source>
+        <translation>Gravar definições…</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import from file…</source>
+        <translation>Importar do ficheiro…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Export to file…</source>
+        <translation>Exportar para ficheiro…</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Check for Updates</source>
         <translation>Verificar Atualizações</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+338"/>
         <source>Checking…</source>
         <translation>A verificar…</translation>
     </message>
@@ -6592,7 +7848,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Última verificação: nunca.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+29"/>
         <source>Join</source>
         <translation>Entrar numa sessão</translation>
     </message>
@@ -6602,17 +7858,30 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Hospedar</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Create</source>
         <translation>Criar</translation>
     </message>
 </context>
 <context>
+    <name>dialogs::SystemInfoDialog</name>
+    <message>
+        <location filename="../dialogs/systeminfodialog.cpp" line="+27"/>
+        <source>System Information</source>
+        <translation>Informações do Sistema</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Copy</source>
+        <translation type="unfinished">Copiar</translation>
+    </message>
+</context>
+<context>
     <name>dialogs::TouchTestDialog</name>
     <message>
-        <location filename="../dialogs/touchtestdialog.cpp" line="+212"/>
+        <location filename="../dialogs/touchtestdialog.cpp" line="+214"/>
         <source>Enable touch</source>
-        <translation>Ativar toque</translation>
+        <translation>Ativar ecrã tátil</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -6620,7 +7889,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Ativar gestos</translation>
     </message>
     <message>
-        <location line="+49"/>
+        <location line="+50"/>
         <source>Error Saving Log</source>
         <translation>Erro ao Gravar Registo</translation>
     </message>
@@ -6633,7 +7902,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::TouchTestView</name>
     <message>
-        <location line="-235"/>
+        <location line="-236"/>
         <source>Touch here.</source>
         <translation>Toque aqui.</translation>
     </message>
@@ -6738,65 +8007,9 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
-    <name>dialogs::settingsdialog::CanvasShortcuts</name>
-    <message>
-        <location filename="../dialogs/settingsdialog/canvasshortcuts.cpp" line="+37"/>
-        <source>Search actions…</source>
-        <translation>Procurar ações…</translation>
-    </message>
-    <message>
-        <location line="+74"/>
-        <source>Edit Canvas Shortcut</source>
-        <translation>Editar Atalho da Tela de Pintura</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Add canvas shortcut…</source>
-        <translation>Adicionar atalho da tela de pintura…</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>New Canvas Shortcut</source>
-        <translation>Novo Atalho da Tela de Pintura</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Remove selected canvas shortcut…</source>
-        <translation>Apagar atalho(s) de tela de pintura selecionados…</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Remove canvas shortcut</source>
-        <translation>Apagar atalho de tela de pintura</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+1"/>
-        <source>Really remove %n canvas shortcut(s)?</source>
-        <translation>
-            <numerusform>Deseja mesmo apagar %n atalho de tela de pintura?</numerusform>
-            <numerusform>Deseja mesmo remover %n atalhos de tela de pintura?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Restore defaults…</source>
-        <translation>Restaurar padrões…</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Restore Canvas Shortcut Defaults</source>
-        <translation>Restaurar Atalhos Padrões da Tela de Pintura</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Really restore all canvas shortcuts to their default values?</source>
-        <translation>Deseja mesmo restaurar todos os atalhos de tela de pintura para os seus valores padrão?</translation>
-    </message>
-</context>
-<context>
     <name>dialogs::settingsdialog::General</name>
     <message>
-        <location filename="../dialogs/settingsdialog/general.cpp" line="+62"/>
+        <location filename="../dialogs/settingsdialog/general.cpp" line="+58"/>
         <source>When enabled, save every %1 minutes</source>
         <translation>Quando ativado, gravar a cada %1 minuto(s)</translation>
     </message>
@@ -6807,13 +8020,13 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+99"/>
+        <location line="+144"/>
         <location line="+15"/>
         <source>System</source>
         <translation>Sistema</translation>
     </message>
     <message>
-        <location line="-103"/>
+        <location line="-148"/>
         <source>Language:</source>
         <translation>Idioma (Language):</translation>
     </message>
@@ -6843,7 +8056,48 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Registo:</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+11"/>
+        <source>Qt Graphics View</source>
+        <extracomment>One of the canvas renderer options. &quot;Qt&quot; is a software framework.</extracomment>
+        <translation>Visualização de Gráficos Qt</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hardware (experimental)</source>
+        <extracomment>One of the canvas renderer options. Hardware meaning it uses the GPU.</extracomment>
+        <translation>Hardware (experimental)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Software (experimental)</source>
+        <extracomment>One of the canvas renderer options. Software meaning it uses the CPU.</extracomment>
+        <translation>Software (experimental)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Default</source>
+        <extracomment>One of the canvas renderer options.</extracomment>
+        <translation type="unfinished">Padrão</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Renderer:</source>
+        <translation>Renderização:</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Unknown</source>
+        <comment>CanvasImplementation</comment>
+        <extracomment>Refers to an unknown canvas renderer, should never happen.</extracomment>
+        <translation type="unfinished">Desconhecido</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Current renderer: %1. Changes apply after you restart Drawpile.</source>
+        <translation>Renderização atual: %1. Mudanças só terão efeito após reiniciar o Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+27"/>
         <source>Keep %1 canvas snapshots</source>
         <translation>Manter %1 backup da tela de pintura</translation>
     </message>
@@ -6858,29 +8112,64 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Fazer um backup a cada %1 segundo(s)</translation>
     </message>
     <message>
-        <location line="-93"/>
+        <location line="+36"/>
+        <source>Blue Apatite</source>
+        <translation>Apatita Azul</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Indigo</source>
+        <translation>Índigo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Ocean Deep</source>
+        <translation>Oceano Profundo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Pool Table</source>
+        <translation>Mesa de Bilhar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rose Quartz</source>
+        <translation>Quartzo Rosa</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Rust</source>
+        <translation>Ferrugem</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Watermelon</source>
+        <translation>Melancia</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1 offline undo levels by default</source>
+        <translation>%1 níveis de desfazer quando offline por predefinição</translation>
+    </message>
+    <message>
+        <location line="-196"/>
         <source>Autosave can be enabled for the current file under File ▸ Autosave.</source>
         <translation>A gravação automática pode ser ativada para este ficheiro em Ficheiro ▸ Gravar automaticamente.</translation>
     </message>
     <message>
-        <location line="+61"/>
+        <location line="+106"/>
         <source>Interpolate when view is zoomed or rotated</source>
-        <translation type="unfinished"></translation>
+        <translation>Interpolar quando a visualização é ampliada ou girada</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Canvas view:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+5"/>
         <source>Prevent jitter at certain zoom and rotation levels</source>
-        <translation type="unfinished"></translation>
+        <translation>Prevenir que trema em certos níveis de zoom e rotação</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Enabling these options may impact performance on some systems.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ativar estas opções pode afetar o desempenho em alguns sistemas.</translation>
     </message>
     <message>
         <location line="+28"/>
@@ -6893,17 +8182,17 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Estilo:</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Light</source>
         <translation>Claro</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Dark</source>
         <translation>Escuro</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Krita Bright</source>
         <translation>Claro do Krita</translation>
     </message>
@@ -6913,216 +8202,40 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Escuro do Krita</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Krita Darker</source>
         <translation>Escuridão do Krita</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="+1"/>
         <source>Qt Fusion</source>
         <translation>Fusion do Qt</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Hotdog Stand</source>
         <translation>Hotdog Stand</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+12"/>
         <source>Color scheme:</source>
         <translation>Esquema de Cores:</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Use %1 undo levels by default</source>
-        <translation>Usar %1 nível de desfazer por padrão</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location line="+11"/>
         <source>Session history:</source>
         <translation>Histórico da sessão:</translation>
     </message>
 </context>
 <context>
-    <name>dialogs::settingsdialog::Input</name>
-    <message>
-        <location filename="../dialogs/settingsdialog/input.cpp" line="+51"/>
-        <source>Input</source>
-        <translation>Entrada</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Output</source>
-        <translation>Saída</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Global pressure curve:</source>
-        <translation>Curva de pressão global:</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Enable pressure sensitivity</source>
-        <translation>Ativar sensibilidade à pressão</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Tablet:</source>
-        <translation>Mesa digitalizadora:</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Compensate jagged curves</source>
-        <translation>Compensar curvas irregulares</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Smoothing: </source>
-        <translation>Suavização: </translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Switch to eraser slot</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Erase with current brush</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Eraser action:</source>
-        <extracomment>Eraser refers to the eraser tip of a tablet pen.</extracomment>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <location filename="../mainwindow.cpp" line="-966"/>
-        <source>KisTablet Windows Ink</source>
-        <translation>KisTablet Windows Ink</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>KisTablet Wintab</source>
-        <translation>KisTablet Wintab</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>KisTablet Wintab Relative</source>
-        <translation>KisTablet Wintab Relativo</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+2"/>
-        <source>Qt5</source>
-        <translation>Qt5</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+2"/>
-        <source>Qt6 Windows Ink</source>
-        <translation>Qt6 Windows Ink</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location filename="../mainwindow.cpp" line="+1"/>
-        <source>Qt6 Wintab</source>
-        <translation>Qt6 Wintab</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Driver:</source>
-        <translation>Driver:</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Touch mode:</source>
-        <translation>Modo de toque:</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Touchscreen</source>
-        <translation>Ecrã de toque</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Gestures</source>
-        <translation>Gestos</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>One-finger input:</source>
-        <translation>Quando um dedo tocar:</translation>
-    </message>
-    <message>
-        <location line="-50"/>
-        <location line="+52"/>
-        <source>Do nothing</source>
-        <translation>Não fazer nada</translation>
-    </message>
-    <message>
-        <location line="-98"/>
-        <source>Capture volume rocker</source>
-        <translation type="unfinished">Capturar controle de volume</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Android:</source>
-        <translation type="unfinished">Android:</translation>
-    </message>
-    <message>
-        <location line="+97"/>
-        <source>Draw</source>
-        <translation>Desenhar</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Pan canvas</source>
-        <translation>Mover tela</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <source>Pinch to zoom</source>
-        <translation>Fazer pinça para zoom</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Twist to rotate</source>
-        <translation>Girar os dedos em pinça para girar o desenho</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Touch gestures:</source>
-        <translation>Gestos de toque:</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Test your tablet here:</source>
-        <translation>Teste a sua mesa digitalizadora aqui:</translation>
-    </message>
-</context>
-<context>
     <name>dialogs::settingsdialog::Network</name>
     <message>
-        <location filename="../dialogs/settingsdialog/network.cpp" line="+84"/>
-        <source>Hide user list in announcements</source>
-        <translation>Esconder lista de utilizadores em anúncios</translation>
-    </message>
-    <message>
-        <location line="+2"/>
+        <location filename="../dialogs/settingsdialog/network.cpp" line="+89"/>
         <source>Builtin server:</source>
         <translation>Servidor embutido:</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Announce with Zeroconf</source>
-        <translation>Anunciar com Zeroconf</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+1"/>
         <source>Host on port %1 if available</source>
         <translation>Hospedar na porta %1 se disponível</translation>
     </message>
@@ -7167,12 +8280,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Ruim</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>If all operators in a session set connection quality to Poor, auto-reset will not work and the server will stop processing updates until the session is manually reset.</source>
-        <translation>Se todos os operadores definirem a qualidade da conexão como Ruim, o auto reinício não irá funcionar e o servidor vai parar de processar atualizações até que a sessão seja manualmente reiniciada.</translation>
-    </message>
-    <message>
-        <location line="+12"/>
+        <location line="+8"/>
         <source>Network timeout:</source>
         <translation>Tempo limite de rede:</translation>
     </message>
@@ -7182,7 +8290,22 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>%1 segundos</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+4"/>
+        <source>Network proxy:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>System</source>
+        <translation type="unfinished">Sistema</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Disabled</source>
+        <translation type="unfinished">Desativado</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Receive delay:</source>
         <translation>Receber com atraso:</translation>
     </message>
@@ -7192,7 +8315,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Quanto maior o valor, as pinceladas de outros utilizadores serão mais suaves.</translation>
     </message>
     <message>
-        <location line="-107"/>
+        <location line="-98"/>
         <source>Chat avatars:</source>
         <translation>Avatares do bate-papo:</translation>
     </message>
@@ -7202,9 +8325,19 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Adicionar avatar…</translation>
     </message>
     <message>
+        <location line="+0"/>
+        <source>Add</source>
+        <translation type="unfinished">Adicionar</translation>
+    </message>
+    <message>
         <location line="+4"/>
         <source>Delete selected avatars…</source>
         <translation>Apagar avatares selecionados…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -7285,7 +8418,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     <message>
         <location line="+4"/>
         <source>Preview</source>
-        <translation>Prévia</translation>
+        <translation>Pré-visualização</translation>
     </message>
     <message>
         <location line="+0"/>
@@ -7315,10 +8448,10 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     <message>
         <location line="+27"/>
         <source>Preview event</source>
-        <translation>Prévia do evento</translation>
+        <translation>Previsão de evento</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>%</source>
         <translation>%</translation>
     </message>
@@ -7348,7 +8481,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>O seu nome de utilizador sempre conta como uma menção. Pode adicionar palavras ou frases que quer contar, assim como outros nomes de utilizador. Uma palavra ou frase por linha, não importam maiúsculas ou minúsculas.</translation>
     </message>
     <message>
-        <location line="-81"/>
+        <location line="-83"/>
         <source>User joined</source>
         <translation>Utilizador entrou</translation>
     </message>
@@ -7366,7 +8499,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::settingsdialog::ParentalControls</name>
     <message>
-        <location filename="../dialogs/settingsdialog/parentalcontrols.cpp" line="+57"/>
+        <location filename="../dialogs/settingsdialog/parentalcontrols.cpp" line="+56"/>
         <source>Consider sessions whose titles contain these keywords NSFM.</source>
         <translation>Considerar sessões com esses títulos como conteúdo inapropriado para menores de idade.</translation>
     </message>
@@ -7457,7 +8590,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Controles parentais estão atualmente sendo gerenciados pelo sistema operativo.</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+17"/>
         <source>Unlock Parental Controls</source>
         <translation>Desbloquear Controle Parental</translation>
     </message>
@@ -7467,12 +8600,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Bloquear Controle Parental</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+2"/>
         <source>Enter password:</source>
         <translation>Insira a palavra-passe:</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Incorrect password.</source>
         <translation>Palavra-passe incorreta.</translation>
     </message>
@@ -7480,12 +8613,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::settingsdialog::Servers</name>
     <message>
-        <location filename="../dialogs/settingsdialog/servers.cpp" line="+45"/>
+        <location filename="../dialogs/settingsdialog/servers.cpp" line="+107"/>
         <source>Known hosts:</source>
         <translation>Hóspedes conhecidos:</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+15"/>
         <source>Import trusted certificate…</source>
         <translation>Importar certificado confiável…</translation>
     </message>
@@ -7508,28 +8641,34 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         </translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+122"/>
-        <source>Trust selected hosts</source>
-        <translation>Confiar nos hóspedes selecionados</translation>
-    </message>
-    <message>
-        <location line="-95"/>
+        <location line="-82"/>
         <source>List servers:</source>
         <translation>Servidores de listagem:</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+17"/>
         <source>Add list servers…</source>
         <translation>Adicionar servidores de listagem…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+0"/>
+        <location line="+57"/>
+        <source>Add</source>
+        <translation type="unfinished">Adicionar</translation>
+    </message>
+    <message>
+        <location line="-53"/>
         <source>Remove selected list servers…</source>
         <translation>Apagar servidores de listagem selecionados…</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+0"/>
+        <location line="+58"/>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
+    </message>
+    <message>
+        <location line="-56"/>
         <source>Remove list servers</source>
         <translation>Apagar servidores de listagem</translation>
     </message>
@@ -7542,58 +8681,297 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+1"/>
         <source>Move up</source>
         <translation>Mover acima</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Move down</source>
         <translation>Mover abaixo</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+60"/>
+        <source>Pin</source>
+        <extracomment>This refers to &quot;certificate pinning&quot;, a technical term.</extracomment>
+        <translation>Fixar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+82"/>
+        <source>Pin selected certificates</source>
+        <translation>Fixar certificados selecionados</translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>Unpin</source>
+        <extracomment>This refers to &quot;certificate pinning&quot;, a technical term.</extracomment>
+        <translation>Desafixar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+65"/>
+        <source>Unpin selected certificates</source>
+        <translation>Desafixar certificados selecionados</translation>
+    </message>
+    <message>
+        <location line="-35"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Import trusted certificates</source>
-        <translation>Importar certificados confiáveis</translation>
+        <location line="+11"/>
+        <source>Import certificates</source>
+        <translation>Importar certificados</translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>Could not save changes to known hosts: %1</source>
         <translation>Não foi possível gravar mudanças para hóspedes conhecidos: %1</translation>
     </message>
 </context>
 <context>
-    <name>dialogs::settingsdialog::Shortcuts</name>
+    <name>dialogs::settingsdialog::ShortcutFilterInput</name>
     <message>
-        <location filename="../dialogs/settingsdialog/shortcuts.cpp" line="+34"/>
-        <source>Search actions…</source>
-        <translation>Procurar ações…</translation>
+        <location filename="../dialogs/settingsdialog/shortcutfilterinput.cpp" line="+18"/>
+        <source>Search…</source>
+        <translation>Pesquisa…</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+5"/>
+        <source>Show conflicts only</source>
+        <translation>Mostrar somente conflitos</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Shortcuts</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/shortcuts.cpp" line="+194"/>
         <source>Restore Shortcut Defaults</source>
         <translation>Restaurar Padrões de Atalhos</translation>
     </message>
     <message>
         <location line="-4"/>
+        <location line="+168"/>
         <source>Restore defaults…</source>
         <translation>Restaurar padrões…</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="-163"/>
         <source>Really restore all shortcuts to their default values?</source>
         <translation>Deseja mesmo restaurar todos os atalhos para os seus valores padrões?</translation>
+    </message>
+    <message>
+        <location line="+123"/>
+        <location line="+27"/>
+        <source>Edit Canvas Shortcut</source>
+        <translation type="unfinished">Editar Atalho da Tela de Pintura</translation>
+    </message>
+    <message>
+        <location line="-17"/>
+        <source>Add canvas shortcut…</source>
+        <translation type="unfinished">Adicionar atalho da tela de pintura…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Add</source>
+        <translation type="unfinished">Adicionar</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>New Canvas Shortcut</source>
+        <translation type="unfinished">Novo Atalho da Tela de Pintura</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Edit</source>
+        <translation>Editar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Edit selected canvas shortcut…</source>
+        <translation>Editar atalho da tela selecionada…</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Remove selected canvas shortcut…</source>
+        <translation type="unfinished">Apagar atalho(s) de tela de pintura selecionados…</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Remove canvas shortcut</source>
+        <translation type="unfinished">Apagar atalho de tela de pintura</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Really remove %n canvas shortcut(s)?</source>
+        <translation type="unfinished">
+            <numerusform>Deseja mesmo apagar %n atalho de tela de pintura?</numerusform>
+            <numerusform>Deseja mesmo remover %n atalhos de tela de pintura?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Restore Canvas Shortcut Defaults</source>
+        <translation type="unfinished">Restaurar Atalhos Padrões da Tela de Pintura</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Really restore all canvas shortcuts to their default values?</source>
+        <translation type="unfinished">Deseja mesmo restaurar todos os atalhos de tela de pintura para os seus valores padrão?</translation>
+    </message>
+    <message>
+        <location line="+95"/>
+        <source>Actions</source>
+        <translation>Ações</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Brushes</source>
+        <translation type="unfinished">Pincéis</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Canvas</source>
+        <translation>Tela</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 (%2)</source>
+        <extracomment>This is for showing search feedback in the tabs of the shortcut preferences. %1 is the original tab title, like &quot;Actions&quot; or &quot;Brushes&quot;, %2 is the number of search results in that tab.</extracomment>
+        <translation type="unfinished">%1 (%2)</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Tablet</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/tablet.cpp" line="+30"/>
+        <source>Tablet Tester</source>
+        <translation>Testar mesa digitalizadora</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Tablet</source>
+        <translation>Mesa digitalizadora</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Output</source>
+        <translation type="unfinished">Saída</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Global pressure curve:</source>
+        <translation type="unfinished">Curva de pressão global:</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../mainwindow.cpp" line="-1247"/>
+        <source>Windows Ink</source>
+        <translation type="unfinished">Windows Ink</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Windows Ink Non-Native</source>
+        <translation type="unfinished">Windows Ink Inativo</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+10"/>
+        <source>Wintab</source>
+        <translation type="unfinished">Wintab</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Wintab Relative</source>
+        <translation type="unfinished">Wintab relativo</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+10"/>
+        <source>Qt5</source>
+        <translation type="unfinished">Qt5</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+9"/>
+        <source>Qt6 Windows Ink</source>
+        <translation type="unfinished">Qt6 Windows Ink</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../mainwindow.cpp" line="+8"/>
+        <source>Qt6 Wintab</source>
+        <translation type="unfinished">Qt6 Wintab</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Tablet driver:</source>
+        <translation>Driver de Mesa digitalizadora:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enable pressure sensitivity</source>
+        <translation type="unfinished">Ativar sensibilidade à pressão</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pen pressure:</source>
+        <translation>Pressão de caneta:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Global smoothing: </source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Smoothing:</source>
+        <translation type="unfinished">Suavização:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Apply global smoothing to mouse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compensate jagged curves</source>
+        <translation type="unfinished">Compensar curvas irregulares</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Treat as regular pen tip</source>
+        <translation>Tratar como ponta de caneta normal</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switch to eraser slot</source>
+        <translation type="unfinished">Mudar para slot de borracha</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Erase with current brush</source>
+        <translation>Apagar com pincel atual</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Eraser tip behavior:</source>
+        <extracomment>This refers to the eraser end tablet pen, not a tooltip or something.</extracomment>
+        <translation>Ação da ponta da Borracha:</translation>
     </message>
 </context>
 <context>
     <name>dialogs::settingsdialog::Tools</name>
     <message>
-        <location filename="../dialogs/settingsdialog/tools.cpp" line="+161"/>
+        <location filename="../dialogs/settingsdialog/tools.cpp" line="+146"/>
         <source>Toggle between previous and current tool</source>
         <translation>Mudar entre a ferramenta anterior e a atual</translation>
     </message>
@@ -7608,17 +8986,32 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Digite Alt duas vezes para focar na tela de pintura</translation>
     </message>
     <message>
-        <location line="-61"/>
+        <location line="+10"/>
+        <source>Switch tool temporarily by holding primary shortcut for %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Attach selected brushes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>When enabled, changes in a brush slot will be saved to the brush itself automatically. When disabled, the brush itself only changes when you save it explicitly.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Brush slots:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Share one color across all brush slots</source>
         <translation>Usar a mesma cor para todos os slots de pincel</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Brushes:</source>
-        <translation>Pincéis:</translation>
-    </message>
-    <message>
-        <location line="+7"/>
+        <location line="-108"/>
         <source>px</source>
         <translation>px</translation>
     </message>
@@ -7629,11 +9022,22 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+88"/>
         <source>Enable brush outline</source>
         <translation>Ativar contorno do pincel</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="-71"/>
+        <source>Brush outline:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Same as brush cursor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Dot</source>
         <translation>Ponto</translation>
     </message>
@@ -7648,7 +9052,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Ponteiro</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Right-handed triangle</source>
         <translation>Triângulo destro</translation>
     </message>
@@ -7658,57 +9062,31 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Triângulo canhoto</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Draw the brush as a %1</source>
-        <translation>Desenhe o pincel como um %1</translation>
+        <location line="+14"/>
+        <source>Show sampling ring</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-98"/>
-        <source>Shape:</source>
-        <translation>Forma:</translation>
+        <location line="+12"/>
+        <source>Color picker:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Triangle</source>
-        <translation>Triângulo</translation>
+        <location line="+19"/>
+        <source>ms</source>
+        <extracomment>This stands for millseconds.</extracomment>
+        <translation>ms</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+31"/>
+        <source>Show %1 brush slot(s)</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Square</source>
-        <translation>Quadrado</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Angle:</source>
-        <translation>Ângulo:</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Fixed</source>
-        <translation>Fixo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Rotating</source>
-        <translation>Girando</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>Direction:</source>
-        <translation>Direção:</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Ascending</source>
-        <translation>Crescente</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Descending</source>
-        <translation>Decrescente</translation>
-    </message>
-    <message>
-        <location line="+6"/>
+        <location line="-136"/>
         <source>Color space:</source>
         <translation>Espaço de cor:</translation>
     </message>
@@ -7727,11 +9105,178 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <source>HCL (Hue–Chroma–Luminance)</source>
         <translation>HCL (Matiz-Chroma-Luminância)</translation>
     </message>
+    <message>
+        <location line="+56"/>
+        <source>Eraser</source>
+        <translation type="unfinished">Borracha</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Brush cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Eraser cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Alpha lock cursor:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::settingsdialog::Touch</name>
+    <message>
+        <location filename="../dialogs/settingsdialog/touch.cpp" line="+25"/>
+        <source>Touch Tester</source>
+        <translation type="unfinished">Teste de Toque</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Touch mode:</source>
+        <translation type="unfinished">Modo de toque:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Touchscreen</source>
+        <translation type="unfinished">Ecrã de toque</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Gestures</source>
+        <translation type="unfinished">Gestos</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+41"/>
+        <location line="+20"/>
+        <location line="+13"/>
+        <location line="+9"/>
+        <source>No action</source>
+        <translation type="unfinished">Sem ação</translation>
+    </message>
+    <message>
+        <location line="-82"/>
+        <source>Undo</source>
+        <translation type="unfinished">Desfazer</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Redo</source>
+        <translation type="unfinished">Refazer</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hide docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle color picker</source>
+        <translation>Alternar para escolha-cor</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle eraser</source>
+        <translation>Alternar para borracha</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle erase mode</source>
+        <translation>Alternar para modo de borracha</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Toggle recolor mode</source>
+        <translation>Alternar para modo de recolorir</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>One-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Two-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Three-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Four-finger tap:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pick color</source>
+        <translation>Escolha-cor</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>One-finger tap and hold:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Draw</source>
+        <translation type="unfinished">Desenhar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pan canvas</source>
+        <translation type="unfinished">Mover tela</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Guess</source>
+        <translation type="unfinished">Automatico</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>One-finger touch:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Zoom</source>
+        <translation type="unfinished">Zoom</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Two-finger pinch:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rotate canvas</source>
+        <translation>Rotação de tela</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Free rotate canvas</source>
+        <translation>Rotação livremente de tela</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ratchet rotate canvas</source>
+        <translation>Rotação de tela em passos</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Two-finger twist:</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>dialogs::settingsdialog::UserInterface</name>
     <message>
-        <location filename="../dialogs/settingsdialog/userinterface.cpp" line="+173"/>
+        <location filename="../dialogs/settingsdialog/userinterface.cpp" line="+206"/>
         <source>Override system font size</source>
         <translation>Substituir tamanho de fonte do sistema</translation>
     </message>
@@ -7746,9 +9291,14 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>pt</translation>
     </message>
     <message>
-        <location line="-138"/>
+        <location line="-170"/>
         <source>Interface mode:</source>
         <translation>Modo da Interface:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Dynamic</source>
+        <translation>Dinâmico</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7756,22 +9306,13 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Desktop</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Small screen (experimental)</source>
-        <translation>Ecrã pequeno (experimental)</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Changes to the interface mode apply after you restart Drawpile.</source>
-        <translation>Mudanças para o Modo da Interface aplicam-se ao reiniciar o Drawpile.</translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+14"/>
+        <location line="+161"/>
         <source>Disabled</source>
         <translation>Desativado</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-160"/>
         <source>On left-click drag</source>
         <translation>Ao arrastar com o botão esquerdo</translation>
     </message>
@@ -7801,27 +9342,52 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Limiar: </translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Hide scroll bars</source>
         <translation>Esconder barras de rolagem</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Changes to kinetic scrolling apply after you restart Drawpile.</source>
-        <translation>Mudanças à rolagem cinética se aplicam ao reiniciar o Drawpile.</translation>
-    </message>
-    <message>
-        <location line="+10"/>
+        <location line="+22"/>
         <source>Background color behind the canvas</source>
         <translation>Cor de fundo atrás da tela</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Color behind canvas:</source>
-        <translation>Cor atrás da tela:</translation>
+        <location line="+71"/>
+        <source>Override system scale factor</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="-126"/>
+        <source>Small screen</source>
+        <translation>Ecrã pequeno</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>First checker color</source>
+        <translation>Primeira Cor xadrez</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Second checker color</source>
+        <translation>Segunda Cor xadrez</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Colors behind canvas:</source>
+        <translation>Cores por traz da tela:</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Zoom, rotate, mirror and flip notices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>On-canvas notices:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Show scroll bars on canvas</source>
         <translation>Mostrar barra de rolagem na tela</translation>
     </message>
@@ -7832,23 +9398,23 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Prompt when creating layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Ask before deleting layers</source>
         <translation>Perguntar antes de apagar camadas</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Enable high-DPI scaling (experimental)</source>
-        <translation type="unfinished"></translation>
+        <location line="+9"/>
+        <source>Scaling:</source>
+        <translation type="unfinished">Dimensionamento:</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Override system scale factor (experimental)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+20"/>
         <source>Scale factor: </source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Fator de Escala: </translation>
     </message>
     <message>
         <location line="+1"/>
@@ -7856,25 +9422,45 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation type="unfinished">%</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+18"/>
+        <source>Font size:</source>
+        <translation>Tamanho de letra:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Vertical sync:</source>
+        <translation>Sincronização vertical:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Enabled</source>
+        <translation type="unfinished">Ativado</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>System</source>
+        <translation type="unfinished">Sistema</translation>
+    </message>
+    <message>
+        <location line="+16"/>
         <source>%1px</source>
-        <translation type="unfinished"></translation>
+        <translation>%1px</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1pt</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1pt</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Changes to scaling and font size apply after you restart Drawpile. Current scale factor is %1%, font size is %2.</source>
+        <location line="+3"/>
+        <source>Changes apply after you restart Drawpile. Current scale factor is %1%, font size is %2.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>dialogs::startdialog::Browse</name>
     <message>
-        <location filename="../dialogs/startdialog/browse.cpp" line="+62"/>
+        <location filename="../dialogs/startdialog/browse.cpp" line="+61"/>
         <source>You haven&apos;t added any servers yet. You can find some at &lt;a href=&quot;https://drawpile.net/communities/&quot;&gt;drawpile.net/communities&lt;/a&gt;.</source>
         <translation>Não adicionou nenhum servidor ainda. Pode achar alguns em &lt;a href=&quot;https://drawpile.net/communities/&quot;&gt;drawpile.net/communities&lt;/a&gt;.</translation>
     </message>
@@ -7921,12 +9507,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     <message>
         <location line="+6"/>
         <source>Inactive</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Inativo</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show sessions that have zero actively drawing users</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar sessões sem utilizadores ativos</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7939,19 +9525,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Mostrar sessões que são listadas em mais que um servidor</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <location line="+4"/>
-        <source>Nearby</source>
-        <translation>Perto de onde estou</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <location line="+144"/>
+        <location line="+158"/>
         <source>Loading...</source>
         <translation>A carregar...</translation>
     </message>
     <message>
-        <location line="-90"/>
+        <location line="-95"/>
         <source>Join</source>
         <translation>Entrar</translation>
     </message>
@@ -7976,7 +9555,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Copiar dono</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+92"/>
         <source>Nothing here yet!</source>
         <translation>Nada aqui ainda!</translation>
     </message>
@@ -8005,12 +9584,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Altura:</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+42"/>
         <source>Canvas background color</source>
         <translation>Cor de fundo da tela de pintura</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-33"/>
         <source>Background:</source>
         <translation>Cor de fundo:</translation>
     </message>
@@ -8018,148 +9597,81 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::startdialog::Host</name>
     <message>
-        <location filename="../dialogs/startdialog/host.cpp" line="+116"/>
-        <source>The title is shown in the application title bar and in the session selection dialog</source>
-        <translation>O título é mostrado na barra de título da janela e no diálogo de seleção de sessão</translation>
+        <location filename="../dialogs/startdialog/host.cpp" line="+41"/>
+        <source>Session</source>
+        <translation type="unfinished">Sessão</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Title:</source>
-        <translation>Título:</translation>
+        <location line="+4"/>
+        <source>Listing</source>
+        <translation>Listagem</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <source>Optional. If left blank, no password will be needed to join this session.</source>
-        <translation>A palavra-passe é opcional, e se for deixada em branco, ninguém vai precisar de palavra-passe para entrar nessa sessão.</translation>
+        <location line="+4"/>
+        <source>Permissions</source>
+        <translation type="unfinished">Permissões</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Generate</source>
-        <translation>Gerar</translation>
+        <location line="+4"/>
+        <source>Roles</source>
+        <translation type="unfinished">Cargos</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Generates a random password.</source>
-        <translation>Gera uma palavra-passe aleatória.</translation>
+        <location line="+4"/>
+        <source>Bans</source>
+        <translation type="unfinished">Banimentos</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Password:</source>
-        <translation>Palavra-passe:</translation>
+        <location line="+50"/>
+        <source>Host Error</source>
+        <translation type="unfinished">Erro de Hospede</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Invalid input(s), please correct the following:</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
     </message>
     <message>
-        <location line="+23"/>
-        <source>The built-in server is not available on Android.</source>
-        <translation>O servidor embutido não está disponível no Android.</translation>
+        <location line="+55"/>
+        <source>Failed to read file: %1</source>
+        <translation>Falha na leitura do ficheiro: %1</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>The built-in server is not available on this installation of Drawpile.</source>
-        <translation>O servidor embutido não está disponível nessa instalação do Drawpile.</translation>
+        <location line="+3"/>
+        <source>No file or content received.</source>
+        <translation>Ficheiro ou conteúdo nenhum recebido.</translation>
     </message>
     <message>
-        <location line="+29"/>
-        <source>Enable advanced options</source>
-        <translation>Ativar opções avançadas</translation>
+        <location line="+82"/>
+        <source>Import Failed</source>
+        <translation>Falha na Importação</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>An optional user friendly ID for the session</source>
-        <translation>Uma identificação opcional e fácil de utilizar para a sessão</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>ID Alias:</source>
-        <translation>ID Aliás:</translation>
-    </message>
-    <message>
-        <location line="-146"/>
-        <source>A session title is required.</source>
-        <translation>Um título para a sessão é obrigatório.</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Invalid session title. If you want to join a session using an invite link, &lt;a href=&quot;#&quot;&gt;click here to go to the Join page&lt;/a&gt;.</source>
-        <translation>Título inválido para a sessão. Se quiser entrar numa sessão usando um ligação de convite, &lt;a href=&quot;#&quot;&gt;clique aqui para ir à página de Entrar&lt;/a&gt;.</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Without a password set, anyone can join your session! If you want to host a private session, choose a password or &lt;a href=&quot;#&quot;&gt;generate one&lt;/a&gt;.</source>
-        <translation>Sem uma palavra-passe definida, qualquer um pode entrar na sua sessão! Se quer hospedar uma sessão privada, escolha uma palavra-passe ou &lt;a href=&quot;#&quot;&gt; gere uma&lt;/a&gt;.</translation>
-    </message>
-    <message>
-        <location line="+11"/>
-        <source>Hosting on your computer requires additional setup! &lt;a href=&quot;#&quot;&gt;Click here for instructions.&lt;/a&gt;</source>
-        <translation>Hospedar no seu computador requer configuração adicional! &lt;a href=&quot;#&quot;&gt;Clique aqui para instruções.&lt;/a&gt;</translation>
-    </message>
-    <message>
-        <location line="+57"/>
-        <source>Not suitable for minors (NSFM)</source>
-        <translation>Inapropriado para menores de idade (+18)</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Marks the session as having age-restricted content.</source>
-        <translation>Põe um indicador de conteúdo adulto.</translation>
-    </message>
-    <message>
-        <location line="+65"/>
-        <source>List at:</source>
-        <translation>Listar em:</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Announce the session at a public list</source>
-        <translation>Anuncia a sessão numa lista pública</translation>
-    </message>
-    <message>
-        <location line="-54"/>
-        <source>Host on this computer</source>
-        <translation>Hospedar neste computador</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Use Drawpile&apos;s built-in server</source>
-        <translation>Usar servidor interno do Drawpile</translation>
-    </message>
-    <message>
-        <location line="-5"/>
-        <source>Host at:</source>
-        <translation>Hospedar em:</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Use an external dedicated server</source>
-        <translation>Usar um servidor dedicado externo</translation>
+        <location line="+0"/>
+        <source>Could not import session settings.</source>
+        <translation>Não foi possível importar a configuração da sessão.</translation>
     </message>
 </context>
 <context>
     <name>dialogs::startdialog::Join</name>
     <message>
-        <location filename="../dialogs/startdialog/join.cpp" line="+25"/>
-        <source>Enter a &lt;strong&gt;session URL&lt;/strong&gt;, &lt;strong&gt;host name&lt;/strong&gt;, &lt;strong&gt;IP address&lt;/strong&gt; or &lt;strong&gt;room code&lt;/strong&gt;:</source>
-        <translation>Insira um &lt;strong&gt;URL de sessão&lt;/strong&gt;, &lt;strong&gt;hospedeiro&lt;/strong&gt;, &lt;strong&gt;endereço IP&lt;/strong&gt; ou &lt;strong&gt;código da sala&lt;/strong&gt;:</translation>
+        <location filename="../dialogs/startdialog/join.cpp" line="+26"/>
+        <source>Enter a &lt;strong&gt;session URL&lt;/strong&gt;, &lt;strong&gt;host name&lt;/strong&gt; or &lt;strong&gt;IP address&lt;/strong&gt;:</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Recent:</source>
         <translation>Recente:</translation>
     </message>
-    <message>
-        <location line="+45"/>
-        <source>Searching…</source>
-        <translation>À procura…</translation>
-    </message>
-    <message>
-        <location line="+83"/>
-        <source>Roomcode not found!</source>
-        <translation>Código da sala não encontrado!</translation>
-    </message>
 </context>
 <context>
     <name>dialogs::startdialog::Links</name>
     <message>
-        <location filename="../dialogs/startdialog/links.cpp" line="+31"/>
+        <location filename="../dialogs/startdialog/links.cpp" line="+28"/>
         <source>Help</source>
         <translation>Ajuda</translation>
     </message>
@@ -8260,7 +9772,17 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>dialogs::startdialog::Welcome</name>
     <message>
-        <location filename="../dialogs/startdialog/welcome.cpp" line="+45"/>
+        <location filename="../dialogs/startdialog/welcome.cpp" line="+50"/>
+        <source>Standalone Mode</source>
+        <translation>Modo Autónomo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You are running the web browser version of Drawpile in standalone mode. It will &lt;strong&gt;not&lt;/strong&gt; automatically save what you draw, so save often!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+17"/>
         <source>Welcome to Drawpile!</source>
         <translation>Bem-vindo ao Drawpile!</translation>
     </message>
@@ -8286,100 +9808,630 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
+    <name>dialogs::startdialog::host::Bans</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/bans.cpp" line="+24"/>
+        <source>No bans imported.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Remove</source>
+        <translation type="unfinished">Remover</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Categories</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/categories.cpp" line="+27"/>
+        <source>Session</source>
+        <translation type="unfinished">Sessão</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Listing</source>
+        <translation>Listagem</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Replace announcements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Permissions</source>
+        <translation type="unfinished">Permissões</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Roles</source>
+        <translation type="unfinished">Cargos</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Replace role list</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Bans</source>
+        <translation type="unfinished">Banimentos</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Replace ban list</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ExportDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="+504"/>
+        <source>Export Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pick the sections you want to export:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Export Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Could not export session settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ImportDialog</name>
+    <message>
+        <location line="-113"/>
+        <source>Import Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Pick the sections you want to import:</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Listing</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/listing.cpp" line="+37"/>
+        <source>Set title automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Enter a publicly visible title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Title:</source>
+        <translation type="unfinished">Título:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Publicly visible ID for pretty invite links</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ID alias:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Announcements:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Add</source>
+        <translation type="unfinished">Adicionar</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Remove selected</source>
+        <translation type="unfinished">Remover selecionados</translation>
+    </message>
+    <message>
+        <location line="+139"/>
+        <source>Listing: a title is required for public sessions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Listing: the title is inappropriate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Listing: the ID alias is inappropriate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::LoadDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="-356"/>
+        <source>Load Settings</source>
+        <translation>Carregar Configurações</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <location line="+109"/>
+        <source>Rename</source>
+        <translation type="unfinished">Renomear</translation>
+    </message>
+    <message>
+        <location line="-102"/>
+        <location line="+140"/>
+        <source>Delete</source>
+        <translation type="unfinished">Apagar</translation>
+    </message>
+    <message>
+        <location line="-131"/>
+        <source>Pick the sections you want to load:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>Choose a new name for preset %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Conflict</source>
+        <translation>Conflito</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Preset %1 already exists, do you want to replace it?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Yes, replace</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+22"/>
+        <source>No, keep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-2"/>
+        <source>Are you sure you want to delete preset %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Yes, delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Permissions</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/permissions.cpp" line="+97"/>
+        <source>Undo Limit: </source>
+        <translation type="unfinished">Limite de Desfazer: </translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Cut, paste and fill:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Transform selections:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Create annotations:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Manage own layers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Manage all layers:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Change canvas size:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Change background:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>MyPaint brushes:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Laser pointer:</source>
+        <translation>Ponteiro laser:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Animation timeline:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Undo and redo:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Kick and ban:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>Everyone</source>
+        <translation type="unfinished">Todo mundo</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Registered</source>
+        <translation type="unfinished">Registado</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Trusted</source>
+        <translation type="unfinished">Confiável</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Operators</source>
+        <translation type="unfinished">Operadores</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::ResetDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="-232"/>
+        <source>Reset</source>
+        <translation type="unfinished">Reiniciar</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Pick the sections you want to reset to their defaults:</source>
+        <translation type="unfinished">Escolha a secção que pretenda reiniciar:</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Roles</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/roles.cpp" line="+36"/>
+        <source>Define a password to let anyone become operator</source>
+        <translation>Define uma palavra-passe com que qualquer pessoa se possa tornar operador</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Operator password:</source>
+        <translation>Palavra-passe para Operadores:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No roles imported.</source>
+        <translation>Nenhum Cargo importado.</translation>
+    </message>
+    <message>
+        <location line="+47"/>
+        <source>Operator</source>
+        <translation type="unfinished">Operador</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Trusted</source>
+        <translation type="unfinished">Confiável</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::SaveDialog</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/dialogs.cpp" line="+282"/>
+        <source>Load Settings</source>
+        <translation>Carregar Configurações</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Name:</source>
+        <translation>Nome:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pick the sections you want to save:</source>
+        <translation>Escolha as secções que pretenda gravar:</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Save</source>
+        <translation>Guardar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Preset %1 already exists, do you want to replace it?</source>
+        <translation>Predefinição %1 já existe, pretende substituir isso?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Yes, replace</source>
+        <translation>Sim, substituir</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No, keep</source>
+        <translation>Não, manter</translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::Session</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/session.cpp" line="+38"/>
+        <source>Personal session, only people you invite can join</source>
+        <translation>Sessão pessoal, podem-se juntar pessoas somente por convite</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Public session, anyone can freely join</source>
+        <translation>Sessão Publica, qualquer um pode entrar</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Set a session title in the Listing tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Session password:</source>
+        <translation>Palavra-passe de sessão:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Enter or generate a session password</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Generate</source>
+        <translation type="unfinished">Gerar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Not suitable for minors (NSFM)</source>
+        <translation type="unfinished">Inapropriado para menores (NSFM/+18)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Keep chat history</source>
+        <translation type="unfinished">Manter histórico do chat</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Host or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Builtin server on this computer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Server:</source>
+        <translation>Servidor:</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Enter a host or IP address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+130"/>
+        <source>Session: a password is required</source>
+        <translation>Sessão: uma palavra-passe é necessária</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Session: a server is required</source>
+        <translation>Sessão: um servidor é necessário</translation>
+    </message>
+    <message>
+        <location line="+70"/>
+        <source>This will host your session on the public Drawpile server. It&apos;s freely available for anyone. To keep space available, sessions will be stopped when they&apos;re inactive for a while or after everybody leaves.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Sessions must comply with the rules, &lt;a href=&quot;https://drawpile.net/pubrules&quot;&gt;click here to view them&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Hosting on your own computer requires additional setup!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&lt;a href=&quot;https://drawpile.net/localhosthelp&quot;&gt;Click here for instructions.&lt;/a&gt;</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>dialogs::startdialog::host::SessionSettingsImporter</name>
+    <message>
+        <location filename="../dialogs/startdialog/host/files.cpp" line="+52"/>
+        <source>This file doesn&apos;t contain any valid session settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Invalid session settings format.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>File contains session settings to import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Invalid role format.</source>
+        <translation>Formato de cargo invalido.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>File contains no roles to import.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>docks::BrushPalette</name>
     <message>
-        <location filename="../docks/brushpalettedock.cpp" line="+104"/>
+        <location filename="../docks/brushpalettedock.cpp" line="+101"/>
         <source>Brushes</source>
         <translation>Pincéis</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+28"/>
         <source>Search</source>
         <translation>Buscar</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <location line="+283"/>
-        <source>New Brush Preset</source>
-        <translation>Nova Predefinição de Pincel</translation>
-    </message>
-    <message>
-        <location line="-282"/>
-        <source>Duplicate Brush Preset</source>
-        <translation>Duplicar Predefinição de Pincel</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <location line="+302"/>
-        <source>Overwrite Brush Preset</source>
-        <translation>Substituir Predefinição de Pincel</translation>
-    </message>
-    <message>
-        <location line="-301"/>
-        <location line="+325"/>
-        <source>Edit Brush Preset</source>
-        <translation>Editar Predefinição de Pincel</translation>
-    </message>
-    <message>
-        <location line="-324"/>
-        <location line="+335"/>
-        <source>Delete Brush Preset</source>
-        <translation>Apagar Predefinição de Pincel</translation>
-    </message>
-    <message>
-        <location line="-334"/>
-        <source>Brush Tags</source>
-        <translation>Etiquetas do Pincel</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Icon Size</source>
-        <translation>Tamanho do Ícone</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <location line="+224"/>
+        <location line="+553"/>
         <source>New Tag</source>
         <translation>Nova Etiqueta</translation>
     </message>
     <message>
-        <location line="-223"/>
-        <source>Rename Tag</source>
-        <translation>Renomear Etiqueta</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <location line="+251"/>
+        <location line="+34"/>
         <source>Delete Tag</source>
         <translation>Apagar Etiqueta</translation>
     </message>
     <message>
-        <location line="-249"/>
-        <source>Import Brushes...</source>
-        <translation>Importar Pincéis...</translation>
+        <location line="-580"/>
+        <source>&amp;Edit Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Reset Brush</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Export Tag…</source>
-        <translation>Exportar Etiqueta…</translation>
+        <source>Reset All &amp;Brushes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+3"/>
+        <source>&amp;New Brush</source>
+        <translation>&amp;Novo Pincel</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Overwrite Brush</source>
+        <translation type="unfinished">Substituir Pincel</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>&amp;Delete Brush</source>
+        <translation type="unfinished">Eliminar Pincel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Brush &amp;Tags</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>&amp;Icon Size</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ne&amp;w Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rena&amp;me Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>De&amp;lete Tag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Im&amp;port Brushes…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>E&amp;xport Tag…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
         <source>Export Brush…</source>
         <translation>Exportar Pincel…</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>%1x%1</source>
         <translation>%1x%1</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+227"/>
+        <source>Overwrite Brush</source>
+        <translation>Substituir Pincel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Really overwrite brush &apos;%1&apos; with the current one?</source>
+        <translation>Realmente substituir pincel &apos;%1&apos; com o atual?</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Overwrite</source>
+        <translation>Substituir</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+312"/>
+        <location line="+45"/>
+        <source>Keep</source>
+        <translation>Manter</translation>
+    </message>
+    <message>
+        <location line="-294"/>
         <source>Brush Import</source>
         <translation>Importar Pincel</translation>
     </message>
     <message numerus="yes">
-        <location line="+11"/>
+        <location line="+12"/>
         <source>%n brush(es) imported.</source>
         <translation>
             <numerusform>%n pincel importado.</numerusform>
@@ -8387,7 +10439,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+14"/>
+        <location line="+13"/>
         <source>%n tag(s) imported: %1</source>
         <translation>
             <numerusform>%n etiqueta importada: %1</numerusform>
@@ -8395,7 +10447,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         </translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>0 tags imported.</source>
         <translation>Nenhuma etiqueta importada.</translation>
     </message>
@@ -8408,8 +10460,20 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         </translation>
     </message>
     <message>
-        <location line="+79"/>
-        <location line="+14"/>
+        <location line="+116"/>
+        <source>No tags</source>
+        <extracomment>This message is shown when trying to assign a brush to tags, but there&apos;s no tags to assign it to.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>No brush selected</source>
+        <extracomment>This message is shown when trying to assign a brush to tags, but no brush is actually selected.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location line="+16"/>
         <source>Tag name:</source>
         <translation>Nome da etiqueta:</translation>
     </message>
@@ -8419,61 +10483,94 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Editar Etiqueta</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+19"/>
         <source>Really delete tag &apos;%1&apos;? This will not delete the brushes within.</source>
         <translation>Deseja mesmo apagar a etiqueta &apos;%1&apos;? Isso não vai apagar os pincéis também.</translation>
     </message>
     <message>
-        <location line="+18"/>
-        <source>New Brush</source>
-        <translation>Novo Pincel</translation>
+        <location line="+3"/>
+        <location line="+45"/>
+        <source>Delete</source>
+        <translation type="unfinished">Apagar</translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source>Really overwrite brush preset &apos;%1&apos; with the current brush?</source>
-        <translation>Deseja mesmo substituir a predefinição de pincel &apos;%1&apos; com o pincel atual?</translation>
+        <location line="-3"/>
+        <source>Delete Brush</source>
+        <translation>Eliminar Pincel</translation>
     </message>
     <message>
-        <location line="+35"/>
-        <source>Really delete brush preset &apos;%1&apos;?</source>
-        <translation>Deseja mesmo apagar a predefinição de pincel &apos;%1&apos;?</translation>
+        <location line="+1"/>
+        <source>Really delete brush &apos;%1&apos;?</source>
+        <translation>Realmente eliminar pincel &apos;%1&apos;?</translation>
+    </message>
+</context>
+<context>
+    <name>docks::ColorCircleDock</name>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+25"/>
+        <source>Color Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Circle</source>
+        <translation>Circulo</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Configure…</source>
+        <translation>Configurar…</translation>
     </message>
 </context>
 <context>
     <name>docks::ColorPaletteDock</name>
     <message>
-        <location filename="../docks/colorpalette.cpp" line="+186"/>
-        <source>New</source>
-        <translation>Novo</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Duplicate</source>
-        <translation>Duplicar</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <location line="+113"/>
+        <location filename="../docks/colorpalette.cpp" line="+372"/>
         <source>Delete</source>
         <translation>Apagar</translation>
     </message>
     <message>
-        <location line="-111"/>
-        <source>Rename</source>
-        <translation>Renomear</translation>
+        <location line="-249"/>
+        <source>New palette</source>
+        <translation>Nova paleta</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Import...</source>
-        <translation>Importar...</translation>
+        <location line="-12"/>
+        <source>Color Palette</source>
+        <translation>Paleta de Cor</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Palette</source>
+        <translation type="unfinished">Paleta</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Duplicate palette</source>
+        <translation>Duplicar paleta</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Export...</source>
-        <translation>Exportar...</translation>
+        <source>Delete palette</source>
+        <translation>Eliminar paleta</translation>
     </message>
     <message>
-        <location line="-51"/>
+        <location line="+2"/>
+        <source>Rename palette</source>
+        <translation>Renomear paleta</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Import palette…</source>
+        <translation>Importar paleta…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Export palette…</source>
+        <translation>Exportar paleta…</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Add column</source>
         <translation>Adicionar coluna</translation>
     </message>
@@ -8483,19 +10580,53 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Remover coluna</translation>
     </message>
     <message>
-        <location line="+117"/>
-        <location line="+46"/>
+        <location line="+55"/>
+        <source>Color history</source>
+        <translation>Histórico de cores</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Show on all color docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Hide on all color docks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Show only on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Hide only on this dock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+65"/>
         <source>New Palette</source>
         <translation>Nova paleta</translation>
     </message>
     <message>
-        <location line="-46"/>
-        <location line="+46"/>
+        <location line="+0"/>
+        <location line="+47"/>
         <source>Name</source>
         <translation>Nome</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+0"/>
+        <source>Rename Palette</source>
+        <translation>Renomear Paleta</translation>
+    </message>
+    <message>
+        <location line="+20"/>
         <source>Import palette</source>
         <translation>Importar uma Paleta</translation>
     </message>
@@ -8538,25 +10669,76 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>docks::ColorSliderDock</name>
     <message>
-        <location filename="../docks/colorsliders.cpp" line="+118"/>
+        <location filename="../docks/colorsliders.cpp" line="+73"/>
+        <source>Color Sliders</source>
+        <translation>Slider de Cores</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Sliders</source>
+        <translation type="unfinished">Controles Deslizantes de Cor</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Color space</source>
+        <translation>Espaço de Cores</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+394"/>
+        <source>HSV</source>
+        <extracomment>Color space HSV (hue, chroma, value)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-383"/>
+        <location line="+359"/>
+        <source>HSL</source>
+        <extracomment>Color space HSL (hue, saturation, lightness)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-348"/>
+        <location line="+360"/>
+        <source>HCL</source>
+        <extracomment>Color space HCL (hue, chroma, lightness)</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-347"/>
+        <source>Show all sliders at once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show hex input</source>
+        <translation type="unfinished">Mostrar entrada hexadecimal</translation>
+    </message>
+    <message>
+        <location line="+84"/>
         <source>R</source>
         <extracomment>The &quot;Red&quot; R of RGB.</extracomment>
         <translation>R</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>G</source>
         <extracomment>The &quot;Green&quot; G of RGB.</extracomment>
         <translation>G</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+10"/>
         <source>B</source>
         <extracomment>The &quot;Blue&quot; B of RGB.</extracomment>
         <translation>B</translation>
     </message>
     <message>
-        <location line="+132"/>
+        <location line="+19"/>
+        <source>RGB</source>
+        <translation>RGB</translation>
+    </message>
+    <message>
+        <location line="+203"/>
         <source>H</source>
         <comment>HSL</comment>
         <extracomment>The &quot;Hue&quot; H of HSL.</extracomment>
@@ -8577,7 +10759,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>L</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>H</source>
         <comment>HCL</comment>
         <extracomment>The &quot;Hue&quot; H of HCL.</extracomment>
@@ -8598,7 +10780,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>L</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+8"/>
         <source>H</source>
         <comment>HSV</comment>
         <extracomment>The &quot;Hue&quot; H of HSV.</extracomment>
@@ -8620,24 +10802,135 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
+    <name>docks::ColorSpinnerDock</name>
+    <message>
+        <location filename="../docks/colorspinner.cpp" line="+88"/>
+        <source>Shape</source>
+        <translation>Forma</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Rotating triangle</source>
+        <translation>Triângulo rotadora</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Rotating square</source>
+        <translation>Quadrado rotadora</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Fixed triangle</source>
+        <translation>Triângulo fixo</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Fixed square</source>
+        <translation>Quadrado fixo</translation>
+    </message>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+6"/>
+        <location filename="../docks/colorspinner.cpp" line="+15"/>
+        <source>Color space</source>
+        <translation>Espaço de cores</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../docks/colorspinner.cpp" line="+3"/>
+        <source>HSV</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>HSL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>HCL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../docks/colorspinner.cpp" line="-99"/>
+        <source>Color Wheel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Wheel</source>
+        <translation type="unfinished">Roda de Cores</translation>
+    </message>
+    <message>
+        <location line="+110"/>
+        <source>Direction</source>
+        <translation type="unfinished">Direção</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ascending</source>
+        <translation type="unfinished">Crescente</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Descending</source>
+        <translation type="unfinished">Decrescente</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Alignment</source>
+        <translation>Alinhamento</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Top</source>
+        <translation type="unfinished">Em cima</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Center</source>
+        <translation type="unfinished">Centralizar</translation>
+    </message>
+    <message>
+        <location filename="../docks/colorcircle.cpp" line="+12"/>
+        <location filename="../docks/colorspinner.cpp" line="+11"/>
+        <source>Preview selected color</source>
+        <translation>Pré-visualização da cor selecionada</translation>
+    </message>
+</context>
+<context>
+    <name>docks::DockBase</name>
+    <message>
+        <location filename="../docks/dockbase.cpp" line="+73"/>
+        <source>Drag here to arrange</source>
+        <translation>Arrastar aqui para arranjar</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Finish arranging</source>
+        <translation>Finalizar arranjamento</translation>
+    </message>
+</context>
+<context>
     <name>docks::LayerAclMenu</name>
     <message>
-        <location filename="../docks/layeraclmenu.cpp" line="+24"/>
+        <location filename="../docks/layeraclmenu.cpp" line="+14"/>
         <source>Lock this layer</source>
         <translation>Bloquear essa camada</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+4"/>
         <source>Censor</source>
         <translation>Censurar</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Access tier:</source>
         <translation>Acesso à camada:</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+4"/>
         <source>Operators</source>
         <translation>Operadores</translation>
     </message>
@@ -8657,7 +10950,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Todo mundo</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+12"/>
         <source>Exclusive access:</source>
         <translation>Acesso exclusivo para:</translation>
     </message>
@@ -8665,43 +10958,88 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>docks::LayerList</name>
     <message>
-        <location filename="../docks/layerlistdock.cpp" line="-276"/>
+        <location filename="../docks/layerlistdock.cpp" line="-369"/>
         <source>Layers</source>
         <translation>Camadas</translation>
     </message>
     <message>
-        <location line="+44"/>
+        <location line="+45"/>
+        <source>Toggle sketch mode (only visible to you)</source>
+        <translation>Alternar modo de esboço (visível somente para si)</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+1695"/>
         <source>Opacity: </source>
         <translation>Opacidade: </translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-1694"/>
         <source>%</source>
         <translation>%</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+10"/>
+        <source>Change sketch tint</source>
+        <translation>Mudar tom do esboço</translation>
+    </message>
+    <message>
+        <location line="+284"/>
         <source>Duplicate Layer Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplicar Grupo de Camadas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merge Layer Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Unir Grupo de Camadas</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Layer Group Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>Propriedades do Grupo de Camadas…</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete Layer Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar Grupo de Camadas</translation>
     </message>
     <message>
-        <location line="+174"/>
-        <location line="+42"/>
+        <location line="+2"/>
+        <source>Toggle Layer Group &amp;Visibility</source>
+        <translation>Alternar &amp;Visibilidade de Grupos de Camadas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Toggle Layer Group &amp;Sketch Mode</source>
+        <translation>Alternar Modo de E&amp;sboço no Grupos de Camadas</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Check Layer Group</source>
+        <translation>Selecionar Grupo de Camadas</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Uncheck Layer Group</source>
+        <translation>Desselecionar Grupo de Camadas</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Check Layer</source>
+        <translation>Selecionar Camada</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Uncheck Layer</source>
+        <translation>Desselecionar Camada</translation>
+    </message>
+    <message>
+        <location line="+1366"/>
+        <source>Sketch: </source>
+        <translation>Esboço: </translation>
+    </message>
+    <message>
+        <location line="+165"/>
         <source>Layer</source>
         <translation>Camada</translation>
     </message>
@@ -8711,7 +11049,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Grupo</translation>
     </message>
     <message>
-        <location line="+142"/>
+        <location line="-710"/>
         <source>Delete Layer?</source>
         <translation>Apagar Camada?</translation>
     </message>
@@ -8724,12 +11062,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>docks::Navigator</name>
     <message>
-        <location filename="../docks/navigator.cpp" line="+354"/>
+        <location filename="../docks/navigator.cpp" line="+475"/>
         <source>Navigator</source>
         <translation>Mini Visualizador</translation>
     </message>
     <message>
-        <location line="+29"/>
+        <location line="+35"/>
         <source>Show Cursors</source>
         <translation>Mostrar Cursores</translation>
     </message>
@@ -8742,7 +11080,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>docks::OnionSkinsDock</name>
     <message>
-        <location filename="../docks/onionskins.cpp" line="+126"/>
+        <location filename="../docks/onionskins.cpp" line="+117"/>
+        <source>Onion Skins</source>
+        <translation type="unfinished">Casca de Cebola</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>Tint Below</source>
         <translation>Cor dos Frames Anteriores</translation>
     </message>
@@ -8775,6 +11118,85 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <location line="+42"/>
         <source>Opacity: %1%</source>
         <translation>Opacidade: %1%</translation>
+    </message>
+</context>
+<context>
+    <name>docks::ReferenceDock</name>
+    <message>
+        <location filename="../docks/reference.cpp" line="+26"/>
+        <source>Reference</source>
+        <translation type="unfinished">Referencia</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Open…</source>
+        <translation>Abrir…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open a file as a reference image</source>
+        <translation type="unfinished">Abrir ficheiro como imagem de referencia</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Paste</source>
+        <translation type="unfinished">Colar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Paste a reference image from the clipboard</source>
+        <translation type="unfinished">Colar imagem de referencia da área de trabalho.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Close</source>
+        <translation type="unfinished">Fechar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close the current reference image</source>
+        <translation type="unfinished">Fechar imagem de referencia atual</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pick color</source>
+        <translation>Escolher cor</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pan image</source>
+        <translation>Arrastar imagem</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Reset zoom</source>
+        <translation>Repor zoom</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Zoom to fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Zoom: </source>
+        <translation>Zoom: </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+62"/>
+        <source>Error</source>
+        <translation type="unfinished">Erro</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Could not open reference image: %1.</source>
+        <extracomment>%1 is an error message.</extracomment>
+        <translation>Não foi possível abrir a imagem de referencia: %1.</translation>
     </message>
 </context>
 <context>
@@ -8811,15 +11233,20 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>docks::ToolSettings</name>
     <message>
-        <location filename="../docks/toolsettingsdock.cpp" line="+13"/>
+        <location filename="../docks/toolsettingsdock.cpp" line="+12"/>
         <source>Tool</source>
         <translation>Ferramenta</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Tool Settings</source>
+        <translation>Configuração de Ferramentas</translation>
     </message>
 </context>
 <context>
     <name>drawingboard::CanvasScene</name>
     <message>
-        <location filename="../scene/canvasscene.cpp" line="+241"/>
+        <location filename="../scene/canvasscene.cpp" line="+331"/>
         <source>Restoring canvas…</source>
         <translation>A restaurar a tela…</translation>
     </message>
@@ -8827,7 +11254,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>tabletinput</name>
     <message>
-        <location filename="../tabletinput.cpp" line="+186"/>
+        <location filename="../tabletinput.cpp" line="+151"/>
         <source>Qt tablet input</source>
         <translation>Entrada Qt tablet</translation>
     </message>
@@ -8838,6 +11265,11 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>KisTablet Windows Ink non-native input</source>
+        <translation type="unfinished">KisTablet Windows Ink entrada inativa</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>KisTablet Wintab input</source>
         <translation>Entrada KisTablet Wintab</translation>
     </message>
@@ -8847,7 +11279,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>KisTablet Wintab input com modo de caneta relativa</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Qt6 Windows Ink input</source>
         <translation>Entrada Qt6 Windows Ink</translation>
     </message>
@@ -8860,14 +11292,14 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>tools::AnnotationSettings</name>
     <message>
-        <location filename="../toolwidgets/annotationsettings.cpp" line="+50"/>
+        <location filename="../toolwidgets/annotationsettings.cpp" line="+59"/>
         <source>Protect</source>
         <translation>Proteger</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Merge</source>
-        <translation>Juntar</translation>
+        <translation>Unir</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -8905,16 +11337,68 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <source>Bottom</source>
         <translation>Embaixo</translation>
     </message>
+    <message>
+        <location line="+81"/>
+        <source>Annotations are hidden. </source>
+        <extracomment>This is part of the sentence &quot;Annotations are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <extracomment>This is part of the sentence &quot;Annotations are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <location line="+343"/>
+        <source>You don&apos;t have permission to paste merged annotations.</source>
+        <translation type="unfinished">Não tem permissão para colar anotações unidas.</translation>
+    </message>
 </context>
 <context>
     <name>tools::BrushSettings</name>
     <message>
-        <location filename="../toolwidgets/brushsettings.cpp" line="+129"/>
-        <source>Brush Settings</source>
-        <translation>Configurações do Pincel</translation>
+        <location filename="../toolwidgets/brushsettings.cpp" line="-106"/>
+        <source>&amp;Edit Brush…</source>
+        <translation>&amp;Editar Pincel…</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+6"/>
+        <source>&amp;Reset Brush</source>
+        <translation>&amp;Repor Pincel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset All Brush &amp;Slots</source>
+        <translation type="unfinished">Repor todos os &amp;Slots de Pincel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset All &amp;Brushes</source>
+        <translation type="unfinished">Repor todos os Pincéis</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&amp;New Brush…</source>
+        <translation>&amp;Novo Pincel…</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Overwrite Brush</source>
+        <translation type="unfinished">Substituir Pincel</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&amp;Delete Brush</source>
+        <translation type="unfinished">Eliminar Pincel</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>De&amp;tach Brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+84"/>
         <source>Time-Based Stabilizer</source>
         <translation>Estabilizador à Base de Tempo</translation>
     </message>
@@ -8954,7 +11438,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Faz o estabilizador uma configuração do pincel como no MyPaint, ao invés de uma configuração independente como no Krita.</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+161"/>
         <source>This session is hosted with Drawpile 2.1, MyPaint brushes are unavailable.</source>
         <translation>Essa sessão é hospedada com Drawpile 2.1, pincéis MyPaint estão indisponíveis.</translation>
     </message>
@@ -8990,27 +11474,257 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>tools::FillSettings</name>
     <message>
-        <location filename="../toolwidgets/fillsettings.cpp" line="+123"/>
-        <source>Current Layer</source>
-        <translation>Camada Atual</translation>
+        <location filename="../toolwidgets/fillsettings.cpp" line="+74"/>
+        <source>Fill tool settings</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Merged Image</source>
-        <translation>Imagem Unida</translation>
+        <location line="+7"/>
+        <source>&amp;Edit pending fills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apply changes in settings, color and layer to fills not yet applied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&amp;Confirm fills with second click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Lets you apply fills with a click instead of starting another fill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+116"/>
+        <source>You don&apos;t have permission to use the fill tool.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+231"/>
+        <source>Size Limit: Selection</source>
+        <translation>Tamanho Limite: Seleção</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Size Limit: Unlimited</source>
+        <translation>Tamanho Limite: Sem Limite</translation>
+    </message>
+</context>
+<context>
+    <name>tools::LaserPointerSettings</name>
+    <message>
+        <location filename="../toolwidgets/lasersettings.cpp" line="+93"/>
+        <source>You don&apos;t have permission to use the laser pointer.</source>
+        <translation>Não tem permissão para utilizar o ponteiro laser.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Laser trails are hidden. </source>
+        <extracomment>This is part of the sentence &quot;Laser trails are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation>Trilhos de laser estão escondidos. </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <extracomment>This is part of the sentence &quot;Laser trails are hidden. _Show_&quot;. The latter is a clickable link.</extracomment>
+        <translation>Mostrar</translation>
     </message>
 </context>
 <context>
     <name>tools::SelectionSettings</name>
     <message>
-        <location filename="../toolwidgets/selectionsettings.cpp" line="+40"/>
-        <source>Nearest</source>
-        <translation>Mais Próxima</translation>
+        <location filename="../toolwidgets/selectionsettings.cpp" line="-140"/>
+        <source>Replace selection</source>
+        <translation>Substituir seleção</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Add to selection</source>
+        <translation>Adicionar à seleção</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Intersect with selection</source>
+        <translation>Cruzar com seleção</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Remove from selection</source>
+        <translation>Remover da seleção</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Anti-aliasing</source>
+        <translation>Anti-Aliasing</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Smoothe out selection edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Drag to move</source>
+        <translation>Arrastar para mexer</translation>
     </message>
     <message>
         <location line="+2"/>
+        <source>Allow dragging the selection for a quick move operation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+161"/>
+        <source>Select continuous area</source>
+        <translation>Selecionar área continua</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Select similar color</source>
+        <translation>Selecionar cores semelhantes</translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../toolwidgets/transformsettings.cpp" line="+143"/>
+        <source>Fast</source>
+        <translation>Rápido</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Quick preview not taking into account layering, opacity or anything else</source>
+        <translation>Pré-visualização rápida sem ter camadas, opacidade ou qualquer outra coisa em conta</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Accurate</source>
+        <translation>Exato</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Preview the transform exactly how will look when applied</source>
+        <translation>Pré-visualização da transformação exatamente como irá ser aplicada</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Too many layers selected for accurate preview, only fast preview is available.</source>
+        <translation>Camadas selecionadas demasiadamente para uma pré-visualização exata, somente pré-visualização rápida disponível.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Preview:</source>
+        <translation>Pré-visualização:</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Nearest</source>
+        <translation type="unfinished">Mais Próxima</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Nearest-neighbor interpolation, no smoothing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Bilinear</source>
-        <translation>Bilinear</translation>
+        <translation type="unfinished">Bilinear</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Smoothed interpolation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Sampling:</source>
+        <extracomment>Refers to the transform interpolation, but &quot;interpolation&quot; is uncomfortably long in English, it causes a lot of blank space and the tool settings to get wider. Try to take that into account if possible.</extracomment>
+        <translation>Interpolação:</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Show</source>
+        <translation>Mostrar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show transform handles instead of just moving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Scale</source>
+        <translation type="unfinished">Redimensionar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shows scaling handles on corners and edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Distort</source>
+        <translation type="unfinished">Distorcer</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shows distortion handles on corners and edges</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Handles:</source>
+        <extracomment>Refers to the handles on the corners and edges of a transform. Which are either arrows to scale the transformation or squares to distort it.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Mode:</source>
+        <translation type="unfinished">Modo:</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Constrain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Center</source>
+        <translation type="unfinished">Centralizar</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Opacity: </source>
+        <translation type="unfinished">Opacidade: </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%</source>
+        <translation type="unfinished">%</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Apply</source>
+        <translation>Aplicar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Apply the transformation</source>
+        <translation>Aplicar transformação</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel the transformation</source>
+        <translation>Cancelar transformação</translation>
     </message>
 </context>
 <context>
@@ -9029,9 +11743,101 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>utils::Recents</name>
     <message>
-        <location filename="../utils/recents.cpp" line="+393"/>
+        <location filename="../utils/recents.cpp" line="+432"/>
         <source>More…</source>
         <translation>Mais…</translation>
+    </message>
+</context>
+<context>
+    <name>view::CanvasScene</name>
+    <message>
+        <location filename="../view/canvasscene.cpp" line="+573"/>
+        <source>Restoring canvas…</source>
+        <translation type="unfinished">A restaurar a tela…</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Compressing canvas…</source>
+        <translation>Comprimir tela…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Uploading canvas %1%</source>
+        <translation>Upload da tela %1%</translation>
+    </message>
+</context>
+<context>
+    <name>view::CanvasView</name>
+    <message>
+        <location filename="../view/canvasview.cpp" line="+134"/>
+        <source>Save As…</source>
+        <translation type="unfinished">Gravar Como…</translation>
+    </message>
+</context>
+<context>
+    <name>view::Lock</name>
+    <message>
+        <location filename="../view/lock.cpp" line="+29"/>
+        <source>Out of space, use Session &gt; Reset to fix this</source>
+        <translation>Falta de espaço, use Sessão &gt; Reiniciar para corrigir</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reset in progress</source>
+        <translation type="unfinished">Reinício em andamento</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Canvas is locked</source>
+        <translation type="unfinished">A tela de pintura está bloqueada</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>User is locked</source>
+        <translation type="unfinished">O utilizador está bloqueado</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Layer is a group</source>
+        <translation type="unfinished">A camada é um grupo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layer is locked</source>
+        <translation type="unfinished">A camada está bloqueada</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layer is censored</source>
+        <translation type="unfinished">A camada está censurada</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layer is hidden</source>
+        <translation type="unfinished">A camada está escondida</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Layer is not visible in this frame</source>
+        <translation type="unfinished">A Camada está invisível nesse quadro</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No layer selected</source>
+        <translation>Nenhuma camada selecionada</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Tool is locked</source>
+        <translation type="unfinished">A Ferramenta está bloqueada</translation>
+    </message>
+</context>
+<context>
+    <name>widgets::BrushPreview</name>
+    <message>
+        <location filename="../widgets/brushpreview.cpp" line="+18"/>
+        <source>Click to edit brush</source>
+        <translation>Clique para alterar o pincel</translation>
     </message>
 </context>
 <context>
@@ -9080,17 +11886,20 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>widgets::CanvasView</name>
     <message>
-        <location filename="../scene/canvasview.cpp" line="+194"/>
+        <location filename="../scene/canvasview.cpp" line="+332"/>
+        <location filename="../view/canvasview.cpp" line="-30"/>
         <source>Reconnect</source>
         <translation>Reconectar</translation>
     </message>
     <message>
         <location line="+21"/>
+        <location filename="../view/canvasview.cpp" line="+21"/>
         <source>Do you want to save the canvas as it was before the reset? Since this is a Drawpile 2.1 session, it may have desynchronized!</source>
         <translation>Deseja gravar a tela como era antes do reinício? Já que essa sessão é do Drawpile 2.1, ela pode ter dessincronizado!</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location filename="../view/canvasview.cpp" line="+5"/>
         <source>Do you want to save the canvas as it was before the reset?</source>
         <translation>Deseja gravar a tela como era antes do reinício?</translation>
     </message>
@@ -9100,79 +11909,52 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Gravar Como…</translation>
     </message>
     <message>
-        <location line="+60"/>
-        <source>Reset in progress</source>
-        <translation>Reinício em andamento</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Canvas is locked</source>
-        <translation>A tela de pintura está bloqueada</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>User is locked</source>
-        <translation>O utilizador está bloqueado</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Layer is a group</source>
-        <translation>A camada é um grupo</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Layer is locked</source>
-        <translation>A camada está bloqueada</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Layer is censored</source>
-        <translation>A camada está censurada</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Layer is hidden</source>
-        <translation>A camada está escondida</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Layer is not visible in this frame</source>
-        <translation>A Camada está invisível nesse quadro</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Tool is locked</source>
-        <translation>A Ferramenta está bloqueada</translation>
-    </message>
-    <message>
-        <location line="+261"/>
+        <location line="+375"/>
+        <location filename="../view/canvascontroller.cpp" line="+465"/>
         <source>Vertical flip: ON</source>
         <translation>Espelhamento vertical: LIGADO</translation>
     </message>
     <message>
         <location line="+0"/>
+        <location filename="../view/canvascontroller.cpp" line="+2"/>
         <source>Vertical flip: OFF</source>
         <translation>Espelhamento vertical: DESLIGADO</translation>
     </message>
     <message>
         <location line="+18"/>
+        <location filename="../view/canvascontroller.cpp" line="+19"/>
         <source>Horizontal mirror: ON</source>
         <translation>Espelhamento horizontal: LIGADO</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location filename="../view/canvascontroller.cpp" line="+2"/>
         <source>Horizontal mirror: OFF</source>
         <translation>Espelhamento horizontal: DESLIGADO</translation>
     </message>
     <message>
-        <location line="+1762"/>
+        <location line="+1825"/>
+        <location filename="../view/canvascontroller.cpp" line="+1964"/>
         <source>Zoom: %1%</source>
         <translation>Zoom: %1%</translation>
     </message>
     <message>
         <location line="+5"/>
+        <location filename="../view/canvascontroller.cpp" line="+6"/>
         <source>Rotation: %1°</source>
         <translation>Rotação: %1º</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <location filename="../view/canvascontroller.cpp" line="+34"/>
+        <source>Downloading…</source>
+        <translation>Descarregando…</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../view/canvascontroller.cpp" line="+3"/>
+        <source>Saving…</source>
+        <translation>Gravando…</translation>
     </message>
 </context>
 <context>
@@ -9201,7 +11983,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>widgets::ChatWidget</name>
     <message>
-        <location filename="../chat/chatwidget.cpp" line="+157"/>
+        <location filename="../chat/chatwidget.cpp" line="+164"/>
         <source>Public</source>
         <translation>Público</translation>
     </message>
@@ -9216,7 +11998,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Ativar notificações para esta janela</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+44"/>
         <source>Chat (recorded)...</source>
         <translation>Chat (gravado)...</translation>
     </message>
@@ -9226,7 +12008,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Chat...</translation>
     </message>
     <message>
-        <location line="+300"/>
+        <location line="+310"/>
         <source>%1 joined the session</source>
         <translation>%1 entrou na sessão</translation>
     </message>
@@ -9236,7 +12018,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>%1 saiu da sessão</translation>
     </message>
     <message>
-        <location line="+150"/>
+        <location line="+166"/>
         <source>/!: only operators are allowed to send shouts.</source>
         <translation>/!: somente operadores podem anunciar.</translation>
     </message>
@@ -9296,7 +12078,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>/roll: descrição de rolagem de dado inválida.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+49"/>
         <source>Available client commands:
 /help - show this message
 /clear - clear chat window
@@ -9318,12 +12100,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 /roll &lt;dado&gt; - rola um dado. Digite 1d6 para 1 dado de 6 lados</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+29"/>
         <source>Unknown command: %1</source>
         <translation>Comando desconhecido: %1</translation>
     </message>
     <message>
-        <location line="-623"/>
+        <location line="-711"/>
         <source>Clear</source>
         <translation>Limpar</translation>
     </message>
@@ -9362,7 +12144,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>widgets::CurveWidget</name>
     <message>
-        <location filename="../widgets/curvewidget.cpp" line="+110"/>
+        <location filename="../widgets/curvewidget.cpp" line="+109"/>
         <source>Copy</source>
         <translation>Copiar</translation>
     </message>
@@ -9408,9 +12190,70 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
     </message>
 </context>
 <context>
+    <name>widgets::DualColorButton</name>
+    <message>
+        <location filename="../widgets/dualcolorbutton.cpp" line="+31"/>
+        <source>Set foreground color…</source>
+        <translation>Definir cor primária…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Set background color…</source>
+        <translation>Definir cor secundária…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Reset colors to black and white</source>
+        <translation>Repor cores para preto e branco</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Swap foreground and background color</source>
+        <translation>Trocar cor primária e secundária</translation>
+    </message>
+</context>
+<context>
+    <name>widgets::ExpandShrinkSpinner</name>
+    <message>
+        <location filename="../widgets/expandshrinkspinner.cpp" line="+27"/>
+        <source>px</source>
+        <translation>px</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Expand</source>
+        <translation>Expandir</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shrink</source>
+        <translation>Encolher</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Round expansion shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Square kernel shape</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>Shrink: </source>
+        <translation>Encolher: </translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Expand: </source>
+        <translation>Expandir Borda: </translation>
+    </message>
+</context>
+<context>
     <name>widgets::MyPaintInput</name>
     <message>
-        <location filename="../widgets/mypaintinput.cpp" line="+170"/>
+        <location filename="../widgets/mypaintinput.cpp" line="+137"/>
         <source>Output Range: </source>
         <translation>Intervalo de saída: </translation>
     </message>
@@ -9458,22 +12301,32 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Mostrar certificado</translation>
     </message>
     <message>
-        <location line="+83"/>
-        <source>A previously unvisited host</source>
-        <translation>Um hospedeiro não visitado anteriormente</translation>
+        <location line="+88"/>
+        <source>Self-signed certificate</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>Host certificate has not changed since the last visit</source>
-        <translation>O certificado não se mudou desde a última visita</translation>
+        <source>Known self-signed certificate</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>This is a trusted host</source>
-        <translation>Este é um hospedeiro confiável</translation>
+        <source>Pinned self-signed certificate</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+167"/>
+        <location line="+11"/>
+        <source>Valid certificate</source>
+        <translation>Certificado Valido</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Pinned valid certificate</source>
+        <translation>Certificado valido fixado</translation>
+    </message>
+    <message>
+        <location line="+169"/>
         <source>not connected</source>
         <translation>não conectado</translation>
     </message>
@@ -9498,17 +12351,12 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Hospedeiro: %1</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <source>Room: %1</source>
-        <translation>Sala: %1</translation>
-    </message>
-    <message>
         <location line="+3"/>
         <source>Logging out...</source>
         <translation>A desconectar...</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <source>Notice</source>
         <translation>Informação</translation>
     </message>
@@ -9526,7 +12374,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
 <context>
     <name>widgets::NotificationBar</name>
     <message>
-        <location filename="../widgets/notifbar.cpp" line="+127"/>
+        <location filename="../widgets/notifbar.cpp" line="+123"/>
         <source>Dismiss (%1)</source>
         <translation>Dispensar (%1)</translation>
     </message>
@@ -9559,7 +12407,7 @@ Valores acima de 0.5 podem não ser visíveis.</translation>
         <translation>Definir cor da paleta</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+203"/>
         <source>Red: %1
 Green: %2
 Blue: %3
@@ -9596,12 +12444,12 @@ Hexadecimal: %4</translation>
 <context>
     <name>widgets::RecentScrollEntry</name>
     <message>
-        <location filename="../widgets/recentscroll.cpp" line="+26"/>
+        <location filename="../widgets/recentscroll.cpp" line="+28"/>
         <source>No recent files.</source>
         <translation>Não há ficheiros recentes.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>No recent hosts.</source>
         <translation>Não há hóspedes recentes.</translation>
     </message>
@@ -9614,7 +12462,7 @@ Hexadecimal: %4</translation>
 <context>
     <name>widgets::TimelineWidget</name>
     <message>
-        <location filename="../widgets/timelinewidget.cpp" line="+608"/>
+        <location filename="../widgets/timelinewidget.cpp" line="+607"/>
         <source>Blank key frame (duplicate)</source>
         <translation>Key Frame Vazio (duplicado)</translation>
     </message>
@@ -9673,12 +12521,12 @@ Adicione uma usando o botão ＋ acima
 ou em Animação ▸ Nova Trilha.</translation>
     </message>
     <message>
-        <location line="+558"/>
+        <location line="+565"/>
         <source>Track</source>
         <translation>Trilha</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+56"/>
         <source>Rename Track</source>
         <translation>Renomear Trilha</translation>
     </message>
@@ -9688,7 +12536,7 @@ ou em Animação ▸ Nova Trilha.</translation>
         <translation>Nome da Trilha</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="+34"/>
         <source>Change Frame Count</source>
         <translation>Mudar Quantidade de Quadros</translation>
     </message>
@@ -9698,7 +12546,7 @@ ou em Animação ▸ Nova Trilha.</translation>
         <translation>Contagem de Frames (keyframes depois de aqui serão apagados)</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+11"/>
         <source>Change Framerate</source>
         <translation>Mudar Taxa de Quadros Por Segundo</translation>
     </message>
@@ -9804,12 +12652,12 @@ ou em Animação ▸ Nova Trilha.</translation>
 <context>
     <name>widgets::ViewStatus</name>
     <message>
-        <location filename="../widgets/viewstatus.cpp" line="+72"/>
+        <location filename="../widgets/viewstatus.cpp" line="+77"/>
         <source>Canvas Rotation</source>
         <translation>Rotação da tela de pintura</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+46"/>
         <source>Zoom</source>
         <translation>Zoom</translation>
     </message>

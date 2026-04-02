@@ -34,7 +34,7 @@ bool SslServer::reloadCertChain()
 		return false;
 	}
 
-	if(!m_certLastMod.isNull() && fi.lastModified() < m_certLastMod) {
+	if(!m_certLastMod.isNull() && fi.lastModified() <= m_certLastMod) {
 		// Certificate file hasn't been modified
 		return true;
 	}
@@ -182,6 +182,7 @@ void SslServer::incomingConnection(qintptr handle)
 	}
 
 	QSslSocket *socket = new QSslSocket(this);
+	socket->setSocketOption(QAbstractSocket::LowDelayOption, true);
 	socket->setSocketDescriptor(handle);
 	socket->setLocalCertificateChain(m_certchain);
 	socket->setPrivateKey(m_key);

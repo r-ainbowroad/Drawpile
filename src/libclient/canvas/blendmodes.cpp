@@ -160,6 +160,18 @@ static const BlendModeInfo BLEND_MODE[] = {
 
 static const int BLEND_MODES = sizeof(BLEND_MODE)/sizeof(BlendModeInfo);
 
+QString translatedName(int mode)
+{
+	const char *key =  QT_TRANSLATE_NOOP("blendmode", "Unknown");
+	for(const BlendModeInfo &info : BLEND_MODE) {
+		if(int(info.id) == mode) {
+			key = info.name;
+			break;
+		}
+	}
+	return QCoreApplication::translate("blendmode", key);
+}
+
 QString svgName(DP_BlendMode mode)
 {
 	return QString::fromUtf8(DP_blend_mode_svg_name(mode));
@@ -200,6 +212,11 @@ QVector<Named> layerModeNames()
 	return modeNames(LayerMode);
 }
 
+QVector<Named> pasteModeNames()
+{
+	return modeNames(0xff); // Fill tool supports all modes.
+}
+
 static bool hasFlag(DP_BlendMode mode, uint8_t flag)
 {
 	for(const BlendModeInfo &info : BLEND_MODE) {
@@ -222,7 +239,8 @@ bool isValidEraseMode(DP_BlendMode mode)
 
 bool isBackwardCompatibleMode(DP_BlendMode mode)
 {
-	return hasFlag(mode, BackwardCompatibleMode);
+	return hasFlag(mode, BackwardCompatibleMode) ||
+		   mode == DP_BLEND_MODE_COMPAT_LOCAL_MATCH;
 }
 
 void setCompatibilityMode(QStandardItemModel *model, bool compatibilityMode)

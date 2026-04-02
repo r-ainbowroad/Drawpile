@@ -17,6 +17,7 @@ class PanSettings;
 class SelectionSettings;
 class ToolController;
 class ToolSettings;
+class TransformSettings;
 class ZoomSettings;
 }
 
@@ -55,11 +56,14 @@ public:
 	tools::LaserPointerSettings *laserPointerSettings();
 	tools::PanSettings *panSettings();
 	tools::SelectionSettings *selectionSettings();
+	tools::TransformSettings *transformSettings();
 	tools::ZoomSettings *zoomSettings();
 
 	//! Save tool related settings
 	void saveSettings();
 
+	bool currentToolAffectsCanvas() const;
+	bool currentToolAffectsLayer() const;
 	bool isCurrentToolLocked() const;
 
 	void triggerUpdate();
@@ -67,6 +71,9 @@ public:
 public slots:
 	//! Set the active tool
 	void setTool(tools::Tool::Type tool);
+
+	//! Set the active tool without touching the previous tool and slot values
+	void setToolTemporary(tools::Tool::Type tool);
 
 	//! Select the active tool slot (for those tools that have them)
 	void setToolSlot(int idx);
@@ -77,8 +84,8 @@ public slots:
 	//! Toggle current tool's recolor mode (if it has one)
 	void toggleRecolorMode();
 
-	//! Quick adjust current tool
-	void quickAdjustCurrent1(qreal adjustment);
+	//! Quick adjust the parameter specified by the type.
+	void quickAdjust(int type, qreal adjustment);
 
 	//! Increase or decrease size for current tool by one step
 	void stepAdjustCurrent1(bool increase);
@@ -113,6 +120,10 @@ public slots:
 	//! Switch to the last used color at the given index
 	void setLastUsedColor(int i);
 
+	void startTransformMoveActiveLayer();
+	void startTransformMoveMask();
+	void startTransformPaste(const QRect &srcBounds, const QImage &image);
+
 signals:
 	//! This signal is emitted when the current tool changes its size
 	void sizeChanged(int size);
@@ -134,8 +145,17 @@ signals:
 
 	void activeBrushChanged();
 
+	void showMessageRequested(const QString &message);
+
+	void colorAdjustRequested(int channel, int amount);
+
 private:
 	void selectTool(tools::Tool::Type tool);
+	void startSelection(int type);
+	void startTransformMove(bool onlyMask, bool startMove, bool quickMove);
+	void clearTemporaryTransform();
+	void quickAdjustCurrent1(qreal adjustment);
+	void requestColorAdjustment(int channel, qreal adjustment, qreal max);
 	static bool hasBrushCursor(tools::Tool::Type tool);
 
 	struct Private;

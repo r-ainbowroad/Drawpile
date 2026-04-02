@@ -17,28 +17,32 @@ env:
 
 jobs:
   test:
-    name: ${{ matrix.cross_os || matrix.os }} ${{ matrix.arch }}${{ matrix.component && format(' {0}', matrix.component) }} Qt ${{ matrix.qt }}${{ matrix.cross_os && format(' on {0}', matrix.os) }}
+    name: ${{ matrix.cross_os || matrix.os }}${{ matrix.android_sdk_versions && format('-{0}', matrix.android_sdk_versions) }} ${{ matrix.arch }}${{ matrix.component && format(' {0}', matrix.component) }} Qt ${{ matrix.qt }}${{ matrix.cross_os && format(' on {0}', matrix.os) }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       # We want to build the following:
-      # - Android arm32 APK
-      # - Android arm64 APK
+      # - Android arm32 APK for EOL Android versions
+      # - Android arm64 APK for EOL Android versions
+      # - Android arm64 APK for current Android versions
       # - Linux x86_64 AppImage
       # - macOS x86_64 Disk Image
       # - macOS arm64 Disk Image
       # - Windows x86_64 Installer and ZIP including only the client
       # - Windows x86_64 ZIP including server and command-line tools
       # - Windows x86 Installer and ZIP including only the client
-      # Android targets are cross-compiled from Linux. We use the oldest Ubuntu
-      # version available for compatibility reasons, since glibc is not included
-      # in the AppImage. On Windows, the server and command-line tools are split
-      # off into their own package because Windows Defender randomly misdetects
-      # the executables as something bad. This can be fixed by submitting the
-      # executables to Microsoft and they seem to remove the bogus detection
-      # pretty quickly, but having them separated means we don't need to make
-      # client releases dependent on them getting around to that when it's only
-      # a secondary executable that's causing it.
+      # Android targets are cross-compiled from Linux. The dichotomy between EOL
+      # and current versions is because current Androids artificially refuse to
+      # install packages built against older SDK targets, but building against
+      # newer SDK targets breaks older Androids with link errors. We use the
+      # oldest Ubuntu version available for compatibility reasons, since glibc
+      # is not included in the AppImage. On Windows, the server and command-line
+      # tools are split off into their own package because Windows Defender
+      # randomly misdetects the executables as something bad. This can be fixed
+      # by submitting the executables to Microsoft and they seem to remove the
+      # bogus detection pretty quickly, but having them separated means we don't
+      # need to make client releases dependent on them getting around to that
+      # when it's only a secondary executable that's causing it.
       matrix:
         # There's ways to deduplicate these includes, but any mistake causes
         # utterly confounding errors, so just explicitly specify each target.
@@ -46,10 +50,14 @@ jobs:
           - os: ubuntu-20.04
             cross_os: ''
             component: ''
-            qt: 5.15.8
+            qt: 5.15.16
             arch: x86_64
+            android_sdk_versions: ''
             sccache_triplet: x86_64-unknown-linux-musl
             build_flags: -DINITSYS=systemd -DBUILD_PACKAGE_SUFFIX=x86_64 -G Ninja
+            build_type: Release
+            collect_symbols: false
+            signpath: false
             # This causes the AppImage to be generated, instead of just creating
             # the portable tree, because there seems to be no way to separate
             # these steps with linuxdeploy
@@ -81,6 +89,10 @@ jobs:
               libasound2-dev libpulse-dev libcups2-dev libssl-dev
               libfontconfig1-dev &&
               echo "Clang_ROOT=/usr/lib/llvm-12" >> $GITHUB_ENV
+            ffmpeg_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              nasm yasm
             other_pre_build: >
               sudo apt-get update &&
               sudo apt-get install --no-install-recommends
@@ -89,22 +101,38 @@ jobs:
           - os: ubuntu-20.04
             cross_os: Android
             component: ''
-            qt: 5.15.8
+            qt: 5.15.16
             arch: arm64
+            android_sdk_versions: '30-34'
             sccache_triplet: x86_64-unknown-linux-musl
+            build_type: Release
+            collect_symbols: false
+            signpath: false
             packager: cmake --install build --config Release --prefix .
             cross_qt_args: >-
               "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
               "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
-              "-DANDROID_HOST_PATH=$GITHUB_WORKSPACE/.github/deps/qt"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              -DANDROID_ABI=arm64-v8a
+              "-DOPENSSL_SOURCE_DATE_EPOCH=$(git show '--format=%at' --no-patch)"
+            cross_ffmpeg_args: >-
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
               -DANDROID_ABI=arm64-v8a
             cross_other_args: >-
-              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake"
-              -DANDROID_PLATFORM=android-23
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
               -DANDROID_ABI=arm64-v8a
             build_flags: >-
-              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake"
-              -DANDROID_PLATFORM=android-23
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              "-DANDROID_TARGET_SDK_VERSION=$ANDROID_TARGET_SDK_VERSION"
+              "-DANDROID_MIN_SDK_VERSION=$ANDROID_MIN_SDK_VERSION"
+              "-DANDROID_SDK_BUILD_TOOLS_REVISION=$ANDROID_BUILD_TOOLS_VERSION"
               -DANDROID_ABI=arm64-v8a
               -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on
               -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
@@ -130,6 +158,10 @@ jobs:
               libasound2-dev libpulse-dev libcups2-dev libssl-dev
               libfontconfig1-dev &&
               echo "Clang_ROOT=/usr/lib/llvm-12" >> $GITHUB_ENV
+            ffmpeg_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              yasm
             other_pre_build: >
               sudo apt-get update &&
               sudo apt-get install --no-install-recommends
@@ -138,22 +170,107 @@ jobs:
           - os: ubuntu-20.04
             cross_os: Android
             component: ''
-            qt: 5.15.8
-            arch: arm32
+            qt: 5.15.16
+            arch: arm64
+            android_sdk_versions: '23-23'
             sccache_triplet: x86_64-unknown-linux-musl
+            build_type: Release
+            collect_symbols: false
+            signpath: false
             packager: cmake --install build --config Release --prefix .
             cross_qt_args: >-
               "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
               "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
-              "-DANDROID_HOST_PATH=$GITHUB_WORKSPACE/.github/deps/qt"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              -DANDROID_ABI=arm64-v8a
+              "-DOPENSSL_SOURCE_DATE_EPOCH=$(git show '--format=%at' --no-patch)"
+            cross_ffmpeg_args: >-
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              -DANDROID_ABI=arm64-v8a
+            cross_other_args: >-
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              -DANDROID_ABI=arm64-v8a
+            build_flags: >-
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              "-DANDROID_TARGET_SDK_VERSION=$ANDROID_TARGET_SDK_VERSION"
+              "-DANDROID_MIN_SDK_VERSION=$ANDROID_MIN_SDK_VERSION"
+              "-DANDROID_SDK_BUILD_TOOLS_REVISION=$ANDROID_BUILD_TOOLS_VERSION"
+              -DANDROID_ABI=arm64-v8a
+              -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on
+              -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
+              -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=BOTH
+              -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=BOTH
+            # The runner has multiple clang versions installed and CMake/Qt gets
+            # confused about which one to pick for some reason, so this also
+            # sets Clang_ROOT during the Qt build
+            qt_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              libatspi2.0-dev libmtdev-dev libts-dev libgtk-3-dev
+              libgl1-mesa-dev libglu1-mesa-dev libxi-dev libdrm-dev
+              libgbm-dev libgl-dev libgles-dev libegl-dev libegl1-mesa-dev
+              libxext-dev libxfixes-dev libxrender-dev libx11-dev
+              libxcb1-dev libx11-xcb-dev libxcb-glx0-dev libxcb-util0-dev
+              libxkbcommon-dev libxkbcommon-x11-dev libxcb-keysyms1-dev
+              libxcb-image0-dev libxcb-shm0-dev libxcb-icccm4-dev
+              libxcb-sync-dev libxcb-xfixes0-dev libxcb-shape0-dev
+              libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev
+              libxcb-util-dev libinput-dev libvulkan-dev
+              libxcb-xinerama0-dev libxcb-xkb-dev libxcb-xinput-dev libclang-12-dev
+              libasound2-dev libpulse-dev libcups2-dev libssl-dev
+              libfontconfig1-dev &&
+              echo "Clang_ROOT=/usr/lib/llvm-12" >> $GITHUB_ENV
+            ffmpeg_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              yasm
+            other_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              libsecret-1-dev
+
+          - os: ubuntu-20.04
+            cross_os: Android
+            component: ''
+            qt: 5.15.16
+            arch: arm32
+            android_sdk_versions: '23-23'
+            sccache_triplet: x86_64-unknown-linux-musl
+            build_type: Release
+            collect_symbols: false
+            signpath: false
+            packager: cmake --install build --config Release --prefix .
+            cross_qt_args: >-
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              -DANDROID_ABI=armeabi-v7a
+              "-DOPENSSL_SOURCE_DATE_EPOCH=$(git show '--format=%at' --no-patch)"
+            cross_ffmpeg_args: >-
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
               -DANDROID_ABI=armeabi-v7a
             cross_other_args: >-
-              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake"
-              -DANDROID_PLATFORM=android-23
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+              "-DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
               -DANDROID_ABI=armeabi-v7a
             build_flags: >-
-              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake"
-              -DANDROID_PLATFORM=android-23
+              "-DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_TOOLCHAIN_FILE"
+              "-DANDROID_PLATFORM=$ANDROID_TARGET_PLATFORM"
+              "-DANDROID_TARGET_SDK_VERSION=$ANDROID_TARGET_SDK_VERSION"
+              "-DANDROID_MIN_SDK_VERSION=$ANDROID_MIN_SDK_VERSION"
+              "-DANDROID_SDK_BUILD_TOOLS_REVISION=$ANDROID_BUILD_TOOLS_VERSION"
               -DANDROID_ABI=armeabi-v7a
               -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on
               -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=BOTH
@@ -179,6 +296,10 @@ jobs:
               libasound2-dev libpulse-dev libcups2-dev libssl-dev
               libfontconfig1-dev &&
               echo "Clang_ROOT=/usr/lib/llvm-12" >> $GITHUB_ENV
+            ffmpeg_pre_build: >
+              sudo apt-get update &&
+              sudo apt-get install --no-install-recommends
+              yasm
             other_pre_build: >
               sudo apt-get update &&
               sudo apt-get install --no-install-recommends
@@ -187,32 +308,74 @@ jobs:
           - os: macos-13
             cross_os: ''
             component: ''
-            qt: 6.6.3
+            qt: 6.8.2
             arch: x86_64
+            android_sdk_versions: ''
             build_flags: -DBUILD_PACKAGE_SUFFIX=x86_64 -G Ninja
+            build_type: Release
+            collect_symbols: false
+            signpath: false
             sccache_triplet: x86_64-apple-darwin
-            packager: cpack --verbose --config build/CPackConfig.cmake -C Release
+            # The runner is really flaky at this step, retry it a few times.
+            packager: |
+              attempts=0
+              limit=3
+              while : ; do
+                cpack --verbose --config build/CPackConfig.cmake -C Release && break
+                attempts=$((attempts+1))
+                if [ "$attempts" -lt "$limit" ]; then
+                  echo "Packing attempt $attempts/$limit failed, retrying..."
+                  sleep 3
+                else
+                  echo "Packing attempt $attempts/$limit failed, bailing out."
+                  exit 1
+                fi
+              done
 
           - os: macos-14
             cross_os: ''
             component: ''
-            qt: 6.6.3
+            qt: 6.8.2
             arch: arm64
+            android_sdk_versions: ''
             build_flags: -DBUILD_PACKAGE_SUFFIX=arm64 -G Ninja
+            build_type: Release
+            collect_symbols: false
+            signpath: false
             sccache_triplet: aarch64-apple-darwin
-            packager: cpack --verbose --config build/CPackConfig.cmake -C Release
+            # The runner is really flaky at this step, retry it a few times.
+            packager: |
+              attempts=0
+              limit=3
+              while : ; do
+                cpack --verbose --config build/CPackConfig.cmake -C Release && break
+                attempts=$((attempts+1))
+                if [ "$attempts" -lt "$limit" ]; then
+                  echo "Packing attempt $attempts/$limit failed, retrying..."
+                  sleep 3
+                else
+                  echo "Packing attempt $attempts/$limit failed, bailing out."
+                  exit 1
+                fi
+              done
 
           - os: windows-latest
             cross_os: ''
             component: ''
-            qt: 5.15.8
+            qt: 5.15.16
             arch: x86_64
+            android_sdk_versions: ''
             sccache_triplet: x86_64-pc-windows-msvc
             build_flags: -DBUILD_PACKAGE_SUFFIX=x86_64 -G Ninja
+            build_type: RelWithDebInfo
+            collect_symbols: true
+            signpath: true
             qt_pre_build: >
               choco install gperf jom winflexbison3 &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\flex.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_flex.exe &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\bison.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_bison.exe
+            ffmpeg_pre_build: >
+              choco install yasm
             # Copying files is a disgusting hack because windeployqt does not
             # search PATH to find DLLs and it gets confused by QtKeychain having
             # a Qt prefix and thinks it is part of Qt and tries to process it
@@ -220,19 +383,25 @@ jobs:
             # them
             packager: >
               cp .github/deps/other/bin/qt*.dll .github/deps/qt/bin &&
-              cpack --verbose --config build/CPackConfig.cmake -C Release
+              cpack --verbose --config build/CPackConfig.cmake -C RelWithDebInfo
 
           - os: windows-latest
             cross_os: ''
             component: 'Tools'
-            qt: 5.15.8
+            qt: 5.15.16
             arch: x86_64
+            android_sdk_versions: ''
             sccache_triplet: x86_64-pc-windows-msvc
             build_flags: -DBUILD_PACKAGE_SUFFIX=x86_64 -G Ninja
+            build_type: RelWithDebInfo
+            collect_symbols: false
+            signpath: false
             qt_pre_build: >
               choco install gperf jom winflexbison3 &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\flex.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_flex.exe &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\bison.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_bison.exe
+            ffmpeg_pre_build: >
+              choco install yasm
             # Copying files is a disgusting hack because windeployqt does not
             # search PATH to find DLLs and it gets confused by QtKeychain having
             # a Qt prefix and thinks it is part of Qt and tries to process it
@@ -240,17 +409,23 @@ jobs:
             # them
             packager: >
               cp .github/deps/other/bin/qt*.dll .github/deps/qt/bin &&
-              cpack --verbose --config build/CPackConfig.cmake -C Release
+              cpack --verbose --config build/CPackConfig.cmake -C RelWithDebInfo
 
           - os: windows-latest
-            qt: 5.15.8
+            qt: 5.15.16
             arch: x86
+            android_sdk_versions: ''
             sccache_triplet: x86_64-pc-windows-msvc
             build_flags: -DCARGO_TRIPLE=i686-pc-windows-msvc -DBUILD_PACKAGE_SUFFIX=x86 -G Ninja
+            build_type: RelWithDebInfo
+            collect_symbols: false
+            signpath: true
             qt_pre_build: >
               choco install gperf jom winflexbison3 &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\flex.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_flex.exe &&
               New-Item -Path C:\ProgramData\Chocolatey\bin\bison.exe -ItemType SymbolicLink -Value C:\ProgramData\Chocolatey\bin\win_bison.exe
+            ffmpeg_pre_build: >
+              choco install yasm
             # Copying files is a disgusting hack because windeployqt does not
             # search PATH to find DLLs and it gets confused by QtKeychain having
             # a Qt prefix and thinks it is part of Qt and tries to process it
@@ -258,12 +433,12 @@ jobs:
             # them
             packager: >
               cp .github/deps/other/bin/qt*.dll .github/deps/qt/bin &&
-              cpack --verbose --config build/CPackConfig.cmake -C Release
+              cpack --verbose --config build/CPackConfig.cmake -C RelWithDebInfo
 
 
     steps:
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0 # for git-describe
           submodules: true
@@ -274,29 +449,93 @@ jobs:
         if: runner.os == 'macOS'
 
       - name: Activate MSVC
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756
         with:
           arch: win${{ matrix.arch == 'x86_64' && '64' || '32' }}
         if: runner.os == 'Windows'
 
-      - name: Install NASM for building OpenSSL in Windows
-        uses: ilammy/setup-nasm@v1
+      - name: Install NASM for building ffmpeg in macOS
+        run: |
+          brew install nasm
+        if: runner.os == 'macOS'
+
+      - name: Install NASM for building OpenSSL and ffmpeg in Windows
+        uses: ilammy/setup-nasm@72793074d3c8cdda771dba85f6deafe00623038b
         with:
           platform: win${{ matrix.arch == 'x86_64' && '64' || '32' }}
         if: runner.os == 'Windows'
 
+      - name: Install YASM for building libvpx in macOS
+        run: |
+          brew install yasm
+        if: runner.os == 'macOS'
+
+      - name: Install pkg-config for building and linking to ffmpeg in Windows
+        run: |
+          choco install pkgconfiglite
+        if: runner.os == 'Windows'
+
       - name: Add msbuild to PATH
-        uses: microsoft/setup-msbuild@v2
+        uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce
         with:
           msbuild-architecture: x${{ matrix.arch == 'x86_64' && '64' || '32' }}
         if: runner.os == 'Windows'
 
-      - name: Work around QTBUG-112465
+      - name: Set Android environment variables
         run: |
-          # Moving directories is faster than deleting everything inside them
-          mv ${ANDROID_SDK_ROOT}/platforms/{android-*-*,..}
-          ls "${ANDROID_SDK_ROOT}/platforms"
-        shell: bash
+          min_sdk_version="$(echo "$ANDROID_SDK_VERSIONS" | cut -f1 -d-)"
+          target_sdk_version="$(echo "$ANDROID_SDK_VERSIONS" | cut -f2 -d-)"
+          echo "SDK=$ANDROID_SDK_VERSIONS min=$min_sdk_version target=$target_sdk_version"
+          build_tools_version=34.0.0-rc3
+          ndk_version=27.0.12077973
+          ndk_root="$ANDROID_SDK_ROOT/ndk/$ndk_version"
+          ndk_toolchain_file="$ndk_root/build/cmake/android.toolchain.cmake"
+          platform=android-34
+          echo "ANDROID_BUILD_TOOLS_VERSION=$build_tools_version" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_VERSION=$ndk_version" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ndk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_TOOLCHAIN_FILE=$ndk_toolchain_file" >> "$GITHUB_ENV"
+          echo "ANDROID_PLATFORM=$platform" >> "$GITHUB_ENV"
+          echo "ANDROID_TARGET_PLATFORM=android-$target_sdk_version" >> "$GITHUB_ENV"
+          echo "ANDROID_TARGET_SDK_VERSION=$target_sdk_version" >> "$GITHUB_ENV"
+          echo "ANDROID_MIN_SDK_VERSION=$min_sdk_version" >> "$GITHUB_ENV"
+        if: matrix.cross_os == 'Android'
+        env:
+          ANDROID_SDK_VERSIONS: '${{ matrix.android_sdk_versions }}'
+
+      # Qt's build toolage really likes to auto-detect Android package
+      # versions, despite all attempts to specify them explicitly. So we
+      # uninstall all the packages we don't need to avoid that happening.
+      - name: Install correct Android SDK packages, remove wrong ones
+        run: |
+          sdkmanager="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          packages_to_uninstall="$("$sdkmanager" --list_installed 2>&1 | perl -nae 'print "$F[0]\n" if $F[0] =~ /^(build-tools|ndk|platforms);/ && $F[0] ne "build-tools;$ENV{ANDROID_BUILD_TOOLS_VERSION}" && $F[0] ne "ndk;$ENV{ANDROID_NDK_VERSION}" && $F[0] ne "platforms;$ENV{ANDROID_PLATFORM}"')"
+          echo
+          echo "Packages to uninstall:"
+          echo "$packages_to_uninstall" | perl -pe 's/^/ * /'
+          echo
+          if [ -n "$packages_to_uninstall" ]; then
+            echo "$packages_to_uninstall" | xargs "$sdkmanager" --uninstall
+          fi
+          set -x
+          yes | "$sdkmanager" "build-tools;$ANDROID_BUILD_TOOLS_VERSION" "ndk;$ANDROID_NDK_VERSION" "platforms;$ANDROID_PLATFORM"
+        if: matrix.cross_os == 'Android'
+
+      # This check is here to make sure the Java version doesn't change from
+      # under us. Both 11 and 17 should be okay for android-34. Lower and
+      # higher versions are known broken. Anything in-between is not LTS.
+      - name: Check Java version
+        run: |
+          java_version_output="$(java -version 2>&1)"
+          echo "$java_version_output"
+          java_version="$(echo "$java_version_output" | perl -0777 -ne '/version\s+"([0-9]+)\./ && print $1')"
+          expected_java_version='11'
+          if [ "$java_version" = "$expected_java_version" ]; then
+            echo "Java version $java_version matches expected version $expected_java_version"
+          else
+            echo "Java version $java_version does NOT match expected version $expected_java_version" 1>&2
+            exit 1
+          fi
         if: matrix.cross_os == 'Android'
 
       - name: Configure Linux system dependencies
@@ -307,12 +546,15 @@ jobs:
         uses: ./.github/actions/build-deps
         id: deps
         with:
-          cache_key: ${{ runner.os }}-${{ matrix.arch }}
+          build_type: ${{ matrix.build_type }}
+          cache_key: ${{ matrix.build_type != 'Release' && format('{0}-', matrix.build_type) || '' }}${{ runner.os }}-${{ matrix.arch }}
           path: .github/deps
           target_arch: "${{ matrix.arch }}"
           qt: ${{ matrix.qt }}
           qt_pre_build: ${{ matrix.qt_pre_build }}
           qt_args: ${{ matrix.qt_args }}
+          ffmpeg_pre_build: ${{ matrix.ffmpeg_pre_build }}
+          ffmpeg_args: ${{ matrix.ffmpeg_args }}
           other_pre_build: ${{ matrix.other_pre_build }}
           other_args: ${{ matrix.other_args }}
         if: '!matrix.cross_os'
@@ -321,12 +563,15 @@ jobs:
         uses: ./.github/actions/build-deps
         id: cross-deps
         with:
-          cache_key: ${{ runner.os }}+${{ matrix.cross_os }}-${{ matrix.arch }}
+          build_type: ${{ matrix.build_type }}
+          cache_key: ${{ matrix.build_type != 'Release' && format('{0}-', matrix.build_type) || '' }}${{ runner.os }}+${{ matrix.cross_os }}${{ matrix.android_sdk_versions && format('-{0}', matrix.android_sdk_versions) }}-${{ matrix.arch }}
           path: .github/cross-deps
           target_arch: "${{ matrix.arch }}"
           qt: ${{ matrix.qt }}
           qt_pre_build: ${{ matrix.cross_qt_pre_build }}
           qt_args: ${{ matrix.cross_qt_args }}
+          ffmpeg_pre_build: ${{ matrix.cross_ffmpeg_pre_build }}
+          ffmpeg_args: ${{ matrix.cross_ffmpeg_args }}
           other_pre_build: ${{ matrix.cross_other_pre_build }}
           other_args: ${{ matrix.cross_other_args }}
         if: matrix.cross_os
@@ -336,10 +581,10 @@ jobs:
         id: sccache
         with:
           triplet: ${{ matrix.sccache_triplet }}
-          cache_key: ${{ runner.os }}${{ matrix.component }}-${{ matrix.arch }}${{ matrix.cross_os && format('+{0}', matrix.cross_os) }}-${{ matrix.qt }}
+          cache_key: ${{ matrix.build_type != 'Release' && format('{0}-', matrix.build_type) || '' }}${{ runner.os }}${{ matrix.component }}-${{ matrix.arch }}${{ matrix.cross_os && format('+{0}', matrix.cross_os) }}${{ matrix.android_sdk_versions && format('-{0}', matrix.android_sdk_versions) }}-${{ matrix.qt }}
 
       - name: Cache gradle
-        uses: actions/cache@v4
+        uses: actions/cache@d4323d4df104b026a6aa633fdb11d772146be0bf
         with:
           # The zip file is unnecessary but the .zip.ok file is needed or it
           # will blow away the installation and redownload everything
@@ -349,33 +594,35 @@ jobs:
           key: gradle-${{ runner.os }}-${{ matrix.arch }}+${{ matrix.cross_os }}-${{ matrix.qt }}
         if: matrix.cross_os == 'Android'
 
-      - name: Install Android 64 bit Rust target
+      - name: Figure out Windows product version from build version
         run: >
-          rustup target add aarch64-linux-android
-        if: matrix.cross_os == 'Android' && matrix.arch == 'arm64'
+          cmake
+          "-DBUILD_VERSION=${{ github.ref_name }}"
+          "-DOUTPUT_PATH=$env:GITHUB_ENV"
+          "-DSEARCH_PATHS=${{ matrix.cross_os && format('{0};', steps.cross-deps.outputs.path) }}${{ steps.deps.outputs.path }}"
+          -P ".github/scripts/build-to-product-version.cmake"
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
 
-      - name: Install Android 32 bit Rust target
-        run: >
-          rustup target add armv7-linux-androideabi
-        if: matrix.cross_os == 'Android' && matrix.arch == 'arm32'
-
-      - name: Prepare Windows signing
+      - name: Install rcedit to set PE metadata on Windows
         run: |
-          if ($env:WINDOWS_CERTIFICATE) {
-            New-Item -ItemType directory -Path "$env:GITHUB_WORKSPACE/wincert"
-            Set-Content -Path "$env:GITHUB_WORKSPACE/wincert/drawpile.txt" -Value $env:WINDOWS_CERTIFICATE
-            certutil -decode "$env:GITHUB_WORKSPACE/wincert/drawpile.txt" "$env:GITHUB_WORKSPACE/wincert/drawpile.pfx"
-            Remove-Item -Path "$env:GITHUB_WORKSPACE/wincert/drawpile.txt"
-            echo "WINDOWS_PFX_PATH=$env:GITHUB_WORKSPACE/wincert/drawpile.pfx" >>$env:GITHUB_ENV
-          }
-        env:
-          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-        if: runner.os == 'Windows'
+          choco install rcedit
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
+
+      - name: Set PE metadata of dependencies on Windows
+        run: >
+          cmake
+          "-DFILE_DESCRIPTION=Drawpile client"
+          "-DPRODUCT_NAME=Drawpile client"
+          "-DFILE_VERSION=$env:WINDOWS_PRODUCT_VERSION"
+          "-DPRODUCT_VERSION=$env:WINDOWS_PRODUCT_VERSION"
+          "-DSEARCH_PATHS=${{ matrix.cross_os && format('{0};', steps.cross-deps.outputs.path) }}${{ steps.deps.outputs.path }}"
+          -P ".github/scripts/edit-pe-metadata.cmake"
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
 
       - name: Generate project
         run: >
           cmake -S . -B build --log-level=VERBOSE
-          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
           -DCMAKE_C_COMPILER_LAUNCHER=sccache
           -DCMAKE_CXX_COMPILER_LAUNCHER=sccache
           -DCMAKE_OBJC_COMPILER_LAUNCHER=sccache
@@ -417,48 +664,111 @@ jobs:
         if: matrix.cross_os == 'Android' && matrix.packager
 
       - name: Build project
-        run: cmake --build build --parallel $(nproc || sysctl -n hw.ncpu || echo 2) --config Release
+        run: cmake --build build --parallel $(nproc || sysctl -n hw.ncpu || echo 2) --config ${{ matrix.build_type }}
         env:
           RUSTC_WRAPPER: sccache
           SCCACHE_CACHE_SIZE: 200M
           SCCACHE_DIR: ${{ steps.sccache.outputs.path }}/cache
           QT_ANDROID_KEYSTORE_ALIAS: drawpile
           QT_ANDROID_KEYSTORE_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-          WINDOWS_PFX_PASS: ${{ secrets.WINDOWS_CERTIFICATE_PASS }}
-          WINDOWS_PFX_TIMESTAMP_URL: 'http://timestamp.digicert.com'
+
+      - name: Set PE metadata built files on Windows
+        run: >
+          cmake
+          "-DFILE_DESCRIPTION=Drawpile client"
+          "-DPRODUCT_NAME=Drawpile client"
+          "-DFILE_VERSION=$env:WINDOWS_PRODUCT_VERSION"
+          "-DPRODUCT_VERSION=$env:WINDOWS_PRODUCT_VERSION"
+          "-DSEARCH_PATHS=build"
+          -P ".github/scripts/edit-pe-metadata.cmake"
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
 
       - name: Run C++ tests
-        run: ctest -C Release --output-on-failure
+        run: ctest -C ${{ matrix.build_type }} --output-on-failure
         working-directory: build
         if: '!matrix.cross_os'
 
       - name: Run packaging
         run: ${{ matrix.packager }}
-        env:
-          WINDOWS_PFX_PASS: ${{ secrets.WINDOWS_CERTIFICATE_PASS }}
-          WINDOWS_PFX_TIMESTAMP_URL: 'http://timestamp.digicert.com'
         if: matrix.packager
 
+      - name: Upload artifacts for SignPath to sign
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
+        id: signpath-upload
+        with:
+          name: SignPath${{ matrix.component && format('-{0}', matrix.component) }}-${{ matrix.cross_os || runner.os }}-${{ matrix.arch }}-Qt${{ matrix.qt }}
+          path: |
+            Drawpile-*.msi
+            Drawpile-*.zip
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
+
+      - name: Delete unsigned artifacts
+        id: signpath-delete-unsigned
+        shell: bash
+        run: rm -vf Drawpile-*.msi Drawpile-*.zip
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
+
+      - name: Submit artifacts to SignPath to sign
+        uses: signpath/github-action-submit-signing-request@b889265c0bf404280c1fc05a4f00ad8da5fbe5be
+        id: signpath-sign
+        with:
+          api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
+          organization-id: '${{ secrets.SIGNPATH_ORGANIZATION_ID }}'
+          project-slug: 'Drawpile'
+          signing-policy-slug: 'release-signing'
+          artifact-configuration-slug: 'client'
+          github-artifact-id: '${{ steps.signpath-upload.outputs.artifact-id }}'
+          wait-for-completion: true
+          output-artifact-directory: '.'
+          parameters: |
+            version: "${{ github.ref_name }}"
+            productname: "Drawpile client"
+            productversion: "${{ env.WINDOWS_PRODUCT_VERSION }}"
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
+
+      - name: Delete unsigned artifacts uploaded for SignPath after signing
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        id: signpath-delete-uploaded
+        with:
+          script: |
+            github.rest.actions.deleteArtifact({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              artifact_id: ${{ steps.signpath-upload.outputs.artifact-id }}
+            });
+        if: runner.os == 'Windows' && matrix.packager && startsWith(github.ref, 'refs/tags/') && matrix.signpath
+
+      - name: Bundle PDBs
+        run: >
+          cmake "-DEXE_SEARCH_PATHS=build"
+          "-DDLL_SEARCH_PATHS=${{ matrix.cross_os && steps.cross-deps.outputs.path || steps.deps.outputs.path }}"
+          -P .github/scripts/bundle-pdbs.cmake
+        if: runner.os == 'Windows' && matrix.collect_symbols
+
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
         if: matrix.packager
         with:
-          name: Drawpile${{ matrix.component && format('-{0}', matrix.component) }}-${{ matrix.cross_os || runner.os }}-${{ matrix.arch }}-Qt${{ matrix.qt }}
+          name: Drawpile${{ matrix.component && format('-{0}', matrix.component) }}-${{ matrix.cross_os || runner.os }}${{ matrix.android_sdk_versions && format('-{0}', matrix.android_sdk_versions) }}-${{ matrix.arch }}-Qt${{ matrix.qt }}
           path: |
             Drawpile-*.AppImage
             Drawpile-*.apk
             Drawpile-*.dmg
             Drawpile-*.msi
             Drawpile-*.zip
+            DrawpileSymbols-*.zip
 
       - name: Upload error logs and artefacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1
         if: failure()
         with:
-          name: Logs${{ matrix.component && format('-{0}', matrix.component) }}-${{ matrix.cross_os || runner.os }}-${{ matrix.arch }}-Qt${{ matrix.qt }}
+          name: Logs${{ matrix.component && format('-{0}', matrix.component) }}-${{ matrix.cross_os || runner.os }}${{ matrix.android_sdk_versions && format('-{0}', matrix.android_sdk_versions) }}-${{ matrix.arch }}-Qt${{ matrix.qt }}
           path: |
             **/*.log
             **/*.wxs
+            build/**/android-build/build.gradle
+            build/**/android-build/*.properties
+            build/**/android_deployment_settings.json
 
       - name: Save sccache
         uses: ./.github/actions/post-sccache
@@ -482,26 +792,29 @@ jobs:
           || startsWith(github.ref, 'refs/tags/'))
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@cc203385981b70ca67e1cc392babf9cc229d5806
 
       - name: Dump directory contents
         run: ls -alFR
 
       - name: Check out code
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: checkout
 
       - name: Collect release notes
         if: startsWith(github.ref, 'refs/tags/')
-        run: awk -v RS='' '/^[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2} Version ${{ github.ref_name }}/,/^[[:digit:]]/' checkout/ChangeLog | tail '+2' > release-description
+        run: |
+          echo '**Code signing policy:** <https://drawpile.net/codesigningpolicy/>' > release-description
+          echo >> release-description
+          awk -v RS='' '/^[[:digit:]]{4}-[[:digit:]]{2}-[[:digit:]]{2} Version ${{ github.ref_name }}/,/^[[:digit:]]/' checkout/ChangeLog | tail '+2' >> release-description
 
       - name: Write continuous release description
         if: "!startsWith(github.ref, 'refs/tags/')"
         env:
           RELEASE_DESCRIPTION: >
-            This release is an automatically generated snapshot of the current
-            state of development. It is continuously updated with
+            This "alpha" release is an automatically generated snapshot of the
+            current state of development. It is continuously updated with
             work-in-progress changes that may be broken, incomplete, or
             incompatible with other versions of Drawpile. For downloads, take a
             look at the Assets below.
@@ -519,17 +832,20 @@ jobs:
           TARGET_COMMIT: ${{ github.sha }}
           RELEASE_DESCRIPTION_FILE: release-description
           RELEASE_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'continuous' }}
+          RELEASE_TITLE: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'continuous alpha' }}
           CLOBBER_EXISTING: ${{ !startsWith(github.ref, 'refs/tags/') }}
           PRERELEASE: ${{ !startsWith(github.ref, 'refs/tags/') || contains(github.ref, '-') }}
         run: |
           checkout/pkg/make-github-release.sh \
-            'Drawpile-Android-arm64-Qt5.15.8;Drawpile-*.apk;Android APK 64bit' \
-            'Drawpile-Linux-x86_64-Qt5.15.8;Drawpile-*.AppImage;Linux AppImage 64bit' \
-            'Drawpile-macOS-x86_64-Qt6.6.3;Drawpile-*.dmg;macOS Disk Image for Intel' \
-            'Drawpile-macOS-arm64-Qt6.6.3;Drawpile-*.dmg;macOS Disk Image for Apple Silicon' \
-            'Drawpile-Windows-x86_64-Qt5.15.8;Drawpile-*.msi;Windows Installer 64bit' \
-            'Drawpile-Windows-x86_64-Qt5.15.8;Drawpile-*.zip;Windows Portable ZIP 64bit' \
-            'Drawpile-Tools-Windows-x86_64-Qt5.15.8;Drawpile-*.zip;Windows Server and Tools Portable ZIP 64bit - does not include Drawpile' \
-            'Drawpile-Android-arm32-Qt5.15.8;Drawpile-*.apk;Android APK 32bit - do not use, you want 64bit' \
-            'Drawpile-Windows-x86-Qt5.15.8;Drawpile-*.msi;Windows Installer 32bit - do not use, you want 64bit' \
-            'Drawpile-Windows-x86-Qt5.15.8;Drawpile-*.zip;Windows Portable ZIP 32bit - do not use, you want 64bit'
+            'Drawpile-Android-30-34-arm64-Qt5.15.16;Drawpile-*.apk;Android APK 64bit' \
+            'Drawpile-Android-23-23-arm64-Qt5.15.16;Drawpile-*.apk;Android APK 64bit for end of life systems - only use if you have Android 10 or older' \
+            'Drawpile-Linux-x86_64-Qt5.15.16;Drawpile-*.AppImage;Linux AppImage 64bit' \
+            'Drawpile-macOS-x86_64-Qt6.8.2;Drawpile-*.dmg;macOS Disk Image for Intel' \
+            'Drawpile-macOS-arm64-Qt6.8.2;Drawpile-*.dmg;macOS Disk Image for Apple Silicon' \
+            'Drawpile-Windows-x86_64-Qt5.15.16;Drawpile-*.msi;Windows Installer 64bit' \
+            'Drawpile-Windows-x86_64-Qt5.15.16;Drawpile-*.zip;Windows Portable ZIP 64bit' \
+            'Drawpile-Windows-x86_64-Qt5.15.16;DrawpileSymbols-*.zip;Debug Symbols for Windows 64bit - does not include Drawpile' \
+            'Drawpile-Tools-Windows-x86_64-Qt5.15.16;Drawpile-*.zip;Windows Server and Tools Portable ZIP 64bit - does not include Drawpile' \
+            'Drawpile-Android-23-23-arm32-Qt5.15.16;Drawpile-*.apk;Android APK 32bit - do not use, you want 64bit' \
+            'Drawpile-Windows-x86-Qt5.15.16;Drawpile-*.msi;Windows Installer 32bit - do not use, you want 64bit' \
+            'Drawpile-Windows-x86-Qt5.15.16;Drawpile-*.zip;Windows Portable ZIP 32bit - do not use, you want 64bit'

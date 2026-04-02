@@ -11,13 +11,17 @@
 #include "desktop/toolwidgets/lasersettings.h"
 #include "desktop/toolwidgets/pansettings.h"
 #include "desktop/toolwidgets/selectionsettings.h"
+#include "desktop/toolwidgets/transformsettings.h"
 #include "desktop/toolwidgets/zoomsettings.h"
+#include "libclient/tools/enums.h"
 #include "libclient/tools/toolcontroller.h"
 #include "libclient/tools/toolproperties.h"
+#include "libclient/tools/transform.h"
 #include <QIcon>
 #include <QLabel>
 #include <QStackedWidget>
 #include <QtColorWidgets/color_palette.hpp>
+#include <cmath>
 #include <utility>
 
 namespace docks {
@@ -113,6 +117,14 @@ struct ToolSettings::Private {
 		pages[tools::Tool::POLYGONSELECTION] = {
 			sel, "selection", QIcon::fromTheme("edit-select-lasso"),
 			QApplication::tr("Selection (Free-Form)")};
+		pages[tools::Tool::MAGICWAND] = {
+			sel, "selection", QIcon::fromTheme("drawpile_magicwand"),
+			QApplication::tr("Selection (Magic Wand)")};
+		pages[tools::Tool::TRANSFORM] = {
+			QSharedPointer<tools::ToolSettings>(
+				new tools::TransformSettings(ctrl)),
+			"transform", QIcon::fromTheme("drawpile_transform"),
+			QApplication::tr("Transform")};
 		pages[tools::Tool::PAN] = {
 			QSharedPointer<tools::ToolSettings>(new tools::PanSettings(ctrl)),
 			"pan", QIcon::fromTheme("hand"), QApplication::tr("Pan")};
@@ -134,11 +146,11 @@ struct ToolSettings::Private {
 };
 
 ToolSettings::ToolSettings(tools::ToolController *ctrl, QWidget *parent)
-	: DockBase(parent)
+	: DockBase(
+		  tr("Tool Settings"), tr("Tool"), QIcon::fromTheme("configure"),
+		  parent)
 	, d(new Private(ctrl))
 {
-	setWindowTitle(tr("Tool"));
-
 	auto titleWidget = new TitleWidget(this);
 	setTitleBarWidget(titleWidget);
 
@@ -152,12 +164,15 @@ ToolSettings::ToolSettings(tools::ToolController *ctrl, QWidget *parent)
 	d->headerStack->addWidget(d->headerLabel);
 
 	setWidget(d->widgetStack);
-	titleWidget->addCustomWidget(d->headerStack, true);
+	titleWidget->addCustomWidget(d->headerStack, 1);
 
 	tools::BrushSettings *bs = brushSettings();
 	connect(
 		bs, &tools::BrushSettings::colorChanged, this,
 		&ToolSettings::setForegroundColor);
+	connect(
+		bs, &tools::BrushSettings::backgroundColorChanged, this,
+		&ToolSettings::setBackgroundColor);
 	connect(
 		bs, &tools::BrushSettings::pixelSizeChanged, this, [this](int size) {
 			if(hasBrushCursor(d->currentTool)) {
@@ -196,9 +211,14 @@ ToolSettings::ToolSettings(tools::ToolController *ctrl, QWidget *parent)
 			emit sizeChanged(size);
 		}
 	});
+
 	connect(
-		d->ctrl, &tools::ToolController::activeLayerChanged, fs,
-		&tools::FillSettings::setActiveLayer);
+		selectionSettings(), &tools::SelectionSettings::pixelSizeChanged, this,
+		[this](int size) {
+			if(d->currentTool == tools::Tool::MAGICWAND) {
+				emit sizeChanged(size);
+			}
+		});
 
 	connect(
 		d->ctrl, &tools::ToolController::activeBrushChanged, this,
@@ -216,11 +236,25 @@ ToolSettings::ToolSettings(tools::ToolController *ctrl, QWidget *parent)
 		d->backgroundColorDialog, &color_widgets::ColorDialog::colorSelected,
 		this, &ToolSettings::setBackgroundColor);
 
+	connect(
+		d->ctrl, &tools::ToolController::selectRequested, this,
+		&ToolSettings::startSelection, Qt::QueuedConnection);
+	connect(
+		d->ctrl, &tools::ToolController::transformRequested, this,
+		&ToolSettings::startTransformMove, Qt::QueuedConnection);
+	connect(
+		d->ctrl, &tools::ToolController::toolSwitchRequested, this,
+		&ToolSettings::setToolTemporary);
+	connect(
+		d->ctrl, &tools::ToolController::showMessageRequested, this,
+		&ToolSettings::showMessageRequested);
+
 	// Tool settings are only saved periodically currently, see TODO below.
 	// Mixing periodic and instantaneous saving causes some desynchronization
 	// with regards to tool slot colors, causing them to flicker when switching.
 	auto &settings = dpApp().settings();
 	setForegroundColor(settings.lastToolColor());
+	setBackgroundColor(settings.lastToolBackgroundColor());
 	selectTool(settings.lastTool());
 }
 
@@ -249,7 +283,18 @@ void ToolSettings::saveSettings()
 	auto &settings = dpApp().settings();
 	settings.setToolset(toolset);
 	settings.setLastToolColor(foregroundColor());
+	settings.setLastToolBackgroundColor(backgroundColor());
 	settings.setLastTool(currentTool());
+}
+
+bool ToolSettings::currentToolAffectsCanvas() const
+{
+	return d->pages[d->currentTool].settings->affectsCanvas();
+}
+
+bool ToolSettings::currentToolAffectsLayer() const
+{
+	return d->pages[d->currentTool].settings->affectsLayer();
 }
 
 bool ToolSettings::isCurrentToolLocked() const
@@ -326,6 +371,12 @@ tools::SelectionSettings *ToolSettings::selectionSettings()
 		getToolSettingsPage(tools::Tool::SELECTION));
 }
 
+tools::TransformSettings *ToolSettings::transformSettings()
+{
+	return static_cast<tools::TransformSettings *>(
+		getToolSettingsPage(tools::Tool::TRANSFORM));
+}
+
 tools::ZoomSettings *ToolSettings::zoomSettings()
 {
 	return static_cast<tools::ZoomSettings *>(
@@ -339,10 +390,18 @@ tools::ZoomSettings *ToolSettings::zoomSettings()
 void ToolSettings::setTool(tools::Tool::Type tool)
 {
 	if(tool != d->currentTool) {
+		clearTemporaryTransform();
 		d->previousTool = d->currentTool;
 		tools::BrushSettings *bs =
 			qobject_cast<tools::BrushSettings *>(d->currentSettings());
 		d->previousToolSlot = bs ? bs->currentBrushSlot() : 0;
+		selectTool(tool);
+	}
+}
+
+void ToolSettings::setToolTemporary(tools::Tool::Type tool)
+{
+	if(tool != d->currentTool) {
 		selectTool(tool);
 	}
 }
@@ -466,6 +525,69 @@ void ToolSettings::setLastUsedColor(int i)
 	}
 }
 
+void ToolSettings::startTransformMoveActiveLayer()
+{
+	startTransformMove(false, false, false);
+}
+
+void ToolSettings::startTransformMoveMask()
+{
+	startTransformMove(true, false, false);
+}
+
+void ToolSettings::startSelection(int type)
+{
+	setToolTemporary(tools::Tool::Type(type));
+	switch(d->ctrl->activeTool()) {
+	case tools::Tool::SELECTION:
+		d->ctrl->beginRectangleSelection();
+		break;
+	case tools::Tool::POLYGONSELECTION:
+		d->ctrl->beginPolygonSelection();
+		break;
+	default:
+		qWarning("ToolSettings::startSelection: active tool is not selection");
+		break;
+	}
+}
+
+void ToolSettings::startTransformMove(
+	bool onlyMask, bool startMove, bool quickMove)
+{
+	tools::Tool::Type toolToReturnTo = d->currentTool;
+	QCursor outsideMoveCursor = d->ctrl->activeToolCursor();
+	setToolTemporary(tools::Tool::TRANSFORM);
+	if(d->ctrl->activeTool() == tools::Tool::TRANSFORM) {
+		d->ctrl->transformTool()->beginTemporaryMove(
+			toolToReturnTo, onlyMask, quickMove, outsideMoveCursor);
+		if(startMove) {
+			d->ctrl->beginTransformMove(onlyMask && quickMove);
+		}
+	} else {
+		qWarning(
+			"ToolSettings::startTransformMove: active tool is not transform");
+	}
+}
+
+void ToolSettings::startTransformPaste(
+	const QRect &srcBounds, const QImage &image)
+{
+	tools::Tool::Type toolToReturnTo = d->currentTool;
+	setToolTemporary(tools::Tool::TRANSFORM);
+	if(d->ctrl->activeTool() == tools::Tool::TRANSFORM) {
+		d->ctrl->transformTool()->beginTemporaryPaste(
+			toolToReturnTo, srcBounds, image);
+	} else {
+		qWarning(
+			"ToolSettings::startTransformPaste: active tool is not transform");
+	}
+}
+
+void ToolSettings::clearTemporaryTransform()
+{
+	d->ctrl->transformTool()->clearTemporary();
+}
+
 void ToolSettings::setPreviousTool()
 {
 	selectTool(d->previousTool);
@@ -489,10 +611,15 @@ void ToolSettings::selectTool(tools::Tool::Type tool)
 		return;
 	}
 
+	if(tool != d->currentTool) {
+		d->ctrl->finishActiveTool();
+	}
 	d->currentTool = tool;
 	ts->setActiveTool(tool);
+	emit toolChanged(d->currentTool);
 
 	ts->setForeground(d->foregroundColor);
+	emit foregroundColorChanged(d->foregroundColor);
 	ts->pushSettings();
 
 	d->widgetStack->setCurrentWidget(ts->getUi());
@@ -503,12 +630,10 @@ void ToolSettings::selectTool(tools::Tool::Type tool)
 		d->headerStack->setCurrentWidget(d->headerLabel);
 	}
 
-	TitleWidget *titleWidget = qobject_cast<TitleWidget *>(titleBarWidget());
-	if(titleWidget) {
-		titleWidget->setKeepButtonSpace(ts->keepTitleBarButtonSpace());
-	}
-
-	triggerUpdate();
+	emit sizeChanged(ts->getSize());
+	emit subpixelModeChanged(
+		ts->getSubpixelMode(), ts->isSquare(), ts->requiresOutline());
+	brushSettings()->triggerUpdate();
 }
 
 void ToolSettings::triggerUpdate()
@@ -551,6 +676,7 @@ void ToolSettings::setForegroundColor(const QColor &color)
 			d->foregroundColorDialog->setColor(color);
 		}
 
+		d->ctrl->setForegroundColor(color);
 		emit foregroundColorChanged(color);
 	}
 }
@@ -559,6 +685,8 @@ void ToolSettings::setBackgroundColor(const QColor &color)
 {
 	if(color.isValid() && color != d->backgroundColor) {
 		d->backgroundColor = color;
+
+		d->currentSettings()->setBackground(color);
 
 		if(d->backgroundColorDialog->isVisible()) {
 			d->backgroundColorDialog->setColor(color);
@@ -576,6 +704,38 @@ void ToolSettings::changeForegroundColor()
 void ToolSettings::changeBackgroundColor()
 {
 	d->backgroundColorDialog->showColor(d->backgroundColor);
+}
+
+void ToolSettings::quickAdjust(int type, qreal adjustment)
+{
+	switch(type) {
+	case int(tools::QuickAdjustType::Tool):
+		quickAdjustCurrent1(adjustment);
+		break;
+	case int(tools::QuickAdjustType::ColorH):
+		requestColorAdjustment(0, adjustment, 360.0);
+		break;
+	case int(tools::QuickAdjustType::ColorS):
+		requestColorAdjustment(1, adjustment, 256.0);
+		break;
+	case int(tools::QuickAdjustType::ColorV):
+		requestColorAdjustment(2, adjustment, 256.0);
+		break;
+	default:
+		qWarning("Unknown quick adjust type %d", type);
+		break;
+	}
+}
+
+void ToolSettings::requestColorAdjustment(
+	int channel, qreal adjustment, qreal max)
+{
+	int amount = qRound(adjustment / 60.0 * max);
+	if(adjustment < 0.0) {
+		emit colorAdjustRequested(channel, qMin(-1, amount));
+	} else if(adjustment > 0.0) {
+		emit colorAdjustRequested(channel, qMax(1, amount));
+	}
 }
 
 void ToolSettings::quickAdjustCurrent1(qreal adjustment)

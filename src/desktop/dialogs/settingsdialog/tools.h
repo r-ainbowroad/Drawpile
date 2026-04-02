@@ -25,13 +25,16 @@ protected:
 
 private:
 	void
-	initColorWheel(desktop::settings::Settings &settings, QVBoxLayout *layout);
+	initColorSpace(desktop::settings::Settings &settings, QFormLayout *form);
 
 	void
-	initGeneralTools(desktop::settings::Settings &settings, QFormLayout *form);
+	initCursors(desktop::settings::Settings &settings, QFormLayout *form);
 
 	void initKeyboardShortcuts(
 		desktop::settings::Settings &settings, QFormLayout *form);
+
+	void
+	initSlots(desktop::settings::Settings &settings, QFormLayout *form);
 };
 
 } // namespace settingsdialog

@@ -4,7 +4,7 @@
 <context>
     <name>AvatarListModel</name>
     <message>
-        <location filename="../utils/avatarlistmodel.cpp" line="+113"/>
+        <location filename="../utils/avatarlistmodel.cpp" line="+114"/>
         <source>No avatar</source>
         <translation>Nessun Avatar</translation>
     </message>
@@ -15,9 +15,34 @@
     </message>
 </context>
 <context>
+    <name>BrushShortcutModel</name>
+    <message>
+        <location filename="../utils/brushshortcutmodel.cpp" line="+65"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>Conflitto</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (conflitto)</translation>
+    </message>
+    <message>
+        <location line="+85"/>
+        <source>Brush</source>
+        <translation>Pennello</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shortcut</source>
+        <translation>Scorciatoia</translation>
+    </message>
+</context>
+<context>
     <name>CanvasSaverRunnable</name>
     <message>
-        <location filename="../export/canvassaverrunnable.cpp" line="+35"/>
+        <location filename="../export/canvassaverrunnable.cpp" line="+84"/>
         <source>Bad arguments, this is probably a bug in Drawpile.</source>
         <translation>Argomenti sbagliati, questo è probabilmente un bug in Drawpile.</translation>
     </message>
@@ -55,7 +80,19 @@
 <context>
     <name>CanvasShortcutsModel</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="+94"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="+79"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>Conflitto</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (conflitto)</translation>
+    </message>
+    <message>
+        <location line="+76"/>
         <source>Shortcut</source>
         <translation>Scorciatoia</translation>
     </message>
@@ -70,7 +107,7 @@
         <translation>Modificatori</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+66"/>
         <source>%1</source>
         <extracomment>Example: &quot;Pan Canvas&quot;</extracomment>
         <translation>%1</translation>
@@ -105,7 +142,7 @@
         <translation>+</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+40"/>
         <source>Unset</source>
         <translation>Non impostato</translation>
     </message>
@@ -191,6 +228,26 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Free Rotate Canvas</source>
+        <translation>Tela a rotazione libera</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation>Cambia tonalità di colore</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation>Cambia la saturazione del colore</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
+        <translation>Cambia valore colore</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Unknown Action %1</source>
         <translation>Azione sconosciuta %1</translation>
     </message>
@@ -213,7 +270,7 @@
 <context>
     <name>CertificateStoreModel</name>
     <message>
-        <location filename="../utils/certificatestoremodel.cpp" line="+24"/>
+        <location filename="../utils/certificatestoremodel.cpp" line="+25"/>
         <source>&apos;%1&apos; does not contain any valid host certificates.</source>
         <translation>&apos;%1&apos; non contiene alcun certificato host valido.</translation>
     </message>
@@ -233,7 +290,7 @@
         <translation>&apos;%1&apos; contiene un certificato con più nomi host, che attualmente non è supportato.</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+140"/>
         <source>Could not read certificate from &apos;%1&apos;.</source>
         <translation>Impossibile leggere il certificato da &apos;%1&apos;.</translation>
     </message>
@@ -261,27 +318,34 @@
 <context>
     <name>CustomShortcutModel</name>
     <message>
-        <location filename="../utils/customshortcutmodel.cpp" line="+52"/>
+        <location filename="../utils/customshortcutmodel.cpp" line="+57"/>
         <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
         <translation>Conflitto</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (conflitto)</translation>
+    </message>
+    <message>
+        <location line="+126"/>
         <source>Action</source>
         <translation>Azione</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Shortcut</source>
         <translation>Scorciatoia</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Alternate</source>
         <translation>Alternato</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Default</source>
         <translation>Predefinito</translation>
     </message>
@@ -289,7 +353,7 @@
 <context>
     <name>Document</name>
     <message>
-        <location filename="../document.cpp" line="+715"/>
+        <location filename="../document.cpp" line="+1005"/>
         <source>Unknown format.</source>
         <translation>Formato sconosciuto.</translation>
     </message>
@@ -312,6 +376,11 @@
         <location line="+3"/>
         <source>Unknown error.</source>
         <translation>Errore sconosciuto.</translation>
+    </message>
+    <message>
+        <location line="+664"/>
+        <source>Error saving image</source>
+        <translation>Errore durante il salvataggio dell&apos;immagine</translation>
     </message>
 </context>
 <context>
@@ -349,6 +418,26 @@
     </message>
 </context>
 <context>
+    <name>FillSettings</name>
+    <message>
+        <location filename="../tools/floodfill.cpp" line="+322"/>
+        <source>Filling…</source>
+        <translation>Riempimento…</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>No layer selected.</source>
+        <translation>Nessun livello selezionato.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Can&apos;t fill layer group %1.
+Select a regular layer instead.</source>
+        <translation>Impossibile riempire il gruppo di livelli %1.
+Seleziona invece un livello normale.</translation>
+    </message>
+</context>
+<context>
     <name>KeyFrameLayerModel</name>
     <message>
         <location filename="../utils/keyframelayermodel.cpp" line="+23"/>
@@ -364,6 +453,14 @@
         <location line="+2"/>
         <source>Visibility: Parent</source>
         <translation>Visibilità: Genitore</translation>
+    </message>
+</context>
+<context>
+    <name>MagicWandSettings</name>
+    <message>
+        <location filename="../tools/magicwand.cpp" line="+291"/>
+        <source>Selecting…</source>
+        <translation>Selezione…</translation>
     </message>
 </context>
 <context>
@@ -452,7 +549,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../drawdance/canvasstate.cpp" line="+45"/>
+        <location filename="../drawdance/canvasstate.cpp" line="+48"/>
         <source>Layer %1</source>
         <translation>Livello %1</translation>
     </message>
@@ -460,7 +557,7 @@
 <context>
     <name>QShortcut</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="-103"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="-139"/>
         <source>Shift</source>
         <translation>Shift</translation>
     </message>
@@ -483,12 +580,12 @@
 <context>
     <name>SessionListingModel</name>
     <message>
-        <location filename="../net/sessionlistingmodel.cpp" line="+451"/>
+        <location filename="../net/sessionlistingmodel.cpp" line="+522"/>
         <source>(untitled)</source>
         <translation>(Senza titolo)</translation>
     </message>
     <message>
-        <location line="-380"/>
+        <location line="-446"/>
         <source>%1d%2h%3m</source>
         <translation>%1g%2h%3m</translation>
     </message>
@@ -498,12 +595,12 @@
         <translation>%1h%2m</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>%1m</source>
         <translation>%1m</translation>
     </message>
     <message numerus="yes">
-        <location line="+94"/>
+        <location line="+106"/>
         <source>%1/%n users</source>
         <translation>
             <numerusform>%1/%n utente</numerusform>
@@ -511,7 +608,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+3"/>
         <source>%n users</source>
         <translation>
             <numerusform>%n utente</numerusform>
@@ -532,7 +629,7 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Compatible</source>
         <translation>Compatibile</translation>
     </message>
@@ -542,7 +639,7 @@
         <translation>Richiede la modalità di compatibilità (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Requires newer client (%1)</source>
         <translation>Richiede client più recente (%1)</translation>
     </message>
@@ -552,47 +649,57 @@
         <translation>Incompatibile (%1)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>unknown version</source>
         <translation>versione sconosciuta</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+113"/>
         <source>Compatibility</source>
         <translation>Compatibilità</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Title</source>
         <translation>Titolo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Server</source>
         <translation>Server</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>Utenti</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>Attivo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Owner</source>
         <translation>Proprietario</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Age</source>
         <translation>Durata</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+169"/>
+        <source>incompatible</source>
+        <translation>incompatibile</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>joining from web not allowed</source>
+        <translation>la partecipazione dal Web non è consentita</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>closed</source>
         <translation>chiusa</translation>
     </message>
@@ -729,11 +836,16 @@
         <source>Color</source>
         <translation>Colore</translation>
     </message>
+    <message>
+        <location line="+10"/>
+        <source>Unknown</source>
+        <translation>Sconosciuto</translation>
+    </message>
 </context>
 <context>
     <name>brushes::BrushPresetModel</name>
     <message>
-        <location filename="../brushes/brushpresetmodel.cpp" line="+600"/>
+        <location filename="../brushes/brushpresetmodel.cpp" line="+1367"/>
         <source>Default</source>
         <translation>Predefinito</translation>
     </message>
@@ -741,7 +853,7 @@
 <context>
     <name>brushes::BrushPresetTagModel</name>
     <message>
-        <location line="-103"/>
+        <location line="-128"/>
         <source>All</source>
         <translation>Tutto</translation>
     </message>
@@ -761,7 +873,7 @@
         <translation>Mostra i pennelli non assegnati ad alcun tag.</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+198"/>
         <source>Default</source>
         <translation>Predefinito</translation>
     </message>
@@ -771,18 +883,18 @@
         <translation>Pennello Classico %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Converted from %1.</source>
         <translation>Convertito da %1.</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+211"/>
+        <location line="+16"/>
+        <location line="+457"/>
         <source>Can&apos;t open &apos;%1&apos;.</source>
         <translation>Impossibile aprire &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-423"/>
         <source>Invalid brush pack: order.conf not found inside</source>
         <translation>Pacchetto di pennelli non valido: order.conf non trovato all&apos;interno</translation>
     </message>
@@ -792,12 +904,12 @@
         <translation>Senza categoria %1</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Invalid brush pack: order.conf contains no brushes</source>
         <translation>Pacchetto di pennelli non valido: order.conf non contiene pennelli</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+53"/>
         <source>Could not create tag &apos;%1&apos;.</source>
         <translation>Impossibile creare il tag &apos;%1&apos;.</translation>
     </message>
@@ -812,22 +924,47 @@
         <translation>Impossibile assegnare il pennello &apos;%1&apos; al tag &apos;%2&apos;.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Can&apos;t read brush file &apos;%1&apos;</source>
         <translation>Impossibile leggere il file del pennello &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+15"/>
+        <source>Unknown brush format in file &apos;%1&apos;</source>
+        <translation>Formato pennello sconosciuto nel file &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>Brush file &apos;%1&apos; does not contain valid JSON: %1</source>
         <translation>Il file pennello &apos;%1&apos; non contiene JSON valido: %1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-55"/>
         <source>Can&apos;t load brush from brush file &apos;%1&apos;</source>
         <translation>Impossibile caricare il pennello dal file pennello &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+61"/>
+        <source>Brush file &apos;%1&apos; does not contain a JSON object</source>
+        <translation>Il file del pennello &apos;%1&apos; non contiene un oggetto JSON</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Brush file &apos;%1&apos; has invalid version %d</source>
+        <translation>Il file del pennello &apos;%1&apos; ha una versione non valida %d</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Brush file &apos;%1&apos; contains invalid &apos;color&apos; setting</source>
+        <translation>Il file del pennello &apos;%1&apos; contiene un&apos;impostazione &apos;colore&apos; non valida</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Brush file &apos;%1&apos; contains obsolete &apos;%2&apos; setting</source>
+        <translation>Il file del pennello &quot;%1&quot; contiene un&apos;impostazione &quot;%2&quot; obsoleta</translation>
+    </message>
+    <message>
+        <location line="+129"/>
         <source>No brushes exported</source>
         <translation>Nessun pennello esportato</translation>
     </message>
@@ -842,27 +979,22 @@
         <translation>Errore scrittura &apos;%1&apos; : %2</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Can&apos;t export tag &apos;%1&apos;</source>
         <translation>Impossibile esportare tag &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Missing preset %1</source>
         <translation>Preset mancante &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Invalid preset %1</source>
-        <translation>Preset invalido %1</translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+17"/>
         <source>Can&apos;t export preset &apos;%1&apos;</source>
         <translation>Impossibile esportare preset &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+11"/>
         <source>Can&apos;t export preset thumbnail &apos;%1&apos;</source>
         <translation>Impossibile esportare anteprima del preset &apos;%1&apos;</translation>
     </message>
@@ -870,7 +1002,7 @@
 <context>
     <name>canvas::PaintEngine</name>
     <message>
-        <location filename="../canvas/paintengine.cpp" line="+169"/>
+        <location filename="../canvas/paintengine.cpp" line="+205"/>
         <source>Layer %1</source>
         <translation>Livello %1</translation>
     </message>
@@ -936,38 +1068,16 @@
 <context>
     <name>impex::AnimationImporter</name>
     <message>
-        <location filename="../import/animationimporter.cpp" line="+48"/>
+        <location filename="../import/animationimporter.cpp" line="+30"/>
+        <source>Frame %1</source>
+        <extracomment>Title for imported animation layers.</extracomment>
+        <translation>Frame %1</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Frames %1</source>
         <extracomment>Title for imported animation tracks and layer groups.</extracomment>
         <translation>Frame %1</translation>
-    </message>
-</context>
-<context>
-    <name>net::AnnouncementListModel</name>
-    <message>
-        <location filename="../net/announcementlist.cpp" line="+31"/>
-        <source>Private</source>
-        <translation>Privato</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Public</source>
-        <translation>Pubblico</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Server</source>
-        <translation>Server</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Room code</source>
-        <translation>Codice stanza</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Mode</source>
-        <translation>Modalità</translation>
     </message>
 </context>
 <context>
@@ -1032,7 +1142,7 @@
 <context>
     <name>net::Client</name>
     <message>
-        <location filename="../net/client.cpp" line="+440"/>
+        <location filename="../net/client.cpp" line="+541"/>
         <source>%1 banned by %2.</source>
         <translation>%1 bannato da %2.</translation>
     </message>
@@ -1042,7 +1152,7 @@
         <translation>%1 espulso da %2.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>%1 made operator by the server.</source>
         <translation>%1 reso operatore dal server.</translation>
     </message>
@@ -1053,11 +1163,21 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>%1 made operator via invite created by a server administrator.</source>
+        <translation>%1 ha creato l&apos;operatore tramite invito creato da un amministratore del server.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 made operator via invite created by %2.</source>
+        <translation>%1 ha creato l&apos;operatore tramite invito creato da %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Operator status revoked from %1 by the server.</source>
         <translation>Stato da Operatore revocato da %1 dal server.</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-511"/>
         <source>You have been kicked.</source>
         <translation>Sei stato espulso.</translation>
     </message>
@@ -1097,7 +1217,7 @@
         <translation>Disconnesso: %1</translation>
     </message>
     <message>
-        <location line="+324"/>
+        <location line="+420"/>
         <source>Only moderators can export plain bans.</source>
         <extracomment>&quot;Plain&quot; meaning &quot;not encrypted.&quot;</extracomment>
         <translation>Solo i moderatori possono esportare i ban.</translation>
@@ -1143,9 +1263,29 @@
         <translation>Importazione di ban crittografati non supportata su questo server.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+14"/>
+        <source>Session password removed by a server administrator. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>Password di sessione rimossa da un amministratore del server. Questo server non consente ai browser web di accedere a sessioni pubbliche, verranno disconnessi.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session password removed by %1. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>Password di sessione rimossa da %1. Questo server non consente l&apos;uso di browser Web in sessioni pubbliche, verranno disconnessi.</translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>%1 trusted via invite created by a server administrator.</source>
+        <translation>%1 attendibile tramite invito creato da un amministratore del server.</translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>Operator status revoked from %1 by %2.</source>
         <translation>Stato di Operatore revocato da %1 per via di %2.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session is out of space! To continue drawing, an operator must reset it to bring it down to a smaller size. This can be done via Session &gt; Reset.</source>
+        <translation>Lo spazio per la sessione è esaurito! Per continuare a disegnare, un operatore deve reimpostarlo per ridurlo a dimensioni più piccole. Questo può essere fatto tramite Sessione&gt; Reset.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1164,6 +1304,26 @@
     </message>
     <message>
         <location line="+4"/>
+        <source>Preparing for session reset by %1! Please wait, the session should be available again shortly…</source>
+        <translation>Preparazione per la reimpostazione della sessione da parte di %1! Attendi, la sessione dovrebbe essere di nuovo disponibile a breve…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is compressing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>%1 sta comprimendo la tela! Attendi, la sessione dovrebbe essere di nuovo disponibile a breve…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is replacing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>%1 sta sostituendo la tela! Attendi, la sessione dovrebbe essere di nuovo disponibile a breve…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is reverting the canvas to a previous state! Please wait, the session should be available again shortly…</source>
+        <translation>%1 sta riportando la tela a uno stato precedente! Attendi, la sessione dovrebbe essere di nuovo disponibile a breve…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Session terminated by moderator (%1).</source>
         <extracomment>%1 is the name of the moderator.</extracomment>
         <translation>Sessione terminata dal moderatore (%1).</translation>
@@ -1191,7 +1351,12 @@
         <translation>%1 fidato da %2.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>%1 trusted via invite created by %2.</source>
+        <translation>%1 attendibile tramite invito creato da %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>%1 untrusted by the server.</source>
         <translation>%1 inaffidato dal server.</translation>
     </message>
@@ -1202,30 +1367,91 @@
     </message>
 </context>
 <context>
+    <name>net::InviteListModel</name>
+    <message>
+        <location filename="../net/invitelistmodel.cpp" line="+119"/>
+        <source>No invite codes, click Create to add one.</source>
+        <translation>Nessun codice invito, clicca su Crea per aggiungerne uno.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Used %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username.</extracomment>
+        <translation>Usato %1 da %2</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Created %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username</extracomment>
+        <translation>Creato %1 da %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Operator and Trusted</source>
+        <translation>Operatore e Fiduciario</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Operator</source>
+        <translation>Оperatore</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Trusted</source>
+        <translation>Affidabile</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1/%2</source>
+        <extracomment>This is the &quot;uses&quot; column in the invite code table. %1 is how often the invite has been used, %2 is how many there are total.</extracomment>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Code</source>
+        <translation>Codice</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Creator</source>
+        <translation>Creatore</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Role</source>
+        <translation>Ruolo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uses</source>
+        <translation>Usi</translation>
+    </message>
+</context>
+<context>
     <name>net::LoginHandler</name>
     <message>
-        <location filename="../net/login.cpp" line="+105"/>
-        <location line="+458"/>
+        <location filename="../net/login.cpp" line="+109"/>
+        <location line="+569"/>
         <source>Invalid state</source>
         <translation>Stato non valido</translation>
     </message>
     <message>
-        <location line="-416"/>
+        <location line="-512"/>
         <location line="+8"/>
-        <location line="+128"/>
-        <location line="+318"/>
-        <location line="+165"/>
-        <location line="+47"/>
+        <location line="+131"/>
+        <location line="+408"/>
+        <location line="+181"/>
+        <location line="+80"/>
         <source>Incompatible server</source>
         <translation>Server incompatibile</translation>
     </message>
     <message>
-        <location line="-651"/>
+        <location line="-793"/>
         <source>Server is for a different Drawpile version!</source>
         <translation>Il server è per una diversa versione di Drawpile!</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+86"/>
         <source>This server doesn&apos;t provide a way to log in for joining a session!</source>
         <translation>Questo server non fornisce un modo per accedere a una sessione!</translation>
     </message>
@@ -1240,12 +1466,12 @@
         <translation>Server si aspetta STARTTLS su socket non supportato.</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Secure mode not enabled on a trusted host!</source>
-        <translation>Modalità protetta non abilitata su un host affidabile!</translation>
+        <location line="+64"/>
+        <source>Failed to retrieve server info</source>
+        <translation>Impossibile recuperare le informazioni del server</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+41"/>
         <source>Session lookup failed</source>
         <translation>Ricerca sessione fallita</translation>
     </message>
@@ -1276,7 +1502,7 @@
         <translation>Risposta ext-auth imprevista: %1</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+86"/>
         <source>Invalid ident intent response.</source>
         <translation>Risposta intenzionale non valida.</translation>
     </message>
@@ -1296,22 +1522,17 @@
         <translation>Il Server ha segnalato due diversi URL ext-auth</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+118"/>
         <source>Got multiple sessions when only one was expected</source>
         <translation>Ho più sessioni quando solo una era prevista</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+66"/>
         <source>New version</source>
         <translation>Nuova versione</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Unknown version</source>
-        <translation>Versione sconosciuta</translation>
-    </message>
-    <message>
-        <location line="-42"/>
+        <location line="-45"/>
         <source>Session not yet started!</source>
         <translation>Sessione non ancora iniziata!</translation>
     </message>
@@ -1326,28 +1547,39 @@
         <translation>Sessione per un&apos;altra versione di Drawpile (%1) in corso!</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+214"/>
+        <location line="+8"/>
         <source>TLS is not supported via this kind of socket</source>
         <translation>TLS non è supportato tramite questo tipo di presa</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+55"/>
         <source>Unable to set TLS error ignore state</source>
         <translation>Non è possibile impostare lo stato di errore TLS</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <location line="+21"/>
         <source>Invalid SSL certificate for host %1</source>
         <translation>Certificato SSL non valido per l&apos;host %1</translation>
     </message>
     <message>
-        <location line="-18"/>
-        <source>Certificate of a trusted server has changed!</source>
-        <translation>Il certificato di un server attendibile è cambiato!</translation>
+        <location line="-856"/>
+        <source>Secure mode not enabled on a host with pinned certificate!</source>
+        <translation>Modalità sicura non abilitata su un host con certificato bloccato!</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+558"/>
+        <source>Unknown version %1</source>
+        <translation>Versione sconosciuta %1</translation>
+    </message>
+    <message>
+        <location line="+280"/>
+        <source>Pinned certificate has changed!</source>
+        <translation>Il certificato bloccato è cambiato!</translation>
+    </message>
+    <message>
+        <location line="+64"/>
         <source>Cancelled</source>
         <translation>Annullato</translation>
     </message>
@@ -1412,7 +1644,17 @@
         <translation>Questo server permette solo di unirsi alle sessioni attraverso un link diretto.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+3"/>
+        <source>Invalid host name.</source>
+        <translation>Nome host non valido.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re not allowed to host public sessions here, only personal sessions are allowed. You can switch from public to personal in the Session tab.</source>
+        <translation>Qui non ti è consentito ospitare sessioni pubbliche, sono consentite solo sessioni personali. Puoi passare da pubblico a personale nella scheda Sessione.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Client failed to serialize command</source>
         <translation>Il client non è riuscito a serializzare il comando</translation>
     </message>
@@ -1445,7 +1687,17 @@
         <translation>Versione incompatibile</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Closed (not allowed to join from the web browser)</source>
+        <translation>Chiuso (non è consentito partecipare dal browser web)</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Closed (not allowed to join via WebSocket)</source>
+        <translation>Chiuso (non è consentito l&apos;accesso tramite WebSocket)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Closed (guest logins blocked)</source>
         <translation>Chiuso (login ospite bloccati)</translation>
     </message>
@@ -1465,7 +1717,7 @@
         <translation>Non adatto per minori (NSFM)</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Unknown number of actively drawing users</source>
         <translation>Numero sconosciuto di utenti che stanno attivamente disegnando</translation>
     </message>
@@ -1478,30 +1730,77 @@
         </translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+68"/>
         <source>Title</source>
         <translation>Titolo</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Started by</source>
         <translation>Avviato da</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>Utenti</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>Attivo</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>It is full or closed.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>È pieno o chiuso.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It requires an account.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>Richiede un account.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>It does not allow joining via web browser.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>Non consente l&apos;accesso tramite browser web.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>It does not allow joining via WebSockets.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>Non consente l&apos;accesso tramite WebSocket.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>It is hosted with a newer version of Drawpile, you have to update. If there is no update available, it may be hosted with a development version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>È ospitato con una versione più recente di Drawpile, devi aggiornare. Se non è disponibile alcun aggiornamento, potrebbe essere ospitato con una versione di sviluppo di Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>It is hosted with an old, incompatible version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>È ospitato con una versione vecchia e incompatibile di Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It is hosted with an incompatible protocol.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>È ospitato con un protocollo incompatibile.</translation>
     </message>
 </context>
 <context>
     <name>net::Server</name>
     <message>
-        <location filename="../net/server.cpp" line="+99"/>
+        <location filename="../net/server.cpp" line="+214"/>
+        <source>If you don&apos;t intend to use a proxy, you can disable the network proxy in Drawpile&apos;s preferences under the Network tab.</source>
+        <translation>Se non intendi utilizzare un proxy, puoi disattivare il proxy di rete nelle preferenze di Drawpile, nella scheda Rete.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Network read error</source>
         <translation>Errore di lettura della rete</translation>
     </message>
@@ -1526,15 +1825,63 @@
         <translation>Time out della connessione di rete</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+97"/>
         <source>Received invalid data</source>
         <translation>Ricevuti dati non validi</translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Socket error %1: %2</source>
+        <extracomment>This is a network socket error message. %1 is an error code number, %2 is the English name for the error code.</extracomment>
+        <translation>Errore socket %1: %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (error %2)</source>
+        <extracomment>This is a network socket error message. %1 is the error message, %2 is an error code number.</extracomment>
+        <translation>%1 (errore %2)</translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../tools/transform.cpp" line="+425"/>
+        <source>You don&apos;t have permission to transform selections.</source>
+        <translation>Non hai l&apos;autorizzazione per trasformare le selezioni.</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>No canvas present.</source>
+        <translation>Nessuna tela presente.</translation>
+    </message>
+    <message>
+        <location line="-254"/>
+        <source>You don&apos;t have permission for that transformation.</source>
+        <translation>Non hai l&apos;autorizzazione per quella trasformazione.</translation>
+    </message>
+    <message>
+        <location line="+207"/>
+        <source>You don&apos;t have permission to stamp selections.</source>
+        <translation>Non hai l&apos;autorizzazione per apporre stamp sulle selezioni.</translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>Nothing selected that could be transformed.</source>
+        <translation>Niente di selezionato che potrebbe essere trasformato.</translation>
+    </message>
+</context>
+<context>
+    <name>utils::HostPresetModel</name>
+    <message>
+        <location filename="../utils/hostpresetmodel.cpp" line="+57"/>
+        <source>Defaults</source>
+        <translation>Predefiniti</translation>
     </message>
 </context>
 <context>
     <name>utils::News</name>
     <message>
-        <location filename="../utils/news.cpp" line="+280"/>
+        <location filename="../utils/news.cpp" line="+286"/>
         <location line="+41"/>
         <source>Checking for updates…</source>
         <translation>Verifica della disponibilità di aggiornamenti…</translation>
@@ -1583,6 +1930,29 @@
         <location line="+8"/>
         <source>No news available.</source>
         <translation>Non ci sono annunci disponibili.</translation>
+    </message>
+</context>
+<context>
+    <name>wasmsupport</name>
+    <message>
+        <location filename="../wasmsupport.cpp" line="+109"/>
+        <source>You&apos;re not using the official client on web.drawpile.net. Most servers do not allow connections from elsewhere.</source>
+        <translation>Non stai utilizzando il client ufficiale su web.drawpile.net. La maggior parte dei server non consente connessioni da altri luoghi.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The session address does not look like a valid WebSocket URL.</source>
+        <translation>L&apos;indirizzo della sessione non sembra un URL WebSocket valido.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re trying to connect to an IP address instead of a proper domain name. This usually doesn&apos;t work unless you&apos;ve configured your browser to allow this first.</source>
+        <translation>Stai tentando di connetterti a un indirizzo IP anziché a un nome di dominio corretto. Questo di solito non funziona a meno che tu non abbia prima configurato il tuo browser per consentirlo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The server may not support joining via web browser.</source>
+        <translation>Il server potrebbe non supportare la partecipazione tramite browser web.</translation>
     </message>
 </context>
 </TS>

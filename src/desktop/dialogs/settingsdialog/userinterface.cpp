@@ -144,6 +144,11 @@ void UserInterface::initMiscellaneous(
 			CHECKER_COLOR2_DEFAULT);
 	});
 
+	QCheckBox *showTransformNotices =
+		new QCheckBox(tr("Zoom, rotate, mirror and flip notices"));
+	settings.bindShowTransformNotices(showTransformNotices);
+	form->addRow(tr("On-canvas notices:"), showTransformNotices);
+
 	QCheckBox *scrollBars = new QCheckBox(tr("Show scroll bars on canvas"));
 	settings.bindCanvasScrollBars(scrollBars);
 	form->addRow(tr("Miscellaneous:"), scrollBars);
@@ -155,11 +160,6 @@ void UserInterface::initMiscellaneous(
 	QCheckBox *confirmDelete = new QCheckBox(tr("Ask before deleting layers"));
 	settings.bindConfirmLayerDelete(confirmDelete);
 	form->addRow(nullptr, confirmDelete);
-
-	QCheckBox *showTransformNotices =
-		new QCheckBox(tr("Show zoom, rotate, mirror and flip notices"));
-	settings.bindShowTransformNotices(showTransformNotices);
-	form->addRow(nullptr, showTransformNotices);
 }
 
 void UserInterface::initRequiringRestart(
@@ -168,28 +168,18 @@ void UserInterface::initRequiringRestart(
 	QSettings *scalingSettings = settings.scalingSettings();
 	QString scalingLabel = tr("Scaling:");
 
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-	QCheckBox *highDpiScalingEnabled =
-		new QCheckBox(tr("Enable high-DPI scaling (experimental)"));
-	highDpiScalingEnabled->setChecked(
-		scalingSettings->value(QStringLiteral("enabled")).toBool());
-	connect(
-		highDpiScalingEnabled, &QCheckBox::clicked, scalingSettings,
-		[scalingSettings](bool checked) {
-			scalingSettings->setValue(QStringLiteral("enabled"), checked);
-		});
-	form->addRow(scalingLabel, highDpiScalingEnabled);
-	scalingLabel = nullptr;
-#endif
-
 	QCheckBox *overrideScaleFactor =
-		new QCheckBox(tr("Override system scale factor (experimental)"));
+		new QCheckBox(tr("Override system scale factor"));
 	overrideScaleFactor->setChecked(
-		scalingSettings->value(QStringLiteral("override")).toBool());
+		scalingSettings
+			->value(
+				QStringLiteral("scaling_override"), SCALING_OVERRIDE_DEFAULT)
+			.toBool());
 	connect(
 		overrideScaleFactor, &QCheckBox::clicked, scalingSettings,
 		[scalingSettings](bool checked) {
-			scalingSettings->setValue(QStringLiteral("override"), checked);
+			scalingSettings->setValue(
+				QStringLiteral("scaling_override"), checked);
 		});
 	form->addRow(scalingLabel, overrideScaleFactor);
 
@@ -199,11 +189,11 @@ void UserInterface::initRequiringRestart(
 	scaleFactor->setPrefix(tr("Scale factor: "));
 	scaleFactor->setSuffix(tr("%"));
 	scaleFactor->setValue(
-		scalingSettings->value(QStringLiteral("factor")).toInt());
+		scalingSettings->value(QStringLiteral("scaling_factor"), 100).toInt());
 	connect(
 		scaleFactor, QOverload<int>::of(&KisSliderSpinBox::valueChanged),
 		scalingSettings, [scalingSettings](int value) {
-			scalingSettings->setValue(QStringLiteral("factor"), value);
+			scalingSettings->setValue(QStringLiteral("scaling_factor"), value);
 		});
 	form->addRow(nullptr, scaleFactor);
 
@@ -260,14 +250,14 @@ void UserInterface::pickColor(
 	const QColor &defaultColor)
 {
 	using color_widgets::ColorDialog;
-	ColorDialog dlg;
-	dlg.setColor((settings.*getColor)());
-	dlg.setAlphaEnabled(false);
-	dialogs::applyColorDialogSettings(&dlg);
-	dialogs::setColorDialogResetColor(&dlg, defaultColor);
-	if(dlg.exec() == QDialog::Accepted) {
-		(settings.*setColor)(dlg.color());
-	}
+	ColorDialog *dlg =
+		dialogs::newDeleteOnCloseColorDialog((settings.*getColor)(), this);
+	dlg->setAlphaEnabled(false);
+	dialogs::setColorDialogResetColor(dlg, defaultColor);
+	connect(dlg, &ColorDialog::accepted, this, [&settings, setColor, dlg] {
+		(settings.*setColor)(dlg->color());
+	});
+	dlg->show();
 }
 
 }

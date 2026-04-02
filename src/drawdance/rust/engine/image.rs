@@ -1,9 +1,9 @@
-use super::DrawContext;
 use crate::{
-    dp_error_anyhow, DP_Image, DP_Output, DP_Quad, DP_UPixel8, DP_blend_color8_to,
-    DP_file_output_new_from_path, DP_image_free, DP_image_height, DP_image_new,
-    DP_image_new_subimage, DP_image_pixels, DP_image_transform_pixels, DP_image_width,
-    DP_image_write_jpeg, DP_image_write_png, DP_output_free, DP_MSG_TRANSFORM_REGION_MODE_BILINEAR,
+    dp_error_anyhow, DP_CanvasState, DP_Image, DP_ImageScaleInterpolation, DP_Output, DP_UPixel8,
+    DP_blend_color8_to, DP_canvas_state_to_flat_image, DP_file_output_new_from_path, DP_image_free,
+    DP_image_height, DP_image_new, DP_image_new_subimage, DP_image_pixels, DP_image_scale_pixels,
+    DP_image_width, DP_image_write_jpeg, DP_image_write_png, DP_image_write_webp, DP_output_free,
+    DP_FLAT_IMAGE_RENDER_FLAGS,
 };
 use anyhow::{anyhow, Result};
 use core::slice;
@@ -11,8 +11,10 @@ use std::{
     ffi::{c_int, CString},
     io::{self},
     mem::size_of,
-    ptr::{self, copy_nonoverlapping},
+    ptr::{copy_nonoverlapping, null},
 };
+
+use super::DrawContext;
 
 pub struct Image {
     image: *mut DP_Image,
@@ -54,6 +56,7 @@ impl Image {
         scale_width: usize,
         scale_height: usize,
         expand: bool,
+        interpolation: DP_ImageScaleInterpolation,
         dc: &mut DrawContext,
     ) -> Result<Self> {
         if width == 0 || height == 0 {
@@ -72,11 +75,7 @@ impl Image {
         if width == scale_width && height == scale_height {
             let img = unsafe { DP_image_new(width as i32, height as i32) };
             unsafe {
-                copy_nonoverlapping(
-                    pixels.as_ptr(),
-                    DP_image_pixels(img).cast(),
-                    width * height,
-                )
+                copy_nonoverlapping(pixels.as_ptr(), DP_image_pixels(img).cast(), width * height);
             }
             return Ok(Image { image: img });
         }
@@ -91,29 +90,15 @@ impl Image {
             ((width as f64 * yratio) as usize, scale_height)
         };
 
-        let right = c_int::try_from(target_width - 1)?;
-        let bottom = c_int::try_from(target_height - 1)?;
-        let dst_quad = DP_Quad {
-            x1: 0,
-            y1: 0,
-            x2: right,
-            y2: 0,
-            x3: right,
-            y3: bottom,
-            x4: 0,
-            y4: bottom,
-        };
-
         let image = unsafe {
-            DP_image_transform_pixels(
+            DP_image_scale_pixels(
                 c_int::try_from(width)?,
                 c_int::try_from(height)?,
                 pixels.as_ptr().cast(),
                 dc.as_ptr(),
-                &dst_quad,
-                DP_MSG_TRANSFORM_REGION_MODE_BILINEAR as i32,
-                ptr::null_mut(),
-                ptr::null_mut(),
+                c_int::try_from(target_width)?,
+                c_int::try_from(target_height)?,
+                interpolation,
             )
         };
         if image.is_null() {
@@ -141,12 +126,69 @@ impl Image {
         }
     }
 
+    pub fn new_from_canvas_state(cs: *mut DP_CanvasState) -> Result<Self> {
+        let image = unsafe {
+            DP_canvas_state_to_flat_image(cs, DP_FLAT_IMAGE_RENDER_FLAGS, null(), null())
+        };
+        if image.is_null() {
+            Err(dp_error_anyhow())
+        } else {
+            Ok(Image { image })
+        }
+    }
+
+    pub fn scaled(
+        &self,
+        scale_width: usize,
+        scale_height: usize,
+        expand: bool,
+        interpolation: DP_ImageScaleInterpolation,
+        dc: &mut DrawContext,
+    ) -> Result<Image> {
+        Self::new_from_pixels_scaled(
+            self.width(),
+            self.height(),
+            self.pixels(),
+            scale_width,
+            scale_height,
+            expand,
+            interpolation,
+            dc,
+        )
+    }
+
     pub fn width(&self) -> usize {
         unsafe { DP_image_width(self.image) as usize }
     }
 
     pub fn height(&self) -> usize {
         unsafe { DP_image_height(self.image) as usize }
+    }
+
+    pub fn pixels(&self) -> &[u32] {
+        unsafe {
+            slice::from_raw_parts(
+                DP_image_pixels(self.image).cast(),
+                self.width() * self.height(),
+            )
+        }
+    }
+
+    pub fn cropped(&self, x: usize, y: usize, width: usize, height: usize) -> Result<Image> {
+        let subimg = unsafe {
+            DP_image_new_subimage(
+                self.image,
+                c_int::try_from(x)?,
+                c_int::try_from(y)?,
+                c_int::try_from(width)?,
+                c_int::try_from(height)?,
+            )
+        };
+        if subimg.is_null() {
+            Err(dp_error_anyhow())
+        } else {
+            Ok(Image { image: subimg })
+        }
     }
 
     pub fn dump(&self, writer: &mut dyn io::Write) -> io::Result<()> {
@@ -161,6 +203,10 @@ impl Image {
 
     pub fn write_jpeg(&self, path: &str) -> Result<()> {
         self.write(path, DP_image_write_jpeg)
+    }
+
+    pub fn write_webp(&self, path: &str) -> Result<()> {
+        self.write(path, DP_image_write_webp)
     }
 
     fn write(

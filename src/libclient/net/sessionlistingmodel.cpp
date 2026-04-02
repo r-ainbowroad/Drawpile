@@ -2,6 +2,7 @@
 #include "libclient/net/sessionlistingmodel.h"
 #include "libclient/net/loginsessions.h"
 #include "libclient/parentalcontrols/parentalcontrols.h"
+#include "libshared/util/qtcompat.h"
 #include <QFont>
 #include <QIcon>
 #include <QPalette>
@@ -401,18 +402,6 @@ QSize SessionListingModel::span(const QModelIndex &index) const
 	return QSize(1, 1);
 }
 
-QModelIndex SessionListingModel::indexOfListing(const QString &listing) const
-{
-	for(int i = 0; i < m_listings.size(); ++i) {
-		if(m_listings.at(i).name == listing) {
-			qInfo("indexOf %s -> %d", qPrintable(listing), i);
-			return createIndex(i, 0);
-		}
-	}
-
-	return QModelIndex();
-}
-
 QModelIndex SessionListingModel::primaryIndexOfUrl(const QUrl &url) const
 {
 	QVector<QModelIndex> indexes;
@@ -501,10 +490,14 @@ void SessionListingModel::setList(
 			}
 
 			emit dataChanged(createIndex(i, 0), createIndex(i, 0));
-			emit dataChanged(
-				createIndex(0, 0, quintptr(i + 1)),
-				createIndex(
-					sessions.size() - 1, ColumnCount - 1, quintptr(i + 1)));
+
+			compat::sizetype changedSize = qMin(oldSize, sessions.size());
+			if(changedSize > 0) {
+				emit dataChanged(
+					createIndex(0, 0, quintptr(i + 1)),
+					createIndex(
+						changedSize - 1, ColumnCount - 1, quintptr(i + 1)));
+			}
 			return;
 		}
 	}

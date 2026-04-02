@@ -1,57 +1,117 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 extern "C" {
-#include <dpmsg/message.h>
 #include <dpengine/pixels.h>
+#include <dpmsg/message.h>
 }
-
 #include "libclient/canvas/layerlist.h"
 #include "libclient/drawdance/layerpropslist.h"
 #include "libshared/util/qtcompat.h"
-
 #include <QDebug>
 #include <QImage>
-#include <QStringList>
 #include <QRegularExpression>
+#include <QStringList>
 
 namespace canvas {
 
+namespace {
+
+class CheckStateAccumulator {
+public:
+	void add(LayerListModel::CheckState checkState)
+	{
+		switch(checkState) {
+		case LayerListModel::Checked:
+			m_hasChecked = true;
+			break;
+		case LayerListModel::PartiallyChecked:
+			m_hasChecked = true;
+			m_hasUnchecked = true;
+			break;
+		case LayerListModel::Unchecked:
+			m_hasUnchecked = true;
+			break;
+		case LayerListModel::NotApplicable:
+			m_hasNotApplicable = true;
+			break;
+		case LayerListModel::NotCheckable:
+			m_hasNotCheckable = true;
+			break;
+		}
+	}
+
+	LayerListModel::CheckState get() const
+	{
+		if(m_hasChecked) {
+			return m_hasUnchecked || m_hasNotCheckable
+					   ? LayerListModel::PartiallyChecked
+					   : LayerListModel::Checked;
+		} else if(m_hasNotCheckable && !m_hasUnchecked) {
+			return LayerListModel::NotCheckable;
+		} else if(m_hasNotApplicable && !m_hasUnchecked) {
+			return LayerListModel::NotApplicable;
+		} else {
+			return LayerListModel::Unchecked;
+		}
+	}
+
+private:
+	bool m_hasChecked = false;
+	bool m_hasUnchecked = false;
+	bool m_hasNotApplicable = false;
+	bool m_hasNotCheckable = false;
+};
+
+}
+
 LayerListModel::LayerListModel(QObject *parent)
-	: QAbstractItemModel(parent), m_aclstate(nullptr),
-	  m_rootLayerCount(0), m_defaultLayer(0), m_autoselectAny(true),
-	  m_frameMode(false), m_layerIdToSelect(0)
+	: QAbstractItemModel(parent)
+	, m_viewMode(DP_VIEW_MODE_NORMAL)
 {
 }
 
 QVariant LayerListModel::data(const QModelIndex &index, int role) const
 {
-	if(!index.isValid())
+	if(!index.isValid()) {
 		return QVariant();
+	}
 
 	const LayerListItem &item = m_items.at(index.internalId());
 
 	switch(role) {
-	case Qt::DisplayRole: return QVariant::fromValue(item);
+	case Qt::DisplayRole:
+		return QVariant::fromValue(item);
 	case TitleRole:
-	case Qt::EditRole: return item.title;
-	case IdRole: return item.id;
-	case IsDefaultRole: return item.id == m_defaultLayer;
-	case IsLockedRole: return m_aclstate && m_aclstate->isLayerLocked(item.id);
-	case IsGroupRole: return item.group;
-	case IsEmptyRole: return item.children == 0;
-	case IsHiddenInFrameRole: return m_frameMode && !m_frameLayers.contains(item.id);
+	case Qt::EditRole:
+		return item.title;
+	case IdRole:
+		return item.id;
+	case IsDefaultRole:
+		return item.id == m_defaultLayer;
+	case IsLockedRole:
+		return m_aclstate && m_aclstate->isLayerLocked(item.id);
+	case IsGroupRole:
+		return item.group;
+	case IsEmptyRole:
+		return item.children == 0;
+	case IsHiddenInFrameRole:
+		return m_viewMode == DP_VIEW_MODE_FRAME &&
+			   !m_frameLayers.contains(item.id);
 	case IsHiddenInTreeRole:
-		if(item.hidden) {
-			return true;
-		} else {
-			QModelIndex current = index.parent();
-			while(current.isValid()) {
-				if(m_items.at(current.internalId()).hidden) {
-					return true;
-				} else {
-					current = current.parent();
+		if(m_viewMode == DP_VIEW_MODE_NORMAL) {
+			if(item.hidden) {
+				return true;
+			} else {
+				QModelIndex current = index.parent();
+				while(current.isValid()) {
+					if(m_items.at(current.internalId()).hidden) {
+						return true;
+					} else {
+						current = current.parent();
+					}
 				}
+				return false;
 			}
+		} else {
 			return false;
 		}
 	case IsCensoredInTreeRole:
@@ -68,19 +128,34 @@ QVariant LayerListModel::data(const QModelIndex &index, int role) const
 			}
 			return false;
 		}
+	case IsFillSourceRole:
+		return m_fillSourceLayerId != 0 && item.id == m_fillSourceLayerId;
+	case CheckModeRole:
+		return m_checkMode;
+	case CheckStateRole:
+		return int(
+			m_checkMode ? m_checkStates.value(item.id, Unchecked)
+						: NotApplicable);
+	case IsSketchModeRole:
+		return item.sketchOpacity > 0.0f;
+	case OwnerIdRole:
+		return AclState::extractLayerOwnerId(item.id);
 	}
 
 	return QVariant();
 }
 
-Qt::ItemFlags LayerListModel::flags(const QModelIndex& index) const
+Qt::ItemFlags LayerListModel::flags(const QModelIndex &index) const
 {
 	if(index.isValid()) {
-		const bool isGroup = m_items.at(index.internalId()).group;
-
-		return Qt::ItemIsEnabled | Qt::ItemIsDragEnabled | Qt::ItemIsSelectable | Qt::ItemIsEditable | (isGroup ? Qt::ItemIsDropEnabled : Qt::NoItemFlags);
+		bool isGroup = m_items.at(index.internalId()).group;
+		return Qt::ItemIsEnabled | Qt::ItemIsDragEnabled |
+			   Qt::ItemIsSelectable | Qt::ItemIsEditable |
+			   (isGroup ? Qt::ItemIsDropEnabled : Qt::NoItemFlags);
+	} else {
+		return Qt::ItemIsSelectable | Qt::ItemIsDragEnabled |
+			   Qt::ItemIsDropEnabled | Qt::ItemIsEnabled;
 	}
-	return Qt::ItemIsSelectable | Qt::ItemIsDragEnabled | Qt::ItemIsDropEnabled | Qt::ItemIsEnabled;
 }
 
 Qt::DropActions LayerListModel::supportedDropActions() const
@@ -88,25 +163,50 @@ Qt::DropActions LayerListModel::supportedDropActions() const
 	return Qt::MoveAction;
 }
 
-QStringList LayerListModel::mimeTypes() const {
-		return QStringList() << "application/x-qt-image";
-}
-
-QMimeData *LayerListModel::mimeData(const QModelIndexList& indexes) const
+QStringList LayerListModel::mimeTypes() const
 {
-	return new LayerMimeData(this, indexes[0].data().value<LayerListItem>().id);
+	return {QStringLiteral("application/x-qt-image")};
 }
 
-bool LayerListModel::dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent)
+QMimeData *LayerListModel::mimeData(const QModelIndexList &indexes) const
+{
+	LayerMimeData *data = new LayerMimeData(this);
+	for(const QModelIndex &idx : indexes) {
+		int layerId = idx.data(IdRole).toInt();
+		if(layerId > 0) {
+			data->insertLayerId(layerId);
+		}
+	}
+	return data;
+}
+
+bool LayerListModel::dropMimeData(
+	const QMimeData *data, Qt::DropAction action, int row, int column,
+	const QModelIndex &parent)
 {
 	Q_UNUSED(action);
 	Q_UNUSED(column);
-	Q_UNUSED(parent);
 
-	const LayerMimeData *ldata = qobject_cast<const LayerMimeData*>(data);
+	const LayerMimeData *ldata = qobject_cast<const LayerMimeData *>(data);
 	if(ldata && ldata->source() == this) {
-		if(m_items.size() < 2)
+		if(m_items.size() < 2) {
 			return false;
+		}
+
+		QVector<int> topLevelLayerIds;
+		const QSet<int> &layerIds = ldata->layerIds();
+		int itemCount = m_items.size();
+		for(int i = 0; i < itemCount; ++i) {
+			int layerId = m_items[i].id;
+			if(layerIds.contains(layerId) &&
+			   isTopLevelSelection(
+				   layerIds, createIndex(m_items[i].relIndex, 0, i))) {
+				topLevelLayerIds.append(layerId);
+			}
+		}
+		if(topLevelLayerIds.isEmpty()) {
+			return false;
+		}
 
 		int targetId;
 		bool intoGroup = false;
@@ -117,15 +217,18 @@ bool LayerListModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
 				targetId = m_items.at(parent.internalId()).id;
 				intoGroup = true;
 			} else {
-				// row<0, no parent: the empty area below the layer list (move to root/bottom)
-				targetId = m_items.at(index(rowCount()-1, 0).internalId()).id;
+				// row<0, no parent: the empty area below the layer list (move
+				// to root/bottom)
+				targetId = m_items.at(index(rowCount() - 1, 0).internalId()).id;
 				below = true;
 			}
 		} else {
 			const int children = rowCount(parent);
 			if(row >= children) {
-				// row >= number of children in group (or root): move below the last item in the group
-				targetId = m_items.at(index(children-1, 0, parent).internalId()).id;
+				// row >= number of children in group (or root): move below the
+				// last item in the group
+				targetId =
+					m_items.at(index(children - 1, 0, parent).internalId()).id;
 				below = true;
 			} else {
 				// the standard case: move above this layer
@@ -133,15 +236,7 @@ bool LayerListModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
 			}
 		}
 
-#if 0
-		qInfo("Drop row=%d (parent row=%d, id=%d, rowCount=%d)", row, parent.row(), parent.internalId(), rowCount(parent));
-		for(int i=0;i<m_items.size();++i) {
-			qInfo("[%d] id=%d, children=%d", i, m_items.at(i).id, m_items.at(i).children);
-		}
-		qInfo("Requesting move of %d to %s %d, into=%d", ldata->layerId(), below ? "below" : "above", targetId, intoGroup);
-#endif
-
-		emit moveRequested(ldata->layerId(), targetId, intoGroup, below);
+		emit moveRequested(topLevelLayerIds, targetId, intoGroup, below);
 
 	} else {
 		// TODO support new layer drops
@@ -152,33 +247,91 @@ bool LayerListModel::dropMimeData(const QMimeData *data, Qt::DropAction action, 
 
 QModelIndex LayerListModel::layerIndex(uint16_t id) const
 {
-	for(int i=0;i<m_items.size();++i) {
+	for(int i = 0; i < m_items.size(); ++i) {
 		if(m_items.at(i).id == id) {
 			return createIndex(m_items.at(i).relIndex, 0, i);
 		}
 	}
-
 	return QModelIndex();
 }
 
 int LayerListModel::findNearestLayer(int layerId) const
 {
-	const auto i = layerIndex(layerId);
-	const int row = i.row();
+	QModelIndex i = layerIndex(layerId);
+	int row = i.row();
 
-	auto nearest = i.sibling(row+1, 0);
-	if(nearest.isValid())
+	QModelIndex nearest = i.sibling(row + 1, 0);
+	if(nearest.isValid()) {
 		return m_items.at(nearest.internalId()).id;
+	}
 
-	nearest = i.sibling(row-1, 0);
-	if(nearest.isValid())
+	nearest = i.sibling(row - 1, 0);
+	if(nearest.isValid()) {
 		return m_items.at(nearest.internalId()).id;
+	}
 
 	nearest = i.parent();
-	if(nearest.isValid())
+	if(nearest.isValid()) {
 		return m_items.at(nearest.internalId()).id;
+	}
 
 	return 0;
+}
+
+QModelIndex LayerListModel::findHighestLayer(const QSet<int> &layerIds) const
+{
+	int count = m_items.size();
+	for(int i = 0; i < count; ++i) {
+		if(layerIds.contains(m_items[i].id)) {
+			return createIndex(m_items[i].relIndex, 0, i);
+		}
+	}
+	return QModelIndex();
+}
+
+QSet<int> LayerListModel::topLevelSelectedIds(const QSet<int> &layerIds) const
+{
+	QSet<int> topLevelIds;
+	if(!layerIds.isEmpty()) {
+		int count = m_items.size();
+		for(int i = 0; i < count; ++i) {
+			if(layerIds.contains(m_items[i].id) &&
+			   isTopLevelSelection(
+				   layerIds, createIndex(m_items[i].relIndex, 0, i))) {
+				topLevelIds.insert(m_items[i].id);
+			}
+		}
+	}
+	return topLevelIds;
+}
+
+bool LayerListModel::isTopLevelSelection(
+	const QSet<int> &layerIds, const QModelIndex &idx)
+{
+	if(!layerIds.isEmpty()) {
+		for(QModelIndex parent = idx.parent(); parent.isValid();
+			parent = parent.parent()) {
+			if(layerIds.contains(
+				   parent.data(canvas::LayerListModel::IdRole).toInt())) {
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+QModelIndex LayerListModel::toTopLevelSelection(
+	const QSet<int> &layerIds, const QModelIndex &idx)
+{
+	if(!layerIds.isEmpty()) {
+		for(QModelIndex cur = idx; cur.isValid(); cur = cur.parent()) {
+			if(layerIds.contains(
+				   cur.data(canvas::LayerListModel::IdRole).toInt())) {
+				return cur;
+			}
+		}
+	}
+	return QModelIndex();
 }
 
 int LayerListModel::rowCount(const QModelIndex &parent) const
@@ -198,8 +351,9 @@ int LayerListModel::columnCount(const QModelIndex &parent) const
 
 QModelIndex LayerListModel::parent(const QModelIndex &index) const
 {
-	if(!index.isValid())
+	if(!index.isValid()) {
 		return QModelIndex();
+	}
 
 	int seek = index.internalId();
 
@@ -213,53 +367,46 @@ QModelIndex LayerListModel::parent(const QModelIndex &index) const
 	return QModelIndex();
 }
 
-QModelIndex LayerListModel::index(int row, int column, const QModelIndex &parent) const
+QModelIndex
+LayerListModel::index(int row, int column, const QModelIndex &parent) const
 {
-	if(m_items.isEmpty() || row < 0 || column != 0)
+	if(m_items.isEmpty() || row < 0 || column != 0) {
 		return QModelIndex();
+	}
 
 	int cursor;
 
 	if(parent.isValid()) {
 		Q_ASSERT(m_items.at(parent.internalId()).group);
 		cursor = parent.internalId();
-		if(row >= m_items.at(cursor).children)
+		if(row >= m_items.at(cursor).children) {
 			return QModelIndex();
-
+		}
 		cursor += 1; // point to the first child element
 
 	} else {
-		if(row >= m_rootLayerCount)
+		if(row >= m_rootLayerCount) {
 			return QModelIndex();
-
+		}
 		cursor = 0;
 	}
 
 	int next = m_items.at(cursor).right + 1;
-
 	int i = 0;
 	while(i < row) {
-		while(cursor < m_items.size() && m_items.at(cursor).left < next)
+		while(cursor < m_items.size() && m_items.at(cursor).left < next) {
 			++cursor;
+		}
 
-		if(cursor == m_items.size() || m_items.at(cursor).left > next)
+		if(cursor == m_items.size() || m_items.at(cursor).left > next) {
 			return QModelIndex();
+		}
 
 		next = m_items.at(cursor).right + 1;
 		++i;
 	}
 
-#if 0
-	qInfo("index(row=%d), parent row=%d (id=%d, children=%d, group=%d), relIndex=%d, cursor=%d, left=%d, right=%d",
-		  row,
-		  parent.row(), int(parent.internalId()), m_items.at(parent.internalId()).children, m_items.at(parent.internalId()).group,
-		  m_items.at(cursor).relIndex, cursor,
-		  m_items.at(cursor).left, m_items.at(cursor).right
-		  );
-#endif
-
 	Q_ASSERT(m_items.at(cursor).relIndex == row);
-
 	return createIndex(row, column, cursor);
 }
 
@@ -270,35 +417,74 @@ static LayerListItem makeItem(
 {
 	int id = lp.id();
 	return LayerListItem{
-		uint16_t(id), lp.title(), float(lp.opacity()) / float(DP_BIT15),
-		DP_BlendMode(lp.blendMode()), lp.hidden(), lp.censored(),
-		revealedLayers.contains(id), lp.isolated(), isGroup,
-		uint16_t(isGroup ? children.count() : 0), uint16_t(relIndex),
-		left, right};
+		uint16_t(id),
+		lp.title(),
+		float(lp.opacity()) / float(DP_BIT15),
+		DP_BlendMode(lp.blendMode()),
+		float(lp.sketchOpacity()) / float(DP_BIT15),
+		QColor::fromRgba(lp.sketchTint()),
+		lp.hidden(),
+		lp.censored(),
+		revealedLayers.contains(id),
+		lp.isolated(),
+		isGroup,
+		uint16_t(isGroup ? children.count() : 0),
+		uint16_t(relIndex),
+		left,
+		right,
+	};
 }
 
-static void flattenLayerList(
-	QVector<LayerListItem> &newItems, int &index,
-	const drawdance::LayerPropsList &lpl, const QSet<int> &revealedLayers)
+LayerListModel::CheckState LayerListModel::flattenLayerList(
+	QVector<LayerListItem> &newItems, QHash<int, CheckState> &checkStates,
+	int &index, const drawdance::LayerPropsList &lpl,
+	const QSet<int> &revealedLayers, bool parentCensored)
 {
 	int count = lpl.count();
-	for(int i = 0; i < count; ++i) {
-		// Layers are shown in reverse in the UI.
-		drawdance::LayerProps lp = lpl.at(count - i - 1);
-		drawdance::LayerPropsList children;
-		if(lp.isGroup(&children)) {
-			int pos = newItems.count();
-			newItems.append(makeItem(
-				lp, revealedLayers, true, children, i, index, -1));
-			++index;
-			flattenLayerList(newItems, index, children, revealedLayers);
-			newItems[pos].right = index;
-			++index;
-		} else {
-			newItems.append(makeItem(
-				lp, revealedLayers, false, children, i, index, index + 1));
-			index += 2;
+	if(count > 0) {
+		CheckStateAccumulator csa;
+		for(int i = 0; i < count; ++i) {
+			// Layers are shown in reverse in the UI.
+			drawdance::LayerProps lp = lpl.at(count - i - 1);
+			drawdance::LayerPropsList children;
+			int id = lp.id();
+			CheckState checkState;
+			if(lp.isGroup(&children)) {
+				int pos = newItems.count();
+				newItems.append(
+					makeItem(lp, revealedLayers, true, children, i, index, -1));
+				++index;
+				bool censored = parentCensored || newItems[pos].censored;
+				checkState = flattenLayerList(
+					newItems, checkStates, index, children, revealedLayers,
+					censored);
+				newItems[pos].right = index;
+				++index;
+			} else {
+				int pos = newItems.count();
+				newItems.append(makeItem(
+					lp, revealedLayers, false, children, i, index, index + 1));
+				index += 2;
+
+				if(parentCensored || newItems[pos].censored ||
+				   (m_aclstate && m_aclstate->isLayerLocked(id))) {
+					checkState = NotCheckable;
+				} else if(m_checkStates.value(id, Unchecked) == Checked) {
+					checkState = Checked;
+				} else {
+					checkState = Unchecked;
+				}
+			}
+
+			if(m_checkMode) {
+				csa.add(checkState);
+				checkStates.insert(id, checkState);
+			}
 		}
+
+		return m_checkMode ? csa.get() : NotApplicable;
+	} else {
+		return NotApplicable;
 	}
 }
 
@@ -317,8 +503,9 @@ static bool isNewLayerId(
 }
 
 static int getAutoselect(
-	uint8_t localUser, bool autoselectAny, int layerIdToSelect, int defaultLayer,
-	const QVector<LayerListItem> &oldItems, const QVector<LayerListItem> &newItems)
+	uint8_t localUser, bool autoselectAny, int layerIdToSelect,
+	int defaultLayer, const QVector<LayerListItem> &oldItems,
+	const QVector<LayerListItem> &newItems)
 {
 	if(autoselectAny) {
 		// We haven't participated yet: select the default layer if it exists.
@@ -354,12 +541,14 @@ void LayerListModel::setLayers(
 	const drawdance::LayerPropsList &lpl, const QSet<int> &revealedLayers)
 {
 	QVector<LayerListItem> newItems;
+	QHash<int, CheckState> checkStates;
 	int index = 0;
-	flattenLayerList(newItems, index, lpl, revealedLayers);
+	flattenLayerList(newItems, checkStates, index, lpl, revealedLayers, false);
 
-	const uint8_t localUser = m_aclstate ? m_aclstate->localUserId() : 0;
+	uint8_t localUser = m_aclstate ? m_aclstate->localUserId() : 0;
 	int autoselect = getAutoselect(
-		localUser, m_autoselectAny, m_layerIdToSelect, m_defaultLayer, m_items, newItems);
+		localUser, m_autoselectAny, m_layerIdToSelect, m_defaultLayer, m_items,
+		newItems);
 
 	if(m_layerIdToSelect != 0) {
 		for(const LayerListItem &item : newItems) {
@@ -373,29 +562,45 @@ void LayerListModel::setLayers(
 	beginResetModel();
 	m_rootLayerCount = lpl.count();
 	m_items = newItems;
+	if(m_checkMode) {
+		m_checkStates = checkStates;
+	}
 	endResetModel();
 
 	emit layersChanged(m_items);
+	if(m_fillSourceLayerId != 0 && !layerIndex(m_fillSourceLayerId).isValid()) {
+		m_fillSourceLayerId = 0;
+		emit fillSourceSet(0);
+	}
 	if(autoselect >= 0) {
 		emit autoSelectRequest(autoselect);
 	}
 }
 
-void LayerListModel::setLayersVisibleInFrame(const QSet<int> &layers, bool frameMode)
+void LayerListModel::setLayersVisibleInFrame(
+	const QSet<int> &layers, int viewMode)
 {
 	QSet<int> changedFrameLayers;
-	if(frameMode) {
+	if(viewMode == DP_VIEW_MODE_FRAME) {
 		changedFrameLayers.unite(layers);
 	}
-	if (m_frameMode) {
+	if(m_viewMode == DP_VIEW_MODE_FRAME) {
 		changedFrameLayers.unite(m_frameLayers);
 	}
-	if(frameMode && m_frameMode) {
+	if(viewMode == DP_VIEW_MODE_FRAME && m_viewMode == DP_VIEW_MODE_FRAME) {
 		changedFrameLayers.subtract(layers & m_frameLayers);
 	}
 
+	bool viewModeChanged = viewMode != m_viewMode;
 	m_frameLayers = layers;
-	m_frameMode = frameMode;
+	m_viewMode = viewMode;
+	if(viewModeChanged) {
+		int last = m_items.size() - 1;
+		emit dataChanged(
+			createIndex(m_items.at(0).relIndex, 0, quintptr(0)),
+			createIndex(m_items.at(last).relIndex, 0, last),
+			{IsHiddenInTreeRole});
+	}
 
 	if(!changedFrameLayers.isEmpty()) {
 		int count = m_items.size();
@@ -410,22 +615,304 @@ void LayerListModel::setLayersVisibleInFrame(const QSet<int> &layers, bool frame
 	}
 }
 
+void LayerListModel::initCheckedLayers(const QSet<int> &initialLayerIds)
+{
+	// Resolve groups into checking the layers contained within.
+	QHash<int, CheckState> checkStates;
+	int itemCount = m_items.size();
+	for(int i = 0; i < itemCount; ++i) {
+		int layerId = m_items[i].id;
+		if(initialLayerIds.contains(layerId) &&
+		   isTopLevelSelection(
+			   initialLayerIds, createIndex(m_items[i].relIndex, 0, i))) {
+			gatherCheckedLayers(checkStates, layerIndex(layerId));
+		}
+	}
+
+	// Fill in check states of groups and unchecked layers.
+	int rootCount = rowCount();
+	for(int i = 0; i < rootCount; ++i) {
+		fillCheckStates(checkStates, index(i, 0));
+	}
+
+	if(m_checkMode) {
+		// Collect the changed states.
+		QSet<int> layerIds;
+		for(QHash<int, CheckState>::key_iterator it = checkStates.keyBegin(),
+												 end = checkStates.keyEnd();
+			it != end; ++it) {
+			int layerId = *it;
+			if(checkStates.value(layerId, Unchecked) !=
+			   m_checkStates.value(layerId, Unchecked)) {
+				layerIds.insert(layerId);
+			}
+		}
+		for(QHash<int, CheckState>::key_iterator it = m_checkStates.keyBegin(),
+												 end = m_checkStates.keyEnd();
+			it != end; ++it) {
+			int layerId = *it;
+			if(checkStates.value(layerId, Unchecked) !=
+			   m_checkStates.value(layerId, Unchecked)) {
+				layerIds.insert(layerId);
+			}
+		}
+
+		// Actually update the check states and emit change events.
+		m_checkStates = checkStates;
+		for(int layerId : layerIds) {
+			QModelIndex idx = layerIndex(layerId);
+			if(idx.isValid()) {
+				emit dataChanged(idx, idx, {CheckStateRole});
+			}
+		}
+	} else {
+		beginResetModel();
+		m_checkMode = true;
+		m_checkStates = checkStates;
+		endResetModel();
+	}
+	emit layerCheckStateToggled();
+}
+
+void LayerListModel::clearCheckedLayers()
+{
+	if(m_checkMode) {
+		beginResetModel();
+		m_checkMode = false;
+		m_checkStates.clear();
+		endResetModel();
+		emit layerCheckStateToggled();
+	}
+}
+
+void LayerListModel::setAllChecked(bool checked)
+{
+	if(m_checkMode) {
+		int childCount = rowCount();
+		for(int i = 0; i < childCount; ++i) {
+			QModelIndex idx = index(i, 0);
+			if(idx.isValid()) {
+				setLayerCheckedChildren(idx, checked);
+			}
+		}
+		emit layerCheckStateToggled();
+	}
+}
+
+QSet<int> LayerListModel::checkedLayers() const
+{
+	QSet<int> layerIds;
+	if(m_checkMode) {
+		for(QHash<int, CheckState>::const_iterator
+				it = m_checkStates.constBegin(),
+				end = m_checkStates.constEnd();
+			it != end; ++it) {
+			if(it.value() == Checked) {
+				int layerId = it.key();
+				QModelIndex idx = layerIndex(layerId);
+				if(idx.isValid() && !idx.data(IsGroupRole).toBool()) {
+					layerIds.insert(layerId);
+				}
+			}
+		}
+	}
+	return layerIds;
+}
+
+bool LayerListModel::isLayerCheckStateToggleable(const QModelIndex &idx) const
+{
+	if(m_checkMode && idx.isValid()) {
+		switch(idx.data(CheckStateRole).toInt()) {
+		case int(Checked):
+		case int(PartiallyChecked):
+		case int(Unchecked):
+			return true;
+		default:
+			break;
+		}
+	}
+	return false;
+}
+
+void LayerListModel::setLayerChecked(int layerId, bool checked)
+{
+	if(m_checkMode) {
+		QModelIndex idx = layerIndex(layerId);
+		if(idx.isValid()) {
+			setLayerCheckedChildren(idx, checked);
+			refreshLayerCheckedParents(idx);
+		}
+		emit layerCheckStateToggled();
+	}
+}
+
+LayerListModel::CheckState
+LayerListModel::setLayerCheckedChildren(const QModelIndex &idx, bool checked)
+{
+	if(idx.data(IsGroupRole).toBool()) {
+		int childCount = rowCount(idx);
+		if(childCount > 0) {
+			CheckStateAccumulator csa;
+			for(int i = 0; i < childCount; ++i) {
+				QModelIndex childIdx = index(i, 0, idx);
+				if(childIdx.isValid()) {
+					csa.add(setLayerCheckedChildren(childIdx, checked));
+				}
+			}
+			CheckState checkState = csa.get();
+			updateLayerCheckState(idx, checkState);
+			return checkState;
+		} else {
+			return NotApplicable;
+		}
+	} else {
+		return updateLayerChecked(idx, checked);
+	}
+}
+
+void LayerListModel::refreshLayerCheckedParents(const QModelIndex &idx)
+{
+	for(QModelIndex par = idx.parent(); par.isValid(); par = par.parent()) {
+		updateLayerCheckState(par, getGroupCheckState(m_checkStates, par));
+	}
+}
+
+LayerListModel::CheckState
+LayerListModel::updateLayerChecked(const QModelIndex &idx, bool checked)
+{
+	if(isLayerCheckable(idx)) {
+		CheckState checkState = checked ? Checked : Unchecked;
+		updateLayerCheckState(idx, checkState);
+		return checkState;
+	} else {
+		return NotCheckable;
+	}
+}
+
+void LayerListModel::updateLayerCheckState(
+	const QModelIndex &idx, CheckState checkState)
+{
+	int layerId = idx.data(IdRole).toInt();
+	if(m_checkStates.value(layerId, Unchecked) != checkState) {
+		m_checkStates.insert(layerId, checkState);
+		emit dataChanged(idx, idx, {CheckStateRole});
+	}
+}
+
+bool LayerListModel::isLayerCheckable(const QModelIndex &idx)
+{
+	return !idx.data(IsCensoredInTreeRole).toBool() &&
+		   !idx.data(IsLockedRole).toBool();
+}
+
+void LayerListModel::gatherCheckedLayers(
+	QHash<int, CheckState> &checkStates, const QModelIndex &idx)
+{
+	if(idx.isValid()) {
+		if(idx.data(IsGroupRole).toBool()) {
+			int childCount = rowCount(idx);
+			for(int i = 0; i < childCount; ++i) {
+				gatherCheckedLayers(checkStates, index(i, 0, idx));
+			}
+		} else {
+			checkStates.insert(
+				idx.data(IdRole).toInt(),
+				isLayerCheckable(idx) ? Checked : NotCheckable);
+		}
+	}
+}
+
+LayerListModel::CheckState LayerListModel::fillCheckStates(
+	QHash<int, CheckState> &checkStates, const QModelIndex &idx)
+{
+	if(idx.isValid()) {
+		int layerId = idx.data(IdRole).toInt();
+		QHash<int, CheckState>::const_iterator it =
+			checkStates.constFind(layerId);
+		if(it == checkStates.constEnd()) {
+			CheckState checkState;
+			if(idx.data(IsGroupRole).toBool()) {
+				checkState = getGroupCheckState(checkStates, idx);
+			} else if(isLayerCheckable(idx)) {
+				checkState = Unchecked;
+			} else {
+				checkState = NotCheckable;
+			}
+			checkStates.insert(layerId, checkState);
+			return checkState;
+		} else {
+			return it.value();
+		}
+	} else {
+		return Unchecked;
+	}
+}
+
+LayerListModel::CheckState LayerListModel::getGroupCheckState(
+	QHash<int, CheckState> &checkStates, const QModelIndex &idx)
+{
+	int childCount = rowCount(idx);
+	if(childCount > 0) {
+		CheckStateAccumulator csa;
+		for(int i = 0; i < childCount; ++i) {
+			csa.add(fillCheckStates(checkStates, index(i, 0, idx)));
+		}
+		return csa.get();
+	} else {
+		return NotApplicable;
+	}
+}
+
+void LayerListModel::setFillSourceLayerId(int fillSourceLayerId)
+{
+	if(fillSourceLayerId != m_fillSourceLayerId) {
+		if(m_fillSourceLayerId != 0) {
+			QModelIndex oldIndex = layerIndex(m_fillSourceLayerId);
+			if(oldIndex.isValid()) {
+				emit dataChanged(oldIndex, oldIndex, {IsFillSourceRole});
+			}
+		}
+
+		m_fillSourceLayerId = 0;
+		if(fillSourceLayerId != 0) {
+			QModelIndex newIndex = layerIndex(fillSourceLayerId);
+			if(newIndex.isValid()) {
+				m_fillSourceLayerId = fillSourceLayerId;
+				emit dataChanged(newIndex, newIndex, {IsFillSourceRole});
+			}
+		}
+
+		emit fillSourceSet(fillSourceLayerId);
+	}
+}
+
+void LayerListModel::setAclState(AclState *aclstate)
+{
+	m_aclstate = aclstate;
+	connect(
+		aclstate, &AclState::layerAclChanged, this,
+		&LayerListModel::updateCheckedLayerAcl);
+}
+
 void LayerListModel::setDefaultLayer(uint16_t id)
 {
-	if(id == m_defaultLayer)
+	if(id == m_defaultLayer) {
 		return;
+	}
 
-	const QVector<int> role { IsDefaultRole };
+	const QVector<int> role = {IsDefaultRole};
 
-	const auto oldIdx = layerIndex(m_defaultLayer);
-	if(oldIdx.isValid())
+	QModelIndex oldIdx = layerIndex(m_defaultLayer);
+	if(oldIdx.isValid()) {
 		emit dataChanged(oldIdx, oldIdx, role);
+	}
 
 	m_defaultLayer = id;
 
-	const auto newIdx = layerIndex(m_defaultLayer);
-	if(newIdx.isValid())
+	QModelIndex newIdx = layerIndex(m_defaultLayer);
+	if(newIdx.isValid()) {
 		emit dataChanged(newIdx, newIdx, role);
+	}
 
 	if(m_defaultLayer > 0 && m_autoselectAny) {
 		emit autoSelectRequest(m_defaultLayer);
@@ -505,20 +992,59 @@ void LayerListModel::flattenKeyFrameLayer(
 	++index;
 }
 
-QStringList LayerMimeData::formats() const
+QSet<int> LayerListModel::getModifiableLayers(const QSet<int> &layerIds) const
 {
-	return QStringList() << "application/x-qt-image";
+	QSet<int> modifiableLayerIds;
+	int itemCount = m_items.size();
+	for(int i = 0; i < itemCount; ++i) {
+		if(layerIds.contains(m_items[i].id)) {
+			gatherModifiableLayers(
+				modifiableLayerIds, createIndex(m_items[i].relIndex, 0, i));
+		}
+	}
+	return modifiableLayerIds;
 }
 
-QVariant LayerMimeData::retrieveData(const QString &mimeType, compat::RetrieveDataMetaType type) const
+void LayerListModel::gatherModifiableLayers(
+	QSet<int> &layerIds, const QModelIndex &idx) const
 {
-	if(compat::isImageMime(mimeType, type) && m_source->m_getlayerfn)
-		return m_source->m_getlayerfn(m_id);
+	if(idx.isValid() && !idx.data(IsCensoredInTreeRole).toBool()) {
+		if(idx.data(IsGroupRole).toBool()) {
+			int childCount = rowCount(idx);
+			for(int i = 0; i < childCount; ++i) {
+				gatherModifiableLayers(layerIds, index(i, 0, idx));
+			}
+		} else if(
+			!idx.data(IsLockedRole).toBool() &&
+			!idx.data(IsHiddenInFrameRole).toBool()) {
+			layerIds.insert(idx.data(IdRole).toInt());
+		}
+	}
+}
 
-	return QVariant();
+QStringList LayerMimeData::formats() const
+{
+	return {QStringLiteral("application/x-qt-image")};
+}
+
+QVariant LayerMimeData::retrieveData(
+	const QString &mimeType, compat::RetrieveDataMetaType type) const
+{
+	if(!m_layerIds.isEmpty() && compat::isImageMime(mimeType, type) &&
+	   m_source->m_getlayerfn) {
+		return m_source->m_getlayerfn(*m_layerIds.constBegin());
+	} else {
+		return QVariant();
+	}
 }
 
 int LayerListModel::getAvailableLayerId() const
+{
+	QVector<int> foundIds = getAvailableLayerIds(1);
+	return foundIds.isEmpty() ? 0 : foundIds.first();
+}
+
+QVector<int> LayerListModel::getAvailableLayerIds(int count) const
 {
 	Q_ASSERT(m_aclstate);
 
@@ -529,20 +1055,51 @@ int LayerListModel::getAvailableLayerId() const
 	}
 
 	int localUserId = m_aclstate->localUserId();
-	int layerId = searchAvailableLayerId(takenIds, localUserId);
-	if(layerId == 0 && m_aclstate->amOperator()) {
-		layerId = searchAvailableLayerId(takenIds, 0);
+	QVector<int> foundIds;
+	foundIds.reserve(count);
+	while(int(foundIds.size()) < count) {
+		int layerId = searchAvailableLayerId(takenIds, localUserId);
+		if(layerId == 0 && m_aclstate->amOperator()) {
+			layerId = searchAvailableLayerId(takenIds, 0);
+			if(layerId == 0) {
+				for(int i = 255; i > 0; --i) {
+					layerId = searchAvailableLayerId(takenIds, i);
+					if(layerId != 0) {
+						break;
+					}
+				}
+			}
+		}
+
 		if(layerId == 0) {
-			for(int i = 255; i > 0; --i) {
-				layerId = searchAvailableLayerId(takenIds, i);
-				if(layerId != 0) {
-					break;
+			break;
+		} else {
+			foundIds.append(layerId);
+			takenIds.insert(layerId);
+		}
+	}
+
+	return foundIds;
+}
+
+void LayerListModel::updateCheckedLayerAcl(int layerId)
+{
+	if(m_checkMode) {
+		QModelIndex idx = layerIndex(layerId);
+		if(idx.isValid() && !idx.data(IsGroupRole).toBool()) {
+			CheckState prevCheckState = m_checkStates.value(layerId, Unchecked);
+			bool wasCheckable = prevCheckState != NotCheckable;
+			bool isCheckable = isLayerCheckable(idx);
+			if(isCheckable != wasCheckable) {
+				updateLayerCheckState(
+					idx, isCheckable ? Unchecked : NotCheckable);
+				refreshLayerCheckedParents(idx);
+				if(prevCheckState == Checked) {
+					emit layerCheckStateToggled();
 				}
 			}
 		}
 	}
-
-	return layerId;
 }
 
 int LayerListModel::searchAvailableLayerId(
@@ -564,36 +1121,47 @@ QString LayerListModel::getAvailableLayerName(QString basename) const
 	// biggest suffix number of layers named "basename n".
 
 	// First, strip suffix number from the basename (if it exists)
-
-	QRegularExpression suffixNumRe("(\\d+)$");
-	{
-		auto m = suffixNumRe.match(basename);
-		if(m.hasMatch()) {
-			basename = basename.mid(0, m.capturedStart()).trimmed();
-		}
-	}
+	QRegularExpression stripRe(QStringLiteral("\\s*[0-9]*\\s*\\z"));
+	basename.replace(stripRe, QString());
 
 	// Find the biggest suffix in the layer stack
-	int suffix = 0;
+	QString space = QStringLiteral(" ");
+	int fieldWidth = 0;
+	int highestSuffix = 0;
+	QRegularExpression suffixRe(QStringLiteral("\\A%1(\\s*)(0*)([0-9]+)\\s*\\z")
+									.arg(QRegularExpression::escape(basename)));
 	for(const LayerListItem &l : m_items) {
-		auto m = suffixNumRe.match(l.title);
+		QRegularExpressionMatch m = suffixRe.match(l.title);
 		if(m.hasMatch()) {
-			if(l.title.startsWith(basename)) {
-				suffix = qMax(suffix, m.captured(1).toInt());
+			int suffix = m.captured(3).toInt();
+			if(suffix > highestSuffix) {
+				space = m.captured(1);
+				fieldWidth = m.captured(2).length() + m.captured(3).length();
+				highestSuffix = suffix;
 			}
 		}
 	}
 
 	// Make unique name
-	return QString("%2 %1").arg(suffix+1).arg(basename);
+	return basename + space +
+		   QStringLiteral("%1").arg(
+			   highestSuffix + 1, fieldWidth, 10, QChar('0'));
+}
+
+LayerListItem LayerListItem::null()
+{
+	return LayerListItem{
+		0,	   QString(), 1.0f,	 DP_BLEND_MODE_NORMAL,
+		0.0f,  QColor(),  false, false,
+		false, false,	  false, 0,
+		0,	   0,		  0,
+	};
 }
 
 uint8_t LayerListItem::attributeFlags() const
 {
 	return (actuallyCensored() ? DP_MSG_LAYER_ATTRIBUTES_FLAGS_CENSOR : 0) |
-			(isolated ? DP_MSG_LAYER_ATTRIBUTES_FLAGS_ISOLATED : 0)
-			;
+		   (isolated ? DP_MSG_LAYER_ATTRIBUTES_FLAGS_ISOLATED : 0);
 }
 
 }
-

@@ -35,6 +35,7 @@ typedef struct DP_LocalState DP_LocalState;
 typedef enum DP_ViewMode {
     DP_VIEW_MODE_NORMAL,
     DP_VIEW_MODE_LAYER,
+    DP_VIEW_MODE_GROUP,
     DP_VIEW_MODE_FRAME,
 } DP_ViewMode;
 
@@ -46,11 +47,17 @@ typedef struct DP_ViewModeBuffer {
     DP_ViewModeTrack *tracks;
 } DP_ViewModeBuffer;
 
+typedef struct DP_ViewModeCallback {
+    bool (*is_visible)(void *, DP_LayerProps *);
+    void *user;
+} DP_ViewModeCallback;
+
 typedef struct DP_ViewModeFilter {
     int internal_type;
     union {
         int layer_id;
         DP_ViewModeBuffer *vmb;
+        DP_ViewModeCallback *callback;
     } DP_ANONYMOUS(data);
 } DP_ViewModeFilter;
 
@@ -62,6 +69,7 @@ typedef struct DP_ViewModeContext {
             int track_index;
             DP_ViewModeBuffer *vmb;
         } frame;
+        DP_ViewModeCallback *callback;
     } DP_ANONYMOUS(data);
 } DP_ViewModeContext;
 
@@ -71,7 +79,11 @@ typedef struct DP_ViewModeContextRoot {
 } DP_ViewModeContextRoot;
 
 typedef struct DP_ViewModeResult {
-    bool hidden_by_view_mode;
+    bool visible;
+    bool isolated;
+    uint16_t opacity;
+    int blend_mode;
+    DP_UPixel8 tint;
     DP_ViewModeContext child_vmc;
 } DP_ViewModeResult;
 
@@ -82,7 +94,7 @@ typedef struct DP_ViewModePick {
 
 typedef struct DP_OnionSkin {
     uint16_t opacity;
-    DP_UPixel15 tint;
+    DP_UPixel8 tint;
 } DP_OnionSkin;
 
 typedef struct DP_OnionSkins DP_OnionSkins;
@@ -111,6 +123,9 @@ DP_view_mode_filter_make_from_active(DP_ViewModeBuffer *vmb, DP_ViewMode vm,
                                      DP_CanvasState *cs, int active,
                                      const DP_OnionSkins *oss);
 
+DP_ViewModeFilter
+DP_view_mode_filter_make_callback(DP_ViewModeCallback *callback);
+
 bool DP_view_mode_filter_excludes_everything(const DP_ViewModeFilter *vmf);
 
 
@@ -125,14 +140,12 @@ bool DP_view_mode_context_excludes_everything(const DP_ViewModeContext *vmc);
 DP_ViewModeContext DP_view_mode_context_root_at(
     const DP_ViewModeContextRoot *vmcr, DP_CanvasState *cs, int index,
     DP_LayerListEntry **out_lle, DP_LayerProps **out_lp,
-    const DP_OnionSkin **out_os, uint16_t *out_parent_opacity);
+    const DP_OnionSkin **out_os, uint16_t *out_parent_opacity,
+    DP_UPixel8 *out_parent_tint);
 
 DP_ViewModeResult DP_view_mode_context_apply(const DP_ViewModeContext *vmc,
-                                             DP_LayerProps *lp);
-
-bool DP_view_mode_context_should_flatten(const DP_ViewModeContext *vmc,
-                                         DP_LayerProps *lp,
-                                         uint16_t parent_opacity);
+                                             DP_LayerProps *lp,
+                                             uint16_t parent_opacity);
 
 
 void DP_view_mode_get_layers_visible_in_frame(DP_CanvasState *cs,
@@ -172,10 +185,10 @@ const DP_OnionSkin *DP_onion_skins_skin_above_at(const DP_OnionSkins *oss,
                                                  int index);
 
 void DP_onion_skins_skin_below_at_set(DP_OnionSkins *oss, int index,
-                                      uint16_t opacity, DP_UPixel15 tint);
+                                      uint16_t opacity, DP_UPixel8 tint);
 
 void DP_onion_skins_skin_above_at_set(DP_OnionSkins *oss, int index,
-                                      uint16_t opacity, DP_UPixel15 tint);
+                                      uint16_t opacity, DP_UPixel8 tint);
 
 
 #endif

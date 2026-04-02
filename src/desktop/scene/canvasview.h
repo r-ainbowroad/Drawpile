@@ -2,16 +2,19 @@
 #ifndef DESKTOP_SCENE_CANVASVIEW
 #define DESKTOP_SCENE_CANVASVIEW
 #include "desktop/utils/qtguicompat.h"
+#include "desktop/utils/tabletfilter.h"
 #include "desktop/view/lock.h"
 #include "libclient/canvas/canvasshortcuts.h"
 #include "libclient/canvas/point.h"
-#include "libclient/tools/tool.h"
+#include "libclient/tools/enums.h"
 #include "libclient/utils/kis_cubic_curve.h"
+#include <QDeadlineTimer>
 #include <QGraphicsView>
 #include <functional>
 
 class QGestureEvent;
 class QTouchEvent;
+class TouchHandler;
 
 namespace drawingboard {
 class CanvasScene;
@@ -62,8 +65,9 @@ public:
 	}
 
 	bool isTabletEnabled() const { return m_enableTablet; }
-	bool isTouchScrollEnabled() const { return m_enableTouchScroll; }
-	bool isTouchDrawEnabled() const { return m_enableTouchDraw; }
+	bool isTouchDrawEnabled() const;
+	bool isTouchPanEnabled() const;
+	bool isTouchDrawOrPanEnabled() const;
 
 	canvas::Point mapToCanvas(
 		long long timeMsec, const QPoint &point, qreal pressure, qreal xtilt,
@@ -88,16 +92,8 @@ public:
 
 	//! Enable/disable tablet event handling
 	void setTabletEnabled(bool enable) { m_enableTablet = enable; }
-	void setMouseSmoothing(bool mouseSmoothing)
-	{
-		m_mouseSmoothing = mouseSmoothing;
-	}
 
 	//! Enable/disable touch gestures
-	void setTouchScroll(bool scroll) { m_enableTouchScroll = scroll; }
-	void setTouchDraw(bool draw) { m_enableTouchDraw = draw; }
-	void setTouchPinch(bool pinch) { m_enableTouchPinch = pinch; }
-	void setTouchTwist(bool twist) { m_enableTouchTwist = twist; }
 	void setTouchUseGestureEvents(bool touchUseGestureEvents);
 	void setRenderSmooth(bool smooth);
 	void setRenderUpdateFull(bool updateFull);
@@ -139,15 +135,19 @@ signals:
 
 	void penDown(
 		long long timeMsec, const QPointF &point, qreal pressure, qreal xtilt,
-		qreal ytilt, qreal rotation, bool right, float zoom,
-		const QPointF &viewPos, bool applyGlobalSmoothing, bool eraserOverride);
+		qreal ytilt, qreal rotation, bool right, qreal angle, qreal zoom,
+		bool mirror, bool flip, bool constrain, bool center,
+		const QPointF &viewPos, int deviceType, bool eraserOverride);
 	void penMove(
 		long long timeMsec, const QPointF &point, qreal pressure, qreal xtilt,
-		qreal ytilt, qreal rotation, bool shift, bool alt,
+		qreal ytilt, qreal rotation, bool constrain, bool center,
 		const QPointF &viewPos);
-	void penHover(const QPointF &point);
-	void penUp();
-	void quickAdjust(qreal value);
+	void penModify(bool constrain, bool center);
+	void penHover(
+		const QPointF &point, qreal angle, qreal zoom, bool mirror, bool flip,
+		bool constrain, bool center);
+	void penUp(bool constrain, bool center);
+	void quickAdjust(int type, qreal value);
 	void coordinatesChanged(const QPointF &coordinates);
 
 	void viewRectChange(const QPolygonF &viewport);
@@ -159,6 +159,7 @@ signals:
 	void savePreResetStateDismissed();
 
 	void toggleActionActivated(int action);
+	void touchTapActionActivated(int action);
 
 public slots:
 	//! Set the size of the brush preview outline
@@ -179,7 +180,8 @@ public slots:
 	//! Set the zoom factor in percents, centered on the given point
 	void setZoomAt(qreal zoom, const QPointF &point);
 
-	void resetZoom();
+	void resetZoomCenter();
+	void resetZoomCursor();
 
 	//! Set the rotation angle in degrees
 	void setRotation(qreal angle);
@@ -190,9 +192,12 @@ public slots:
 	void setViewFlip(bool flip);
 	void setViewMirror(bool mirror);
 
+	bool showSceneColorPick(int source, const QPointF &posfr);
+	void hideSceneColorPick();
+
 	void setLockReasons(QFlags<view::Lock::Reason> reasons);
 	void setLockDescription(const QString &lockDescription);
-	void setBusy(bool busy);
+	void setToolState(int toolState);
 	void setSaveInProgress(bool saveInProgress);
 
 	//! Send pointer position updates even when not drawing
@@ -207,11 +212,10 @@ public slots:
 	void zoomSteps(int steps);
 	void zoomStepsAt(int steps, const QPointF &point);
 
-	//! Increase zoom factor
-	void zoomin();
-
-	//! Decrease zoom factor
-	void zoomout();
+	void zoominCenter();
+	void zoominCursor();
+	void zoomoutCenter();
+	void zoomoutCursor();
 
 	//! Zoom the view it's filled by the given rectangle
 	//! If the rectangle is very small, or steps are negative, just zoom by that
@@ -224,14 +228,14 @@ public slots:
 	void zoomToFitHeight();
 
 	void setToolCursor(const QCursor &cursor);
-	void setToolCapabilities(
-		bool allowColorPick, bool allowToolAdjust, bool toolHandlesRightClick);
+	void setToolCapabilities(unsigned int toolCapabilities);
 
 	void setBrushCursorStyle(int style);
 	void setEraseCursorStyle(int style);
 	void setAlphaLockCursorStyle(int style);
 	void setBrushOutlineWidth(qreal outlineWidth);
 	void setBrushBlendMode(int brushBlendMode);
+	void setTabletEventTimerDelay(int tabletEventTimerDelay);
 
 	void setShowTransformNotices(bool showTransformNotices);
 #ifdef __EMSCRIPTEN__
@@ -268,11 +272,16 @@ private:
 
 	enum class NotificationBarState { None, Reconnect, Reset };
 
+	class SetDragParams;
+
+	void startTabletEventTimer();
+	void resetTabletFilter();
+
 	// unified mouse/stylus event handlers
 	void penPressEvent(
 		QEvent *event, long long timeMsec, const QPointF &pos, qreal pressure,
 		qreal xtilt, qreal ytilt, qreal rotation, Qt::MouseButton button,
-		Qt::KeyboardModifiers modifiers, bool isStylus, bool eraserOverride);
+		Qt::KeyboardModifiers modifiers, int deviceType, bool eraserOverride);
 	void penMoveEvent(
 		long long timeMsec, const QPointF &pos, qreal pressure, qreal xtilt,
 		qreal ytilt, qreal rotation, Qt::MouseButtons buttons,
@@ -281,15 +290,21 @@ private:
 		long long timeMsec, const QPointF &pos, Qt::MouseButton button,
 		Qt::KeyboardModifiers modifiers);
 
-	void touchPressEvent(QEvent *event, long long timeMsec, const QPointF &pos);
-	void touchMoveEvent(long long timeMsec, const QPointF &pos);
+	void touchPressEvent(
+		QEvent *event, long long timeMsec, const QPointF &pos, qreal pressure);
+	void touchMoveEvent(long long timeMsec, const QPointF &pos, qreal pressure);
 	void touchReleaseEvent(long long timeMsec, const QPointF &pos);
+	void touchZoomRotate(qreal zoom, qreal rotation);
 	void gestureEvent(QGestureEvent *event);
 
 	enum class ViewDragMode { None, Prepared, Started };
 
-	//! Drag the view
+	void wheelAdjust(QWheelEvent *event, int param, bool allowed, int delta);
+	void setDrag(const SetDragParams &params);
+	void dragAdjust(int type, int delta, qreal acceleration);
 	void moveDrag(const QPoint &point);
+	void pickColor(int source, const QPointF &point, const QPointF &posf);
+	void touchColorPick(const QPointF &posf);
 
 	QTransform fromCanvasTransform() const;
 	QTransform toCanvasTransform() const;
@@ -310,6 +325,7 @@ private:
 	static void mirrorFlip(QTransform &matrix, bool mirror, bool flip);
 
 	void emitViewTransformed();
+	void emitPenModify(Qt::KeyboardModifiers modifiers);
 	bool isRotationInverted() const;
 
 	void updateOutlinePos(QPointF point);
@@ -322,13 +338,10 @@ private:
 
 	void onPenDown(
 		const canvas::Point &p, bool right, const QPointF &viewPos,
-		bool isStylus, bool eraserOverride);
+		Qt::KeyboardModifiers modifiers, int deviceType, bool eraserOverride);
 	void onPenMove(
 		const canvas::Point &p, bool right, bool constrain1, bool constrain2,
 		const QPointF &viewPos);
-	void onPenUp();
-
-	void flushTouchDrawBuffer();
 
 	void touchEvent(QTouchEvent *event);
 
@@ -336,7 +349,10 @@ private:
 	void setViewportCursor(const QCursor &cursor);
 
 	void setZoomToFit(Qt::Orientations orientations);
+	void setRotationSnap(qreal degrees);
 	void rotateByDiscreteSteps(int steps);
+
+	bool activatePendingToggleAction();
 
 	void viewRectChanged();
 
@@ -352,6 +368,32 @@ private:
 	Qt::KeyboardModifiers geWheelModifiers(const QWheelEvent *wheelev) const;
 	Qt::KeyboardModifiers getFallbackModifiers() const;
 
+	bool toolAllowsColorPick() const
+	{
+		return m_toolCapabilities.testFlag(tools::Capability::AllowColorPick);
+	}
+
+	bool toolAllowsToolAdjust() const
+	{
+		return m_toolCapabilities.testFlag(tools::Capability::AllowToolAdjust);
+	}
+
+	bool toolHandlesRightClick() const
+	{
+		return m_toolCapabilities.testFlag(
+			tools::Capability::HandlesRightClick);
+	}
+
+	bool toolFractional() const
+	{
+		return m_toolCapabilities.testFlag(tools::Capability::Fractional);
+	}
+
+	bool toolSendsNoMessages() const
+	{
+		return m_toolCapabilities.testFlag(tools::Capability::SendsNoMessages);
+	}
+
 	CanvasShortcuts m_canvasShortcuts;
 	QSet<Qt::Key> m_keysDown;
 
@@ -366,15 +408,13 @@ private:
 
 	enum class PenMode { Normal, Colorpick, Layerpick };
 
-	enum class TouchMode { Unknown, Drawing, Moving };
-
 	NotificationBar *m_notificationBar;
 	NotificationBarState m_notificationBarState = NotificationBarState::None;
 
-	bool m_allowColorPick;
-	bool m_allowToolAdjust;
-	bool m_toolHandlesRightClick;
+	tools::Capabilities m_toolCapabilities;
 	PenMode m_penmode;
+	QDeadlineTimer m_tabletEventTimer;
+	int m_tabletEventTimerDelay;
 
 	//! Is the view being dragged
 	ViewDragMode m_dragmode;
@@ -386,6 +426,7 @@ private:
 	QPoint m_dragLastPoint;
 	QPointF m_dragCanvasPoint;
 	qreal m_dragDiscreteRotation;
+	qreal m_dragSnapRotation = 0.0;
 
 	//! Previous pointer location
 	canvas::Point m_prevpoint;
@@ -393,14 +434,9 @@ private:
 	qreal m_pointerdistance;
 	qreal m_pointervelocity;
 
-	qreal m_gestureStartZoom;
-	qreal m_gestureStartAngle;
-
 	int m_outlineSize;
 	bool m_showoutline, m_subpixeloutline, m_forceoutline;
-	QCursor m_dotcursor, m_trianglerightcursor, m_triangleleftcursor;
-	QCursor m_colorpickcursor, m_layerpickcursor, m_zoomcursor, m_rotatecursor;
-	QCursor m_rotatediscretecursor, m_erasercursor, m_toolcursor;
+	QCursor m_toolcursor;
 
 	QPointF m_pos;		// Canvas position
 	qreal m_zoom;		// View zoom in percents
@@ -410,25 +446,18 @@ private:
 	QRectF m_posBounds; // Position limits to keep the canvas in view.
 
 	drawingboard::CanvasScene *m_scene;
+	TouchHandler *m_touch;
 
 	int m_zoomWheelDelta;
 
+	bool m_useGestureEvents = false;
 	bool m_enableTablet;
-	bool m_mouseSmoothing;
 	bool m_locked;
 	QString m_lockDescription;
-	bool m_busy;
+	int m_toolState;
 	bool m_saveInProgress;
 	bool m_pointertracking;
 	bool m_pixelgrid;
-
-	bool m_enableTouchScroll, m_enableTouchDraw;
-	bool m_enableTouchPinch, m_enableTouchTwist;
-	bool m_useGestureEvents;
-	bool m_touching, m_touchRotating;
-	TouchMode m_touchMode;
-	QVector<QPair<long long, QPointF>> m_touchDrawBuffer;
-	qreal m_touchStartZoom, m_touchStartRotate;
 
 	KisCubicCurve m_pressureCurve;
 
@@ -438,7 +467,9 @@ private:
 	int m_alphaLockCursorStyle;
 	qreal m_brushOutlineWidth;
 	int m_brushBlendMode;
+	int m_hudActionToActivate;
 
+	bool m_pickingColor = false;
 	bool m_scrollBarsAdjusting;
 	bool m_blockNotices;
 	bool m_showTransformNotices;
@@ -447,6 +478,10 @@ private:
 #ifdef __EMSCRIPTEN__
 	bool m_enableEraserOverride = false;
 #endif
+#ifdef Q_OS_LINUX
+	bool m_waylandWorkarounds;
+#endif
+	TabletFilter m_tabletFilter;
 };
 
 }

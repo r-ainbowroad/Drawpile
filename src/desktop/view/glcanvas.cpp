@@ -4,10 +4,13 @@
 #include "desktop/view/canvascontroller.h"
 #include "desktop/view/canvasscene.h"
 #include "libclient/canvas/tilecache.h"
+#include "libclient/drawdance/perf.h"
 #include <QMetaEnum>
 #include <QOpenGLFunctions>
 #include <QPaintEvent>
 #include <QPainter>
+
+#define DP_PERF_CONTEXT "glcanvas"
 
 Q_LOGGING_CATEGORY(lcDpGlCanvas, "net.drawpile.view.canvas.gl", QtWarningMsg)
 
@@ -174,14 +177,16 @@ struct GlCanvas::Private {
 	{
 		GLint logLength;
 		f->glGetProgramiv(program, GL_INFO_LOG_LENGTH, &logLength);
-		if(logLength > 0) {
-			QByteArray buffer(logLength, '\0');
+		if(logLength > 1) {
+			QByteArray buffer(logLength + 1, '\0');
 			GLsizei bufferLength;
 			f->glGetProgramInfoLog(
 				program, logLength, &bufferLength, buffer.data());
-			qCWarning(
-				lcDpGlCanvas, "Program info log: %.*s", int(bufferLength),
-				buffer.constData());
+			if(bufferLength > 0) {
+				qCWarning(
+					lcDpGlCanvas, "Program info log: %.*s", int(bufferLength),
+					buffer.constData());
+			}
 		}
 	}
 
@@ -752,6 +757,7 @@ void main()
 	void
 	renderCanvasDirtyTextures(QOpenGLFunctions *f, canvas::TileCache &tileCache)
 	{
+		DP_PERF_SCOPE("paint_gl:canvas_dirty:textures");
 		qCDebug(lcDpGlCanvas, "renderCanvasDirtyTexture");
 		setUpCanvasShader(f);
 		updateCanvasTextureFilter(f);
@@ -773,6 +779,7 @@ void main()
 
 	void renderCanvasDirty(QOpenGLFunctions *f)
 	{
+		DP_PERF_SCOPE("paint_gl:canvas_dirty");
 		// The loop is necessary because the canvas size may change
 		// again while we're refreshing the tile cache visible area.
 		while(true) {
@@ -796,6 +803,7 @@ void main()
 
 	void renderCanvasClean(QOpenGLFunctions *f)
 	{
+		DP_PERF_SCOPE("paint_gl:canvas_clean");
 		setUpCanvasShader(f);
 		updateCanvasTextureFilter(f);
 		int textureCount = canvasTextures.size();
@@ -823,6 +831,7 @@ void main()
 
 	void renderOutline(QOpenGLFunctions *f, qreal dpr)
 	{
+		DP_PERF_SCOPE("paint_gl:outline");
 		// Called after renderCanvas, assumes vertex attribute 0 is enabled.
 		f->glEnable(GL_BLEND);
 		f->glBlendFuncSeparate(GL_ONE, GL_SRC_COLOR, GL_ONE, GL_ONE);
@@ -860,6 +869,12 @@ void main()
 		f->glDisable(GL_BLEND);
 		f->glBlendFunc(GL_ONE, GL_ZERO);
 		f->glBlendEquation(GL_FUNC_ADD);
+	}
+
+	void renderScene(QPainter &painter)
+	{
+		DP_PERF_SCOPE("paint_gl:scene");
+		controller->scene()->render(&painter);
 	}
 
 	CanvasController *controller;
@@ -981,6 +996,29 @@ void GlCanvas::initializeGL()
 	}
 	d->initialized = true;
 
+#ifdef CANVAS_IMPLEMENTATION_FALLBACK
+	// Calling OpenGL functions can crash if the driver is sufficiently bad.
+	// Set it to the default renderer temporarily so the user doesn't get stuck.
+	desktop::settings::Settings *settings = nullptr;
+	int originalRenderCanvas = -1;
+	if(dpApp().isCanvasImplementationFromSettings()) {
+		constexpr int fallback = int(CANVAS_IMPLEMENTATION_FALLBACK);
+		settings = &dpApp().settings();
+		originalRenderCanvas = settings->renderCanvas();
+		if(originalRenderCanvas == fallback) {
+			qCWarning(
+				lcDpGlCanvas, "Canvas implementation is already set to %d",
+				fallback);
+		} else {
+			qCDebug(
+				lcDpGlCanvas, "Reverting canvas implementation from %d to %d",
+				originalRenderCanvas, fallback);
+			settings->setRenderCanvas(fallback);
+			settings->trySubmit();
+		}
+	}
+#endif
+
 	QOpenGLContext *context = QOpenGLContext::currentContext();
 	QOpenGLFunctions *f = context->functions();
 
@@ -1081,12 +1119,22 @@ void GlCanvas::initializeGL()
 	}
 
 	d->dirty = Private::Dirty();
+
+#ifdef CANVAS_IMPLEMENTATION_FALLBACK
+	if(settings && originalRenderCanvas >= 0) {
+		qCDebug(
+			lcDpGlCanvas, "Restoring canvas implementation to %d",
+			originalRenderCanvas);
+		settings->setRenderCanvas(originalRenderCanvas);
+	}
+#endif
 }
 
 void GlCanvas::paintGL()
 {
 	qCDebug(lcDpGlCanvas, "paintGL");
 	if(!d->viewSize.isEmpty()) {
+		DP_PERF_SCOPE("paint_gl");
 		QPainter painter(this);
 		painter.beginNativePainting();
 
@@ -1109,7 +1157,8 @@ void GlCanvas::paintGL()
 		}
 
 		painter.endNativePainting();
-		d->controller->scene()->render(&painter);
+
+		d->renderScene(painter);
 	}
 }
 

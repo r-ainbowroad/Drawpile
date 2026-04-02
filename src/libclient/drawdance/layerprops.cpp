@@ -10,6 +10,11 @@ extern "C" {
 
 namespace drawdance {
 
+LayerProps LayerProps::null()
+{
+    return LayerProps{nullptr};
+}
+
 LayerProps LayerProps::inc(DP_LayerProps *lp)
 {
     return LayerProps{DP_layer_props_incref_nullable(lp)};
@@ -96,6 +101,16 @@ bool LayerProps::censored() const
 bool LayerProps::isolated() const
 {
     return DP_layer_props_isolated(m_data);
+}
+
+uint16_t LayerProps::sketchOpacity() const
+{
+    return DP_layer_props_sketch_opacity(m_data);
+}
+
+uint32_t LayerProps::sketchTint() const
+{
+    return DP_layer_props_sketch_tint(m_data);
 }
 
 bool LayerProps::isGroup(drawdance::LayerPropsList *outChildren)

@@ -3,14 +3,22 @@
 #include "desktop/scene/annotationitem.h"
 #include "desktop/scene/canvasitem.h"
 #include "desktop/scene/catchupitem.h"
+#include "desktop/scene/colorpickitem.h"
 #include "desktop/scene/lasertrailitem.h"
+#include "desktop/scene/maskpreviewitem.h"
 #include "desktop/scene/noticeitem.h"
 #include "desktop/scene/outlineitem.h"
+#include "desktop/scene/pathpreviewitem.h"
 #include "desktop/scene/selectionitem.h"
+#include "desktop/scene/transformitem.h"
 #include "desktop/scene/usermarkeritem.h"
+#include "desktop/utils/widgetutils.h"
+#include "desktop/view/canvasscene.h"
 #include "libclient/canvas/canvasmodel.h"
 #include "libclient/canvas/layerlist.h"
 #include "libclient/canvas/paintengine.h"
+#include "libclient/canvas/selectionmodel.h"
+#include "libclient/canvas/transformmodel.h"
 #include "libclient/canvas/userlist.h"
 #include "libclient/drawdance/annotationlist.h"
 #include <QApplication>
@@ -27,10 +35,15 @@ namespace drawingboard {
 CanvasScene::CanvasScene(QObject *parent)
 	: QGraphicsScene(parent)
 	, m_model(nullptr)
+	, m_maskPreview(nullptr)
+	, m_pathPreview(nullptr)
 	, m_selection(nullptr)
+	, m_transform(nullptr)
 	, m_transformNotice(nullptr)
 	, m_lockNotice(nullptr)
+	, m_toolNotice(nullptr)
 	, m_catchup(nullptr)
+	, m_streamResetNotice(nullptr)
 	, m_showAnnotationBorders(false)
 	, m_showAnnotations(true)
 	, m_showUserMarkers(true)
@@ -41,7 +54,10 @@ CanvasScene::CanvasScene(QObject *parent)
 	, m_showLaserTrails(true)
 	, m_showOwnUserMarker(false)
 	, m_cursorOnCanvas(false)
+	, m_selectionIgnored(false)
+	, m_showSelectionMask(false)
 	, m_userMarkerPersistence(1000)
+	, m_colorPickVisibility(ColorPickItem::defaultVisibility())
 {
 	setItemIndexMethod(NoIndex);
 	setSceneRect(QRectF{0.0, 0.0, 1.0, 1.0});
@@ -78,8 +94,6 @@ void CanvasScene::initCanvas(canvas::CanvasModel *model)
 	m_model = model;
 	m_canvasItem->setPaintEngine(m_model->paintEngine());
 
-	onSelectionChanged(nullptr);
-
 	connect(
 		m_model->paintEngine(), &canvas::PaintEngine::resized, this,
 		&CanvasScene::handleCanvasResize, Qt::QueuedConnection);
@@ -97,11 +111,14 @@ void CanvasScene::initCanvas(canvas::CanvasModel *model)
 		m_model, &canvas::CanvasModel::laserTrail, this,
 		&CanvasScene::laserTrail);
 	connect(
-		m_model, &canvas::CanvasModel::selectionChanged, this,
-		&CanvasScene::onSelectionChanged);
-	connect(
 		m_model, &canvas::CanvasModel::userJoined, this,
 		&CanvasScene::onUserJoined);
+	connect(
+		m_model->selection(), &canvas::SelectionModel::selectionChanged, this,
+		&CanvasScene::setSelection);
+	connect(
+		m_model->transform(), &canvas::TransformModel::transformChanged, this,
+		&CanvasScene::onTransformChanged);
 
 	for(QGraphicsItem *item : m_group->childItems()) {
 		if(item->type() == AnnotationItem::Type ||
@@ -112,6 +129,10 @@ void CanvasScene::initCanvas(canvas::CanvasModel *model)
 	}
 	m_usermarkers.clear();
 	m_activeLaserTrail.clear();
+
+	canvas::SelectionModel *selection = m_model->selection();
+	setSelection(selection->isValid(), selection->bounds(), selection->mask());
+	onTransformChanged();
 
 	QList<QRectF> regions;
 	regions.append(sceneRect());
@@ -126,6 +147,28 @@ QTransform CanvasScene::canvasTransform() const
 void CanvasScene::setCanvasTransform(const QTransform &matrix)
 {
 	m_group->setTransform(matrix);
+}
+
+void CanvasScene::setZoom(qreal zoom)
+{
+	if(zoom != m_zoom) {
+		m_zoom = zoom;
+		for(QGraphicsItem *item : m_group->childItems()) {
+			AnnotationItem *ai = qgraphicsitem_cast<AnnotationItem *>(item);
+			if(ai) {
+				ai->setZoom(zoom);
+			}
+		}
+		if(m_pathPreview) {
+			m_pathPreview->setZoom(zoom);
+		}
+		if(m_selection) {
+			m_selection->setZoom(zoom);
+		}
+		if(m_transform) {
+			m_transform->setZoom(zoom);
+		}
+	}
 }
 
 void CanvasScene::setCanvasPixelGrid(bool pixelGrid)
@@ -149,8 +192,17 @@ void CanvasScene::setSceneBounds(const QRectF &sceneBounds)
 	if(m_lockNotice) {
 		setLockNoticePosition();
 	}
+	if(m_toolNotice) {
+		setToolNoticePosition();
+	}
+	if(m_popupNotice) {
+		setPopupNoticePosition();
+	}
 	if(m_catchup) {
 		setCatchupPosition();
+	}
+	if(m_streamResetNotice) {
+		setStreamResetNoticePosition();
 	}
 	for(ToggleItem *ti : m_toggleItems) {
 		ti->updateSceneBounds(sceneBounds);
@@ -198,6 +250,41 @@ void CanvasScene::hideLockNotice()
 {
 	delete m_lockNotice;
 	m_lockNotice = nullptr;
+}
+
+void CanvasScene::showPopupNotice(const QString &text)
+{
+	if(!text.isEmpty()) {
+		if(m_popupNotice) {
+			m_popupNotice->setPersist(POPUP_PERSIST);
+			m_popupNotice->setText(text);
+		} else {
+			m_popupNotice = new NoticeItem(text, POPUP_PERSIST);
+			addItem(m_popupNotice);
+		}
+		setPopupNoticePosition();
+	}
+}
+
+void CanvasScene::setToolNotice(const QString &text)
+{
+	if(text.isEmpty()) {
+		if(m_toolNotice) {
+			delete m_toolNotice;
+			m_toolNotice = nullptr;
+		}
+	} else {
+		if(m_toolNotice) {
+			if(m_toolNotice->setText(text)) {
+				setToolNoticePosition();
+			}
+		} else {
+			m_toolNotice = new NoticeItem(text);
+			m_toolNotice->setZValue(BaseItem::Z_TOOL_NOTICE);
+			addItem(m_toolNotice);
+			setToolNoticePosition();
+		}
+	}
 }
 
 ToggleItem::Action
@@ -248,14 +335,27 @@ void CanvasScene::setCatchupProgress(int percent)
 	setCatchupPosition();
 }
 
-void CanvasScene::onSelectionChanged(canvas::Selection *selection)
+void CanvasScene::setStreamResetProgress(int percent)
 {
-	if(m_selection) {
-		delete m_selection;
-		m_selection = nullptr;
-	}
-	if(selection) {
-		m_selection = new SelectionItem(selection, m_group);
+	if(percent > 100) {
+		if(m_streamResetNotice) {
+			m_streamResetNotice->setText(
+				view::CanvasScene::getStreamResetProgressText(percent));
+			if(m_streamResetNotice->persist() < 0.0) {
+				m_streamResetNotice->setPersist(NOTICE_PERSIST);
+			}
+		}
+	} else {
+		if(m_streamResetNotice) {
+			m_streamResetNotice->setText(
+				view::CanvasScene::getStreamResetProgressText(percent));
+			m_streamResetNotice->setPersist(-1.0);
+		} else {
+			m_streamResetNotice = new NoticeItem(
+				view::CanvasScene::getStreamResetProgressText(percent));
+			addItem(m_streamResetNotice);
+		}
+		setStreamResetNoticePosition();
 	}
 }
 
@@ -312,6 +412,29 @@ AnnotationItem *CanvasScene::getAnnotationItem(int id)
 	return nullptr;
 }
 
+void CanvasScene::setSelectionIgnored(bool selectionIgnored)
+{
+	m_selectionIgnored = selectionIgnored;
+	if(m_selection) {
+		m_selection->setIgnored(selectionIgnored);
+	}
+}
+
+void CanvasScene::setShowSelectionMask(bool showSelectionMask)
+{
+	m_showSelectionMask = showSelectionMask;
+	if(m_selection) {
+		m_selection->setShowMask(showSelectionMask);
+	}
+}
+
+void CanvasScene::setTransformToolState(int mode, int handle, bool dragging)
+{
+	if(m_transform) {
+		m_transform->setToolState(mode, handle, dragging);
+	}
+}
+
 void CanvasScene::setActiveAnnotation(int id)
 {
 	for(QGraphicsItem *i : m_group->childItems()) {
@@ -339,7 +462,7 @@ void CanvasScene::annotationsChanged(const drawdance::AnnotationList &al)
 		QHash<int, AnnotationItem *>::iterator it = annotationItems.find(id);
 		AnnotationItem *ai;
 		if(it == annotationItems.end()) {
-			ai = new AnnotationItem(id, m_group);
+			ai = new AnnotationItem(id, m_zoom, m_group);
 			ai->setShowBorder(m_showAnnotationBorders);
 			ai->setVisible(m_showAnnotations);
 		} else {
@@ -363,12 +486,67 @@ void CanvasScene::previewAnnotation(int id, const QRect &shape)
 {
 	AnnotationItem *ai = getAnnotationItem(id);
 	if(!ai) {
-		ai = new AnnotationItem(id, m_group);
+		ai = new AnnotationItem(id, m_zoom, m_group);
 		ai->setShowBorder(m_showAnnotationBorders);
 		ai->setVisible(m_showAnnotations);
 	}
 
 	ai->setGeometry(shape);
+}
+
+void CanvasScene::setSelection(
+	bool valid, const QRect &bounds, const QImage &mask)
+{
+	if(valid) {
+		if(!m_selection) {
+			m_selection = new SelectionItem(
+				m_selectionIgnored, m_showSelectionMask, m_zoom, m_group);
+			m_selection->setUpdateSceneOnRefresh(true);
+		}
+		m_selection->setModel(bounds, mask);
+		m_selection->setTransparentDelay(0.0);
+	} else {
+		delete m_selection;
+		m_selection = nullptr;
+	}
+}
+
+void CanvasScene::onTransformChanged()
+{
+	bool hadTransform = m_transform;
+	canvas::TransformModel *transform =
+		m_model ? m_model->transform() : nullptr;
+	bool active = transform && transform->isActive();
+	if(active) {
+		const TransformQuad &quad = transform->dstQuad();
+		bool valid = transform->isDstQuadValid();
+		if(m_transform) {
+			m_transform->setQuad(quad, valid);
+		} else {
+			m_transform = new TransformItem(quad, valid, m_zoom, m_group);
+			m_transform->setUpdateSceneOnRefresh(true);
+		}
+		// Accurate previews happen in the paint engine, fast ones in the item.
+		if(transform->isPreviewAccurate()) {
+			m_transform->setPreviewImage(QImage());
+		} else {
+			m_transform->setPreviewImage(transform->floatingImage());
+		}
+	} else if(m_transform) {
+		delete m_transform;
+		m_transform = nullptr;
+	}
+
+	if(m_selection) {
+		bool haveTransform = m_transform;
+		m_selection->updateVisibility(!haveTransform);
+		// Bit of a hack to mitigate the selection flickering back to the old
+		// location after a transform and then stumbling into the new one by
+		// delaying its display slightly if it was just applied.
+		bool shouldDelaySelection = hadTransform && !haveTransform &&
+									transform && transform->isJustApplied();
+		m_selection->setTransparentDelay(shouldDelaySelection ? 0.5 : 0.0);
+	}
 }
 
 /**
@@ -397,7 +575,7 @@ void CanvasScene::advanceAnimations()
 	}
 
 	if(m_selection) {
-		m_selection->marchingAnts(STEP);
+		m_selection->animationStep(STEP);
 	}
 
 	if(m_transformNotice && !m_transformNotice->animationStep(STEP)) {
@@ -405,9 +583,19 @@ void CanvasScene::advanceAnimations()
 		m_transformNotice = nullptr;
 	}
 
+	if(m_popupNotice && !m_popupNotice->animationStep(STEP)) {
+		delete m_popupNotice;
+		m_popupNotice = nullptr;
+	}
+
 	if(m_catchup && !m_catchup->animationStep(STEP)) {
 		delete m_catchup;
 		m_catchup = nullptr;
+	}
+
+	if(m_streamResetNotice && !m_streamResetNotice->animationStep(STEP)) {
+		delete m_streamResetNotice;
+		m_streamResetNotice = nullptr;
 	}
 }
 
@@ -592,6 +780,24 @@ void CanvasScene::setLockNoticePosition()
 			NOTICE_OFFSET + m_topOffset));
 }
 
+void CanvasScene::setToolNoticePosition()
+{
+	QRectF toolNoticeBounds = m_toolNotice->boundingRect();
+	m_toolNotice->setPos(
+		m_sceneBounds.bottomLeft() +
+		QPointF(NOTICE_OFFSET, -toolNoticeBounds.height() - NOTICE_OFFSET));
+}
+
+void CanvasScene::setPopupNoticePosition()
+{
+	QRectF popupNoticeBounds = m_popupNotice->boundingRect();
+	m_popupNotice->updatePosition(
+		m_sceneBounds.topLeft() +
+		QPointF(
+			(m_sceneBounds.width() - popupNoticeBounds.width()) / 2.0,
+			NOTICE_OFFSET));
+}
+
 void CanvasScene::setCatchupPosition()
 {
 	QRectF catchupBounds = m_catchup->boundingRect();
@@ -600,6 +806,18 @@ void CanvasScene::setCatchupPosition()
 		QPointF(
 			catchupBounds.width() + NOTICE_OFFSET,
 			catchupBounds.height() + NOTICE_OFFSET));
+}
+
+void CanvasScene::setStreamResetNoticePosition()
+{
+	qreal catchupOffset =
+		m_catchup ? m_catchup->boundingRect().height() + NOTICE_OFFSET : 0.0;
+	QRectF streamResetNoticeBounds = m_streamResetNotice->boundingRect();
+	m_streamResetNotice->setPos(
+		m_sceneBounds.bottomRight() -
+		QPointF(
+			streamResetNoticeBounds.width() + NOTICE_OFFSET,
+			streamResetNoticeBounds.height() + NOTICE_OFFSET + catchupOffset));
 }
 
 void CanvasScene::setShowOwnUserMarker(bool showOwnUserMarker)
@@ -619,6 +837,32 @@ void CanvasScene::setUserMarkerPersistence(int userMarkerPersistence)
 		for(UserMarkerItem *item : std::as_const(m_usermarkers)) {
 			item->setPersistence(userMarkerPersistence);
 		}
+	}
+}
+
+void CanvasScene::setMaskPreview(const QPoint &pos, const QImage &mask)
+{
+	if(mask.isNull() || mask.size().isEmpty()) {
+		delete m_maskPreview;
+		m_maskPreview = nullptr;
+	} else if(m_maskPreview) {
+		m_maskPreview->updatePosition(QPointF(pos));
+		m_maskPreview->setMask(mask);
+	} else {
+		m_maskPreview = new MaskPreviewItem(mask, m_group);
+		m_maskPreview->updatePosition(QPointF(pos));
+	}
+}
+
+void CanvasScene::setPathPreview(const QPainterPath &path)
+{
+	if(path.isEmpty()) {
+		delete m_pathPreview;
+		m_pathPreview = nullptr;
+	} else if(m_pathPreview) {
+		m_pathPreview->setPath(path);
+	} else {
+		m_pathPreview = new PathPreviewItem(path, m_zoom, m_group);
 	}
 }
 
@@ -648,9 +892,52 @@ void CanvasScene::setOutlineVisibleInMode(bool visibleInMode)
 	m_outlineItem->setVisibleInMode(visibleInMode);
 }
 
+void CanvasScene::setForegroundColor(const QColor &foregroundColor)
+{
+	m_foregroundColor = foregroundColor;
+	if(m_colorPick) {
+		m_colorPick->setColor(foregroundColor);
+	}
+}
+
+void CanvasScene::setComparisonColor(const QColor &comparisonColor)
+{
+	m_comparisonColor = comparisonColor;
+	if(m_colorPick) {
+		m_colorPick->setComparisonColor(comparisonColor);
+	}
+}
+
+bool CanvasScene::showColorPick(int source, const QPointF &pos)
+{
+	if(ColorPickItem::shouldShow(source, m_colorPickVisibility)) {
+		if(!m_colorPick) {
+			m_colorPick =
+				new ColorPickItem(m_foregroundColor, m_comparisonColor);
+			addItem(m_colorPick);
+		}
+		m_colorPick->updatePosition(pos);
+		return true;
+	} else {
+		return m_colorPick;
+	}
+}
+
+void CanvasScene::hideColorPick()
+{
+	delete m_colorPick;
+	m_colorPick = nullptr;
+}
+
+void CanvasScene::setColorPickVisibility(int colorPickVisibility)
+{
+	m_colorPickVisibility = colorPickVisibility;
+}
+
 void CanvasScene::setCursorOnCanvas(bool onCanvas)
 {
 	if(onCanvas != m_cursorOnCanvas) {
+		m_cursorOnCanvas = onCanvas;
 		m_outlineItem->setOnCanvas(onCanvas);
 #ifdef HAVE_EMULATED_BITMAP_CURSOR
 		m_cursorItem->setOnCanvas(onCanvas);

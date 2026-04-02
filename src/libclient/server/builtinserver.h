@@ -6,7 +6,6 @@
 #include <QVector>
 
 class QTcpServer;
-class ZeroConfAnnouncement;
 
 namespace canvas {
 class PaintEngine;
@@ -45,14 +44,18 @@ public:
 
 	Session *getSessionById(const QString &id, bool loadTemplate) override;
 
+	JoinResult checkSessionJoin(
+		Client *client, const QString &idOrAlias,
+		const QString &inviteSecret) override;
+
 	std::tuple<Session *, QString> createSession(
 		const QString &id, const QString &alias,
 		const protocol::ProtocolVersion &protocolVersion,
 		const QString &founder) override;
 
 	bool start(
-		quint16 preferredPort, int clientTimeout, bool privateUserList,
-		bool dnssd, QString *outErrorMessage = nullptr);
+		quint16 preferredPort, int clientTimeout, int proxyMode,
+		QString *outErrorMessage = nullptr);
 
 public slots:
 	void stop();
@@ -61,12 +64,10 @@ public slots:
 private slots:
 	void newClient();
 	void removeClient(BuiltinClient *client);
-#ifdef HAVE_DNSSD
-	void updateZeroconfAnnouncement();
-#endif
 
 private:
 	ServerConfig *initConfig();
+	bool matchesSession(const QString &idOrAlias) const;
 
 	canvas::PaintEngine *m_paintEngine;
 	ServerConfig *m_config;
@@ -74,9 +75,6 @@ private:
 	QTcpServer *m_server = nullptr;
 	BuiltinSession *m_session = nullptr;
 	QVector<BuiltinClient *> m_clients;
-#ifdef HAVE_DNSSD
-	ZeroConfAnnouncement *m_zeroconfAnnouncement = nullptr;
-#endif
 };
 
 }

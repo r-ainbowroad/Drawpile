@@ -6,11 +6,10 @@
 #include "libserver/client.h"
 #include "libserver/inmemoryconfig.h"
 #include "libserver/loginhandler.h"
+#include "libshared/net/proxy.h"
 #include <QJsonArray>
+#include <QNetworkProxy>
 #include <QTcpServer>
-#ifdef HAVE_DNSSD
-#	include "libshared/listings/zeroconfannouncement.h"
-#endif
 
 namespace server {
 
@@ -39,9 +38,20 @@ QJsonArray BuiltinServer::sessionDescriptions() const
 Session *BuiltinServer::getSessionById(const QString &id, bool loadTemplate)
 {
 	Q_UNUSED(loadTemplate);
-	bool matchesSession = !id.isEmpty() && m_session &&
-						  (m_session->id() == id || m_session->idAlias() == id);
-	return matchesSession ? m_session : nullptr;
+	return matchesSession(id) ? m_session : nullptr;
+}
+
+Sessions::JoinResult BuiltinServer::checkSessionJoin(
+	Client *client, const QString &idOrAlias, const QString &inviteSecret)
+{
+	JoinResult result;
+	if(matchesSession(idOrAlias)) {
+		result.id = m_session->id();
+		result.description =
+			m_session->getDescription(false, !inviteSecret.isEmpty());
+		result.setInvite(m_session, client, inviteSecret);
+	}
+	return result;
 }
 
 std::tuple<Session *, QString> BuiltinServer::createSession(
@@ -58,22 +68,20 @@ std::tuple<Session *, QString> BuiltinServer::createSession(
 
 	m_session = new BuiltinSession(
 		m_config, m_announcements, m_paintEngine, id, idAlias, founder, this);
-#ifdef HAVE_DNSSD
-	connect(
-		m_session, &Session::sessionAttributeChanged, this,
-		&BuiltinServer::updateZeroconfAnnouncement);
-#endif
 
 	return {m_session, QString{}};
 }
 
 bool BuiltinServer::start(
-	quint16 preferredPort, int clientTimeout, bool privateUserList, bool dnssd,
+	quint16 preferredPort, int clientTimeout, int proxyMode,
 	QString *outErrorMessage)
 {
 	Q_ASSERT(!m_server);
 
 	m_server = new QTcpServer{this};
+	if(net::shouldDisableProxy(proxyMode, m_server->proxy(), false, true)) {
+		m_server->setProxy(QNetworkProxy::NoProxy);
+	}
 	connect(
 		m_server, &QTcpServer::newConnection, this, &BuiltinServer::newClient);
 
@@ -96,18 +104,8 @@ bool BuiltinServer::start(
 	icfg.realPort = actualPort;
 	m_config->setInternalConfig(icfg);
 	m_config->setConfigInt(config::ClientTimeout, clientTimeout);
-	m_config->setConfigBool(config::PrivateUserList, privateUserList);
 
 	qInfo("Builtin server started listening on port %d", actualPort);
-
-#ifdef HAVE_DNSSD
-	if(dnssd) {
-		m_zeroconfAnnouncement = new ZeroConfAnnouncement{this};
-		m_zeroconfAnnouncement->publish(actualPort);
-	}
-#else
-	Q_UNUSED(dnssd);
-#endif
 
 	return true;
 }
@@ -119,10 +117,6 @@ void BuiltinServer::stop()
 			m_session->unlistAnnouncement(QUrl(), false);
 		}
 
-#ifdef HAVE_DNSSD
-		delete m_zeroconfAnnouncement;
-		m_zeroconfAnnouncement = nullptr;
-#endif
 		delete m_server;
 		m_server = nullptr;
 
@@ -175,15 +169,6 @@ void BuiltinServer::removeClient(BuiltinClient *client)
 	}
 }
 
-#ifdef HAVE_DNSSD
-void BuiltinServer::updateZeroconfAnnouncement()
-{
-	if(m_zeroconfAnnouncement) {
-		m_zeroconfAnnouncement->setTitle(m_session->history()->title());
-	}
-}
-#endif
-
 ServerConfig *BuiltinServer::initConfig()
 {
 	ServerConfig *config = new InMemoryConfig{this};
@@ -192,4 +177,11 @@ ServerConfig *BuiltinServer::initConfig()
 	config->setConfigInt(config::SessionCountLimit, 1);
 	return config;
 }
+
+bool BuiltinServer::matchesSession(const QString &idOrAlias) const
+{
+	return !idOrAlias.isEmpty() && m_session &&
+		   (m_session->id() == idOrAlias || m_session->idAlias() == idOrAlias);
+}
+
 }

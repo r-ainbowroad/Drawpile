@@ -15,19 +15,24 @@ namespace docks {
 class ColorSliderDock final : public DockBase {
 	Q_OBJECT
 public:
-	ColorSliderDock(const QString &title, QWidget *parent);
+	explicit ColorSliderDock(QWidget *parent);
 	~ColorSliderDock() override;
 
 public slots:
 	void setColor(const QColor &color);
 	void setLastUsedColors(const color_widgets::ColorPalette &pal);
+	void adjustColor(int channel, int amount);
 
 private slots:
 	void updateFromRgbSliders();
 	void updateFromRgbSpinbox();
 	void updateFromHsvSliders();
 	void updateFromHsvSpinbox();
+	void updateFromLineEdit(const QColor &color);
+	void updateFromLineEditFinished(const QColor &color);
 	void setColorSpace(color_widgets::ColorWheel::ColorSpaceEnum colorSpace);
+	void setMode(int mode);
+	void updateWidgetVisibilities();
 
 signals:
 	void colorSelected(const QColor &color);
@@ -42,6 +47,8 @@ private:
 
 	QColor getColorSpaceColor(int h, int s, int v) const;
 	static QColor fixHue(int h, const QColor &color);
+
+	void setSwatchFlags(int flags);
 
 	struct Private;
 	Private *d;

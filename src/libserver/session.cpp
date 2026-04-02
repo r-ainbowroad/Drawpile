@@ -20,6 +20,93 @@ extern "C" {
 
 namespace server {
 
+class Session::AdminChat {
+public:
+	AdminChat(Session *session, int timeoutMs)
+	{
+		m_timer.setTimerType(Qt::CoarseTimer);
+		m_timer.setSingleShot(true);
+		m_timer.setInterval(timeoutMs);
+		connect(
+			&m_timer, &QTimer::timeout, session, &Session::timeOutAdminChat);
+		m_timer.start();
+	}
+
+	int timeoutMs() const { return m_timer.interval(); }
+
+	void restartTimer() { m_timer.start(); }
+
+	void addChatMessage(
+		Session *session, int id, const QHostAddress &ip, const QString &name,
+		const QString &message, int flags)
+	{
+		limitMessages();
+		QJsonObject o{
+			{QStringLiteral("i"), id},
+			{QStringLiteral("n"), name},
+			{QStringLiteral("m"), message},
+		};
+		if(flags != 0) {
+			o[QStringLiteral("f")] = flags;
+		}
+		m_messages.append(o);
+		session->m_config->logger()->logMessage(
+			Log()
+				.about(Log::Level::Info, Log::Topic::AdminChat)
+				.session(session->id())
+				.user(id, ip, name)
+				.message(message));
+	}
+
+	void addAdminMessage(Session *session, const QString &message)
+	{
+		limitMessages();
+		m_messages.append(QJsonObject{
+			{QStringLiteral("m"), message},
+		});
+		session->m_config->logger()->logMessage(
+			Log()
+				.about(Log::Level::Info, Log::Topic::AdminChat)
+				.session(session->id())
+				.message(message));
+	}
+
+	QJsonArray getMessages(int *inOutOffset) const
+	{
+		QJsonArray messages;
+		int count = m_messages.size();
+		int offset = qMax(0, *inOutOffset - m_offset);
+		for(int i = offset; i < count; ++i) {
+			messages.append(m_messages[i]);
+		}
+		*inOutOffset = offset + m_offset;
+		return messages;
+	}
+
+	QJsonObject getDescription() const
+	{
+		return QJsonObject{
+			{QStringLiteral("offset"), m_offset},
+			{QStringLiteral("count"), int(m_messages.size())},
+			{QStringLiteral("timeout"), m_timer.interval()},
+			{QStringLiteral("remaining"), m_timer.remainingTime()},
+		};
+	}
+
+private:
+	void limitMessages()
+	{
+		if(m_messages.size() >= 1024) {
+			m_messages.removeFirst();
+			++m_offset;
+		}
+	}
+
+	QVector<QJsonObject> m_messages;
+	QTimer m_timer;
+	int m_offset = 0;
+};
+
 static bool forceEnableNsfm(SessionHistory *history, const ServerConfig *config)
 {
 	if(config->getConfigBool(config::ForceNsfm)) {
@@ -28,23 +115,6 @@ static bool forceEnableNsfm(SessionHistory *history, const ServerConfig *config)
 	} else {
 		return false;
 	}
-}
-
-static bool setAllowWebDependentOnPassword(
-	SessionHistory *history, const ServerConfig *config, bool *outAllowWeb)
-{
-	if(config->getConfigBool(config::PasswordDependentWebSession)) {
-		bool hasPassword = !history->passwordHash().isEmpty();
-		bool allowWeb = history->hasFlag(SessionHistory::AllowWeb);
-		if((hasPassword && !allowWeb) || (!hasPassword && allowWeb)) {
-			history->setFlag(SessionHistory::AllowWeb, hasPassword);
-			if(outAllowWeb) {
-				*outAllowWeb = hasPassword;
-			}
-			return true;
-		}
-	}
-	return false;
 }
 
 Session::Session(
@@ -80,6 +150,8 @@ Session::Session(
 
 Session::~Session()
 {
+	delete m_adminChat;
+	m_adminChat = nullptr;
 	emit sessionDestroyed(this);
 }
 
@@ -127,7 +199,16 @@ void Session::switchState(State newstate)
 		m_initUser = -1;
 		bool success = true;
 
-		if(m_state == State::Reset && !m_resetstream.isEmpty()) {
+		if(m_state == State::Initialization) {
+			m_history->resetAutoResetThresholdBase();
+			log(Log()
+					.about(Log::Level::Info, Log::Topic::Status)
+					.message(QStringLiteral("Session initialized with size %1")
+								 .arg(QLocale::c().formattedDataSize(
+									 m_history->sizeInBytes()))));
+			onSessionInitialized();
+
+		} else if(m_state == State::Reset && !m_resetstream.isEmpty()) {
 			// Reset buffer uploaded. Now perform the reset before returning to
 			// normal running state.
 
@@ -137,9 +218,10 @@ void Session::switchState(State newstate)
 			if(!m_history->reset(resetImage)) {
 				// This shouldn't normally happen, as the size limit should be
 				// caught while still uploading the reset.
-				keyMessageAll(
-					"Session reset failed!", true,
-					net::ServerReply::KEY_RESET_FAILED);
+				directToAll(net::ServerReply::makeKeyAlertReset(
+					QStringLiteral("Session reset failed!"),
+					QStringLiteral("failed"),
+					net::ServerReply::KEY_RESET_FAILED));
 				success = false;
 
 			} else {
@@ -168,12 +250,15 @@ void Session::switchState(State newstate)
 
 		m_resetstream.clear();
 		m_resetstreamsize = 0;
-		keyMessageAll(
-			"Preparing for session reset!", true,
-			net::ServerReply::KEY_RESET_PREPARE);
 	}
 
 	m_state = newstate;
+	onStateChanged();
+}
+
+void Session::chatMessageToAll(const net::Message &msg)
+{
+	directToAll(msg);
 }
 
 void Session::assignId(Client *user)
@@ -190,7 +275,7 @@ void Session::assignId(Client *user)
 	user->setId(id);
 }
 
-void Session::joinUser(Client *user, bool host)
+void Session::joinUser(Client *user, bool host, const Invite *invite)
 {
 	Client *existingUser = getClientById(user->id());
 	user->setSession(this);
@@ -206,22 +291,6 @@ void Session::joinUser(Client *user, bool host)
 	}
 
 	m_pastClients.remove(user->id());
-
-	// Send session log history to the new client
-	{
-		QList<Log> log = m_config->logger()
-							 ->query()
-							 .session(id())
-							 .atleast(Log::Level::Info)
-							 .omitSensitive(!user->isModerator())
-							 .get();
-		// Note: the query returns the log entries in latest first, but we send
-		// new entries to clients as they occur, so we reverse the list before
-		// sending it
-		for(int i = log.size() - 1; i >= 0; --i) {
-			user->sendDirectMessage(makeLogMessage(log.at(i)));
-		}
-	}
 
 	if(host) {
 		Q_ASSERT(m_state == State::Initialization);
@@ -253,18 +322,41 @@ void Session::joinUser(Client *user, bool host)
 
 	if(user->isOperator() || m_history->isOperator(authId)) {
 		changeOpStatus(user->id(), true, QString(), false);
+	} else if(invite && invite->op) {
+		changeOpStatus(user->id(), true, invite->creator, false, invite);
 	}
 
 	if(user->authFlags().contains("TRUSTED") || m_history->isTrusted(authId)) {
 		changeTrustedStatus(user->id(), true, QString(), false);
+	} else if(invite && invite->trust) {
+		changeTrustedStatus(user->id(), true, invite->creator, false, invite);
 	}
 
 	ensureOperatorExists();
 
+	// Send session log history to the new client
+	bool mod = user->isModerator();
+	QList<Log> log = m_config->logger()
+						 ->query()
+						 .session(id())
+						 .atleast(Log::Level::Info)
+						 .omitSensitive(!mod)
+						 .omitKicksAndBans(!mod && !user->isOperator())
+						 .page(0, 1000)
+						 .get();
+	// Note: the query returns the log entries in latest first, but we send
+	// new entries to clients as they occur, so we reverse the list before
+	// sending it
+	for(int i = log.size() - 1; i >= 0; --i) {
+		user->sendDirectMessage(makeLogMessage(log.at(i)));
+	}
+
 	const QString welcomeMessage =
 		m_config->getConfigString(config::WelcomeMessage);
-	if(!welcomeMessage.isEmpty()) {
-		user->sendSystemChat(welcomeMessage);
+	if(!welcomeMessage.isEmpty() && !user->sendSystemChat(welcomeMessage)) {
+		user->log(Log()
+					  .about(Log::Level::Error, Log::Topic::Status)
+					  .message(QStringLiteral("Welcome message too long")));
 	}
 
 	// Make sure everyone is up to date
@@ -272,6 +364,7 @@ void Session::joinUser(Client *user, bool host)
 	sendUpdatedBanlist();
 	sendUpdatedMuteList();
 	sendUpdatedAuthList();
+	sendUpdatedInviteList();
 
 	m_history->joinUser(user->id(), username);
 
@@ -306,11 +399,7 @@ void Session::removeUser(Client *user)
 	disconnect(user, nullptr, this, nullptr);
 	disconnect(m_history, nullptr, user, nullptr);
 
-	if(user->id() == m_initUser && m_state == State::Reset) {
-		// Whoops, the resetter left before the job was done!
-		// We simply cancel the reset in that case and go on
-		abortReset();
-	}
+	onClientLeave(user);
 
 	if(!isGhost) {
 		addToHistory(net::makeLeaveMessage(user->id()));
@@ -328,14 +417,24 @@ void Session::removeUser(Client *user)
 	emit sessionAttributeChanged(this);
 }
 
+void Session::onClientLeave(Client *client)
+{
+	if(client->id() == m_initUser && m_state == State::Reset) {
+		// Whoops, the resetter left before the job was done!
+		// We simply cancel the reset in that case and go on
+		abortReset();
+	}
+}
+
 void Session::abortReset()
 {
 	m_initUser = -1;
 	m_resetstream.clear();
 	m_resetstreamsize = 0;
 	switchState(State::Running);
-	keyMessageAll(
-		"Session reset cancelled.", true, net::ServerReply::KEY_RESET_CANCEL);
+	directToAll(net::ServerReply::makeKeyAlertReset(
+		QStringLiteral("Session reset cancelled."), QStringLiteral("cancel"),
+		net::ServerReply::KEY_RESET_CANCEL));
 }
 
 Client *Session::getClientById(uint8_t id)
@@ -370,7 +469,7 @@ Client *Session::getClientByUsername(const QString &username)
 	return nullptr;
 }
 
-void Session::addBan(
+bool Session::addBan(
 	const Client *target, const QString &bannedBy, const Client *client)
 {
 	Q_ASSERT(target);
@@ -381,10 +480,13 @@ void Session::addBan(
 						.about(Log::Level::Info, Log::Topic::Ban)
 						.message("Banned by " + bannedBy));
 		sendUpdatedBanlist();
+		return true;
+	} else {
+		return false;
 	}
 }
 
-void Session::addPastBan(
+bool Session::addPastBan(
 	const PastClient &target, const QString &bannedBy, const Client *client)
 {
 	Q_ASSERT(target.id > 0);
@@ -396,7 +498,23 @@ void Session::addPastBan(
 				.about(Log::Level::Info, Log::Topic::Ban)
 				.message("Banned by " + bannedBy));
 		sendUpdatedBanlist();
+		return true;
+	} else {
+		return false;
 	}
+}
+
+bool Session::isBanned(const Client *target) const
+{
+	return m_history->banlist().isBanned(
+		target->username(), target->peerAddress(), target->authId(),
+		target->sid());
+}
+
+bool Session::isPastBanned(const PastClient &target) const
+{
+	return m_history->banlist().isBanned(
+		target.username, target.peerAddress, target.authId, target.sid);
 }
 
 void Session::removeBan(int entryId, const QString &removedBy)
@@ -422,9 +540,27 @@ int Session::activeDrawingUserCount(qint64 ms) const
 	return count;
 }
 
-bool Session::isClosed() const
+bool Session::isEffectivelyEmpty() const
 {
-	return m_closed || userCount() >= m_history->maxUsers() ||
+	for(const Client *c : m_clients) {
+		if(!c->isGhost()) {
+			return false;
+		}
+	}
+	return true;
+}
+
+void Session::setRecordingFile(const QString &filename)
+{
+	m_recordingFile = filename;
+	if(m_state == State::Running && !m_recorder && !m_recordingFile.isEmpty()) {
+		restartRecording();
+	}
+}
+
+bool Session::isClosed(bool ignoreFlag) const
+{
+	return (!ignoreFlag && m_closed) || userCount() >= m_history->maxUsers() ||
 		   (m_state != State::Initialization && m_state != State::Running);
 }
 
@@ -460,22 +596,53 @@ void Session::setSessionConfig(const QJsonObject &conf, Client *changedBy)
 		}
 	}
 
-	if(conf.contains("persistent")) {
-		flags.setFlag(
-			SessionHistory::Persistent,
-			conf["persistent"].toBool() &&
-				m_config->getConfigBool(config::EnablePersistence));
-		changes
-			<< (conf["persistent"].toBool() ? "made persistent"
-											: "made nonpersistent");
-	}
-
-	if(conf.contains("title")) {
-		m_history->setTitle(conf["title"].toString().mid(0, 100));
-		changes << "changed title";
-	}
-
 	bool changedByModeratorOrAdmin = !changedBy || changedBy->isModerator();
+	if(conf.contains(QStringLiteral("persistent")) &&
+	   (changedByModeratorOrAdmin ||
+		(changedBy &&
+		 changedBy->authFlags().contains(QStringLiteral("PERSIST"))) ||
+		m_config->getConfigBool(config::EnablePersistence))) {
+		bool persistent = conf[QStringLiteral("persistent")].toBool();
+		flags.setFlag(SessionHistory::Persistent, persistent);
+		changes.append(
+			persistent ? QStringLiteral("made persistent")
+					   : QStringLiteral("made nonpersistent"));
+	}
+
+	bool changeFounder =
+		changedByModeratorOrAdmin && conf.contains(QStringLiteral("founder"));
+	if(changeFounder) {
+		m_history->setFounderName(
+			conf.value(QStringLiteral("founder")).toString());
+		changes << QStringLiteral("changed founder");
+	}
+
+	if((changeFounder && flags.testFlag(SessionHistory::AutoTitle)) ||
+	   conf.value(QString("autotitle")).toBool()) {
+		bool hadAutoTitle = flags.testFlag(SessionHistory::AutoTitle);
+		flags.setFlag(SessionHistory::AutoTitle, true);
+		QString newTitle = QStringLiteral("%1 Drawpile")
+							   .arg(m_history->founderName())
+							   .mid(0, 100);
+		if(m_history->setTitle(newTitle)) {
+			changes.append(
+				QStringLiteral("changed autotitle to '%1'").arg(newTitle));
+		} else if(!hadAutoTitle) {
+			changes.append(QStringLiteral("enabled autotitle"));
+		}
+	} else if(conf.contains(QStringLiteral("title"))) {
+		bool hadAutoTitle = flags.testFlag(SessionHistory::AutoTitle);
+		flags.setFlag(SessionHistory::AutoTitle, false);
+		QString newTitle =
+			conf.value(QStringLiteral("title")).toString().mid(0, 100);
+		if(m_history->setTitle(newTitle)) {
+			changes.append(
+				QStringLiteral("changed title to '%1'").arg(newTitle));
+		} else if(hadAutoTitle) {
+			changes.append(QStringLiteral("disabled autotitle"));
+		}
+	}
+
 	if(conf.contains("maxUserCount")) {
 		int maxUsers = qBound(2, conf["maxUserCount"].toInt(), 254);
 		int prevMaxUsers = m_history->maxUsers();
@@ -502,10 +669,10 @@ void Session::setSessionConfig(const QJsonObject &conf, Client *changedBy)
 		changes << "changed autoreset threshold";
 	}
 
-	if(conf.contains("password")) {
-		m_history->setPassword(conf["password"].toString());
-		changes << "changed password";
-	}
+	bool changePassword = conf.contains(QStringLiteral("password"));
+	QString newPassword =
+		changePassword ? conf.value(QStringLiteral("password")).toString()
+					   : QString();
 
 	if(conf.contains("opword")) {
 		m_history->setOpword(conf["opword"].toString());
@@ -554,54 +721,86 @@ void Session::setSessionConfig(const QJsonObject &conf, Client *changedBy)
 							 : QStringLiteral("disabled idle override"));
 	}
 
+	if(changedByModeratorOrAdmin && conf.contains(QStringLiteral("invites"))) {
+		bool invites = conf.value(QStringLiteral("invites")).toBool();
+		flags.setFlag(SessionHistory::Invites, invites);
+		changes.append(
+			invites ? QStringLiteral("enabled invites")
+					: QStringLiteral("disabled invites"));
+	}
+
 	// Toggling allowing WebSocket connections requires the client to have the
 	// WEBSESSION flag. If changedBy is null, the request came from the API.
-	bool changeAllowWeb = conf.contains(QStringLiteral("allowWeb")) &&
-						  (!changedBy || changedBy->canManageWebSession());
-	bool allowWebChanged = false;
+	bool canManageWebSession = !changedBy || changedBy->canManageWebSession();
+	bool changeAllowWeb =
+		conf.contains(QStringLiteral("allowWeb")) && canManageWebSession;
 	if(changeAllowWeb) {
 		bool allowWeb = conf[QStringLiteral("allowWeb")].toBool();
-		// We don't allow clients that are connected via WebSocket to prevent
+		// We don't allow clients that are connected via browser to prevent
 		// themselves from rejoining the session by disabling them.
-		if(allowWeb || !changedBy || !changedBy->isWebSocket()) {
-			allowWebChanged = true;
+		if(allowWeb || !changedBy || !changedBy->isBrowser()) {
 			flags.setFlag(SessionHistory::AllowWeb, allowWeb);
 			changes
-				<< (allowWeb
-						? QStringLiteral("enabled WebSocket connections")
-						: QStringLiteral("disabled WebSocket connections"));
+				<< (allowWeb ? QStringLiteral("enabled browser connections")
+							 : QStringLiteral("disabled browser connections"));
 		}
+	}
+
+	if(changePassword && !changeAllowWeb &&
+	   m_config->getConfigBool(config::PasswordDependentWebSession)) {
+		bool hasPassword = !newPassword.isEmpty();
+		bool allowWeb = flags.testFlag(SessionHistory::AllowWeb);
+		if(hasPassword && !allowWeb) {
+			flags.setFlag(SessionHistory::AllowWeb, true);
+			changes << QStringLiteral(
+				"enabled browser connections because password is set");
+		} else if(!hasPassword && allowWeb && !canManageWebSession) {
+			if(changedBy && changedBy->isBrowser()) {
+				// Don't let browser users obliterate themselves.
+				changePassword = false;
+			} else {
+				flags.setFlag(SessionHistory::AllowWeb, false);
+				kickWebUsers(changedBy);
+				changes << QStringLiteral(
+					"disabled browser connections because no password is set");
+			}
+		}
+	}
+
+	if(changePassword) {
+		m_history->setPassword(newPassword);
+		changes << QStringLiteral("changed password");
 	}
 
 	m_history->setFlags(flags);
 
-	bool dependentAllowWeb;
-	if(!allowWebChanged && setAllowWebDependentOnPassword(
-							   m_history, m_config, &dependentAllowWeb)) {
-		changes
-			<< (dependentAllowWeb
-					? QStringLiteral("enabled WebSocket connections because "
-									 "password is set")
-					: QStringLiteral("disabled WebSocket connections because "
-									 "no password is set"));
-	}
-
 	if(!changes.isEmpty()) {
 		sendUpdatedSessionProperties();
-		QString logmsg = changes.join(", ");
-		logmsg[0] = logmsg[0].toUpper();
+		if(changePassword) {
+			net::Message msg =
+				net::ServerReply::makePasswordChange(newPassword);
+			for(Client *c : m_clients) {
+				if(!c->hasInviteSecret()) {
+					c->sendDirectMessage(msg);
+				}
+			}
+		}
 
+		QString logmsg = changes.join(QStringLiteral(", "));
+		logmsg[0] = logmsg[0].toUpper();
 		Log l =
 			Log().about(Log::Level::Info, Log::Topic::Status).message(logmsg);
-		if(changedBy)
+		if(changedBy) {
 			changedBy->log(l);
-		else
+		} else {
 			log(l);
+		}
 	}
 }
 
 QVector<uint8_t> Session::updateOwnership(
-	QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate)
+	QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate,
+	const Invite *invite)
 {
 	QVector<uint8_t> truelist;
 	Client *kickResetter = nullptr;
@@ -610,44 +809,67 @@ QVector<uint8_t> Session::updateOwnership(
 		const bool op = ids.contains(c->id()) || c->isModerator();
 		if(op != c->isOperator()) {
 			needsUpdate = true;
-			if(!op && c->id() == m_initUser && m_state == State::Reset) {
-				// OP status removed mid-reset! The user probably has at least
-				// part of the reset image still queued for upload, which will
-				// messs up the session once we're out of reset mode. Kicking
-				// the client is the easiest workaround.
-				// TODO for 3.0: send a cancel command to the client and ignore
-				// all further input until ack is received.
-				kickResetter = c;
+			if(!op) {
+				onClientDeop(c);
+				if(c->id() == m_initUser && m_state == State::Reset) {
+					// OP status removed mid-reset! The user probably has at
+					// least part of the reset image still queued for upload,
+					// which will messs up the session once we're out of reset
+					// mode. Kicking the client is the easiest workaround.
+					// TODO for 3.0: send a cancel command to the client and
+					// ignore all further input until ack is received.
+					kickResetter = c;
+				}
 			}
 
 			c->setOperator(op);
 			bool isGhost = c->isGhost();
+			Log::Topic topic;
 			QString msg, key;
 			if(op) {
-				msg = "Made operator by " + (changedBy.isEmpty()
-												 ? QStringLiteral("the server")
-												 : changedBy);
-				key = net::ServerReply::KEY_OP_GIVE;
-				c->log(
-					Log().about(Log::Level::Info, Log::Topic::Op).message(msg));
+				topic = Log::Topic::Op;
+				if(invite) {
+					key = net::ServerReply::KEY_OP_GIVE_INVITE;
+					msg =
+						QStringLiteral("Made operator via invite created by %2")
+							.arg(
+								invite->creator.isEmpty()
+									? QStringLiteral("a server administrator")
+									: invite->creator);
+				} else {
+					key = net::ServerReply::KEY_OP_GIVE;
+					msg = QStringLiteral("Made operator by %1")
+							  .arg(
+								  changedBy.isEmpty()
+									  ? QStringLiteral("the server")
+									  : changedBy);
+				}
 			} else {
-				msg = "Operator status revoked by " +
-					  (changedBy.isEmpty() ? QStringLiteral("the server")
-										   : changedBy);
+				topic = Log::Topic::Deop;
 				key = net::ServerReply::KEY_OP_TAKE;
-				c->log(Log()
-						   .about(Log::Level::Info, Log::Topic::Deop)
-						   .message(msg));
+				msg = QStringLiteral("Operator status revoked by %1")
+						  .arg(
+							  changedBy.isEmpty() ? QStringLiteral("the server")
+												  : changedBy);
 			}
 
+			c->log(Log().about(Log::Level::Info, topic).message(msg));
+
 			if(!isGhost) {
+				QJsonObject params;
+				params.insert(QStringLiteral("target"), c->username());
+				if(invite) {
+					if(!invite->creator.isEmpty()) {
+						params.insert(
+							QStringLiteral("creator"), invite->creator);
+					}
+				} else if(!changedBy.isEmpty()) {
+					params.insert(QStringLiteral("by"), changedBy);
+				}
+				msg[0] = msg[0].toLower();
 				keyMessageAll(
-					c->username() + " " + msg, false, key,
-					changedBy.isEmpty()
-						? QJsonObject{{QStringLiteral("target"), c->username()}}
-						: QJsonObject{
-							  {QStringLiteral("target"), c->username()},
-							  {QStringLiteral("by"), changedBy}});
+					QStringLiteral("%1 %2").arg(c->username(), msg), false, key,
+					params);
 
 				if(c->isAuthenticated() && !c->isModerator()) {
 					m_history->setAuthenticatedOperator(c->authId(), op);
@@ -668,13 +890,94 @@ QVector<uint8_t> Session::updateOwnership(
 
 	if(sendUpdate && needsUpdate) {
 		sendUpdatedAuthList();
+		sendUpdatedBanlist(true);
+		sendUpdatedInviteList();
 	}
 
 	return truelist;
 }
 
+Invite *Session::createInvite(Client *client, int maxUses, bool trust, bool op)
+{
+	Invite *invite = m_history->createInvite(
+		client ? client->username() : QString(), maxUses, trust, op);
+	if(invite) {
+		logFor(
+			client,
+			Log()
+				.about(Log::Level::Info, Log::Topic::Invite)
+				.message(QStringLiteral("Created %1invite with %2 use(s)")
+							 .arg(
+								 op && trust ? QStringLiteral("op and trust ")
+								 : op		 ? QStringLiteral("op ")
+								 : trust	 ? QStringLiteral("trust ")
+											 : QString(),
+								 invite->maxUses > 0
+									 ? QString::number(invite->maxUses)
+									 : QStringLiteral("unlimited"))));
+		sendUpdatedInviteList();
+		return invite;
+	} else {
+		return nullptr;
+	}
+}
+
+bool Session::removeInvite(Client *client, const QString &secret)
+{
+	bool removed = m_history->removeInvite(secret);
+	if(removed) {
+		logFor(
+			client,
+			Log()
+				.about(Log::Level::Info, Log::Topic::Invite)
+				.message(QStringLiteral("Removed invite %1").arg(secret)));
+		sendUpdatedInviteList();
+		return true;
+	} else {
+		return false;
+	}
+}
+
+bool Session::hasInvite(const QString &secret) const
+{
+	return m_history->invitesBySecret().contains(secret);
+}
+
+CheckInviteResult Session::checkInvite(
+	Client *client, const QString &secret, bool use, Invite **outInvite)
+{
+	Invite *invite;
+	CheckInviteResult result =
+		m_history->checkInvite(client, secret, use, nullptr, &invite);
+	switch(result) {
+	case CheckInviteResult::InviteUsed: {
+		QString creator = invite ? invite->creator : QString();
+		log(client->setUserOnLog(
+			Log()
+				.about(Log::Level::Info, Log::Topic::Invite)
+				.message(
+					creator.isEmpty()
+						? QStringLiteral("Used invite created by a server "
+										 "administrator")
+						: QStringLiteral("Used invite created by %1")
+							  .arg(creator))));
+	}
+		Q_FALLTHROUGH();
+	case CheckInviteResult::AlreadyInvitedNameChanged:
+		sendUpdatedInviteList();
+		break;
+	default:
+		break;
+	}
+	if(outInvite && invite) {
+		*outInvite = invite;
+	}
+	return result;
+}
+
 void Session::changeOpStatus(
-	uint8_t id, bool op, const QString &changedBy, bool sendUpdate)
+	uint8_t id, bool op, const QString &changedBy, bool sendUpdate,
+	const Invite *invite)
 {
 	QVector<uint8_t> ids;
 	for(const Client *c : m_clients) {
@@ -689,12 +992,13 @@ void Session::changeOpStatus(
 		ids.removeOne(id);
 	}
 
-	ids = updateOwnership(ids, changedBy, sendUpdate);
+	ids = updateOwnership(ids, changedBy, sendUpdate, invite);
 	addToHistory(net::makeSessionOwnerMessage(0, ids));
 }
 
 QVector<uint8_t> Session::updateTrustedUsers(
-	QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate)
+	QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate,
+	const Invite *invite)
 {
 	QVector<uint8_t> truelist;
 	bool needsUpdate = false;
@@ -704,33 +1008,51 @@ QVector<uint8_t> Session::updateTrustedUsers(
 			needsUpdate = true;
 			c->setTrusted(trusted);
 			bool isGhost = c->isGhost();
+			Log::Topic topic;
 			QString msg, key;
 			if(trusted) {
-				msg = "Trusted by " + (changedBy.isEmpty()
-										   ? QStringLiteral("the server")
-										   : changedBy);
-				key = net::ServerReply::KEY_TRUST_GIVE;
-				c->log(Log()
-						   .about(Log::Level::Info, Log::Topic::Trust)
-						   .message(msg));
+				topic = Log::Topic::Trust;
+				if(invite) {
+					key = net::ServerReply::KEY_TRUST_GIVE_INVITE;
+					msg = QStringLiteral("Trusted via invite created by %2")
+							  .arg(
+								  invite->creator.isEmpty()
+									  ? QStringLiteral("a server administrator")
+									  : invite->creator);
+				} else {
+					key = net::ServerReply::KEY_TRUST_GIVE;
+					msg = QStringLiteral("Trusted by %1")
+							  .arg(
+								  changedBy.isEmpty()
+									  ? QStringLiteral("the server")
+									  : changedBy);
+				}
 			} else {
-				msg = "Untrusted by " + (changedBy.isEmpty()
-											 ? QStringLiteral("the server")
-											 : changedBy);
+				topic = Log::Topic::Untrust;
 				key = net::ServerReply::KEY_TRUST_TAKE;
-				c->log(Log()
-						   .about(Log::Level::Info, Log::Topic::Untrust)
-						   .message(msg));
+				msg = QStringLiteral("Untrusted by %1")
+						  .arg(
+							  changedBy.isEmpty() ? QStringLiteral("the server")
+												  : changedBy);
 			}
 
+			c->log(Log().about(Log::Level::Info, topic).message(msg));
+
 			if(!isGhost) {
+				QJsonObject params;
+				params.insert(QStringLiteral("target"), c->username());
+				if(invite) {
+					if(!invite->creator.isEmpty()) {
+						params.insert(
+							QStringLiteral("creator"), invite->creator);
+					}
+				} else if(!changedBy.isEmpty()) {
+					params.insert(QStringLiteral("by"), changedBy);
+				}
+				msg[0] = msg[0].toLower();
 				keyMessageAll(
-					c->username() + " " + msg, false, key,
-					changedBy.isEmpty()
-						? QJsonObject{{QStringLiteral("target"), c->username()}}
-						: QJsonObject{
-							  {QStringLiteral("target"), c->username()},
-							  {QStringLiteral("by"), changedBy}});
+					QStringLiteral("%1 %2").arg(c->username(), msg), false, key,
+					params);
 
 				if(c->isAuthenticated()) {
 					m_history->setAuthenticatedTrust(c->authId(), trusted);
@@ -744,13 +1066,15 @@ QVector<uint8_t> Session::updateTrustedUsers(
 
 	if(sendUpdate && needsUpdate) {
 		sendUpdatedAuthList();
+		sendUpdatedInviteList();
 	}
 
 	return truelist;
 }
 
 void Session::changeTrustedStatus(
-	uint8_t id, bool trusted, const QString &changedBy, bool sendUpdate)
+	uint8_t id, bool trusted, const QString &changedBy, bool sendUpdate,
+	const Invite *invite)
 {
 	QVector<uint8_t> ids;
 	for(const Client *c : m_clients) {
@@ -765,7 +1089,7 @@ void Session::changeTrustedStatus(
 		ids.removeOne(id);
 	}
 
-	ids = updateTrustedUsers(ids, changedBy, sendUpdate);
+	ids = updateTrustedUsers(ids, changedBy, sendUpdate, invite);
 	addToHistory(net::makeTrustedUsersMessage(0, ids));
 }
 
@@ -779,6 +1103,8 @@ void Session::sendUpdatedSessionProperties()
 		{QStringLiteral("persistent"),
 		 m_history->hasFlag(SessionHistory::Persistent)},
 		{QStringLiteral("title"), m_history->title()},
+		{QStringLiteral("autotitle"),
+		 m_history->hasFlag(SessionHistory::AutoTitle)},
 		{QStringLiteral("maxUserCount"), m_history->maxUsers()},
 		{QStringLiteral("resetThreshold"),
 		 int(m_history->autoResetThreshold())},
@@ -793,6 +1119,8 @@ void Session::sendUpdatedSessionProperties()
 		{QStringLiteral("hasOpword"), !m_history->opwordHash().isEmpty()},
 		{QStringLiteral("idleOverride"),
 		 m_history->hasFlag(SessionHistory::IdleOverride)},
+		{QStringLiteral("invites"),
+		 m_history->hasFlag(SessionHistory::Invites)},
 		// These configs are basically session properties set by the server.
 		// We report them here so the client can show them in the UI.
 		{QStringLiteral("forceNsfm"),
@@ -806,27 +1134,70 @@ void Session::sendUpdatedSessionProperties()
 	if(m_config->internalConfig().webSocket) {
 		config[QStringLiteral("allowWeb")] =
 			m_history->hasFlag(SessionHistory::AllowWeb);
+		config[QStringLiteral("preferWebSockets")] =
+			m_config->getConfigBool(config::PreferWebSockets);
 	}
 #endif
 	addToHistory(net::ServerReply::makeSessionConf(config));
 	emit sessionAttributeChanged(this);
 }
 
-void Session::sendUpdatedBanlist()
+void Session::sendUpdatedBanlist(bool clearForNonOperators)
 {
-	// Normal users don't get to see the actual IP addresses
-	net::Message normalVersion(net::ServerReply::makeSessionConf(
-		{{QStringLiteral("banlist"), m_history->banlist().toJson(false)}}));
+	// Normal users don't get to see the actual IP addresses, but moderators and
+	// local users do, since they have access to the server itself anyway.
+	class LazyBanList {
+	public:
+		const net::Message &get(SessionHistory *history, bool sensitive)
+		{
+			if(sensitive) {
+				if(m_sensitiveMsg.isNull()) {
+					m_sensitiveMsg = make(history, true);
+					// Theoretically the ban list could be so large that the
+					// full information doesn't fit into a message, but the
+					// condensed version does. Try to fall back in that case.
+					if(m_sensitiveMsg.isNull()) {
+						m_sensitiveMsg = get(history, false);
+					}
+				}
+				return m_sensitiveMsg;
+			} else {
+				if(m_normalMsg.isNull()) {
+					m_normalMsg = make(history, false);
+				}
+				return m_normalMsg;
+			}
+		}
 
-	// But moderators and local users do
-	net::Message modVersion(net::ServerReply::makeSessionConf(
-		{{QStringLiteral("banlist"), m_history->banlist().toJson(true)}}));
+		const net::Message &getBlank()
+		{
+			if(m_blankMsg.isNull()) {
+				m_blankMsg = net::ServerReply::makeSessionConf(
+					{{QStringLiteral("banlist"), QJsonArray()}});
+			}
+			return m_blankMsg;
+		}
+
+	private:
+		net::Message make(SessionHistory *history, bool showSensitive)
+		{
+			return net::ServerReply::makeSessionConf(
+				{{QStringLiteral("banlist"),
+				  history->banlist().toJson(showSensitive)}});
+		}
+
+		net::Message m_normalMsg;
+		net::Message m_sensitiveMsg;
+		net::Message m_blankMsg;
+	} banlist;
 
 	for(Client *c : m_clients) {
-		if(c->isModerator() || c->peerAddress().isLoopback()) {
-			c->sendDirectMessage(modVersion);
-		} else {
-			c->sendDirectMessage(normalVersion);
+		bool mod = c->isModerator();
+		if(mod || c->isOperator()) {
+			c->sendDirectMessage(
+				banlist.get(m_history, mod || c->peerAddress().isLoopback()));
+		} else if(clearForNonOperators) {
+			c->sendDirectMessage(banlist.getBlank());
 		}
 	}
 }
@@ -860,41 +1231,106 @@ void Session::sendUpdatedMuteList()
 
 void Session::sendUpdatedAuthList()
 {
-	QSet<QString> modAuthIds;
+	QHash<QString, bool> onlineAuthIds;
 	for(Client *c : m_clients) {
-		if(c->isModerator()) {
-			const QString &authId = c->authId();
-			if(!authId.isEmpty()) {
-				modAuthIds.insert(authId);
+		const QString &authId = c->authId();
+		if(!authId.isEmpty()) {
+			onlineAuthIds.insert(authId, c->isModerator());
+		}
+	}
+
+	// The list of authenticated usernames can get so long that it doesn't fit
+	// into a single message. Keep removing users to try and make it fit. We
+	// also cap the number of "bare" offline authenticated users arbitrarily,
+	// just to avoid this issue appearing in the first place.
+	constexpr int MAX_BARE_OFFLINE_AUTH_USERS = 32;
+	const QHash<QString, QString> &names = m_history->authenticatedUsernames();
+	net::Message msg;
+	int requiredLevel = 0;
+	do {
+		QJsonArray auth;
+		int bareOfflineAuthUsers = 0;
+		int effectiveRequiredLevel = requiredLevel;
+		for(auto it = names.constBegin(); it != names.constEnd(); ++it) {
+			const QString &authId = it.key();
+			auto found = onlineAuthIds.constFind(authId);
+			bool isOnline = found != onlineAuthIds.constEnd();
+			bool isMod = isOnline && *found;
+			bool isOp = m_history->isOperator(authId);
+			bool isTrusted = m_history->isTrusted(authId);
+			int level = isMod ? 3 : isOp ? 2 : isTrusted ? 1 : 0;
+			if(isOnline || level >= effectiveRequiredLevel) {
+				QJsonObject o = {
+					{QStringLiteral("authId"), authId},
+					{QStringLiteral("username"), it.value()},
+				};
+				if(isOp) {
+					o[QStringLiteral("op")] = true;
+				}
+				if(isTrusted) {
+					o[QStringLiteral("trusted")] = true;
+				}
+				if(isMod) {
+					o[QStringLiteral("mod")] = true;
+				}
+				auth.append(o);
+
+				if(level == 0 && !isOnline) {
+					++bareOfflineAuthUsers;
+					if(bareOfflineAuthUsers >= MAX_BARE_OFFLINE_AUTH_USERS) {
+						effectiveRequiredLevel = qMax(1, requiredLevel);
+					}
+				}
+			}
+		}
+		msg = net::ServerReply::makeSessionConf(
+			QJsonObject{{QStringLiteral("auth"), auth}});
+	} while(msg.isNull() && ++requiredLevel < 4);
+
+	if(requiredLevel != 0) {
+		log(Log()
+				.about(Log::Level::Warn, Log::Topic::Status)
+				.message(QStringLiteral("Auth list too large (level %1)")
+							 .arg(requiredLevel)));
+	}
+
+	if(!msg.isNull()) {
+		for(Client *c : m_clients) {
+			if(c->isOperator()) {
+				c->sendDirectMessage(msg);
 			}
 		}
 	}
+}
 
-	QJsonArray auth;
-	const QHash<QString, QString> names = m_history->authenticatedUsernames();
-	for(auto it = names.constBegin(); it != names.constEnd(); ++it) {
-		const QString &authId = it.key();
-		QJsonObject o = {
-			{QStringLiteral("authId"), authId},
-			{QStringLiteral("username"), it.value()},
-		};
-		if(m_history->isOperator(authId)) {
-			o[QStringLiteral("op")] = true;
+void Session::sendUpdatedInviteList()
+{
+	while(true) {
+		net::Message msg = net::ServerReply::makeSessionConf(QJsonObject{
+			{QStringLiteral("invitelist"), getInvitesDescription()}});
+		if(!msg.isNull()) {
+			for(Client *c : m_clients) {
+				if(c->isOperator()) {
+					c->sendDirectMessage(msg);
+				}
+			}
+			break;
 		}
-		if(m_history->isTrusted(authId)) {
-			o[QStringLiteral("trusted")] = true;
-		}
-		if(modAuthIds.contains(authId)) {
-			o[QStringLiteral("mod")] = true;
-		}
-		auth.append(o);
-	}
 
-	net::Message msg = net::ServerReply::makeSessionConf(
-		QJsonObject{{QStringLiteral("auth"), auth}});
-	for(Client *c : m_clients) {
-		if(c->isOperator()) {
-			c->sendDirectMessage(msg);
+		// Didn't fit, just delete the oldest invite and try again.
+		QString oldestSecret;
+		if(m_history->removeOldestInvite(&oldestSecret)) {
+			log(Log()
+					.about(Log::Level::Warn, Log::Topic::Invite)
+					.message(QStringLiteral("Removed oldest invite %1 to fit "
+											"them into a message")
+								 .arg(oldestSecret)));
+		} else {
+			log(Log()
+					.about(Log::Level::Warn, Log::Topic::Invite)
+					.message(QStringLiteral(
+						"Failed to fit invites into a message")));
+			break;
 		}
 	}
 }
@@ -955,6 +1391,11 @@ void Session::handleClientMessage(Client &client, const net::Message &msg)
 			size_t len;
 			const char *message = DP_msg_chat_message(mc, &len);
 			QString s = QString::fromUtf8(message, compat::castSize(len));
+			if(m_adminChat) {
+				m_adminChat->addChatMessage(
+					this, client.id(), client.peerAddress(), client.username(),
+					s, DP_msg_chat_oflags(mc));
+			}
 			net::Message ghostMsg = net::ServerReply::makeAlert(s);
 			if(bypass) {
 				directToAll(ghostMsg);
@@ -962,9 +1403,19 @@ void Session::handleClientMessage(Client &client, const net::Message &msg)
 				addClientMessage(client, msg);
 			}
 			return;
-		} else if(bypass) {
-			directToAll(msg);
-			return;
+		} else {
+			if(m_adminChat) {
+				size_t len;
+				const char *message = DP_msg_chat_message(mc, &len);
+				m_adminChat->addChatMessage(
+					this, client.id(), client.peerAddress(), client.username(),
+					QString::fromUtf8(message, compat::castSize(len)),
+					DP_msg_chat_oflags(mc));
+			}
+			if(bypass) {
+				chatMessageToAll(msg);
+				return;
+			}
 		}
 		break;
 	}
@@ -977,7 +1428,7 @@ void Session::handleClientMessage(Client &client, const net::Message &msg)
 				QStringLiteral("Can't send private messages in ghost mode.")));
 		} else if(targetId > 0) {
 			Client *target = getClientById(targetId);
-			if(target) {
+			if(target && !target->isAwaitingReset()) {
 				client.sendDirectMessage(msg);
 				target->sendDirectMessage(msg);
 			}
@@ -1002,6 +1453,9 @@ void Session::handleClientMessage(Client &client, const net::Message &msg)
 				msg.contextId(), updateTrustedUsers(ids, client.username())));
 		return;
 	}
+	case DP_MSG_RESET_STREAM:
+		onResetStream(client, msg);
+		return;
 	default:
 		break;
 	}
@@ -1138,15 +1592,48 @@ void Session::handleInitCancel(int ctxId)
 	abortReset();
 }
 
-void Session::resetSession(int resetter)
+void Session::resetSession(int resetter, const QString &type)
 {
 	Q_ASSERT(m_state == State::Running);
-	Q_ASSERT(getClientById(resetter));
-
 	m_initUser = resetter;
 	switchState(State::Reset);
 
-	getClientById(resetter)->sendDirectMessage(net::ServerReply::makeReset(
+	Client *client = getClientById(resetter);
+	Q_ASSERT(client);
+	QString name = client->username();
+	QJsonObject params = {{QStringLiteral("name"), name}};
+	if(type == QStringLiteral("current")) {
+		directToAll(net::ServerReply::makeKeyAlertReset(
+			QStringLiteral("%1 is compressing the canvas! Please wait, the "
+						   "session should be available again shortly…")
+				.arg(name),
+			QStringLiteral("prepare"),
+			net::ServerReply::KEY_RESET_PREPARE_CURRENT, params));
+	} else if(type == QStringLiteral("past")) {
+		directToAll(net::ServerReply::makeKeyAlertReset(
+			QStringLiteral(
+				"%1 is reverting the canvas to a previous state! Please wait, "
+				"the session should be available again shortly…")
+				.arg(name),
+			QStringLiteral("prepare"), net::ServerReply::KEY_RESET_PREPARE_PAST,
+			params));
+	} else if(type == QStringLiteral("external")) {
+		directToAll(net::ServerReply::makeKeyAlertReset(
+			QStringLiteral("%1 is replacing the canvas! Please wait, the "
+						   "session should be available again shortly…")
+				.arg(name),
+			QStringLiteral("prepare"),
+			net::ServerReply::KEY_RESET_PREPARE_EXTERNAL, params));
+	} else {
+		directToAll(net::ServerReply::makeKeyAlertReset(
+			QStringLiteral("Preparing for session reset by %1! Please wait, "
+						   "the session should be available again shortly…")
+				.arg(name),
+			QStringLiteral("prepare"), net::ServerReply::KEY_RESET_PREPARE_BY,
+			params));
+	}
+
+	client->sendDirectMessage(net::ServerReply::makeReset(
 		QStringLiteral("Prepared to receive session data"),
 		QStringLiteral("init")));
 }
@@ -1182,23 +1669,33 @@ void Session::directToAll(const net::Message &msg)
 	}
 }
 
-void Session::messageAll(const QString &message, bool alert)
+bool Session::messageAll(const QString &message, bool alert)
 {
 	if(!message.isEmpty()) {
-		directToAll(
-			alert ? net::ServerReply::makeAlert(message)
-				  : net::ServerReply::makeMessage(message));
+		net::Message msg = alert ? net::ServerReply::makeAlert(message)
+								 : net::ServerReply::makeMessage(message);
+		if(!msg.isNull()) {
+			directToAll(msg);
+		}
+		return true;
 	}
+	return false;
 }
 
-void Session::keyMessageAll(
+bool Session::keyMessageAll(
 	const QString &message, bool alert, const QString &key,
 	const QJsonObject &params)
 {
 	Q_ASSERT(!message.isEmpty());
-	directToAll(
+	net::Message msg =
 		alert ? net::ServerReply::makeKeyAlert(message, key, params)
-			  : net::ServerReply::makeKeyMessage(message, key, params));
+			  : net::ServerReply::makeKeyMessage(message, key, params);
+	if(msg.isNull()) {
+		return false;
+	} else {
+		directToAll(msg);
+		return true;
+	}
 }
 
 void Session::ensureOperatorExists()
@@ -1225,6 +1722,41 @@ void Session::ensureOperatorExists()
 	// or by a registered user rejoining. Make the first client within reach op.
 	if(firstClient) {
 		changeOpStatus(firstClient->id(), true, QString());
+	}
+}
+
+void Session::kickWebUsers(Client *by)
+{
+	QVector<Client *> clientsToKick;
+	for(Client *c : m_clients) {
+		if(c != by && !c->isModerator() && c->isBrowser() &&
+		   !c->hasInviteSecret()) {
+			clientsToKick.append(c);
+		}
+	}
+
+	if(!clientsToKick.isEmpty()) {
+		keyMessageAll(
+			QStringLiteral(
+				"Session password removed by %1. This server doesn't allow web "
+				"browsers in public sessions, they will be disconnected.")
+				.arg(
+					by ? by->username()
+					   : QStringLiteral("a server administrator")),
+			true, net::ServerReply::KEY_KICK_WEB_USERS,
+			by ? QJsonObject{{QStringLiteral("by"), by->username()}}
+			   : QJsonObject());
+
+		QString message =
+			QStringLiteral("Web browser clients are only allowed on sessions "
+						   "with a password, but %1 removed it.")
+				.arg(
+					by ? by->username()
+					   : QStringLiteral("a server administrator"));
+		for(Client *c : clientsToKick) {
+			c->disconnectClient(
+				Client::DisconnectionReason::Shutdown, message, QString());
+		}
 	}
 }
 
@@ -1345,9 +1877,6 @@ void Session::unlistAnnouncement(const QUrl &url, bool terminate)
 
 sessionlisting::Session Session::getSessionAnnouncement() const
 {
-	const bool privateUserList =
-		m_config->getConfigBool(config::PrivateUserList);
-
 	return sessionlisting::Session{
 		m_config->internalConfig().localHostname,
 		m_config->internalConfig().getAnnouncePort(),
@@ -1355,9 +1884,6 @@ sessionlisting::Session Session::getSessionAnnouncement() const
 		m_history->protocolVersion(),
 		m_history->title(),
 		userCount(),
-		(!m_history->passwordHash().isEmpty() || privateUserList)
-			? QStringList()
-			: userNames(),
 		!m_history->passwordHash().isEmpty(),
 		m_history->hasFlag(SessionHistory::Nsfm),
 		m_history->founderName(),
@@ -1366,6 +1892,7 @@ sessionlisting::Session Session::getSessionAnnouncement() const
 		m_closed,
 		activeDrawingUserCount(ACTIVE_THRESHOLD_MS),
 		m_history->hasFlag(SessionHistory::AllowWeb),
+		m_config->preferWebSockets(),
 	};
 }
 
@@ -1398,7 +1925,12 @@ void Session::onAnnouncementError(
 
 void Session::onConfigValueChanged(const ConfigKey &key)
 {
-	if(key.index == config::IdleTimeLimit.index) {
+	if(key.index == config::IdleTimeLimit.index
+#ifdef HAVE_WEBSOCKETS
+	   || (m_config->internalConfig().webSocket &&
+		   key.index == config::PreferWebSockets.index)
+#endif
+	) {
 		sendUpdatedSessionProperties();
 	} else if(key.index == config::ForceNsfm.index) {
 		if(forceEnableNsfm(m_history, m_config)) {
@@ -1490,76 +2022,140 @@ void Session::sendAbuseReport(
 	connect(reply, &QNetworkReply::finished, reply, &QObject::deleteLater);
 }
 
-QJsonObject Session::getDescription(bool full) const
+QJsonObject Session::getDescription(bool full, bool invite) const
 {
 	// The basic description contains just the information
 	// needed for the login session listing
 	QJsonObject o{
-		{"id", id()},
-		{"alias", idAlias()},
-		{"protocol", m_history->protocolVersion().asString()},
-		{"userCount", userCount()},
-		{"activeDrawingUserCount", activeDrawingUserCount(ACTIVE_THRESHOLD_MS)},
-		{"maxUserCount", m_history->maxUsers()},
-		{"founder", m_history->founderName()},
-		{"title", m_history->title()},
-		{"hasPassword", !m_history->passwordHash().isEmpty()},
-		{"closed", isClosed()},
-		{"authOnly", m_history->hasFlag(SessionHistory::AuthOnly)},
-		{"nsfm", m_history->hasFlag(SessionHistory::Nsfm)},
-		{"startTime", m_history->startTime().toString(Qt::ISODate)},
-		{"size", int(m_history->sizeInBytes())}};
-
-	if(m_config->getConfigBool(config::EnablePersistence)) {
-		o["persistent"] = m_history->hasFlag(SessionHistory::Persistent);
-	}
+		{QStringLiteral("id"), id()},
+		{QStringLiteral("alias"), idAlias()},
+		{QStringLiteral("protocol"), m_history->protocolVersion().asString()},
+		{QStringLiteral("userCount"), userCount()},
+		{QStringLiteral("activeDrawingUserCount"),
+		 activeDrawingUserCount(ACTIVE_THRESHOLD_MS)},
+		{QStringLiteral("maxUserCount"), m_history->maxUsers()},
+		{QStringLiteral("founder"), m_history->founderName()},
+		{QStringLiteral("title"), m_history->title()},
+		{QStringLiteral("autotitle"),
+		 m_history->hasFlag(SessionHistory::AutoTitle)},
+		{QStringLiteral("hasPassword"),
+		 !invite && !m_history->passwordHash().isEmpty()},
+		{QStringLiteral("closed"), isClosed(invite)},
+		{QStringLiteral("authOnly"),
+		 !invite && m_history->hasFlag(SessionHistory::AuthOnly)},
+		{QStringLiteral("nsfm"), m_history->hasFlag(SessionHistory::Nsfm)},
+		{QStringLiteral("startTime"),
+		 m_history->startTime().toString(Qt::ISODate)},
+		{QStringLiteral("size"), int(m_history->sizeInBytes())},
+		{QStringLiteral("persistent"),
+		 m_history->hasFlag(SessionHistory::Persistent)},
+		{QStringLiteral("invites"),
+		 m_history->hasFlag(SessionHistory::Invites)},
+	};
 
 	if(m_config->getConfigBool(config::AllowIdleOverride)) {
-		o["idleOverride"] = m_history->hasFlag(SessionHistory::IdleOverride);
+		o[QStringLiteral("idleOverride")] =
+			m_history->hasFlag(SessionHistory::IdleOverride);
 	}
 
 #ifdef HAVE_WEBSOCKETS
 	if(m_config->internalConfig().webSocket) {
-		o["allowWeb"] = m_history->hasFlag(SessionHistory::AllowWeb);
+		o[QStringLiteral("allowWeb")] =
+			invite || m_history->hasFlag(SessionHistory::AllowWeb);
+		if(m_config->getConfigBool(config::PreferWebSockets)) {
+			o.insert(QStringLiteral("preferWebSockets"), true);
+		}
 	}
 #endif
 
 	if(full) {
 		// Full descriptions includes detailed info for server admins.
-		o["maxSize"] = int(m_history->sizeLimit());
-		o["resetThreshold"] = int(m_history->autoResetThreshold());
-		o["deputies"] = m_history->hasFlag(SessionHistory::Deputies);
-		o["hasOpword"] = !m_history->opwordHash().isEmpty();
+		o[QStringLiteral("maxSize")] = int(m_history->sizeLimit());
+		o[QStringLiteral("resetThreshold")] =
+			int(m_history->autoResetThreshold());
+		o[QStringLiteral("effectiveResetThreshold")] =
+			int(m_history->effectiveAutoResetThreshold());
+		o[QStringLiteral("deputies")] =
+			m_history->hasFlag(SessionHistory::Deputies);
+		o[QStringLiteral("hasOpword")] = !m_history->opwordHash().isEmpty();
 
 		QJsonArray users;
 		for(const Client *user : m_clients) {
-			QJsonObject u = user->description(false);
-			u["online"] = true;
-			users << u;
+			users.append(getUserDescription(user));
 		}
 		for(auto u = m_pastClients.constBegin(); u != m_pastClients.constEnd();
 			++u) {
 			users << QJsonObject{
-				{"id", u->id},
-				{"name", u->username},
-				{"ip", u->peerAddress.toString()},
-				{"s", u->sid},
-				{"online", false}};
+				{QStringLiteral("id"), u->id},
+				{QStringLiteral("name"), u->username},
+				{QStringLiteral("ip"), u->peerAddress.toString()},
+				{QStringLiteral("s"), u->sid},
+				{QStringLiteral("online"), false}};
 		}
-		o["users"] = users;
-
-		QJsonArray listings;
-		const auto announcements = m_announcements->getAnnouncements(this);
-		for(const sessionlisting::Announcement &a : announcements) {
-			listings << QJsonObject{
-				{"id", a.listingId},
-				{"url", a.apiUrl.toString()},
-			};
+		o[QStringLiteral("users")] = users;
+		o[QStringLiteral("listings")] = getListingsDescription();
+		o[QStringLiteral("invitelist")] = getInvitesDescription(true);
+		if(m_adminChat) {
+			o[QStringLiteral("chat")] = m_adminChat->getDescription();
+		} else {
+			// Having the "chat" key present indicates we support that feature.
+			o[QStringLiteral("chat")] = QJsonValue();
 		}
-		o["listings"] = listings;
 	}
 
 	return o;
+}
+
+QJsonArray Session::getListingsDescription() const
+{
+	QJsonArray listings;
+	const auto announcements = m_announcements->getAnnouncements(this);
+	for(const sessionlisting::Announcement &a : announcements) {
+		listings << QJsonObject{
+			{"id", a.listingId},
+			{"url", a.apiUrl.toString()},
+		};
+	}
+	return listings;
+}
+
+QJsonObject Session::getUserDescription(const Client *user) const
+{
+	QJsonObject u = user->description(false);
+	u[QStringLiteral("online")] = true;
+	u[QStringLiteral("holdLocked")] = user->isHoldLocked();
+
+	Client::ResetFlags resetFlags = user->resetFlags();
+	QJsonArray f;
+	if(resetFlags.testFlag(Client::ResetFlag::Awaiting)) {
+		f.append(QStringLiteral("awaiting"));
+	}
+	if(resetFlags.testFlag(Client::ResetFlag::Queried)) {
+		f.append(QStringLiteral("queried"));
+	}
+	if(resetFlags.testFlag(Client::ResetFlag::Responded)) {
+		f.append(QStringLiteral("responded"));
+	}
+	if(resetFlags.testFlag(Client::ResetFlag::Streaming)) {
+		f.append(QStringLiteral("streaming"));
+	}
+	u[QStringLiteral("resetFlags")] = f;
+
+	return u;
+}
+
+QJsonArray Session::getInvitesDescription(bool full) const
+{
+	QJsonArray invites;
+	const QHash<QString, Invite> &invitesBySecret =
+		m_history->invitesBySecret();
+	for(QHash<QString, Invite>::const_iterator
+			it = invitesBySecret.constBegin(),
+			end = invitesBySecret.constEnd();
+		it != end; ++it) {
+		invites.append(it->toJson(full));
+	}
+	return invites;
 }
 
 QJsonObject Session::getExportBanList() const
@@ -1579,15 +2175,23 @@ bool Session::importBans(
 }
 
 JsonApiResult Session::callJsonApi(
-	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	if(!path.isEmpty()) {
 		QString head;
 		QStringList tail;
 		std::tie(head, tail) = popApiPath(path);
 
-		if(head == "listing")
+		if(head == QStringLiteral("listing")) {
 			return callListingsJsonApi(method, tail, request);
+		} else if(head == QStringLiteral("auth")) {
+			return callAuthJsonApi(method, tail, request);
+		} else if(head == QStringLiteral("chat")) {
+			return callChatJsonApi(method, tail, request);
+		} else if(head == QStringLiteral("invites")) {
+			return callInvitesJsonApi(method, tail, request);
+		}
 
 		int userId = head.toInt();
 		if(userId > 0) {
@@ -1602,10 +2206,29 @@ JsonApiResult Session::callJsonApi(
 	if(method == JsonApiMethod::Update) {
 		setSessionConfig(request, nullptr);
 
-		if(request.contains("message"))
-			messageAll(request["message"].toString(), false);
-		if(request.contains("alert"))
-			messageAll(request["alert"].toString(), true);
+		if(request.contains(QStringLiteral("message"))) {
+			QString message = request[QStringLiteral("message")].toString();
+			bool sent = messageAll(message, false);
+			if(!sent) {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest,
+					QStringLiteral("Message too long"));
+			} else if(m_adminChat) {
+				m_adminChat->addAdminMessage(this, message);
+			}
+		}
+
+		if(request.contains(QStringLiteral("alert"))) {
+			QString message = request[QStringLiteral("alert")].toString();
+			bool sent = messageAll(message, true);
+			if(!sent) {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest,
+					QStringLiteral("Alert too long"));
+			} else if(m_adminChat) {
+				m_adminChat->addAdminMessage(this, message);
+			}
+		}
 
 	} else if(method == JsonApiMethod::Delete) {
 		QString reason = request[QStringLiteral("reason")].toString().trimmed();
@@ -1618,36 +2241,330 @@ JsonApiResult Session::callJsonApi(
 		}
 		killSession(QStringLiteral("Session terminated by administrator"));
 		return JsonApiResult{
-			JsonApiResult::Ok, QJsonDocument(QJsonObject{{"status", "ok "}})};
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{{"status", "ok"}})};
 	}
 
-	return JsonApiResult{
-		JsonApiResult::Ok, QJsonDocument(getDescription(true))};
+	QJsonObject body = getDescription(true);
+	body.insert(QStringLiteral("_locked"), sectionLocked);
+	return JsonApiResult{JsonApiResult::Ok, QJsonDocument(body)};
 }
 
 JsonApiResult Session::callListingsJsonApi(
 	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
 {
-	Q_UNUSED(request);
-	if(path.length() != 1)
+	int pathLength = path.length();
+	if(pathLength > 1) {
 		return JsonApiNotFound();
-	const int id = path.at(0).toInt();
+	}
 
-	const auto announcements = m_announcements->getAnnouncements(this);
-	for(const sessionlisting::Announcement &a : announcements) {
-		if(a.listingId == id) {
-			if(method == JsonApiMethod::Delete) {
-				unlistAnnouncement(a.apiUrl.toString());
-				return JsonApiResult{
-					JsonApiResult::Ok,
-					QJsonDocument(QJsonObject{{"status", "ok "}})};
+	if(pathLength == 1) {
+		const int id = path.at(0).toInt();
 
-			} else {
-				return JsonApiBadMethod();
+		const auto announcements = m_announcements->getAnnouncements(this);
+		for(const sessionlisting::Announcement &a : announcements) {
+			if(a.listingId == id) {
+				if(method == JsonApiMethod::Delete) {
+					unlistAnnouncement(a.apiUrl.toString());
+					return JsonApiResult{
+						JsonApiResult::Ok,
+						QJsonDocument(QJsonObject{{"status", "ok"}})};
+
+				} else {
+					return JsonApiBadMethod();
+				}
 			}
 		}
+
+		return JsonApiNotFound();
 	}
+
+	if(method == JsonApiMethod::Get) {
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(getListingsDescription())};
+	} else if(method == JsonApiMethod::Create) {
+		if(request.contains("url")) {
+			makeAnnouncement(QUrl(request["url"].toString()));
+			return JsonApiResult{
+				JsonApiResult::Ok,
+				QJsonDocument(QJsonObject{{"status", "ok"}})};
+		} else {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Missing url"));
+		}
+	} else {
+		return JsonApiBadMethod();
+	}
+}
+
+JsonApiResult Session::callAuthJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+{
+	if(method != JsonApiMethod::Create)
+		return JsonApiBadMethod();
+
+	int pathLength = path.length();
+
+	if(pathLength > 1)
+		return JsonApiNotFound();
+
+	if(pathLength == 1) {
+		const QString head = path.at(0);
+
+		if(head == "op") {
+			if(request.contains("password")) {
+				bool status = passwordhash::check(
+					request["password"].toString(), m_history->opwordHash());
+				return JsonApiResult{
+					JsonApiResult::Ok,
+					QJsonDocument(QJsonObject{{"status", status}})};
+			}
+		}
+
+		return JsonApiNotFound();
+	}
+
+	if(request.contains("password")) {
+		bool status = m_history->checkPassword(request["password"].toString());
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{{"status", status}})};
+	}
+
 	return JsonApiNotFound();
+}
+
+JsonApiResult Session::callChatJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+{
+	if(!path.isEmpty()) {
+		return JsonApiNotFound();
+	}
+
+	if(method == JsonApiMethod::Get) {
+		if(!m_adminChat) {
+			return JsonApiErrorResult(
+				JsonApiResult::NotFound, QStringLiteral("Chat not connected"));
+		}
+
+		m_adminChat->restartTimer();
+
+		int offset = parseRequestInt(request, QStringLiteral("offset"), 0, -1);
+		if(offset < 0) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Invalid offset"));
+		}
+
+		QJsonArray messages = m_adminChat->getMessages(&offset);
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{
+								   {QStringLiteral("offset"), offset},
+								   {QStringLiteral("messages"), messages},
+							   })};
+
+	} else if(method == JsonApiMethod::Create) {
+		if(m_adminChat) {
+			m_adminChat->restartTimer();
+			return JsonApiErrorResult(
+				JsonApiResult::Conflict,
+				QStringLiteral("Chat already connected"));
+		}
+
+		QString message =
+			request[QStringLiteral("message")].toString().trimmed();
+		if(message.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Missing message"));
+		}
+
+		constexpr int MIN_TIMEOUT = 30000;		// 30 seconds
+		constexpr int MAX_TIMEOUT = 900000;		// 15 minutes
+		constexpr int DEFAULT_TIMEOUT = 300000; // 5 minutes
+		int timeoutMs = parseRequestInt(
+			request, QStringLiteral("timeout"), DEFAULT_TIMEOUT, -1);
+		if(timeoutMs < MIN_TIMEOUT) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest,
+				QStringLiteral("Timeout too short, must be >= %1 ms")
+					.arg(MIN_TIMEOUT));
+		} else if(timeoutMs > MAX_TIMEOUT) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest,
+				QStringLiteral("Timeout too long, must be <= %1 ms")
+					.arg(MAX_TIMEOUT));
+		}
+
+		bool sent = messageAll(message, true);
+		if(!sent) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Message too long"));
+		}
+
+		log(Log()
+				.about(Log::Level::Info, Log::Topic::Join)
+				.message(QStringLiteral("Administrator connected to chat")));
+		m_adminChat = new AdminChat(this, timeoutMs);
+		m_adminChat->addAdminMessage(this, message);
+
+		int offset = 0;
+		QJsonArray messages = m_adminChat->getMessages(&offset);
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{
+								   {QStringLiteral("offset"), offset},
+								   {QStringLiteral("messages"), messages},
+							   })};
+
+	} else if(method == JsonApiMethod::Update) {
+		if(!m_adminChat) {
+			return JsonApiErrorResult(
+				JsonApiResult::NotFound, QStringLiteral("Chat not connected"));
+		}
+
+		m_adminChat->restartTimer();
+
+		QString message =
+			request[QStringLiteral("message")].toString().trimmed();
+		if(message.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Missing message"));
+		}
+
+		int offset = parseRequestInt(request, QStringLiteral("offset"), 0, -1);
+		if(offset < 0) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Invalid offset"));
+		}
+
+		bool sent = messageAll(message, true);
+		if(!sent) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Message too long"));
+		}
+
+		m_adminChat->addAdminMessage(this, message);
+
+		QJsonArray messages = m_adminChat->getMessages(&offset);
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{
+								   {QStringLiteral("offset"), offset},
+								   {QStringLiteral("messages"), messages},
+							   })};
+
+	} else if(method == JsonApiMethod::Delete) {
+		if(!m_adminChat) {
+			return JsonApiErrorResult(
+				JsonApiResult::NotFound, QStringLiteral("Chat not connected"));
+		}
+
+		QString message =
+			request[QStringLiteral("message")].toString().trimmed();
+		if(!message.isEmpty()) {
+			bool sent = messageAll(message, true);
+			if(!sent) {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest,
+					QStringLiteral("Message too long"));
+			}
+			m_adminChat->addAdminMessage(this, message);
+		}
+
+		int offset = parseRequestInt(request, QStringLiteral("offset"), 0, -1);
+		if(offset < 0) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Invalid offset"));
+		}
+
+		log(Log()
+				.about(Log::Level::Info, Log::Topic::Leave)
+				.message(
+					QStringLiteral("Administrator disconnected from chat")));
+		QJsonArray messages = m_adminChat->getMessages(&offset);
+		delete m_adminChat;
+		m_adminChat = nullptr;
+
+		return JsonApiResult{
+			JsonApiResult::Ok, QJsonDocument(QJsonObject{
+								   {QStringLiteral("offset"), offset},
+								   {QStringLiteral("messages"), messages},
+							   })};
+
+	} else {
+		return JsonApiBadMethod();
+	}
+}
+
+JsonApiResult Session::callInvitesJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+{
+	int pathCount = path.size();
+	if(pathCount == 0) {
+		if(method == JsonApiMethod::Get) {
+			return JsonApiResult{
+				JsonApiResult::Ok,
+				QJsonDocument(QJsonObject{
+					{QStringLiteral("invites"), getInvitesDescription(true)}})};
+		} else if(method == JsonApiMethod::Create) {
+			int maxUses =
+				parseRequestInt(request, QStringLiteral("maxUses"), 0, 0);
+			if(maxUses < 1) {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest,
+					QStringLiteral("Missing or invalid maxUses"));
+			}
+
+			bool trust =
+				parseRequestBool(request, QStringLiteral("trust"), 0, 0);
+			bool op = parseRequestBool(request, QStringLiteral("op"), 0, 0);
+			Invite *invite = createInvite(nullptr, maxUses, trust, op);
+			if(invite) {
+				return JsonApiResult{
+					JsonApiResult::Ok, QJsonDocument(invite->toJson())};
+			} else {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest,
+					QStringLiteral("Too many invites"));
+			}
+		} else {
+			return JsonApiBadMethod();
+		}
+	} else if(pathCount == 1) {
+		QString secret = path[0];
+		if(method == JsonApiMethod::Get) {
+			const QHash<QString, Invite> &invitesBySecret =
+				m_history->invitesBySecret();
+			QHash<QString, Invite>::const_iterator it =
+				invitesBySecret.constFind(secret);
+			if(it == invitesBySecret.constEnd()) {
+				return JsonApiNotFound();
+			} else {
+				return JsonApiResult{
+					JsonApiResult::Ok, QJsonDocument(it->toJson())};
+			}
+		} else if(method == JsonApiMethod::Delete) {
+			if(removeInvite(nullptr, secret)) {
+				return JsonApiResult{
+					JsonApiResult::Ok,
+					QJsonDocument(QJsonObject{
+						{QStringLiteral("status"), QStringLiteral("ok")}})};
+			} else {
+				return JsonApiNotFound();
+			}
+		} else {
+			return JsonApiBadMethod();
+		}
+	} else {
+		return JsonApiNotFound();
+	}
+}
+
+void Session::timeOutAdminChat()
+{
+	if(m_adminChat) {
+		log(Log()
+				.about(Log::Level::Info, Log::Topic::Leave)
+				.message(QStringLiteral(
+					"Administrator disconnected from chat (timeout)")));
+		delete m_adminChat;
+		m_adminChat = nullptr;
+	}
 }
 
 void Session::log(const Log &log)
@@ -1667,6 +2584,15 @@ void Session::log(const Log &log)
 		} else {
 			directToAll(msg);
 		}
+	}
+}
+
+void Session::logFor(Client *client, const Log &entry)
+{
+	if(client) {
+		client->log(entry);
+	} else {
+		log(entry);
 	}
 }
 

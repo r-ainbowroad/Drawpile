@@ -5,10 +5,10 @@
 #include "libserver/jsonapi.h"
 #include "libserver/sessionhistory.h"
 #include "libshared/net/message.h"
-#include "libshared/net/protover.h"
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QHash>
+#include <QJsonArray>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
@@ -39,6 +39,9 @@ public:
 	//! State of the session
 	enum class State { Initialization, Running, Reset, Shutdown };
 
+	enum class ResetCapability { GzipStream = 1 << 0 };
+	Q_DECLARE_FLAGS(ResetCapabilities, ResetCapability)
+
 	//! Information about a user who has since logged out
 	struct PastClient {
 		int id;
@@ -47,6 +50,14 @@ public:
 		QHostAddress peerAddress;
 		QString sid;
 		bool isBannable;
+	};
+
+	struct AutoResetResponseParams {
+		int ctxId;
+		ResetCapabilities capabilities;
+		int osQuality;
+		qreal netQuality;
+		qreal averagePing;
 	};
 
 	~Session() override;
@@ -74,13 +85,13 @@ public:
 	/**
 	 * @brief Set the name of the recording file to create
 	 *
-	 * The recording will be created after a snapshot point has been created.
+	 * Recording will start immediately if the session is in a running state and
+	 * no other recording is already running. Otherwise it will start after the
+	 * next reset.
+	 *
 	 * @param filename path to output file
 	 */
-	void setRecordingFile(const QString &filename)
-	{
-		m_recordingFile = filename;
-	}
+	void setRecordingFile(const QString &filename);
 
 	/**
 	 * @brief Is the session closed to new users?
@@ -91,9 +102,10 @@ public:
 	 *
 	 * The session is also temporarily closed during the Reset state.
 	 *
+	 * @param ignoreFlag Whether to ignore the closed flag
 	 * @return true if new users will not be admitted
 	 */
-	bool isClosed() const;
+	bool isClosed(bool ignoreFlag = false) const;
 	void setClosed(bool closed);
 
 	/**
@@ -108,8 +120,9 @@ public:
 	 * @brief Add a new client to the session
 	 * @param user the client to add
 	 * @param host is this the hosting user
+	 * @param invite the invite used, if any
 	 */
-	void joinUser(Client *user, bool host);
+	void joinUser(Client *user, bool host, const Invite *invite = nullptr);
 
 	/**
 	 * @brief Assign an ID for this user
@@ -154,13 +167,16 @@ public:
 	/**
 	 * @brief Add an in-session IP ban for the given client
 	 */
-	void addBan(
+	bool addBan(
 		const Client *target, const QString &bannedBy,
 		const Client *client = nullptr);
 
-	void addPastBan(
+	bool addPastBan(
 		const PastClient &target, const QString &bannedBy,
 		const Client *client = nullptr);
+
+	bool isBanned(const Client *target) const;
+	bool isPastBanned(const PastClient &target) const;
 
 	/**
 	 * @brief Remove a session specific IP ban
@@ -173,6 +189,9 @@ public:
 
 	//! Get the number of clients that were actively drawing in the given time.
 	int activeDrawingUserCount(qint64 ms) const;
+
+	//! A session is empty if it contains no non-ghost users.
+	bool isEffectivelyEmpty() const;
 
 	//! Get the of clients currently in this session
 	const QVector<Client *> &clients() const { return m_clients; }
@@ -226,14 +245,9 @@ public:
 	 */
 	void directToAll(const net::Message &msg);
 
-	/**
-	 * @brief Send a message to every user of this session
-	 * @param message
-	 * @param alert is this an alert type message?
-	 */
-	void messageAll(const QString &message, bool alert);
+	bool messageAll(const QString &message, bool alert);
 
-	void keyMessageAll(
+	bool keyMessageAll(
 		const QString &message, bool alert, const QString &key,
 		const QJsonObject &params = {});
 
@@ -268,11 +282,27 @@ public:
 	State state() const { return m_state; }
 
 	// Resetting related functions, called via opcommands
-	void resetSession(int resetter);
-	virtual void readyToAutoReset(int ctxId) = 0;
+	void resetSession(int resetter, const QString &type);
+	virtual void readyToAutoReset(
+		const AutoResetResponseParams &params, const QString &payload) = 0;
 	void handleInitBegin(int ctxId);
 	void handleInitComplete(int ctxId);
 	void handleInitCancel(int ctxId);
+
+	virtual StreamResetStartResult
+	handleStreamResetStart(int ctxId, const QString &correlator) = 0;
+
+	virtual StreamResetAbortResult handleStreamResetAbort(int ctxId) = 0;
+
+	virtual StreamResetPrepareResult
+	handleStreamResetFinish(int ctxId, int expectedMessageCount) = 0;
+
+	Invite *createInvite(Client *creator, int maxUses, bool trust, bool op);
+	bool removeInvite(Client *client, const QString &secret);
+	bool hasInvite(const QString &secret) const;
+	CheckInviteResult checkInvite(
+		Client *client, const QString &secret, bool use,
+		Invite **outInvite = nullptr);
 
 	/**
 	 * @brief Grant or revoke OP status of a user
@@ -280,9 +310,11 @@ public:
 	 * @param op new status
 	 * @param changedBy name of the user who issued the command
 	 * @param sendUpdate whether to send an updated auth list to operators
+	 * @param invite the invite that triggered this change, if any
 	 */
 	void changeOpStatus(
-		uint8_t id, bool op, const QString &changedBy, bool sendUpdate = true);
+		uint8_t id, bool op, const QString &changedBy, bool sendUpdate = true,
+		const Invite *invite = nullptr);
 
 	/**
 	 * @brief Grant or revoke trusted status of a user
@@ -290,13 +322,14 @@ public:
 	 * @param trusted new status
 	 * @param changedBy name of the user who issued the command
 	 * @param sendUpdate whether to send an updated auth list to operators
+	 * @param invite the invite that triggered this change, if any
 	 */
 	void changeTrustedStatus(
 		uint8_t id, bool trusted, const QString &changedBy,
-		bool sendUpdate = true);
+		bool sendUpdate = true, const Invite *invite = nullptr);
 
 	//! Send refreshed ban list to all logged in users
-	void sendUpdatedBanlist();
+	void sendUpdatedBanlist(bool clearForNonOperators = false);
 
 	//! Send refreshed session announcement list to all logged in users
 	void sendUpdatedAnnouncementList();
@@ -306,6 +339,8 @@ public:
 
 	//! Send a refreshed list or registered users with op and trusted states.
 	void sendUpdatedAuthList();
+
+	void sendUpdatedInviteList();
 
 	/**
 	 * @brief Send an abuse report
@@ -327,9 +362,11 @@ public:
 	 * and the JSON api.
 	 *
 	 * @param full - include detailed information (for admin use)
+	 * @param invite - adjust description for an explicit invite
 	 * @return
 	 */
-	QJsonObject getDescription(bool full = false) const;
+	virtual QJsonObject
+	getDescription(bool full = false, bool invite = false) const;
 
 	QJsonObject getExportBanList() const;
 
@@ -345,17 +382,21 @@ public:
 	 * @param method query method
 	 * @param path path components
 	 * @param request request body content
+	 * @param sectionLocked if this section is locked for writing
 	 * @return JSON API response content
 	 */
 	JsonApiResult callJsonApi(
 		JsonApiMethod method, const QStringList &path,
-		const QJsonObject &request);
+		const QJsonObject &request, bool sectionLocked);
 
 	/**
 	 * @brief Write a session related log entry.
 	 * The abridged version is also sent to all active memeers of the session.
 	 */
 	Q_SLOT void log(const Log &entry);
+
+	// Log a message for the given client if non-null, otherwise a session log.
+	void logFor(Client *client, const Log &entry);
 
 signals:
 	/**
@@ -391,22 +432,43 @@ protected:
 	//! Add a message to the session history
 	virtual void addToHistory(const net::Message &msg) = 0;
 
+	//! Session history was just initialized after hosting
+	virtual void onSessionInitialized() = 0;
+
 	//! Session history was just reset
 	virtual void onSessionReset() = 0;
 
 	//! A regular (non-hosting) client just joined
 	virtual void onClientJoin(Client *client, bool host) = 0;
 
+	//! A client just left, clean up reset states and similar
+	virtual void onClientLeave(Client *client);
+
+	//! Client has just been deopped, cancel streamed resets and such
+	virtual void onClientDeop(Client *client) = 0;
+
+	//! A streamed reset message was received
+	virtual void onResetStream(Client &client, const net::Message &msg) = 0;
+
 	//! This message was just added to session history
 	void addedToHistory(const net::Message &msg);
 
 	void switchState(State newstate);
 
+	virtual void onStateChanged() = 0;
+
+	virtual void chatMessageToAll(const net::Message &msg);
+
 	//! Get the user join, SessionOwner, etc. messages that should be prepended
 	//! to a reset image
 	net::MessageList serverSideStateMessages() const;
 
+	void sendUpdatedSessionProperties();
+
 private:
+	class AdminChat;
+	friend class AdminChat;
+
 	// If someone sent a drawing command in the last 5 minutes, they are active.
 	static constexpr qint64 ACTIVE_THRESHOLD_MS = 5 * 60 * 1000;
 
@@ -429,10 +491,12 @@ private:
 	 * @param ids new list of session operators
 	 * @param changedBy name of the user who issued the change command
 	 * @param sendUpdate whether to send an updated auth list to operators
+	 * @param invite the invite that triggered this change, if any
 	 * @return sanitized list of actual session operators
 	 */
 	QVector<uint8_t> updateOwnership(
-		QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate = true);
+		QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate = true,
+		const Invite *invite = nullptr);
 
 	/**
 	 * @brief Update the list of trusted users
@@ -441,25 +505,47 @@ private:
 	 * @param ids new list of trusted users
 	 * @param changedBy name of the user who issued the change command
 	 * @param sendUpdate whether to send an updated auth list to operators
+	 * @param invite the invite that triggered this change, if any
 	 * @return sanitized list of actual trusted users
 	 */
 	QVector<uint8_t> updateTrustedUsers(
-		QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate = true);
+		QVector<uint8_t> ids, const QString &changedBy, bool sendUpdate = true,
+		const Invite *invite = nullptr);
 
 	void restartRecording();
 	void stopRecording();
 	void abortReset();
 
-	void sendUpdatedSessionProperties();
 	void ensureOperatorExists();
+
+	void kickWebUsers(Client *by);
 
 	JsonApiResult callListingsJsonApi(
 		JsonApiMethod method, const QStringList &path,
 		const QJsonObject &request);
 
+	JsonApiResult callAuthJsonApi(
+		JsonApiMethod method, const QStringList &path,
+		const QJsonObject &request);
+
+	JsonApiResult callChatJsonApi(
+		JsonApiMethod method, const QStringList &path,
+		const QJsonObject &request);
+
+	JsonApiResult callInvitesJsonApi(
+		JsonApiMethod method, const QStringList &path,
+		const QJsonObject &request);
+
+	void timeOutAdminChat();
+
+	QJsonArray getListingsDescription() const;
+	QJsonObject getUserDescription(const Client *user) const;
+	QJsonArray getInvitesDescription(bool full = false) const;
+
 	SessionHistory *m_history;
 	ServerConfig *m_config;
 	sessionlisting::Announcements *m_announcements;
+	AdminChat *m_adminChat = nullptr;
 
 	State m_state = State::Initialization;
 	int m_initUser = -1; // the user who is currently uploading init/reset data
@@ -482,6 +568,8 @@ private:
 namespace diagnostic_marker_private {
 class [[maybe_unused]] AbstractSessionMarker : Session {};
 }
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(Session::ResetCapabilities)
 
 }
 

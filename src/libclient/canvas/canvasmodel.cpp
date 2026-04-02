@@ -8,8 +8,9 @@ extern "C" {
 #include "libclient/canvas/documentmetadata.h"
 #include "libclient/canvas/layerlist.h"
 #include "libclient/canvas/paintengine.h"
-#include "libclient/canvas/selection.h"
+#include "libclient/canvas/selectionmodel.h"
 #include "libclient/canvas/timelinemodel.h"
+#include "libclient/canvas/transformmodel.h"
 #include "libclient/canvas/userlist.h"
 #include "libclient/drawdance/viewmode.h"
 #include "libclient/settings.h"
@@ -25,7 +26,6 @@ CanvasModel::CanvasModel(
 	int canvasImplementation, int fps, int snapshotMaxCount,
 	long long snapshotMinDelayMs, bool wantCanvasHistoryDump, QObject *parent)
 	: QObject(parent)
-	, m_selection(nullptr)
 	, m_localUserId(1)
 	, m_compatibilityMode(false)
 {
@@ -39,6 +39,8 @@ CanvasModel::CanvasModel(
 	m_userlist = new UserListModel(this);
 	m_timeline = new TimelineModel(this);
 	m_metadata = new DocumentMetadata(m_paintengine, this);
+	m_selection = new SelectionModel(this);
+	m_transform = new TransformModel(this);
 
 	connect(
 		m_aclstate, &AclState::userBitsChanged, m_userlist,
@@ -60,6 +62,7 @@ CanvasModel::CanvasModel(
 		&CanvasModel::recorderStateChanged);
 
 	m_aclstate->setLocalUserId(localUserId);
+	m_selection->setLocalUserId(localUserId);
 
 	m_layerlist->setAclState(m_aclstate);
 	m_layerlist->setLayerGetter([this](int id) -> QImage {
@@ -77,13 +80,11 @@ CanvasModel::CanvasModel(
 		m_paintengine, &PaintEngine::timelineChanged, m_timeline,
 		&TimelineModel::setTimeline);
 	connect(
+		m_paintengine, &PaintEngine::selectionsChanged, m_selection,
+		&SelectionModel::setSelections);
+	connect(
 		m_paintengine, &PaintEngine::frameVisibilityChanged, m_layerlist,
 		&LayerListModel::setLayersVisibleInFrame);
-	if(!m_paintengine->useTileCache()) {
-		connect(
-			m_paintengine, &PaintEngine::resized, this,
-			&CanvasModel::onCanvasResize, Qt::QueuedConnection);
-	}
 
 	settings.bindEngineFrameRate(m_paintengine, &PaintEngine::setFps);
 	settings.bindEngineSnapshotCount(
@@ -139,6 +140,7 @@ void CanvasModel::connectedToServer(
 	m_layerlist->setAutoselectAny(true);
 
 	m_aclstate->setLocalUserId(myUserId);
+	m_selection->setLocalUserId(myUserId);
 
 	if(join) {
 		m_paintengine->resetAcl(m_localUserId);
@@ -170,6 +172,16 @@ void CanvasModel::handleLocalCommands(int count, const net::Message *msgs)
 {
 	if(m_paintengine->receiveMessages(true, count, msgs) != 0) {
 		m_layerlist->setAutoselectAny(false);
+	}
+}
+
+bool CanvasModel::checkPermission(int feature)
+{
+	if(m_aclstate->canUseFeature(DP_Feature(feature))) {
+		return true;
+	} else {
+		emit permissionDenied(feature);
+		return false;
 	}
 }
 
@@ -302,22 +314,32 @@ void CanvasModel::onLaserTrail(int userId, int persistence, uint32_t color)
 }
 
 net::MessageList CanvasModel::generateSnapshot(
-	bool includePinnedMessage, unsigned int aclIncludeFlags) const
+	bool includePinnedMessage, unsigned int aclIncludeFlags,
+	int overrideUndoLimit, const QHash<int, int> *overrideTiers) const
 {
 	net::MessageList snapshot;
 	m_paintengine->historyCanvasState().toResetImage(snapshot, 0);
-	amendSnapshotMetadata(snapshot, includePinnedMessage, aclIncludeFlags);
+	amendSnapshotMetadata(
+		snapshot, includePinnedMessage, aclIncludeFlags, overrideUndoLimit,
+		overrideTiers);
 	return snapshot;
 }
 
-void CanvasModel::amendSnapshotMetadata(
+int CanvasModel::amendSnapshotMetadata(
 	net::MessageList &snapshot, bool includePinnedMessage,
-	unsigned int aclIncludeFlags) const
+	unsigned int aclIncludeFlags, int overrideUndoLimit,
+	const QHash<int, int> *overrideTiers) const
 {
-	snapshot.prepend(
-		net::makeUndoDepthMessage(0, m_paintengine->undoDepthLimit()));
+	int prepended = 1;
+	snapshot.prepend(net::makeUndoDepthMessage(
+		0, qBound(
+			   DP_CANVAS_HISTORY_UNDO_DEPTH_MIN,
+			   overrideUndoLimit < 0 ? m_paintengine->undoDepthLimit()
+									 : overrideUndoLimit,
+			   DP_CANVAS_HISTORY_UNDO_DEPTH_MAX)));
 
 	if(includePinnedMessage && !m_pinnedMessage.isEmpty()) {
+		++prepended;
 		snapshot.prepend(net::makeChatMessage(
 			m_localUserId, 0, DP_MSG_CHAT_OFLAGS_PIN, m_pinnedMessage));
 	}
@@ -328,7 +350,9 @@ void CanvasModel::amendSnapshotMetadata(
 	}
 
 	m_paintengine->aclState().toResetImage(
-		snapshot, m_localUserId, aclIncludeFlags);
+		snapshot, m_localUserId, aclIncludeFlags, overrideTiers);
+
+	return prepended;
 }
 
 void CanvasModel::pickLayer(int x, int y)
@@ -339,13 +363,14 @@ void CanvasModel::pickLayer(int x, int y)
 	}
 }
 
-void CanvasModel::pickColor(int x, int y, int layer, int diameter)
+QColor CanvasModel::pickColor(int x, int y, int layer, int diameter)
 {
 	QColor color = m_paintengine->sampleColor(x, y, layer, diameter);
 	if(color.alpha() > 0) {
 		color.setAlpha(255);
 		emit colorPicked(color);
 	}
+	return color;
 }
 
 void CanvasModel::inspectCanvas(int x, int y, bool clobber, bool showTiles)
@@ -371,49 +396,24 @@ void CanvasModel::stopInspectingCanvas()
 	m_paintengine->setInspect(0, false);
 }
 
-void CanvasModel::setSelectInterpolation(int selectInterpolation)
+void CanvasModel::setTransformInterpolation(int transformInterpolation)
 {
-	m_selectInterpolation = selectInterpolation;
-}
-
-void CanvasModel::setSelection(Selection *selection)
-{
-	if(m_selection != selection) {
-		m_paintengine->clearCutPreview();
-
-		const bool hadSelection = m_selection != nullptr;
-
-		if(hadSelection && m_selection->parent() == this)
-			m_selection->deleteLater();
-
-		if(selection && !selection->parent())
-			selection->setParent(this);
-
-		m_selection = selection;
-
-		emit selectionChanged(selection);
-		if(hadSelection && !selection)
-			emit selectionRemoved();
-	}
+	m_transformInterpolation = transformInterpolation;
 }
 
 QImage CanvasModel::selectionToImage(int layerId, bool *outFound) const
 {
-	if(m_selection && !m_selection->pasteImage().isNull() && layerId > 0) {
-		if(outFound) {
-			*outFound = true;
-		}
-		return m_selection->transformedPasteImage(m_selectInterpolation);
+	drawdance::CanvasState canvasState = m_paintengine->viewCanvasState();
+	QRect rect(QPoint(), canvasState.size());
+
+	bool validSelection = m_selection->isValid();
+	if(validSelection) {
+		rect = rect.intersected(m_selection->bounds());
 	}
 
-	drawdance::CanvasState canvasState = m_paintengine->viewCanvasState();
-	QRect rect{QPoint(), canvasState.size()};
-	if(m_selection) {
-		rect = rect.intersected(m_selection->boundingRect());
-	}
 	if(rect.isEmpty()) {
 		qWarning("selectionToImage: empty selection");
-		return QImage{};
+		return QImage();
 	}
 
 	QImage img;
@@ -424,9 +424,16 @@ QImage CanvasModel::selectionToImage(int layerId, bool *outFound) const
 		drawdance::ViewModeBuffer vmb;
 		img = m_paintengine->getFlatImage(vmb, canvasState, false, true, &rect);
 	} else {
-		drawdance::LayerContent layerContent =
-			canvasState.searchLayerContent(layerId, false);
-		if(layerContent.isNull()) {
+		drawdance::LayerSearchResult lsr =
+			canvasState.searchLayer(layerId, false);
+		if(drawdance::LayerContent *layerContent =
+			   std::get_if<drawdance::LayerContent>(&lsr.data)) {
+			img = layerContent->toImage(rect);
+		} else if(
+			drawdance::LayerGroup *layerGroup =
+				std::get_if<drawdance::LayerGroup>(&lsr.data)) {
+			img = layerGroup->toImage(lsr.props, rect);
+		} else {
 			qWarning("selectionToImage: layer %d not found", layerId);
 			img = QImage(rect.size(), QImage::Format_ARGB32_Premultiplied);
 			img.fill(0);
@@ -435,19 +442,12 @@ QImage CanvasModel::selectionToImage(int layerId, bool *outFound) const
 			}
 			return img;
 		}
-		img = layerContent.toImage(rect);
 	}
 
-	if(m_selection && !m_selection->isAxisAlignedRectangle()) {
-		// Mask out pixels outside the selection
+	if(validSelection) {
 		QPainter mp(&img);
 		mp.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-
-		QRect maskBounds;
-		const QImage mask = m_selection->shapeMask(Qt::white, &maskBounds);
-
-		mp.drawImage(
-			qMin(0, maskBounds.left()), qMin(0, maskBounds.top()), mask);
+		mp.drawImage(0, 0, m_selection->mask());
 	}
 
 	if(outFound) {
@@ -456,16 +456,16 @@ QImage CanvasModel::selectionToImage(int layerId, bool *outFound) const
 	return img;
 }
 
-void CanvasModel::pasteFromImage(
-	const QImage &image, const QPoint &defaultPoint, bool forceDefault)
+QRect CanvasModel::getPasteBounds(
+	const QSize &imageSize, const QPoint &defaultPoint, bool forceDefault)
 {
 	QPoint center;
 	if(forceDefault) {
 		// Explicitly pasting in view center.
 		center = defaultPoint;
-	} else if(m_selection) {
+	} else if(m_selection->isValid()) {
 		// There's already a selection present, paste it there.
-		QRect bounds = m_selection->boundingRect();
+		QRect bounds = m_selection->bounds();
 		center = QPoint(
 			bounds.x() + bounds.width() / 2, bounds.y() + bounds.height() / 2);
 	} else {
@@ -475,34 +475,12 @@ void CanvasModel::pasteFromImage(
 		int w = canvasSize.width();
 		int h = canvasSize.height();
 		center = QPoint(
-			w <= 0 || image.width() < w ? defaultPoint.x() : w / 2,
-			h <= 0 || image.height() < h ? defaultPoint.y() : h / 2);
+			w <= 0 || imageSize.width() < w ? defaultPoint.x() : w / 2,
+			h <= 0 || imageSize.height() < h ? defaultPoint.y() : h / 2);
 	}
-
-	Selection *paste = new Selection;
-	paste->setShapeRect(QRect(
-		center.x() - image.width() / 2, center.y() - image.height() / 2,
-		image.width(), image.height()));
-	paste->setPasteImage(image);
-
-	setSelection(paste);
-}
-
-void CanvasModel::offsetCanvas(int offsetX, int offsetY)
-{
-	// Adjust selection when new space was added to the left or top side
-	// so it remains visually in the same place
-	if(m_selection) {
-		m_selection->translate(QPoint(offsetX, offsetY));
-	}
-}
-
-void CanvasModel::onCanvasResize(const QSize &newSize, const QPoint &offset)
-{
-	Q_UNUSED(newSize);
-	if(!offset.isNull()) {
-		offsetCanvas(offset.x(), offset.y());
-	}
+	return QRect(
+		center.x() - imageSize.width() / 2, center.y() - imageSize.height() / 2,
+		imageSize.width(), imageSize.height());
 }
 
 void CanvasModel::resetCanvas()

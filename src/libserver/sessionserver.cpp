@@ -1,32 +1,29 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 #include "libserver/sessionserver.h"
-#include "libserver/thinsession.h"
-#include "libserver/thinserverclient.h"
+#include "libserver/announcements.h"
+#include "libserver/filedhistory.h"
+#include "libserver/inmemoryhistory.h"
 #include "libserver/loginhandler.h"
 #include "libserver/serverconfig.h"
 #include "libserver/serverlog.h"
-#include "libserver/inmemoryhistory.h"
-#include "libserver/filedhistory.h"
 #include "libserver/templateloader.h"
-#include "libserver/announcements.h"
-
-#include <QTimer>
+#include "libserver/thinserverclient.h"
+#include "libserver/thinsession.h"
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QTimer>
 
 namespace server {
 
 SessionServer::SessionServer(ServerConfig *config, QObject *parent)
-	: QObject(parent),
-	m_config(config),
-	m_tpls(nullptr),
-	m_useFiledSessions(false)
+	: QObject(parent)
+	, m_config(config)
 {
 	m_announcements = new sessionlisting::Announcements(config, this);
 
 	QTimer *cleanupTimer = new QTimer(this);
-	connect(cleanupTimer, &QTimer::timeout, this, &SessionServer::cleanupSessions);
+	connect(
+		cleanupTimer, &QTimer::timeout, this, &SessionServer::cleanupSessions);
 	cleanupTimer->setInterval(15 * 1000);
 	cleanupTimer->start(cleanupTimer->interval());
 }
@@ -38,26 +35,33 @@ void SessionServer::setSessionDir(const QDir &dir)
 		m_useFiledSessions = true;
 		loadNewSessions();
 	} else {
-		qWarning("%s is not readable", qPrintable(dir.absolutePath()));
+		qWarning("%s is not readable", qUtf8Printable(dir.absolutePath()));
 	}
 }
 
 void SessionServer::loadNewSessions()
 {
-	if(!m_useFiledSessions)
+	if(!m_useFiledSessions) {
 		return;
+	}
 
-	auto sessionFiles = m_sessiondir.entryInfoList(QStringList() << "*.session", QDir::Files|QDir::Writable|QDir::Readable);
+	QFileInfoList sessionFiles = m_sessiondir.entryInfoList(
+		{QStringLiteral("*.session")},
+		QDir::Files | QDir::Writable | QDir::Readable);
 	for(const QFileInfo &f : sessionFiles) {
-		if(getSessionById(f.baseName(), false))
+		if(getSessionById(f.baseName(), false)) {
 			continue;
+		}
 
 		FiledHistory *fh = FiledHistory::load(f.absoluteFilePath());
 		if(fh) {
 			fh->setArchive(m_config->getConfigBool(config::ArchiveMode));
-			Session *session = new ThinSession(fh, m_config, m_announcements, this);
+			Session *session =
+				new ThinSession(fh, m_config, m_announcements, this);
 			initSession(session);
-			session->log(Log().about(Log::Level::Debug, Log::Topic::Status).message("Loaded from file."));
+			session->log(Log()
+							 .about(Log::Level::Debug, Log::Topic::Status)
+							 .message(QStringLiteral("Loaded from file.")));
 		}
 	}
 }
@@ -65,30 +69,46 @@ void SessionServer::loadNewSessions()
 QJsonArray SessionServer::sessionDescriptions() const
 {
 	QJsonArray descs;
-	QStringList aliases;
+	QSet<QString> aliases;
 
 	for(const Session *s : m_sessions) {
 		descs.append(s->getDescription());
-		if(!s->idAlias().isEmpty())
-			aliases << s->idAlias();
+		if(!s->idAlias().isEmpty()) {
+			aliases.insert(s->idAlias());
+		}
 	}
 
-	if(templateLoader()) {
+	const TemplateLoader *loader = templateLoader();
+#ifdef HAVE_WEBSOCKETS
+	bool supportsWebSockets = m_config->internalConfig().webSocket;
+#else
+	bool supportsWebSockets = false;
+#endif
+	if(loader) {
 		// Add session templates to list, if not shadowed by live sessions
-		QJsonArray templates = templateLoader()->templateDescriptions();
-		for(const QJsonValue &v : templates) {
-			if(!aliases.contains(v.toObject().value("alias").toString()))
-				descs << v;
+		QVector<QJsonObject> templates = loader->templateDescriptions();
+		for(QJsonObject &o : templates) {
+			QString alias = o.value(QStringLiteral("alias")).toString();
+			if(!aliases.contains(alias)) {
+				aliases.insert(alias);
+				if(!supportsWebSockets) {
+					o.remove(QStringLiteral("allowWeb"));
+				}
+				descs.append(o);
+			}
 		}
 	}
 
 	return descs;
 }
 
-SessionHistory *SessionServer::initHistory(const QString &id, const QString alias, const protocol::ProtocolVersion &protocolVersion, const QString &founder)
+SessionHistory *SessionServer::initHistory(
+	const QString &id, const QString alias,
+	const protocol::ProtocolVersion &protocolVersion, const QString &founder)
 {
 	if(m_useFiledSessions) {
-		FiledHistory *fh = FiledHistory::startNew(m_sessiondir, id, alias, protocolVersion, founder);
+		FiledHistory *fh = FiledHistory::startNew(
+			m_sessiondir, id, alias, protocolVersion, founder);
 		fh->setArchive(m_config->getConfigBool(config::ArchiveMode));
 		return fh;
 	} else {
@@ -96,37 +116,50 @@ SessionHistory *SessionServer::initHistory(const QString &id, const QString alia
 	}
 }
 
-std::tuple<Session*, QString> SessionServer::createSession(const QString &id, const QString &idAlias, const protocol::ProtocolVersion &protocolVersion, const QString &founder)
+std::tuple<Session *, QString> SessionServer::createSession(
+	const QString &id, const QString &idAlias,
+	const protocol::ProtocolVersion &protocolVersion, const QString &founder)
 {
 	Q_ASSERT(!id.isNull());
 
 	if(m_sessions.size() >= m_config->getConfigInt(config::SessionCountLimit)) {
-		return std::tuple<Session*, QString> { nullptr, "closed" };
+		return std::tuple<Session *, QString>{
+			nullptr, QStringLiteral("closed")};
 	}
 
-	if(getSessionById(id, false) || (!idAlias.isEmpty() && getSessionById(idAlias, false))) {
-		return std::tuple<Session*, QString> { nullptr, "idInUse" };
+	if(getSessionById(id, false) ||
+	   (!idAlias.isEmpty() && getSessionById(idAlias, false))) {
+		return std::tuple<Session *, QString>{
+			nullptr, QStringLiteral("idInUse")};
 	}
 
-	if(protocolVersion.serverVersion() != protocol::ProtocolVersion::current().serverVersion()) {
-		return std::tuple<Session*, QString> { nullptr, "badProtocol" };
+	if(protocolVersion.serverVersion() !=
+	   protocol::ProtocolVersion::current().serverVersion()) {
+		return std::tuple<Session *, QString>{
+			nullptr, QStringLiteral("badProtocol")};
 	}
 
-	SessionHistory *history = initHistory(id, idAlias, protocolVersion, founder);
-	int userLimit = qBound(2, m_config->getConfigInt(config::SessionUserLimit), 254);
+	SessionHistory *history =
+		initHistory(id, idAlias, protocolVersion, founder);
+	int userLimit =
+		qBound(2, m_config->getConfigInt(config::SessionUserLimit), 254);
 	if(history->maxUsers() != userLimit) {
 		history->setMaxUsers(userLimit);
 	}
 
-	Session *session = new ThinSession(history, m_config, m_announcements, this);
+	Session *session =
+		new ThinSession(history, m_config, m_announcements, this);
 
 	initSession(session);
 
-	QString aka = idAlias.isEmpty() ? QString() : QStringLiteral(" (AKA %1)").arg(idAlias);
+	QString aka = idAlias.isEmpty() ? QString()
+									: QStringLiteral(" (AKA %1)").arg(idAlias);
 
-	session->log(Log()
-		.about(Log::Level::Info, Log::Topic::Status)
-		.message("Session" + aka + " created by " + founder));
+	session->log(
+		Log()
+			.about(Log::Level::Info, Log::Topic::Status)
+			.message(
+				QStringLiteral("Session %1 created by %2").arg(aka, founder)));
 
 	return std::make_tuple(session, QString());
 }
@@ -136,25 +169,34 @@ Session *SessionServer::createFromTemplate(const QString &idAlias)
 	Q_ASSERT(templateLoader());
 
 	QJsonObject desc = templateLoader()->templateDescription(idAlias);
-	if(desc.isEmpty())
+	if(desc.isEmpty()) {
 		return nullptr;
+	}
+
+	QString id = m_nextTemplateIds.take(idAlias);
+	if(id.isEmpty()) {
+		id = Ulid::make().toString();
+	}
 
 	SessionHistory *history = initHistory(
-		Ulid::make().toString(),
-		idAlias,
-		protocol::ProtocolVersion::fromString(desc["protocol"].toString()),
-		desc["founder"].toString());
+		id, idAlias,
+		protocol::ProtocolVersion::fromString(
+			desc[QStringLiteral("protocol")].toString()),
+		desc[QStringLiteral("founder")].toString());
 
 	if(!templateLoader()->init(history)) {
 		delete history;
 		return nullptr;
 	}
 
-	Session *session = new ThinSession(history, m_config, m_announcements, this);
+	Session *session =
+		new ThinSession(history, m_config, m_announcements, this);
 	initSession(session);
-	session->log(Log()
-		.about(Log::Level::Info, Log::Topic::Status)
-		.message(QStringLiteral("Session instantiated from template %1").arg(idAlias)));
+	session->log(
+		Log()
+			.about(Log::Level::Info, Log::Topic::Status)
+			.message(QStringLiteral("Session instantiated from template %1")
+						 .arg(idAlias)));
 
 	return session;
 }
@@ -163,8 +205,12 @@ void SessionServer::initSession(Session *session)
 {
 	m_sessions.append(session);
 
-	connect(session, &Session::sessionAttributeChanged, this, &SessionServer::onSessionAttributeChanged);
-	connect(session, &Session::sessionDestroyed, this, &SessionServer::removeSession, Qt::DirectConnection);
+	connect(
+		session, &Session::sessionAttributeChanged, this,
+		&SessionServer::onSessionAttributeChanged);
+	connect(
+		session, &Session::sessionDestroyed, this,
+		&SessionServer::removeSession, Qt::DirectConnection);
 
 	emit sessionCreated(session);
 	emit sessionChanged(session->getDescription());
@@ -180,29 +226,85 @@ void SessionServer::removeSession(Session *session)
 Session *SessionServer::getSessionById(const QString &id, bool load)
 {
 	for(Session *s : m_sessions) {
-		if(s->id() == id || s->idAlias() == id)
+		if(s->id() == id || s->idAlias() == id) {
 			return s;
+		}
 	}
 
-	if(load && templateLoader() && templateLoader()->exists(id)) {
-		return createFromTemplate(id);
+	if(load) {
+		const TemplateLoader *loader = templateLoader();
+		if(loader) {
+			if(loader->exists(id)) {
+				return createFromTemplate(id);
+			} else {
+				for(QHash<QString, QString>::key_value_iterator
+						it = m_nextTemplateIds.keyValueBegin(),
+						end = m_nextTemplateIds.keyValueEnd();
+					it != end; ++it) {
+					if(it->second == id) {
+						QString alias = it->first;
+						if(loader->exists(alias)) {
+							return createFromTemplate(alias);
+						} else {
+							m_nextTemplateIds.remove(alias);
+							break;
+						}
+					}
+				}
+			}
+		}
 	}
 
 	return nullptr;
 }
 
+Sessions::JoinResult SessionServer::checkSessionJoin(
+	Client *client, const QString &idOrAlias, const QString &inviteSecret)
+{
+	for(Session *s : m_sessions) {
+		QString id = s->id();
+		if(id == idOrAlias || s->idAlias() == idOrAlias) {
+			JoinResult result;
+			result.id = id;
+			result.description =
+				s->getDescription(false, !inviteSecret.isEmpty());
+			result.setInvite(s, client, inviteSecret);
+			return result;
+		}
+	}
+
+	const TemplateLoader *loader = templateLoader();
+	if(loader && loader->exists(idOrAlias)) {
+		QString id = m_nextTemplateIds.value(idOrAlias);
+		if(id.isEmpty()) {
+			id = Ulid::make().toString();
+			m_nextTemplateIds.insert(idOrAlias, id);
+		}
+		JoinResult result;
+		result.id = id;
+		result.description = loader->templateDescription(idOrAlias);
+		result.description.insert(QStringLiteral("id"), id);
+		result.setInvite(nullptr, client, inviteSecret);
+		return result;
+	}
+
+	return JoinResult();
+}
+
 void SessionServer::stopAll()
 {
 	for(ThinServerClient *c : m_clients) {
-		// Note: this just sends the disconnect command, clients don't self-delete immediately
+		// Note: this just sends the disconnect command, clients don't
+		// self-delete immediately
 		c->disconnectClient(
 			Client::DisconnectionReason::Shutdown,
 			QStringLiteral("Server shutting down"),
 			QStringLiteral("SessionServer::stopAll"));
 	}
 
-	for(Session *s : m_sessions)
+	for(Session *s : m_sessions) {
 		s->killSession(QStringLiteral("Server shutting down"), false);
+	}
 }
 
 void SessionServer::messageAll(const QString &message, bool alert)
@@ -215,7 +317,8 @@ void SessionServer::messageAll(const QString &message, bool alert)
 void SessionServer::addClient(ThinServerClient *client)
 {
 	client->setParent(this);
-	client->setConnectionTimeout(m_config->getConfigTime(config::ClientTimeout) * 1000);
+	client->setConnectionTimeout(
+		m_config->getConfigTime(config::ClientTimeout) * 1000);
 
 	m_clients.append(client);
 	connect(
@@ -224,9 +327,13 @@ void SessionServer::addClient(ThinServerClient *client)
 
 	emit userCountChanged(m_clients.size());
 
-	auto *login = new LoginHandler(client, this, m_config);
-	connect(this, &SessionServer::sessionChanged, login, &LoginHandler::announceSession);
-	connect(this, &SessionServer::sessionEnded, login, &LoginHandler::announceSessionEnd);
+	LoginHandler *login = new LoginHandler(client, this, m_config);
+	connect(
+		this, &SessionServer::sessionChanged, login,
+		&LoginHandler::announceSession);
+	connect(
+		this, &SessionServer::sessionEnded, login,
+		&LoginHandler::announceSessionEnd);
 	login->startLoginProcess();
 }
 
@@ -239,8 +346,8 @@ void SessionServer::removeClient(ThinServerClient *client)
 /**
  * @brief Handle client disconnect from a session
  *
- * The session takes care of the client itself. Here, we clean up after the session
- * in case it needs to be closed.
+ * The session takes care of the client itself. Here, we clean up after the
+ * session in case it needs to be closed.
  * @param session
  */
 void SessionServer::onSessionAttributeChanged(Session *session)
@@ -249,43 +356,68 @@ void SessionServer::onSessionAttributeChanged(Session *session)
 
 	bool delSession = false;
 
-	if(session->userCount()==0 && session->state() != Session::State::Shutdown) {
-		session->log(Log().about(Log::Level::Info, Log::Topic::Status).message("Last user left."));
+	if(session->isEffectivelyEmpty() &&
+	   session->state() != Session::State::Shutdown) {
+		session->log(Log()
+						 .about(Log::Level::Info, Log::Topic::Status)
+						 .message(QStringLiteral("Last user left.")));
 
 		// A non-persistent session is deleted when the last user leaves
-		// A persistent session can also be deleted if it doesn't contain a snapshot point.
-		if(!session->history()->hasFlag(SessionHistory::Persistent)) {
-			session->log(Log().about(Log::Level::Info, Log::Topic::Status).message("Closing non-persistent session."));
+		// A persistent session can also be deleted if it doesn't contain a
+		// snapshot point.
+		if(!session->history()->hasFlag(SessionHistory::Persistent) &&
+		   m_config->getConfigTime(config::EmptySessionLingerTime) <= 0) {
+			session->log(Log()
+							 .about(Log::Level::Info, Log::Topic::Status)
+							 .message(QStringLiteral(
+								 "Closing non-persistent session.")));
 			delSession = true;
 		}
 	}
 
-	if(delSession)
-		session->killSession(QStringLiteral("Session terminated due to being empty"));
-	else
+	if(delSession) {
+		session->killSession(
+			QStringLiteral("Session terminated due to being empty"));
+	} else {
 		emit sessionChanged(session->getDescription());
+	}
 }
 
 void SessionServer::cleanupSessions()
 {
-	const qint64 expirationTime = m_config->getConfigTime(config::IdleTimeLimit) * 1000;
-	bool allowIdleOverride = m_config->getConfigBool(config::AllowIdleOverride);
-
-	if(expirationTime>0) {
-		for(Session *s : m_sessions) {
-			bool isExpired =
-				s->lastEventTime() > expirationTime &&
-				(!allowIdleOverride ||
-				 !s->history()->hasFlag(SessionHistory::IdleOverride));
-			if(isExpired) {
-				s->log(Log().about(Log::Level::Info, Log::Topic::Status).message("Idle session expired."));
-				s->killSession(QStringLiteral("Session terminated due to being idle too long"));
-			}
+	qint64 emptySessionLingerTime =
+		m_config->getConfigTime(config::EmptySessionLingerTime) * 1000;
+	qint64 expirationTime =
+		m_config->getConfigTime(config::IdleTimeLimit) * 1000;
+	bool allowIdleOverride =
+		expirationTime > 0 ? m_config->getConfigBool(config::AllowIdleOverride)
+						   : false;
+	for(Session *s : m_sessions) {
+		qint64 lastEventTime = s->lastEventTime();
+		if(!s->history()->hasFlag(SessionHistory::Persistent) &&
+		   s->isEffectivelyEmpty() && lastEventTime > emptySessionLingerTime) {
+			s->log(Log()
+					   .about(Log::Level::Info, Log::Topic::Status)
+					   .message(QStringLiteral(
+						   "Closing lingering non-persistent session.")));
+			s->killSession(QStringLiteral(
+				"Session terminated due to being empty too long"));
+		} else if(
+			expirationTime > 0 && lastEventTime > expirationTime &&
+			(!allowIdleOverride ||
+			 !s->history()->hasFlag(SessionHistory::IdleOverride))) {
+			s->log(Log()
+					   .about(Log::Level::Info, Log::Topic::Status)
+					   .message(QStringLiteral("Idle session expired.")));
+			s->killSession(QStringLiteral(
+				"Session terminated due to being idle too long"));
 		}
 	}
 }
 
-JsonApiResult SessionServer::callSessionJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult SessionServer::callSessionJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	QString head;
 	QStringList tail;
@@ -293,35 +425,45 @@ JsonApiResult SessionServer::callSessionJsonApi(JsonApiMethod method, const QStr
 
 	if(!head.isEmpty()) {
 		Session *s = getSessionById(head, false);
-		if(s)
-			return s->callJsonApi(method, tail, request);
-		else
+		if(s) {
+			return s->callJsonApi(method, tail, request, sectionLocked);
+		} else {
 			return JsonApiNotFound();
+		}
 	}
 
 	if(method == JsonApiMethod::Get) {
-		return {JsonApiResult::Ok, QJsonDocument(sessionDescriptions())};
-
+		QJsonDocument body;
+		if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+			body.setArray(sessionDescriptions());
+		} else {
+			body.setObject({
+				{QStringLiteral("sessions"), sessionDescriptions()},
+				{QStringLiteral("_locked"), sectionLocked},
+			});
+		}
+		return JsonApiResult{JsonApiResult::Ok, body};
 	} else if(method == JsonApiMethod::Update) {
-		const QString msg = request["message"].toString();
-		if(!msg.isEmpty())
+		QString msg = request[QStringLiteral("message")].toString();
+		if(!msg.isEmpty()) {
 			messageAll(msg, false);
+		}
 
-		const QString alert = request["alert"].toString();
-		if(!alert.isEmpty())
+		QString alert = request[QStringLiteral("alert")].toString();
+		if(!alert.isEmpty()) {
 			messageAll(alert, true);
+		}
 
 		return {JsonApiResult::Ok, QJsonDocument(QJsonObject())};
-
-
 	} else {
 		return JsonApiBadMethod();
 	}
 }
 
-JsonApiResult SessionServer::callUserJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult SessionServer::callUserJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
-	Q_UNUSED(request)
 	if(method == JsonApiMethod::Get) {
 		switch(path.size()) {
 		case 0: {
@@ -329,12 +471,23 @@ JsonApiResult SessionServer::callUserJsonApi(JsonApiMethod method, const QString
 			for(const ThinServerClient *c : m_clients) {
 				userlist.append(c->description());
 			}
-			return {JsonApiResult::Ok, QJsonDocument(userlist)};
+			QJsonDocument body;
+			if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+				body.setArray(userlist);
+			} else {
+				body.setObject({
+					{QStringLiteral("users"), userlist},
+					{QStringLiteral("_locked"), sectionLocked},
+				});
+			}
+			return JsonApiResult{JsonApiResult::Ok, body};
 		}
 		case 1: {
 			ThinServerClient *c = searchClientByPathUid(path[0]);
 			if(c) {
-				return {JsonApiResult::Ok, QJsonDocument(c->description())};
+				QJsonObject body = c->description();
+				body.insert(QStringLiteral("_locked"), sectionLocked);
+				return {JsonApiResult::Ok, QJsonDocument()};
 			} else {
 				return JsonApiNotFound();
 			}

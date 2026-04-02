@@ -89,14 +89,22 @@ void ColorWheel::paintEvent(QPaintEvent * )
 
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
-    painter.translate(geometry().width()/2,geometry().height()/2);
+
+    int width = geometry().width();
+    int height = geometry().height();
+    int x = width / 2;
+    int y = height > width && p->align_top ? x : height / 2;
+    painter.translate(x, y);
+    painter.setPen(Qt::NoPen);
+
+    qreal outer = p->outer_radius();
+    QRect hue_ring_bounds(-outer, -outer, outer * 2.0, outer * 2.0);
 
     // hue wheel
     if(p->hue_ring.isNull())
         p->render_ring();
 
-    qreal outer = p->outer_radius();
-    painter.drawPixmap(QRect(-outer, -outer, outer * 2.0, outer * 2.0), p->hue_ring);
+    painter.drawPixmap(hue_ring_bounds, p->hue_ring);
 
     // hue selector
     p->draw_ring_editor(p->hue, painter, Qt::black);
@@ -285,6 +293,16 @@ bool ColorWheel::mirroredSelector() const
     return p->mirrored_selector;
 }
 
+bool ColorWheel::alignTop() const
+{
+    return p->align_top;
+}
+
+qreal ColorWheel::wheelRatio() const
+{
+    return p->wheel_ratio;
+}
+
 
 void ColorWheel::setColorSpace(color_widgets::ColorWheel::ColorSpaceEnum space)
 {
@@ -348,6 +366,26 @@ void ColorWheel::setMirroredSelector(bool mirrored)
         p->mirrored_selector = mirrored;
         update();
         Q_EMIT mirroredSelectorChanged(mirrored);
+    }
+}
+
+void ColorWheel::setAlignTop(bool top)
+{
+    if ( top != p->align_top )
+    {
+        p->align_top = top;
+        update();
+        Q_EMIT alignTopChanged(top);
+    }
+}
+
+void ColorWheel::setWheelRatio(qreal ratio)
+{
+    if ( ratio != p->wheel_ratio )
+    {
+        p->wheel_ratio = ratio;
+        update();
+        Q_EMIT wheelRatioChanged(ratio);
     }
 }
 

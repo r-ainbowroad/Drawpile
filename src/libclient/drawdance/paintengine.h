@@ -38,7 +38,10 @@ public:
 		DP_CanvasHistorySoftResetFn softResetFn, void *softResetUser,
 		DP_PaintEnginePlaybackFn playbackFn,
 		DP_PaintEngineDumpPlaybackFn dumpPlaybackFn, void *playbackUser,
-		DP_PaintEngineSyncCanvasStateFn syncCanvasStateFn, void *syncCanvasStateUser,
+		DP_PaintEngineStreamResetStartFn streamResetStartFn,
+		void *streamResetUser,
+		DP_PaintEngineSyncCanvasStateFn syncCanvasStateFn,
+		void *syncCanvasStateUser,
 		const CanvasState &canvasState = CanvasState::null());
 
 	~PaintEngine();
@@ -58,6 +61,10 @@ public:
 		DP_CanvasHistorySoftResetFn softResetFn, void *softResetUser,
 		DP_PaintEnginePlaybackFn playbackFn,
 		DP_PaintEngineDumpPlaybackFn dumpPlaybackFn, void *playbackUser,
+		DP_PaintEngineStreamResetStartFn streamResetStartFn,
+		void *streamResetUser,
+		DP_PaintEngineSyncCanvasStateFn syncCanvasStateFn,
+		void *syncCanvasStateUser,
 		const CanvasState &canvasState = CanvasState::null(),
 		DP_Player *player = nullptr);
 
@@ -124,14 +131,20 @@ public:
 	bool flushPlayback(net::MessageList &outMsgs);
 	bool closePlayback();
 
-	void previewCut(int layerId, const QRect &bounds, const QImage &mask);
+	void previewCut(
+		const QSet<int> &layerIds, const QRect &bounds, const QImage &mask);
 	void clearCutPreview();
 	void previewTransform(
-		int layerId, int x, int y, const QImage &img,
-		const QPolygon &dstPolygon, int interpolation);
-	void clearTransformPreview();
+		int id, int layerId, int blendMode, qreal opacity, int x, int y,
+		const QImage &img, const QPolygon &dstPolygon, int interpolation);
+	void clearTransformPreview(int id);
+	void clearAllTransformPreviews();
 	void previewDabs(int layerId, int count, const net::Message *msgs);
 	void clearDabsPreview();
+	void previewFill(
+		int layerId, int blendMode, qreal opacity, int x, int y,
+		const QImage &img);
+	void clearFillPreview();
 
 	CanvasState viewCanvasState() const;
 	CanvasState historyCanvasState() const;

@@ -8,6 +8,8 @@
 
 namespace net {
 
+enum class ServerMessageType { Message, Alert, ResetNotice };
+
 /**
  * @brief A command sent to the server using the (Control) Command message
  */
@@ -39,6 +41,12 @@ struct ServerCommand {
 
 	//! Request the server to remove an announcement at the listing server
 	static net::Message makeUnannounce(const QString &url);
+
+	//! Returns the operating for use in an autoreset response
+	static QString autoresetOs();
+
+	//! Rates the quality of the given autoreset OS, higher is better
+	static int rateAutoresetOs(const QString &os);
 };
 
 /**
@@ -59,18 +67,25 @@ struct ServerReply {
 	static constexpr char KEY_BANIMPORT_UNSUPPORTED[] = "banimportunsupported";
 	static constexpr char KEY_BAN[] = "ban";
 	static constexpr char KEY_KICK[] = "kick";
+	static constexpr char KEY_KICK_WEB_USERS[] = "kickwebusers";
 	static constexpr char KEY_OUT_OF_SPACE[] = "outofspace";
 	static constexpr char KEY_OP_GIVE[] = "opgive";
+	static constexpr char KEY_OP_GIVE_INVITE[] = "opgiveinvite";
 	static constexpr char KEY_OP_TAKE[] = "optake";
 	static constexpr char KEY_RESET_CANCEL[] = "resetcancel";
 	static constexpr char KEY_RESET_FAILED[] = "resetfailed";
 	static constexpr char KEY_RESET_PREPARE[] = "resetprepare";
+	static constexpr char KEY_RESET_PREPARE_BY[] = "resetprepareby";
+	static constexpr char KEY_RESET_PREPARE_CURRENT[] = "resetpreparecurrent";
+	static constexpr char KEY_RESET_PREPARE_EXTERNAL[] = "resetprepareexternal";
+	static constexpr char KEY_RESET_PREPARE_PAST[] = "resetpreparepast";
 	static constexpr char KEY_TERMINATE_SESSION[] = "terminatesession";
 	static constexpr char KEY_TERMINATE_SESSION_ADMIN[] =
 		"terminatesessionadmin";
 	static constexpr char KEY_TERMINATE_SESSION_REASON[] =
 		"terminatesessionreason";
 	static constexpr char KEY_TRUST_GIVE[] = "trustgive";
+	static constexpr char KEY_TRUST_GIVE_INVITE[] = "trustgiveinvite";
 	static constexpr char KEY_TRUST_TAKE[] = "trusttake";
 
 	enum class ReplyType {
@@ -90,6 +105,10 @@ struct ServerReply {
 		CaughtUp,		  // previous catchup is complete
 		BanImpEx,		  // session ban import/export
 		OutOfSpace,		  // session is out of space, block local drawing
+		StreamStart,	  // streamed session reset start marker
+		StreamProgress,	  // streamed session reset progress control message
+		PasswordChange,	  // session password changed
+		InviteCreated,	  // invite code created
 	} type;
 	QString message;
 	QJsonObject reply;
@@ -126,6 +145,10 @@ struct ServerReply {
 		const QString &message, const QString &key,
 		const QJsonObject &params = {});
 
+	static net::Message makeKeyAlertReset(
+		const QString &message, const QString &reset, const QString &key,
+		const QJsonObject &params = {});
+
 	// They key is used for correlation in thin sessions, where caughtup
 	// messages are stored in the session history. Key 0 stands for a reset, -1
 	// means no key, other keys are for joining clients catching up.
@@ -136,7 +159,8 @@ struct ServerReply {
 
 	static net::Message makeLoginGreeting(
 		const QString &message, int version, const QJsonArray &flags,
-		const QJsonObject &methods, const QString &info, const QString &rules);
+		const QJsonObject &methods, const QString &info, const QString &rules,
+		bool preferWebSockets);
 
 	static net::Message makeLoginWelcome(
 		const QString &message, const QString &title,
@@ -153,7 +177,17 @@ struct ServerReply {
 
 	static net::Message makeReset(const QString &message, const QString &state);
 
-	static net::Message makeResetRequest(int maxSize, bool query);
+	static net::Message makeResetQuery(int maxSize, const QString &payload);
+	static net::Message makeResetRequest(int maxSize);
+	static net::Message makeStreamedResetRequest(
+		int maxSize, const QString &correlator, const QString &stream);
+	static net::Message
+	makeStreamedResetStart(uint8_t contextId, const QString &correlator);
+	static net::Message
+	makeStreamedResetProgress(uint8_t contextId, bool cancel);
+
+	static net::Message
+	makeResultClientInfo(const QString &message, bool browser);
 
 	static net::Message makeResultHostLookup(const QString &message);
 
@@ -185,11 +219,15 @@ struct ServerReply {
 
 	static net::Message makeSessionConf(const QJsonObject &config);
 
+	static net::Message makePasswordChange(const QString &password);
+
 	static net::Message makeSizeLimitWarning(int size, int maxSize);
 
 	static net::Message makeOutOfSpace();
 
 	static net::Message makeStatusUpdate(int size);
+
+	static net::Message makeInviteCreated(const QString &secret);
 };
 
 }

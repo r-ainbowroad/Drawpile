@@ -18,7 +18,10 @@ public:
 
 	bool setText(const QString &text);
 
+	qreal persist() const { return m_persist; }
 	bool setPersist(qreal seconds);
+
+	bool setOpacity(qreal opacity);
 
 	bool animationStep(qreal dt);
 
@@ -36,6 +39,7 @@ private:
 	QRectF m_bounds;
 	QString m_text;
 	qreal m_persist;
+	qreal m_opacity = 1.0;
 };
 
 }

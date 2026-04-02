@@ -2,7 +2,7 @@
 #ifndef DESKTOP_FILEWRANGLER_H
 #define DESKTOP_FILEWRANGLER_H
 extern "C" {
-#include <dpengine/save.h>
+#include <dpimpex/save.h>
 }
 #include "libclient/utils/images.h"
 #include <QObject>
@@ -32,7 +32,7 @@ public:
 	using OpenFn = std::function<void(const QString &)>;
 #endif
 
-	using ImageOpenFn = std::function<void(QImage &)>;
+	using ImageOpenFn = std::function<void(QImage &, const QString &)>;
 
 	// Gives just a path or, on Emscripten, a symbolic path and a temporary
 	// file. The callee is responsible for calling delete on the latter.
@@ -61,6 +61,7 @@ public:
 		SESSION_BANS,
 		AUTH_LIST,
 		LOG_FILE,
+		SESSION_SETTINGS,
 	};
 
 	FileWrangler(QWidget *parent);
@@ -73,14 +74,17 @@ public:
 	void openAvatar(const ImageOpenFn &imageOpenCompleted);
 	void openBrushThumbnail(const ImageOpenFn &imageOpenCompleted);
 	void openPasteImage(const ImageOpenFn &imageOpenCompleted);
+	void openReferenceImage(const ImageOpenFn &imageOpenCompleted);
 
 	void openMain(const MainOpenFn &onOpen) const;
-	void openAnimationImport(const MainOpenFn &onOpen) const;
+	QStringList openAnimationFramesImport() const;
+	void openAnimationLayersImport(const MainOpenFn &onOpen) const;
 	void openDebugDump(const MainOpenFn &onOpen) const;
 	void openBrushPack(const MainOpenFn &onOpen) const;
 
 	void openSessionBans(const BytesOpenFn &onOpen) const;
 	void openAuthList(const BytesOpenFn &onOpen) const;
+	void openSessionSettings(const BytesOpenFn &onOpen) const;
 
 	void openCanvasState(
 		const CanvasStateOpenBeginFn &onBegin,
@@ -92,14 +96,19 @@ public:
 	QStringList getImportCertificatePaths(const QString &title) const;
 #endif
 
-	QString saveImage(Document *doc) const;
+	QString saveImage(Document *doc, bool exported) const;
 	QString saveImageAs(Document *doc, bool exported) const;
 	QString savePreResetImageAs(
 		Document *doc, const drawdance::CanvasState &canvasState) const;
 	QString saveSelectionAs(Document *doc) const;
 	QString getSaveRecordingPath() const;
 	QString getSaveTemplatePath() const;
-	QString getSaveGifPath() const;
+	QString getSaveAnimationGifPath() const;
+	QString getSaveAnimationFramesPath() const;
+	QString getSaveAnimationZipPath() const;
+	QString getSaveAnimationMp4Path() const;
+	QString getSaveAnimationWebmPath() const;
+	QString getSaveAnimationWebpPath() const;
 	QString getSavePerformanceProfilePath() const;
 	QString getSaveTabletEventLogPath() const;
 #ifdef HAVE_VIDEO_EXPORT
@@ -108,12 +117,9 @@ public:
 	QString getSaveFfmpegCustomPath() const;
 	QString getSaveImageSeriesPath() const;
 #endif
-#ifndef Q_OS_ANDROID
-	QString getSaveAnimationFramesPath() const;
-#endif
 
 #ifdef __EMSCRIPTEN__
-	void downloadImage(Document *doc);
+	void downloadImage(Document *doc) const;
 	bool downloadPreResetImage(
 		Document *doc, const drawdance::CanvasState &canvasState) const;
 	void downloadSelection(Document *doc);
@@ -124,6 +130,7 @@ public:
 	void saveBrushPack(const PathSaveFn &onSave) const;
 	bool saveSessionBans(const QByteArray &bytes, QString *outError) const;
 	bool saveAuthList(const QByteArray &bytes, QString *outError) const;
+	bool saveSessionSettings(const QByteArray &bytes, QString *outError) const;
 	bool saveLogFile(
 		const QString &defaultName, const QByteArray &bytes,
 		QString *outError) const;
@@ -146,6 +153,7 @@ private:
 
 	static QString getLastPath(LastPath type, const QString &ext = QString{});
 	static void setLastPath(LastPath type, const QString &path);
+	static void updateLastPath(LastPath type, const QString &path);
 	static QString getLastPathKey(LastPath type);
 	static QString getDefaultLastPath(LastPath type, const QString &ext);
 
@@ -200,6 +208,12 @@ private:
 		const OpenFn &fileOpenCompleted) const;
 
 	static QString getEffectiveFilter(const QStringList &filters);
+
+#ifdef __EMSCRIPTEN__
+	void withFileTypeDialog(
+		const QString &name, const QStringList &formats, QObject *context,
+		const std::function<void(const QString &, const QString &)> fn) const;
+#endif
 
 	QWidget *parentWidget() const;
 

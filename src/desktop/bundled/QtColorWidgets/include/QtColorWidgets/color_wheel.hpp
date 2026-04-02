@@ -33,8 +33,12 @@ class QCP_EXPORT ColorWheel : public QWidget
     Q_PROPERTY(bool rotatingSelector READ rotatingSelector WRITE setRotatingSelector NOTIFY rotatingSelectorChanged DESIGNABLE true )
     Q_PROPERTY(ColorSpaceEnum colorSpace READ colorSpace WRITE setColorSpace NOTIFY colorSpaceChanged DESIGNABLE true )
     Q_PROPERTY(bool mirroredSelector READ mirroredSelector WRITE setMirroredSelector NOTIFY mirroredSelectorChanged DESIGNABLE true )
+    Q_PROPERTY(bool alignTop READ alignTop WRITE setAlignTop NOTIFY alignTop DESIGNABLE false )
+    Q_PROPERTY(qreal wheelRatio READ wheelRatio WRITE setWheelRatio NOTIFY wheelRatioChanged DESIGNABLE false )
 
 public:
+    Q_CONSTEXPR static qreal WHEEL_RATIO_DEFAULT = 0.1;
+
     enum ShapeEnum
     {
         ShapeTriangle,  ///< A triangle
@@ -75,10 +79,10 @@ public:
     /// Get current value in the range [0-1]
     qreal value() const;
 
-    /// Get the width in pixels of the outer wheel
+    /// Get the base width in pixels of the outer wheel
     unsigned int wheelWidth() const;
 
-    /// Set the width in pixels of the outer wheel
+    /// Set the base width in pixels of the outer wheel
     void setWheelWidth(unsigned int w);
 
     /// Shape of the internal selector
@@ -92,6 +96,12 @@ public:
 
     /// Whether the internal selector's should be mirrored horizontally
     bool mirroredSelector() const;
+
+    /// Whether the color wheel is aligned to the top or the center
+    bool alignTop() const;
+
+    /// Ratio that the wheel width scales with the widget size, <= 0 means disabled
+    qreal wheelRatio() const;
 
 public Q_SLOTS:
 
@@ -125,6 +135,12 @@ public Q_SLOTS:
     /// Sets whether the internal selector should be mirrored horizontally
     void setMirroredSelector(bool mirrored);
 
+    /// Sets whether the wheel should be aligned to the top or the center
+    void setAlignTop(bool top);
+
+    /// Ratio for the wheel width scaling with widget size, <= 0 disables
+    void setWheelRatio(qreal ratio);
+
 Q_SIGNALS:
     /**
      * Emitted when the user selects a color or setColor is called
@@ -145,6 +161,10 @@ Q_SIGNALS:
     void colorSpaceChanged(ColorSpaceEnum space);
 
     void mirroredSelectorChanged(bool mirrored);
+
+    void alignTopChanged(bool top);
+
+    void wheelRatioChanged(qreal ratio);
 
     /**
      * Emitted when the user releases from dragging

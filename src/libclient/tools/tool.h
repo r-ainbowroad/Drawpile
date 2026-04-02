@@ -2,6 +2,7 @@
 #ifndef LIBCLIENT_TOOLS_TOOL_H
 #define LIBCLIENT_TOOLS_TOOL_H
 #include "libclient/canvas/point.h"
+#include "libclient/tools/enums.h"
 #include <QCursor>
 #include <QMetaType>
 
@@ -35,21 +36,61 @@ public:
 		LASERPOINTER,
 		SELECTION,
 		POLYGONSELECTION,
+		MAGICWAND,
+		TRANSFORM,
 		PAN,
 		ZOOM,
 		INSPECTOR,
 		_LASTTOOL,
 	};
 
+	struct BeginParams {
+		canvas::Point point;
+		QPointF viewPos;
+		qreal angle;
+		qreal zoom;
+		DeviceType deviceType;
+		bool mirror;
+		bool flip;
+		bool right;
+		bool constrain;
+		bool center;
+	};
+
+	struct MotionParams {
+		canvas::Point point;
+		QPointF viewPos;
+		bool constrain;
+		bool center;
+	};
+
+	struct ModifyParams {
+		bool constrain;
+		bool center;
+	};
+
+	struct HoverParams {
+		QPointF point;
+		qreal angle;
+		qreal zoom;
+		bool mirror;
+		bool flip;
+		bool constrain;
+		bool center;
+	};
+
+	struct EndParams {
+		bool constrain;
+		bool center;
+	};
+
 	Tool(
 		ToolController &owner, Type type, const QCursor &cursor,
-		bool allowColorPick, bool allowToolAdjust, bool allowRightClick)
-		: m_owner{owner}
-		, m_type{type}
-		, m_cursor{cursor}
-		, m_allowColorPick{allowColorPick}
-		, m_allowToolAdjust{allowToolAdjust}
-		, m_handlesRightClick{allowRightClick}
+		Capabilities capabilities)
+		: m_owner(owner)
+		, m_type(type)
+		, m_cursor(cursor)
+		, m_capabilities(capabilities)
 	{
 	}
 
@@ -62,41 +103,13 @@ public:
 
 	Type type() const { return m_type; }
 	const QCursor &cursor() const { return m_cursor; }
-	bool allowColorPick() const { return m_allowColorPick; }
-	bool allowToolAdjust() const { return m_allowToolAdjust; }
-	bool handlesRightClick() const { return m_handlesRightClick; }
+	Capabilities capabilities() const { return m_capabilities; }
 
-	/**
-	 * @brief Start a new stroke
-	 * @param point starting point
-	 * @param right is the right mouse/pen button pressed instead of the left
-	 * one
-	 * @param zoom the current view zoom factor
-	 * @param viewPos the starting point in view coordinates
-	 */
-	virtual void begin(
-		const canvas::Point &point, bool right, float zoom,
-		const QPointF &viewPos) = 0;
-
-	/**
-	 * @brief Continue a stroke
-	 * @param point new point
-	 * @param constrain is the "constrain motion" button pressed
-	 * @param center is the "center on start point" button pressed
-	 * @param viewPos new point in view coordinates
-	 */
-	virtual void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) = 0;
-
-	/**
-	 * @brief Tool hovering over the canvas
-	 * @param point tool position
-	 */
-	virtual void hover(const QPointF &point) { Q_UNUSED(point); }
-
-	//! End stroke
-	virtual void end() = 0;
+	virtual void begin(const BeginParams &params) = 0;
+	virtual void motion(const MotionParams &params) = 0;
+	virtual void modify(const ModifyParams &params) { Q_UNUSED(params); }
+	virtual void hover(const HoverParams &params) { Q_UNUSED(params); }
+	virtual void end(const EndParams &params) = 0;
 
 	//! Finish and commit a multipart stroke
 	virtual void finishMultipart() {}
@@ -108,8 +121,17 @@ public:
 	//! should cancel the stroke
 	virtual void undoMultipart() {}
 
+	//! Redo the previously undone step of a multipart stroke, if any.
+	virtual void redoMultipart() {}
+
 	//! Is there a multipart stroke in progress at the moment?
 	virtual bool isMultipart() const { return false; }
+
+	//! Called before destruction, get rid of whatever necessary.
+	virtual void dispose() {}
+
+	//! Called before commands are sent. Used to flush fill previews.
+	virtual void flushPreviewedActions() {}
 
 	//! Does this tool update the color swatch when used?
 	virtual bool usesBrushColor() const { return false; }
@@ -121,18 +143,24 @@ public:
 		Q_UNUSED(y) /* most tools don't need to do anything here */
 	}
 
+	//! Active layer id changed, most tools don't need to do anything here
+	virtual void setActiveLayer(int layerId) { Q_UNUSED(layerId); }
+
+	//! Current foreground color changed
+	virtual void setForegroundColor(const QColor &color) { Q_UNUSED(color); }
+
 protected:
-	void setHandlesRightClick(bool handlesRightClick);
+	bool isActiveTool() const;
+	void setCapability(Capability capability, bool enabled);
 	void setCursor(const QCursor &cursor);
+	void requestToolNotice(const QString &text);
 
 	ToolController &m_owner;
 
 private:
 	const Type m_type;
-	QCursor m_cursor; // May change during tool operation.
-	const bool m_allowColorPick;
-	const bool m_allowToolAdjust;
-	bool m_handlesRightClick; // May change during tool operation.
+	QCursor m_cursor;
+	Capabilities m_capabilities;
 };
 
 }

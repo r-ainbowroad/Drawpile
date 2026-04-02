@@ -26,7 +26,19 @@ public:
 		CatchupType = QGraphicsItem::UserType + 17,
 		OutlineType = QGraphicsItem::UserType + 18,
 		CursorType = QGraphicsItem::UserType + 19,
+		PathPreviewType = QGraphicsItem::UserType + 20,
+		TransformType = QGraphicsItem::UserType + 21,
+		MaskPreviewType = QGraphicsItem::UserType + 22,
+		ColorPickType = QGraphicsItem::UserType + 23,
 	};
+
+	static constexpr qreal Z_USER_MARKER = 999.0;
+	static constexpr qreal Z_NOTICE = 9999.0;
+	static constexpr qreal Z_CATCHUP = Z_NOTICE;
+	static constexpr qreal Z_TOOL_NOTICE = Z_NOTICE + 1.0;
+	static constexpr qreal Z_TOGGLE = 99999.0;
+	static constexpr qreal Z_COLORPICK = 999998.0;
+	static constexpr qreal Z_CURSOR = 999999.0;
 
 	void setUpdateSceneOnRefresh(bool updateSceneOnRefresh);
 
@@ -44,19 +56,29 @@ private:
 
 	void doUpdateRotation(QGraphicsItem *item, qreal rotation)
 	{
-		if(m_updateSceneOnRefresh) {
-			item->scene()->update(actualSceneBoundingRect(item));
-		}
+		maybeDoSceneUpdate(item);
 		item->setRotation(rotation);
-		if(m_updateSceneOnRefresh) {
-			item->scene()->update(actualSceneBoundingRect(item));
-		}
+		maybeDoSceneUpdate(item);
 	}
 
 	void doRefresh(QGraphicsItem *item)
 	{
 		item->update();
-		if(m_updateSceneOnRefresh) {
+		maybeDoSceneUpdate(item);
+	}
+
+	void doUpdateVisibility(QGraphicsItem *item, bool visible)
+	{
+		if(m_internallyVisible != visible) {
+			m_internallyVisible = visible;
+			item->setVisible(visible);
+			maybeDoSceneUpdate(item);
+		}
+	}
+
+	void maybeDoSceneUpdate(QGraphicsItem *item)
+	{
+		if(m_updateSceneOnRefresh && m_internallyVisible) {
 			item->scene()->update(actualSceneBoundingRect(item));
 		}
 	}
@@ -69,9 +91,9 @@ private:
 				return item->boundingRect().translated(item->scenePos());
 			} else {
 				QTransform tf;
-				tf.rotate(rotation);
 				QPointF t = item->scenePos();
 				tf.translate(t.x(), t.y());
+				tf.rotate(rotation);
 				return tf.map(item->boundingRect()).boundingRect();
 			}
 		} else {
@@ -80,12 +102,14 @@ private:
 	}
 
 	bool m_updateSceneOnRefresh = false;
+	bool m_internallyVisible = true;
 };
 
 class BaseItem : public QGraphicsItem, public Base {
 public:
 	void updatePosition(const QPointF &pos) { doUpdatePosition(this, pos); }
 	void updateRotation(qreal rotation) { doUpdateRotation(this, rotation); }
+	void updateVisibility(bool visible) { doUpdateVisibility(this, visible); }
 
 protected:
 	BaseItem(QGraphicsItem *parent);
@@ -97,6 +121,7 @@ class BaseObject : public QGraphicsObject, public Base {
 public:
 	void updatePosition(const QPointF &pos) { doUpdatePosition(this, pos); }
 	void updateRotation(qreal rotation) { doUpdateRotation(this, rotation); }
+	void updateVisibility(bool visible) { doUpdateVisibility(this, visible); }
 
 protected:
 	BaseObject(QGraphicsItem *parent);

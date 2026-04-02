@@ -471,7 +471,9 @@ QPointF NavigatorView::getFocusPoint(const QPointF &eventPoint)
  * Construct the navigator dock widget.
  */
 Navigator::Navigator(QWidget *parent)
-	: DockBase(tr("Navigator"), parent), m_updating(false)
+	: DockBase(
+		  tr("Navigator"), QString(), QIcon::fromTheme("zoom-fit-none"), parent)
+	, m_updating(false)
 {
 	setObjectName("navigatordock");
 
@@ -495,7 +497,7 @@ Navigator::Navigator(QWidget *parent)
 	m_zoomSlider->setValue(100.0);
 	m_zoomSlider->setSuffix("%");
 	m_zoomSlider->setFocusPolicy(Qt::ClickFocus);
-	titlebar->addCustomWidget(m_zoomSlider, true);
+	titlebar->addCustomWidget(m_zoomSlider, 1);
 
 	connect(m_view, &NavigatorView::focusMoved, this, &Navigator::focusMoved);
 	connect(m_view, &NavigatorView::wheelZoom, this, &Navigator::wheelZoom);
@@ -514,6 +516,7 @@ Navigator::Navigator(QWidget *parent)
 	m_view->addAction(realtimeUpdateAction);
 
 	m_view->setContextMenuPolicy(Qt::ActionsContextMenu);
+	m_view->setMinimumHeight(32);
 
 	auto &settings = dpApp().settings();
 	settings.bindNavigatorShowCursors(showCursorsAction);

@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "thinsrv/multiserver.h"
 #include "cmake-config/config.h"
+#include "libserver/jsonapi.h"
 #include "libserver/serverconfig.h"
 #include "libserver/serverlog.h"
 #include "libserver/session.h"
 #include "libserver/sessionserver.h"
 #include "libserver/thinserverclient.h"
-#include "libshared/net/servercmd.h"
-#include "libshared/util/qtcompat.h"
 #include "libshared/util/whatismyip.h"
 #include "thinsrv/database.h"
 #include "thinsrv/extbans.h"
@@ -29,21 +28,22 @@
 namespace server {
 
 MultiServer::MultiServer(ServerConfig *config, QObject *parent)
-	: QObject(parent),
-	m_config(config),
-	m_tcpServer(nullptr),
+	: QObject(parent)
+	, m_config(config)
+	, m_tcpServer(nullptr)
 #ifdef HAVE_WEBSOCKETS
-	m_webSocketServer(nullptr),
+	, m_webSocketServer(nullptr)
 #endif
-	m_extBans(new ExtBans(config, this)),
-	m_state(STOPPED),
-	m_autoStop(false),
-	m_port(0)
+	, m_extBans(new ExtBans(config, this))
+	, m_state(STOPPED)
+	, m_autoStop(false)
+	, m_port(0)
 {
+	m_config->setParent(this);
 	m_sessions = new SessionServer(config, this);
 	m_started = QDateTime::currentDateTimeUtc();
 
-	Database *db = qobject_cast<Database*>(m_config);
+	Database *db = qobject_cast<Database *>(m_config);
 	if(db) {
 		db->loadExternalIpBans(m_extBans);
 	}
@@ -51,17 +51,22 @@ MultiServer::MultiServer(ServerConfig *config, QObject *parent)
 	connect(this, &MultiServer::serverStarted, m_extBans, &ExtBans::start);
 	connect(this, &MultiServer::serverStopped, m_extBans, &ExtBans::stop);
 
-	connect(m_sessions, &SessionServer::sessionCreated, this, &MultiServer::assignRecording);
-	connect(m_sessions, &SessionServer::sessionEnded, this, &MultiServer::tryAutoStop);
+	connect(
+		m_sessions, &SessionServer::sessionCreated, this,
+		&MultiServer::assignRecording);
+	connect(
+		m_sessions, &SessionServer::sessionEnded, this,
+		&MultiServer::tryAutoStop);
 	connect(m_sessions, &SessionServer::userCountChanged, [this](int users) {
 		printStatusUpdate();
 		emit userCountChanged(users);
 		// The server will be fully stopped after all users have disconnected
 		if(users == 0) {
-			if(m_state == STOPPING)
+			if(m_state == STOPPING) {
 				stop();
-			else
+			} else {
 				tryAutoStop();
+			}
 		}
 	});
 }
@@ -116,9 +121,11 @@ bool MultiServer::createServer(bool enableWebSockets)
 		m_tcpServer = new QTcpServer(this);
 	}
 
-	connect(m_tcpServer, &QTcpServer::newConnection, this, &MultiServer::newTcpClient);
+	connect(
+		m_tcpServer, &QTcpServer::newConnection, this,
+		&MultiServer::newTcpClient);
 
-	if (enableWebSockets) {
+	if(enableWebSockets) {
 #ifdef HAVE_WEBSOCKETS
 		// TODO: Allow running a TLS-secured WebSocket server. Currently, this
 		// instead requires a reverse proxy server like nginx or something. The
@@ -139,14 +146,14 @@ bool MultiServer::createServer(bool enableWebSockets)
 
 bool MultiServer::abortStart()
 {
-		delete m_tcpServer;
-		m_tcpServer = nullptr;
+	delete m_tcpServer;
+	m_tcpServer = nullptr;
 #ifdef HAVE_WEBSOCKETS
-		delete m_webSocketServer;
-		m_webSocketServer = nullptr;
+	delete m_webSocketServer;
+	m_webSocketServer = nullptr;
 #endif
-		m_state = STOPPED;
-		return false;
+	m_state = STOPPED;
+	return false;
 }
 
 void MultiServer::updateInternalConfig()
@@ -177,15 +184,21 @@ bool MultiServer::start(
 
 	if(!m_tcpServer->listen(tcpAddress, tcpPort)) {
 		emit serverStartError(m_tcpServer->errorString());
-		m_sessions->config()->logger()->logMessage(Log().about(Log::Level::Error, Log::Topic::Status).message(m_tcpServer->errorString()));
+		m_sessions->config()->logger()->logMessage(
+			Log()
+				.about(Log::Level::Error, Log::Topic::Status)
+				.message(m_tcpServer->errorString()));
 		return abortStart();
 	}
 
 #ifdef HAVE_WEBSOCKETS
-	if(m_webSocketServer && !m_webSocketServer->listen(webSocketAddress, webSocketPort)) {
+	if(m_webSocketServer &&
+	   !m_webSocketServer->listen(webSocketAddress, webSocketPort)) {
 		emit serverStartError(m_webSocketServer->errorString());
-		m_sessions->config()->logger()->logMessage(Log().about(Log::Level::Error, Log::Topic::Status)
-			.message(m_webSocketServer->errorString()));
+		m_sessions->config()->logger()->logMessage(
+			Log()
+				.about(Log::Level::Error, Log::Topic::Status)
+				.message(m_webSocketServer->errorString()));
 		return abortStart();
 	}
 #else
@@ -227,8 +240,9 @@ bool MultiServer::startFd(
 {
 	Q_ASSERT(m_state == STOPPED);
 	m_state = RUNNING;
-	if(!createServer(webSocketFd > 0))
+	if(!createServer(webSocketFd > 0)) {
 		return false;
+	}
 
 	for(const QString &ignoredOption : ignoredOptions) {
 		m_sessions->config()->logger()->logMessage(
@@ -258,7 +272,7 @@ bool MultiServer::startFd(
 	auto setWebSocketDescriptor = &QWebSocketServer::setSocketDescriptor;
 #	endif
 	if(m_webSocketServer) {
-	   if(!(m_webSocketServer->*setWebSocketDescriptor)(webSocketFd)) {
+		if(!(m_webSocketServer->*setWebSocketDescriptor)(webSocketFd)) {
 			m_sessions->config()->logger()->logMessage(
 				Log()
 					.about(Log::Level::Error, Log::Topic::Status)
@@ -290,25 +304,6 @@ bool MultiServer::startFd(
 	return true;
 }
 
-/**
- * @brief Assign a recording file name to a new session
- *
- * The name is generated by replacing placeholders in the file name pattern.
- * If a file with the same name exists, a number is inserted just before the suffix.
- *
- * If the file name pattern points to a directory, the default pattern "%d %t session %i.dprec"
- * will be used.
- *
- * The following placeholders are supported:
- *
- *  ~/ - user's home directory (at the start of the pattern)
- *  %d - the current date (YYYY-MM-DD)
- *  %h - the current time (HH.MM.SS)
- *  %i - session ID
- *  %a - session alias (or ID if not assigned)
- *
- * @param session
- */
 void MultiServer::assignRecording(Session *session)
 {
 	QString filename = m_recordingPath;
@@ -324,7 +319,8 @@ void MultiServer::assignRecording(Session *session)
 	// Use default file pattern if target is a directory
 	QFileInfo fi(filename);
 	if(fi.isDir()) {
-		filename = QFileInfo(QDir(filename), "%d %t session %i.dprec").absoluteFilePath();
+		filename = QFileInfo(QDir(filename), "%d %t session %i.dprec")
+					   .absoluteFilePath();
 	}
 
 	// Expand placeholders
@@ -337,15 +333,14 @@ void MultiServer::assignRecording(Session *session)
 	fi = QFileInfo(filename);
 
 	if(!fi.absoluteDir().mkpath(".")) {
-		qWarning("Recording directory \"%s\" does not exist and cannot be created!", qPrintable(fi.absolutePath()));
+		qWarning(
+			"Recording directory \"%s\" does not exist and cannot be created!",
+			qPrintable(fi.absolutePath()));
 	} else {
 		session->setRecordingFile(fi.absoluteFilePath());
 	}
 }
 
-/**
- * @brief Accept or reject new client connection
- */
 void MultiServer::newTcpClient()
 {
 	QTcpSocket *tcpSocket = m_tcpServer->nextPendingConnection();
@@ -365,9 +360,10 @@ void MultiServer::newWebSocketClient()
 	QHostAddress ip;
 	QString ipSource;
 	QHostAddress peerAddress = webSocket->peerAddress();
-	if(webSocket->request().hasRawHeader("X-Real-IP") &&
-	   ip.setAddress(
-		   QString::fromUtf8(webSocket->request().rawHeader("X-Real-IP")))) {
+	QNetworkRequest request = webSocket->request();
+	QString origin = QString::fromUtf8(request.rawHeader("Origin"));
+	if(request.hasRawHeader("X-Real-IP") &&
+	   ip.setAddress(QString::fromUtf8(request.rawHeader("X-Real-IP")))) {
 		ipSource = QStringLiteral("X-Real-IP header");
 	} else {
 		ip = peerAddress;
@@ -378,11 +374,11 @@ void MultiServer::newWebSocketClient()
 		Log()
 			.about(Log::Level::Info, Log::Topic::Status)
 			.user(0, ip, QString())
-			.message(QStringLiteral(
-						 "New WebSocket client connected from %1 (IP from %2)")
-						 .arg(peerAddress.toString(), ipSource)));
-	newClient(
-		new ThinServerClient(webSocket, ip, m_sessions->config()->logger()));
+			.message(QStringLiteral("New WebSocket client connected from %1 "
+									"(IP from %2, Origin '%3')")
+						 .arg(peerAddress.toString(), ipSource, origin)));
+	newClient(new ThinServerClient(
+		webSocket, ip, !origin.isEmpty(), m_sessions->config()->logger()));
 }
 #endif
 
@@ -396,9 +392,8 @@ void MultiServer::newClient(ThinServerClient *client)
 void MultiServer::printStatusUpdate()
 {
 	initsys::notifyStatus(QString("%1 users and %2 sessions")
-		.arg(m_sessions->totalUsers())
-		.arg(m_sessions->sessionCount())
-	);
+							  .arg(m_sessions->totalUsers())
+							  .arg(m_sessions->sessionCount()));
 }
 
 /**
@@ -406,10 +401,12 @@ void MultiServer::printStatusUpdate()
  */
 void MultiServer::tryAutoStop()
 {
-	if(m_state == RUNNING && m_autoStop && m_sessions->sessionCount() == 0 && m_sessions->totalUsers() == 0) {
-		m_sessions->config()->logger()->logMessage(Log()
-			.about(Log::Level::Info, Log::Topic::Status)
-			.message("Autostopping due to lack of sessions."));
+	if(m_state == RUNNING && m_autoStop && m_sessions->sessionCount() == 0 &&
+	   m_sessions->totalUsers() == 0) {
+		m_sessions->config()->logger()->logMessage(
+			Log()
+				.about(Log::Level::Info, Log::Topic::Status)
+				.message("Autostopping due to lack of sessions."));
 		stop();
 	}
 }
@@ -417,13 +414,14 @@ void MultiServer::tryAutoStop()
 /**
  * Disconnect all clients and stop listening.
  */
-void MultiServer::stop() {
+void MultiServer::stop()
+{
 	if(m_state == RUNNING) {
-		m_sessions->config()->logger()->logMessage(Log()
-			.about(Log::Level::Info, Log::Topic::Status)
-			.message(QString("Stopping server and kicking out %1 users...")
-					 .arg(m_sessions->totalUsers())
-			));
+		m_sessions->config()->logger()->logMessage(
+			Log()
+				.about(Log::Level::Info, Log::Topic::Status)
+				.message(QString("Stopping server and kicking out %1 users...")
+							 .arg(m_sessions->totalUsers())));
 
 		m_state = STOPPING;
 		m_tcpServer->close();
@@ -446,67 +444,106 @@ void MultiServer::stop() {
 			delete m_webSocketServer;
 			m_webSocketServer = nullptr;
 #endif
-			m_sessions->config()->logger()->logMessage(Log()
-				.about(Log::Level::Info, Log::Topic::Status)
-				.message("Server stopped."));
+			m_sessions->config()->logger()->logMessage(
+				Log()
+					.about(Log::Level::Info, Log::Topic::Status)
+					.message("Server stopped."));
 			emit serverStopped();
 		}
 	}
 }
 
-JsonApiResult MultiServer::callJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::callJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
 {
 	QString head;
 	QStringList tail;
 	std::tie(head, tail) = popApiPath(path);
 
-	if(head == "server")
-		return serverJsonApi(method, tail, request);
-	else if(head == "status")
+	if(head == QStringLiteral("server")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("server"),
+			&MultiServer::serverJsonApi);
+	} else if(head == QStringLiteral("status")) {
 		return statusJsonApi(method, tail, request);
-	else if(head == "sessions")
-		return m_sessions->callSessionJsonApi(method, tail, request);
-	else if(head == "users")
-		return m_sessions->callUserJsonApi(method, tail, request);
-	else if(head == "banlist")
-		return banlistJsonApi(method, tail, request);
-	else if(head == "systembans")
-		return systembansJsonApi(method, tail, request);
-	else if(head == "userbans")
-		return userbansJsonApi(method, tail, request);
-	else if(head == "listserverwhitelist")
-		return listserverWhitelistJsonApi(method, tail, request);
-	else if(head == "accounts")
-		return accountsJsonApi(method, tail, request);
-	else if(head == "log")
+	} else if(head == QStringLiteral("sessions")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("sessions"),
+			&MultiServer::sessionsJsonApi);
+	} else if(head == QStringLiteral("users")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("sessions"),
+			&MultiServer::usersJsonApi);
+	} else if(head == QStringLiteral("banlist")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("bans"),
+			&MultiServer::banlistJsonApi);
+	} else if(head == QStringLiteral("systembans")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("bans"),
+			&MultiServer::systembansJsonApi);
+	} else if(head == QStringLiteral("userbans")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("bans"),
+			&MultiServer::userbansJsonApi);
+	} else if(head == QStringLiteral("listserverwhitelist")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("listserverwhitelist"),
+			&MultiServer::listserverWhitelistJsonApi);
+	} else if(head == QStringLiteral("accounts")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("accounts"),
+			&MultiServer::accountsJsonApi);
+	} else if(head == QStringLiteral("log")) {
 		return logJsonApi(method, tail, request);
-	else if(head == "extbans")
-		return extbansJsonApi(method, tail, request);
-
-	return JsonApiNotFound();
+	} else if(head == QStringLiteral("extbans")) {
+		return callJsonApiCheckLock(
+			method, tail, request, QStringLiteral("extbans"),
+			&MultiServer::extbansJsonApi, {{QStringLiteral("refresh")}});
+	} else if(head == QStringLiteral("locks")) {
+		return locksJsonApi(method, tail, request);
+	} else {
+		return JsonApiNotFound();
+	}
 }
 
-void MultiServer::callJsonApiAsync(const QString &requestId, JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+void MultiServer::callJsonApiAsync(
+	const QString &requestId, JsonApiMethod method, const QStringList &path,
+	const QJsonObject &request)
 {
 	JsonApiResult result = callJsonApi(method, path, request);
 	emit jsonApiResult(requestId, result);
 }
 
-/**
- * @brief Serverwide settings
- *
- * @param method
- * @param path
- * @param request
- * @return
- */
-JsonApiResult MultiServer::serverJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::callJsonApiCheckLock(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	const QString &section,
+	const std::function<JsonApiResult(
+		MultiServer *, JsonApiMethod, const QStringList &, const QJsonObject &,
+		bool)> &fn,
+	const QSet<QStringList> &allowedPaths)
 {
-	if(!path.isEmpty())
-		return JsonApiNotFound();
+	bool sectionLocked = m_config->isAdminSectionLocked(section);
+	if(method == JsonApiMethod::Get || !sectionLocked ||
+	   allowedPaths.contains(path)) {
+		return fn(this, method, path, request, sectionLocked);
+	} else {
+		return JsonApiErrorResult(
+			JsonApiResult::Forbidden, QStringLiteral("This section is locked"));
+	}
+}
 
-	if(method != JsonApiMethod::Get && method != JsonApiMethod::Update)
+JsonApiResult MultiServer::serverJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
+{
+	if(!path.isEmpty()) {
+		return JsonApiNotFound();
+	}
+
+	if(method != JsonApiMethod::Get && method != JsonApiMethod::Update) {
 		return JsonApiBadMethod();
+	}
 
 	const ConfigKey settings[] = {
 		config::ClientTimeout,
@@ -518,7 +555,6 @@ JsonApiResult MultiServer::serverJsonApi(JsonApiMethod method, const QStringList
 		config::IdleTimeLimit,
 		config::ServerTitle,
 		config::WelcomeMessage,
-		config::PrivateUserList,
 		config::AllowGuestHosts,
 		config::AllowGuests,
 #ifdef HAVE_LIBSODIUM
@@ -531,6 +567,8 @@ JsonApiResult MultiServer::serverJsonApi(JsonApiMethod method, const QStringList
 		config::ExtAuthAvatars,
 		config::ExtAuthBanExempt,
 		config::ExtAuthGhosts,
+		config::ExtAuthPersist,
+		config::ExtAuthWebHost,
 #endif
 		config::LogPurgeDays,
 		config::AllowCustomAvatars,
@@ -553,64 +591,76 @@ JsonApiResult MultiServer::serverJsonApi(JsonApiMethod method, const QStringList
 		config::ExtAuthWebSession,
 #	endif
 		config::PasswordDependentWebSession,
+		config::PreferWebSockets,
 #endif
 		config::SessionUserLimit,
+		config::EmptySessionLingerTime,
+		config::RequireMatchingHost,
+		config::AllowGuestWebHosts,
+		config::Invites,
 	};
 	const int settingCount = sizeof(settings) / sizeof(settings[0]);
 
-	if(method==JsonApiMethod::Update) {
-		for(int i=0;i<settingCount;++i) {
+	if(method == JsonApiMethod::Update) {
+		for(int i = 0; i < settingCount; ++i) {
 			if(request.contains(settings[i].name)) {
-				m_config->setConfigString(settings[i], request[settings[i].name].toVariant().toString());
+				m_config->setConfigString(
+					settings[i],
+					request[settings[i].name].toVariant().toString());
 			}
 		}
 	}
 
 	QJsonObject result;
-	for(int i=0;i<settingCount;++i) {
-		result[settings[i].name] = QJsonValue::fromVariant(m_config->getConfigVariant(settings[i]));
+	for(int i = 0; i < settingCount; ++i) {
+		result[settings[i].name] =
+			QJsonValue::fromVariant(m_config->getConfigVariant(settings[i]));
 	}
 
 	// Hide values for disabled features
-	if(!m_config->internalConfig().reportUrl.isValid())
-		result.remove(config::AbuseReport.name);
+	const InternalConfig &icfg = m_config->internalConfig();
+	if(icfg.normalizedHostname.isEmpty()) {
+		result.remove(config::RequireMatchingHost.name);
+	}
 
-	if(!m_config->internalConfig().extAuthUrl.isValid())
+	if(!icfg.reportUrl.isValid()) {
+		result.remove(config::AbuseReport.name);
+	}
+
+	if(!icfg.extAuthUrl.isValid()) {
 		result.remove(config::UseExtAuth.name);
+	}
 
 #ifdef HAVE_WEBSOCKETS
-	if(!m_config->internalConfig().webSocket) {
+	if(!icfg.webSocket) {
 		result.remove(config::AllowGuestWeb.name);
 		result.remove(config::ExtAuthWeb.name);
 		result.remove(config::AllowGuestWebSession.name);
 		result.remove(config::ExtAuthWebSession.name);
 		result.remove(config::PasswordDependentWebSession.name);
+		result.remove(config::PreferWebSockets.name);
 	}
 #endif
 
-	return JsonApiResult { JsonApiResult::Ok, QJsonDocument(result) };
+	result.insert(QStringLiteral("_locked"), sectionLocked);
+	return JsonApiResult{JsonApiResult::Ok, QJsonDocument(result)};
 }
 
-/**
- * @brief Read only view of server status
- *
- * @param method
- * @param path
- * @param request
- * @return
- */
-JsonApiResult MultiServer::statusJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::statusJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
 {
 	Q_UNUSED(request);
 
-	if(!path.isEmpty())
+	if(!path.isEmpty()) {
 		return JsonApiNotFound();
+	}
 
-	if(method != JsonApiMethod::Get)
+	if(method != JsonApiMethod::Get) {
 		return JsonApiBadMethod();
+	}
 
 	QJsonObject result;
-	result["started"] = m_started.toString("yyyy-MM-dd HH:mm:ss");
+	result["started"] = m_started.toString(Qt::ISODate);
 	result["sessions"] = m_sessions->sessionCount();
 	result["maxSessions"] = m_config->getConfigInt(config::SessionCountLimit);
 	result["users"] = m_sessions->totalUsers();
@@ -620,60 +670,93 @@ JsonApiResult MultiServer::statusJsonApi(JsonApiMethod method, const QStringList
 	result["ext_host"] = localhost;
 	result["ext_port"] = m_config->internalConfig().getAnnouncePort();
 
-	return JsonApiResult { JsonApiResult::Ok, QJsonDocument(result) };
+	return JsonApiResult{JsonApiResult::Ok, QJsonDocument(result)};
 }
 
-/**
- * @brief View and modify the serverwide banlist
- *
- * @param method
- * @param path
- * @param request
- * @return
- */
-JsonApiResult MultiServer::banlistJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::sessionsJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
+{
+	return m_sessions->callSessionJsonApi(method, path, request, sectionLocked);
+}
+
+JsonApiResult MultiServer::usersJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
+{
+	return m_sessions->callUserJsonApi(method, path, request, sectionLocked);
+}
+
+JsonApiResult MultiServer::banlistJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	// Database is needed to manipulate the banlist
-	Database *db = qobject_cast<Database*>(m_config);
-	if(!db)
+	Database *db = qobject_cast<Database *>(m_config);
+	if(!db) {
 		return JsonApiNotFound();
+	}
 
-	if(path.size()==1) {
-		if(method != JsonApiMethod::Delete)
+	if(path.size() == 1) {
+		if(method != JsonApiMethod::Delete) {
 			return JsonApiBadMethod();
+		}
 		if(db->deleteIpBan(path.at(0).toInt())) {
 			QJsonObject body;
 			body["status"] = "ok";
 			body["deleted"] = path.at(0).toInt();
-			return JsonApiResult {JsonApiResult::Ok, QJsonDocument(body)};
-		} else
+			return JsonApiResult{JsonApiResult::Ok, QJsonDocument(body)};
+		} else {
 			return JsonApiNotFound();
+		}
 	}
 
-	if(!path.isEmpty())
+	if(!path.isEmpty()) {
 		return JsonApiNotFound();
+	}
 
 	if(method == JsonApiMethod::Get) {
-		return JsonApiResult { JsonApiResult::Ok, QJsonDocument(db->getIpBanlist()) };
+		QJsonDocument body;
+		if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+			body.setArray(db->getIpBanlist());
+		} else {
+			body.setObject({
+				{QStringLiteral("bans"), db->getIpBanlist()},
+				{QStringLiteral("_locked"), sectionLocked},
+			});
+		}
+		return JsonApiResult{JsonApiResult::Ok, body};
 
 	} else if(method == JsonApiMethod::Create) {
-		QHostAddress ip { request["ip"].toString() };
-		if(ip.isNull())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Valid IP address required");
+		QHostAddress ip{request["ip"].toString()};
+		if(ip.isNull()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, "Valid IP address required");
+		}
 		int subnet = request["subnet"].toInt();
-		QDateTime expiration = ServerConfig::parseDateTime(request["expires"].toString());
-		if(expiration.isNull())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Valid expiration time required");
+		QDateTime expiration =
+			ServerConfig::parseDateTime(request["expires"].toString());
+		if(expiration.isNull()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, "Valid expiration time required");
+		}
 		QString comment = request["comment"].toString();
 
-		return JsonApiResult { JsonApiResult::Ok, QJsonDocument(db->addIpBan(ip, subnet, expiration, comment)) };
-
-	} else
+		QJsonObject result = db->addIpBan(ip, subnet, expiration, comment);
+		if(result.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::InternalError, "Database error");
+		} else {
+			return {JsonApiResult::Ok, QJsonDocument(result)};
+		}
+	} else {
 		return JsonApiBadMethod();
+	}
 }
 
 JsonApiResult MultiServer::systembansJsonApi(
-	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	Database *db = qobject_cast<Database *>(m_config);
 	if(!db) {
@@ -698,11 +781,18 @@ JsonApiResult MultiServer::systembansJsonApi(
 	}
 
 	if(method == JsonApiMethod::Get) {
-		return JsonApiResult{
-			JsonApiResult::Ok, QJsonDocument(db->getSystemBanlist())};
+		QJsonDocument body;
+		if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+			body.setArray(db->getSystemBanlist());
+		} else {
+			body.setObject({
+				{QStringLiteral("bans"), db->getSystemBanlist()},
+				{QStringLiteral("_locked"), sectionLocked},
+			});
+		}
+		return JsonApiResult{JsonApiResult::Ok, body};
 
 	} else if(method == JsonApiMethod::Create) {
-		qDebug() << request;
 		QString sid = request["sid"].toString();
 		if(sid.isEmpty()) {
 			return JsonApiErrorResult(
@@ -741,7 +831,8 @@ JsonApiResult MultiServer::systembansJsonApi(
 }
 
 JsonApiResult MultiServer::userbansJsonApi(
-	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	Database *db = qobject_cast<Database *>(m_config);
 	if(!db) {
@@ -766,8 +857,16 @@ JsonApiResult MultiServer::userbansJsonApi(
 	}
 
 	if(method == JsonApiMethod::Get) {
-		return JsonApiResult{
-			JsonApiResult::Ok, QJsonDocument(db->getUserBanlist())};
+		QJsonDocument body;
+		if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+			body.setArray(db->getUserBanlist());
+		} else {
+			body.setObject({
+				{QStringLiteral("bans"), db->getUserBanlist()},
+				{QStringLiteral("_locked"), sectionLocked},
+			});
+		}
+		return JsonApiResult{JsonApiResult::Ok, body};
 
 	} else if(method == JsonApiMethod::Create) {
 		QJsonValue rawUserId = request["userId"];
@@ -808,78 +907,97 @@ JsonApiResult MultiServer::userbansJsonApi(
 	}
 }
 
-/**
- * @brief View and modify the list server URL whitelist
- *
- * @param method
- * @param path
- * @param request
- * @return
- */
-JsonApiResult MultiServer::listserverWhitelistJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::listserverWhitelistJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	// Database is needed to manipulate the whitelist
-	Database *db = qobject_cast<Database*>(m_config);
-	if(!db)
+	Database *db = qobject_cast<Database *>(m_config);
+	if(!db) {
 		return JsonApiNotFound();
+	}
 
-	if(!path.isEmpty())
+	if(!path.isEmpty()) {
 		return JsonApiNotFound();
+	}
 
 	if(method == JsonApiMethod::Update) {
 		QStringList whitelist;
-		for(const auto &v : request["whitelist"].toArray()) {
+		for(const auto &v : request[QStringLiteral("whitelist")].toArray()) {
 			const QString str = v.toString();
-			if(str.isEmpty())
+			if(str.isEmpty()) {
 				continue;
+			}
 
 			const QRegularExpression re(str);
-			if(!re.isValid())
-				return JsonApiErrorResult(JsonApiResult::BadRequest, str + ": " + re.errorString());
+			if(!re.isValid()) {
+				return JsonApiErrorResult(
+					JsonApiResult::BadRequest, str + ": " + re.errorString());
+			}
 			whitelist << str;
 		}
-		if(!request["enabled"].isUndefined())
-			db->setConfigBool(config::AnnounceWhiteList, request["enabled"].toBool());
-		if(!request["whitelist"].isUndefined())
+		if(!request[QStringLiteral("enabled")].isUndefined()) {
+			db->setConfigBool(
+				config::AnnounceWhiteList,
+				request[QStringLiteral("enabled")].toBool());
+		}
+		if(!request[QStringLiteral("whitelist")].isUndefined()) {
 			db->updateListServerWhitelist(whitelist);
+		}
 	}
 
-	const QJsonObject o {
-		{"enabled", db->getConfigBool(config::AnnounceWhiteList)},
-		{"whitelist", QJsonArray::fromStringList(db->listServerWhitelist())}
+	const QJsonObject o{
+		{QStringLiteral("enabled"),
+		 db->getConfigBool(config::AnnounceWhiteList)},
+		{QStringLiteral("whitelist"),
+		 QJsonArray::fromStringList(db->listServerWhitelist())},
+		{QStringLiteral("_locked"), sectionLocked},
 	};
 
-	return JsonApiResult { JsonApiResult::Ok, QJsonDocument(o) };
+	return JsonApiResult{JsonApiResult::Ok, QJsonDocument(o)};
 }
 
-/**
- * @brief View and modify registered user accounts
- *
- * @param method
- * @param path
- * @param request
- * @return
- */
-JsonApiResult MultiServer::accountsJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::accountsJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
 	// Database is needed to manipulate account list
-	Database *db = qobject_cast<Database*>(m_config);
-	if(!db)
+	Database *db = qobject_cast<Database *>(m_config);
+	if(!db) {
 		return JsonApiNotFound();
+	}
 
-	if(path.size()==1) {
-		if(method == JsonApiMethod::Update) {
-			QJsonObject o = db->updateAccount(path.at(0).toInt(), request);
-			if(o.isEmpty())
+	if(path.size() == 1) {
+		QString head = path.at(0);
+
+		if(method == JsonApiMethod::Create) {
+			if(head == QStringLiteral("auth") &&
+			   request.contains(QStringLiteral("username")) &&
+			   request.contains(QStringLiteral("password"))) {
+				RegisteredUser user = db->getUserAccount(
+					request[QStringLiteral("username")].toString(),
+					request[QStringLiteral("password")].toString());
+				return JsonApiResult{
+					JsonApiResult::Ok,
+					QJsonDocument(
+						QJsonObject{{QStringLiteral("status"), user.status}})};
+			}
+
+			return JsonApiNotFound();
+
+		} else if(method == JsonApiMethod::Update) {
+			QJsonObject o = db->updateAccount(head.toInt(), request);
+			if(o.isEmpty()) {
 				return JsonApiNotFound();
-			return JsonApiResult {JsonApiResult::Ok, QJsonDocument(o)};
+			}
+			return JsonApiResult{JsonApiResult::Ok, QJsonDocument(o)};
 
 		} else if(method == JsonApiMethod::Delete) {
-			if(db->deleteAccount(path.at(0).toInt())) {
+			if(db->deleteAccount(head.toInt())) {
 				QJsonObject body;
-				body["status"] = "ok";
-				body["deleted"] = path.at(0).toInt();
-				return JsonApiResult {JsonApiResult::Ok, QJsonDocument(body)};
+				body[QStringLiteral("status")] = QStringLiteral("ok");
+				body[QStringLiteral("deleted")] = head.toInt();
+				return JsonApiResult{JsonApiResult::Ok, QJsonDocument(body)};
 			} else {
 				return JsonApiNotFound();
 			}
@@ -892,45 +1010,78 @@ JsonApiResult MultiServer::accountsJsonApi(JsonApiMethod method, const QStringLi
 		return JsonApiNotFound();
 
 	if(method == JsonApiMethod::Get) {
-		return JsonApiResult { JsonApiResult::Ok, QJsonDocument(db->getAccountList()) };
+		QJsonDocument body;
+		if(parseRequestInt(request, QStringLiteral("v"), 0, 0) <= 1) {
+			body.setArray(db->getAccountList());
+		} else {
+			body.setObject({
+				{QStringLiteral("accounts"), db->getAccountList()},
+				{QStringLiteral("_locked"), sectionLocked},
+			});
+		}
+		return JsonApiResult{JsonApiResult::Ok, body};
 
 	} else if(method == JsonApiMethod::Create) {
-		QString username = request["username"].toString();
-		QString password = request["password"].toString();
-		bool locked = request["locked"].toBool();
-		QString flags = request["flags"].toString();
-		if(username.isEmpty())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Username required");
-		if(password.isEmpty())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Password required");
+		QString username = request[QStringLiteral("username")].toString();
+		QString password = request[QStringLiteral("password")].toString();
+		bool locked = request[QStringLiteral("locked")].toBool();
+		QString flags = request[QStringLiteral("flags")].toString();
+		if(username.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Username required"));
+		}
+		if(password.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Password required"));
+		}
+		QJsonObject o =
+			db->addAccount(username, password, locked, flags.split(','));
+		if(o.isEmpty()) {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Error"));
+		}
+		return JsonApiResult{JsonApiResult::Ok, QJsonDocument(o)};
 
-		QJsonObject o = db->addAccount(username, password, locked, flags.split(','));
-		if(o.isEmpty())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Error");
-		return JsonApiResult { JsonApiResult::Ok, QJsonDocument(o) };
-
-	} else
+	} else {
 		return JsonApiBadMethod();
+	}
 }
 
-JsonApiResult MultiServer::logJsonApi(JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+JsonApiResult MultiServer::logJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
 {
-	if(!path.isEmpty())
+	if(!path.isEmpty()) {
 		return JsonApiNotFound();
-	if(method != JsonApiMethod::Get)
+	}
+
+	if(method != JsonApiMethod::Get) {
 		return JsonApiBadMethod();
+	}
 
-	auto q = m_config->logger()->query();
-	q.page(request.value("page").toInt(), 100);
+	ServerLogQuery q = m_config->logger()->query();
+	q.page(parseRequestInt(request, QStringLiteral("page"), 0, 0), 100);
 
-	if(request.contains("session"))
-		q.session(request.value("session").toString());
+	if(request.contains(QStringLiteral("session"))) {
+		q.session(request.value(QStringLiteral("session")).toString());
+	}
 
-	if(request.contains("after")) {
-		QDateTime after = QDateTime::fromString(request.value("after").toString(), Qt::ISODate);
-		if(!after.isValid())
-			return JsonApiErrorResult(JsonApiResult::BadRequest, "Invalid timestamp");
-		q.after(after);
+	if(request.contains(QStringLiteral("user"))) {
+		q.user(request.value(QStringLiteral("user")).toString());
+	}
+
+	if(request.contains(QStringLiteral("contains"))) {
+		q.messageContains(request.value(QStringLiteral("contains")).toString());
+	}
+
+	if(request.contains(QStringLiteral("after"))) {
+		QDateTime after = QDateTime::fromString(
+			request.value(QStringLiteral("after")).toString(), Qt::ISODate);
+		if(after.isValid()) {
+			q.after(after);
+		} else {
+			return JsonApiErrorResult(
+				JsonApiResult::BadRequest, QStringLiteral("Invalid timestamp"));
+		}
 	}
 
 	QJsonArray out;
@@ -938,17 +1089,17 @@ JsonApiResult MultiServer::logJsonApi(JsonApiMethod method, const QStringList &p
 		out.append(log.toJson());
 	}
 
-	return JsonApiResult { JsonApiResult::Ok, QJsonDocument(out) };
+	return JsonApiResult{JsonApiResult::Ok, QJsonDocument(out)};
 }
 
 JsonApiResult MultiServer::extbansJsonApi(
-	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request,
+	bool sectionLocked)
 {
-	Q_UNUSED(request);
 	int pathLength = path.length();
 	if(pathLength == 0) {
 		if(method == JsonApiMethod::Get || method == JsonApiMethod::Delete) {
-			if (method == JsonApiMethod::Delete) {
+			if(method == JsonApiMethod::Delete) {
 				m_config->setConfigString(config::ExtBansCacheUrl, QString());
 				m_config->setConfigString(config::ExtBansCacheKey, QString());
 				m_config->setExternalBans({});
@@ -967,6 +1118,7 @@ JsonApiResult MultiServer::extbansJsonApi(
 				 }},
 				{QStringLiteral("bans"), m_config->getExternalBans()},
 				{QStringLiteral("status"), m_extBans->status()},
+				{QStringLiteral("_locked"), sectionLocked},
 			};
 			return JsonApiResult{JsonApiResult::Ok, QJsonDocument(out)};
 		} else {
@@ -1035,6 +1187,85 @@ JsonApiResult MultiServer::extbansJsonApi(
 	} else {
 		return JsonApiNotFound();
 	}
+}
+
+JsonApiResult MultiServer::locksJsonApi(
+	JsonApiMethod method, const QStringList &path, const QJsonObject &request)
+{
+	if(!path.isEmpty()) {
+		return JsonApiNotFound();
+	}
+
+	bool supported = m_config->supportsAdminSectionLocks();
+	QSet<QString> availableSections = {
+		QStringLiteral("accounts"), QStringLiteral("bans"),
+		QStringLiteral("extbans"),	QStringLiteral("listserverwhitelist"),
+		QStringLiteral("server"),	QStringLiteral("sessions"),
+	};
+
+	if(method == JsonApiMethod::Update && supported) {
+		QString password = request.value(QStringLiteral("password")).toString();
+		if(m_config->checkAdminSectionLockPassword(password)) {
+			QSet<QString> sectionsToLock;
+			for(const QJsonValue sectionValue :
+				request.value(QStringLiteral("sections")).toArray()) {
+				QString section = sectionValue.toString();
+				if(availableSections.contains(section)) {
+					sectionsToLock.insert(section);
+				}
+			}
+			bool unlock = sectionsToLock.isEmpty();
+			if(m_config->setAdminSectionsLocked(
+				   sectionsToLock, unlock ? QString() : password)) {
+				QString message;
+				if(unlock) {
+					message = QStringLiteral("Admin sections unlocked");
+				} else {
+					QStringList sortedSections(
+						sectionsToLock.constBegin(), sectionsToLock.constEnd());
+					sortedSections.sort();
+					message =
+						QStringLiteral(
+							"Admin sections locked (with%1 password): %2")
+							.arg(
+								password.isEmpty() ? QStringLiteral("out")
+												   : QString(),
+								sortedSections.join(QStringLiteral(", ")));
+				}
+				m_sessions->config()->logger()->logMessage(
+					Log()
+						.about(Log::Level::Info, Log::Topic::Status)
+						.message(message));
+			} else {
+				return JsonApiErrorResult(
+					JsonApiResult::InternalError,
+					QStringLiteral("Database error"));
+			}
+		} else {
+			m_sessions->config()->logger()->logMessage(
+				Log()
+					.about(Log::Level::Error, Log::Topic::Status)
+					.message(QStringLiteral(
+						"Incorrect admin section unlock password entered")));
+			return JsonApiErrorResult(
+				JsonApiResult::Forbidden, QStringLiteral("Incorrect password"));
+		}
+	} else if(method != JsonApiMethod::Get) {
+		return JsonApiBadMethod();
+	}
+
+	QJsonObject lockedSections;
+	for(const QString &section : availableSections) {
+		lockedSections.insert(section, m_config->isAdminSectionLocked(section));
+	}
+	return JsonApiResult{
+		JsonApiResult::Ok,
+		QJsonDocument(QJsonObject{
+			{QStringLiteral("supported"), supported},
+			{QStringLiteral("sections"), lockedSections},
+			{QStringLiteral("password"),
+			 !m_config->checkAdminSectionLockPassword(QString())},
+		})};
 }
 
 }

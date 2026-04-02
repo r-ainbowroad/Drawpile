@@ -42,6 +42,7 @@
 #define TYPE_LAYER        2
 #define TYPE_FRAME_MANUAL 3
 #define TYPE_FRAME_RENDER 4
+#define TYPE_CALLBACK     5
 
 
 typedef struct DP_ViewModeTrack {
@@ -71,6 +72,7 @@ void DP_view_mode_buffer_dispose(DP_ViewModeBuffer *vmb)
             DP_vector_dispose(&vmb->tracks[i].hidden_layer_ids);
         }
         DP_free(vmb->tracks);
+        *vmb = (DP_ViewModeBuffer){0, 0, NULL};
     }
 }
 
@@ -148,12 +150,14 @@ static DP_KeyFrameLayer get_key_frame_layer(int layer_id, int count,
 static bool build_frame_layer_visibility(DP_LayerProps *lp, int count,
                                          const DP_KeyFrameLayer *kfls,
                                          bool parent_hidden,
+                                         bool check_layer_visibility,
                                          DP_AddVisibleLayerFn fn, void *user)
 {
     int layer_id = DP_layer_props_id(lp);
     DP_KeyFrameLayer kfl = get_key_frame_layer(layer_id, count, kfls);
     bool hidden = DP_key_frame_layer_hidden(&kfl)
-               || (parent_hidden && !DP_key_frame_layer_revealed(&kfl));
+               || (parent_hidden && !DP_key_frame_layer_revealed(&kfl))
+               || (check_layer_visibility && !DP_layer_props_visible(lp));
 
     bool all_children_hidden = true;
     DP_LayerPropsList *child_lpl = DP_layer_props_children_noinc(lp);
@@ -162,8 +166,9 @@ static bool build_frame_layer_visibility(DP_LayerProps *lp, int count,
         for (int i = 0; i < child_count; ++i) {
             DP_LayerProps *child_lp =
                 DP_layer_props_list_at_noinc(child_lpl, i);
-            bool child_visible = build_frame_layer_visibility(
-                child_lp, count, kfls, hidden, fn, user);
+            bool child_visible =
+                build_frame_layer_visibility(child_lp, count, kfls, hidden,
+                                             check_layer_visibility, fn, user);
             if (child_visible) {
                 all_children_hidden = false;
             }
@@ -197,8 +202,9 @@ static bool build_view_frame(DP_ViewModeTrack *vmt, const DP_OnionSkin *os,
         if (!hidden_layer_ids->elements) {
             DP_VECTOR_INIT_TYPE(hidden_layer_ids, int, 8);
         }
-        bool any_visible = build_frame_layer_visibility(
-            lp, count, kfls, false, add_hidden_layer_id, hidden_layer_ids);
+        bool any_visible =
+            build_frame_layer_visibility(lp, count, kfls, false, false,
+                                         add_hidden_layer_id, hidden_layer_ids);
         if (!any_visible) {
             return false; // Don't need this frame after all.
         }
@@ -315,6 +321,12 @@ DP_ViewModeFilter DP_view_mode_filter_make(DP_ViewModeBuffer *vmb,
         return make_normal_filter();
     case DP_VIEW_MODE_LAYER:
         return make_layer_filter(layer_id);
+    case DP_VIEW_MODE_GROUP: {
+        DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(cs);
+        int group_id = DP_layer_routes_search_parent_id(lr, layer_id);
+        return group_id > 0 ? make_layer_filter(group_id)
+                            : make_normal_filter();
+    }
     case DP_VIEW_MODE_FRAME:
         return make_frame_filter(vmb, cs, frame_index, oss, TYPE_FRAME_MANUAL);
     default:
@@ -331,6 +343,17 @@ DP_ViewModeFilter DP_view_mode_filter_make_from_active(DP_ViewModeBuffer *vmb,
     return DP_view_mode_filter_make(vmb, vm, cs, active, active, oss);
 }
 
+DP_ViewModeFilter
+DP_view_mode_filter_make_callback(DP_ViewModeCallback *callback)
+{
+    if (callback) {
+        return (DP_ViewModeFilter){TYPE_CALLBACK, {.callback = callback}};
+    }
+    else {
+        return make_normal_filter();
+    }
+}
+
 bool DP_view_mode_filter_excludes_everything(const DP_ViewModeFilter *vmf)
 {
     DP_ASSERT(vmf);
@@ -338,22 +361,31 @@ bool DP_view_mode_filter_excludes_everything(const DP_ViewModeFilter *vmf)
 }
 
 
-static DP_ViewModeResult make_result(bool hidden_by_view_mode,
+static DP_ViewModeResult make_result(bool visible, bool isolated,
+                                     uint16_t opacity, int blend_mode,
+                                     uint32_t tint,
                                      DP_ViewModeContext child_vmc)
 {
-    return (DP_ViewModeResult){hidden_by_view_mode, child_vmc};
+    return (DP_ViewModeResult){
+        visible,  isolated, opacity, blend_mode, (DP_UPixel8){.color = tint},
+        child_vmc};
 }
 
 static DP_ViewModeResult apply_layer(int layer_id, DP_LayerProps *lp)
 {
     if (DP_layer_props_id(lp) == layer_id) {
-        return make_result(false, make_normal_context());
+        return make_result(
+            true, DP_layer_props_isolated(lp),
+            DP_layer_props_effective_opacity(lp), DP_BLEND_MODE_NORMAL,
+            DP_layer_props_effective_tint(lp), make_normal_context());
     }
     else if (DP_layer_props_children_noinc(lp)) {
-        return make_result(false, make_layer_context(layer_id));
+        return make_result(true, false, DP_BIT15, DP_BLEND_MODE_NORMAL, 0,
+                           make_layer_context(layer_id));
     }
     else {
-        return make_result(true, make_nothing_context());
+        return make_result(false, false, 0, DP_BLEND_MODE_NORMAL, 0,
+                           make_nothing_context());
     }
 }
 
@@ -374,17 +406,38 @@ static bool is_hidden_in_frame(DP_LayerProps *lp, DP_ViewModeTrack *vmt)
 }
 
 static DP_ViewModeResult apply_frame(int internal_type, int track_index,
-                                     DP_ViewModeBuffer *vmb, DP_LayerProps *lp)
+                                     DP_ViewModeBuffer *vmb, DP_LayerProps *lp,
+                                     uint16_t effective_opacity)
 {
     DP_ASSERT(track_index >= 0);
     DP_ASSERT(track_index < vmb->count);
     DP_ViewModeTrack *vmt = &vmb->tracks[track_index];
     if (vmt->layer_id == 0 || is_hidden_in_frame(lp, vmt)) {
-        return make_result(true, make_nothing_context());
+        return make_result(false, false, 0, DP_BLEND_MODE_NORMAL, 0,
+                           make_nothing_context());
     }
     else {
-        return make_result(false,
+        return make_result(true, DP_layer_props_isolated(lp), effective_opacity,
+                           DP_layer_props_blend_mode(lp),
+                           DP_layer_props_effective_tint(lp),
                            make_frame_context(internal_type, track_index, vmb));
+    }
+}
+
+static DP_ViewModeResult apply_callback(DP_ViewModeCallback *callback,
+                                        DP_LayerProps *lp,
+                                        uint16_t parent_opacity)
+{
+    if (callback->is_visible(callback->user, lp)) {
+        return make_result(
+            true, DP_layer_props_isolated(lp),
+            DP_fix15_mul(parent_opacity, DP_layer_props_effective_opacity(lp)),
+            DP_layer_props_blend_mode(lp), DP_layer_props_effective_tint(lp),
+            (DP_ViewModeContext){TYPE_CALLBACK, {.callback = callback}});
+    }
+    else {
+        return make_result(false, false, 0, DP_BLEND_MODE_NORMAL, 0,
+                           make_nothing_context());
     }
 }
 
@@ -419,7 +472,8 @@ bool DP_view_mode_context_excludes_everything(const DP_ViewModeContext *vmc)
 DP_ViewModeContext DP_view_mode_context_root_at(
     const DP_ViewModeContextRoot *vmcr, DP_CanvasState *cs, int index,
     DP_LayerListEntry **out_lle, DP_LayerProps **out_lp,
-    const DP_OnionSkin **out_os, uint16_t *out_parent_opacity)
+    const DP_OnionSkin **out_os, uint16_t *out_parent_opacity,
+    DP_UPixel8 *out_parent_tint)
 {
     DP_ASSERT(vmcr);
     DP_ASSERT(cs);
@@ -443,8 +497,8 @@ DP_ViewModeContext DP_view_mode_context_root_at(
                 *out_lle = DP_layer_routes_entry_layer(lre, cs);
                 *out_lp = DP_layer_routes_entry_props(lre, cs);
                 *out_os = vmt->onion_skin;
-                *out_parent_opacity =
-                    DP_layer_routes_entry_parent_opacity(lre, cs);
+                DP_layer_routes_entry_parent_opacity_tint(
+                    lre, cs, out_parent_opacity, out_parent_tint);
                 return make_frame_context(internal_type, index, vmb);
             }
             else {
@@ -462,50 +516,78 @@ DP_ViewModeContext DP_view_mode_context_root_at(
         *out_lp = DP_layer_props_list_at_noinc(lpl, index);
         *out_os = NULL;
         *out_parent_opacity = DP_BIT15;
-        return (DP_ViewModeContext){internal_type, {.layer_id = vmf->layer_id}};
+        *out_parent_tint = (DP_UPixel8){0};
+        DP_ViewModeContext vmc;
+        vmc.internal_type = internal_type;
+        if (internal_type == TYPE_CALLBACK) {
+            vmc.callback = vmf->callback;
+        }
+        else {
+            vmc.layer_id = vmf->layer_id;
+        }
+        return vmc;
     }
 }
 
+static bool is_effectively_visible(DP_LayerProps *lp, uint16_t parent_opacity,
+                                   uint16_t *out_effective_opacity)
+{
+    if (parent_opacity > 0) {
+        uint16_t opacity = DP_layer_props_effective_opacity(lp);
+        if (opacity > 0 && !DP_layer_props_hidden(lp)) {
+            *out_effective_opacity = DP_fix15_mul(parent_opacity, opacity);
+            return true;
+        }
+    }
+    return false;
+}
+
 DP_ViewModeResult DP_view_mode_context_apply(const DP_ViewModeContext *vmc,
-                                             DP_LayerProps *lp)
+                                             DP_LayerProps *lp,
+                                             uint16_t parent_opacity)
 {
     DP_ASSERT(vmc);
     DP_ASSERT(lp);
     switch (vmc->internal_type) {
-    case TYPE_NORMAL:
-        return DP_layer_props_hidden(lp)
-                 ? make_result(true, make_nothing_context())
-                 : make_result(false, make_normal_context());
+    case TYPE_NORMAL: {
+        uint16_t effective_opacity;
+        return is_effectively_visible(lp, parent_opacity, &effective_opacity)
+                 ? make_result(true, DP_layer_props_isolated(lp),
+                               effective_opacity, DP_layer_props_blend_mode(lp),
+                               DP_layer_props_effective_tint(lp),
+                               make_normal_context())
+                 : make_result(false, false, 0, DP_BLEND_MODE_NORMAL,
+                               DP_layer_props_effective_tint(lp),
+                               make_nothing_context());
+    }
     case TYPE_NOTHING:
-        return make_result(true, make_nothing_context());
+        return make_result(false, false, 0, DP_BLEND_MODE_NORMAL, 0,
+                           make_nothing_context());
     case TYPE_LAYER:
-        return DP_layer_props_hidden(lp)
-                 ? make_result(true, make_nothing_context())
-                 : apply_layer(vmc->layer_id, lp);
-    case TYPE_FRAME_MANUAL:
-        return DP_layer_props_hidden(lp)
-                 ? make_result(true, make_nothing_context())
-                 : apply_frame(TYPE_FRAME_MANUAL, vmc->frame.track_index,
-                               vmc->frame.vmb, lp);
+        return apply_layer(vmc->layer_id, lp);
+    case TYPE_FRAME_MANUAL: {
+        uint16_t effective_opacity;
+        return is_effectively_visible(lp, parent_opacity, &effective_opacity)
+                 ? apply_frame(TYPE_FRAME_MANUAL, vmc->frame.track_index,
+                               vmc->frame.vmb, lp, effective_opacity)
+                 : make_result(false, false, 0, DP_BLEND_MODE_NORMAL, 0,
+                               make_nothing_context());
+    }
     case TYPE_FRAME_RENDER:
         return apply_frame(TYPE_FRAME_RENDER, vmc->frame.track_index,
-                           vmc->frame.vmb, lp);
+                           vmc->frame.vmb, lp,
+                           DP_layer_props_effective_opacity(lp));
+    case TYPE_CALLBACK:
+        return apply_callback(vmc->callback, lp, parent_opacity);
     default:
         DP_UNREACHABLE();
     }
 }
 
-bool DP_view_mode_context_should_flatten(const DP_ViewModeContext *vmc,
-                                         DP_LayerProps *lp,
-                                         uint16_t parent_opacity)
-{
-    return DP_layer_props_opacity(lp) != 0 && parent_opacity != 0
-        && !DP_view_mode_context_apply(vmc, lp).hidden_by_view_mode;
-}
-
 
 static void get_track_layers_visible_in_frame(DP_CanvasState *cs, DP_Track *t,
                                               int frame_index,
+                                              bool check_layer_visibility,
                                               DP_AddVisibleLayerFn fn,
                                               void *user)
 {
@@ -520,7 +602,26 @@ static void get_track_layers_visible_in_frame(DP_CanvasState *cs, DP_Track *t,
             DP_LayerProps *lp = DP_layer_routes_entry_props(lre, cs);
             int kfl_count;
             const DP_KeyFrameLayer *kfls = DP_key_frame_layers(kf, &kfl_count);
-            build_frame_layer_visibility(lp, kfl_count, kfls, false, fn, user);
+            build_frame_layer_visibility(lp, kfl_count, kfls, false,
+                                         check_layer_visibility, fn, user);
+        }
+    }
+}
+
+static void get_layers_visible_in_frame_with(DP_CanvasState *cs,
+                                             DP_LocalState *ls,
+                                             bool check_layer_visibility,
+                                             DP_AddVisibleLayerFn fn,
+                                             void *user)
+{
+    DP_Timeline *tl = DP_canvas_state_timeline_noinc(cs);
+    int track_count = DP_timeline_count(tl);
+    int frame_index = DP_local_state_active_frame_index(ls);
+    for (int i = 0; i < track_count; ++i) {
+        DP_Track *t = DP_timeline_at_noinc(tl, i);
+        if (DP_local_state_track_visible(ls, DP_track_id(t))) {
+            get_track_layers_visible_in_frame(cs, t, frame_index,
+                                              check_layer_visibility, fn, user);
         }
     }
 }
@@ -530,15 +631,7 @@ void DP_view_mode_get_layers_visible_in_frame(DP_CanvasState *cs,
                                               DP_AddVisibleLayerFn fn,
                                               void *user)
 {
-    DP_Timeline *tl = DP_canvas_state_timeline_noinc(cs);
-    int track_count = DP_timeline_count(tl);
-    int frame_index = DP_local_state_active_frame_index(ls);
-    for (int i = 0; i < track_count; ++i) {
-        DP_Track *t = DP_timeline_at_noinc(tl, i);
-        if (DP_local_state_track_visible(ls, DP_track_id(t))) {
-            get_track_layers_visible_in_frame(cs, t, frame_index, fn, user);
-        }
-    }
+    get_layers_visible_in_frame_with(cs, ls, false, fn, user);
 }
 
 void DP_view_mode_get_layers_visible_in_track_frame(DP_CanvasState *cs,
@@ -551,7 +644,7 @@ void DP_view_mode_get_layers_visible_in_track_frame(DP_CanvasState *cs,
     int index = DP_timeline_index_by_id(tl, track_id);
     if (index != -1) {
         DP_Track *t = DP_timeline_at_noinc(tl, index);
-        get_track_layers_visible_in_frame(cs, t, frame_index, fn, user);
+        get_track_layers_visible_in_frame(cs, t, frame_index, false, fn, user);
     }
 }
 
@@ -631,16 +724,37 @@ static bool pick_normal(DP_CanvasState *cs, int x, int y,
                           out_pick);
 }
 
+static bool pick_lre(DP_LayerRoutesEntry *lre, DP_CanvasState *cs, int x, int y,
+                     DP_ViewModePick *out_pick)
+{
+    if (lre) {
+        DP_LayerListEntry *lle = DP_layer_routes_entry_layer(lre, cs);
+        DP_LayerProps *lp = DP_layer_routes_entry_props(lre, cs);
+        return pick_entry(lle, lp, x, y, out_pick);
+    }
+    else {
+        return false;
+    }
+}
+
 static bool pick_layer(DP_CanvasState *cs, DP_LocalState *ls, int x, int y,
                        DP_ViewModePick *out_pick)
 {
     DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(cs);
     DP_LayerRoutesEntry *lre =
         DP_layer_routes_search(lr, DP_local_state_active_layer_id(ls));
-    if (lre) {
-        DP_LayerListEntry *lle = DP_layer_routes_entry_layer(lre, cs);
-        DP_LayerProps *lp = DP_layer_routes_entry_props(lre, cs);
-        return pick_entry(lle, lp, x, y, out_pick);
+    return pick_lre(lre, cs, x, y, out_pick);
+}
+
+static bool pick_group(DP_CanvasState *cs, DP_LocalState *ls, int x, int y,
+                       DP_ViewModePick *out_pick)
+{
+    DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(cs);
+    DP_LayerRoutesEntry *child_lre =
+        DP_layer_routes_search(lr, DP_local_state_active_layer_id(ls));
+    if (child_lre) {
+        DP_LayerRoutesEntry *lre = DP_layer_routes_entry_parent(child_lre);
+        return pick_lre(lre, cs, x, y, out_pick);
     }
     else {
         return false;
@@ -657,7 +771,7 @@ struct DP_PickFrameContext {
 static void pick_frame_layer(void *user, int layer_id, bool visible)
 {
     struct DP_PickFrameContext *c = user;
-    if (visible && !c->found) {
+    if (visible) {
         DP_CanvasState *cs = c->cs;
         DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(cs);
         DP_LayerRoutesEntry *lre = DP_layer_routes_search(lr, layer_id);
@@ -675,7 +789,7 @@ static bool pick_frame(DP_CanvasState *cs, DP_LocalState *ls, int x, int y,
                        DP_ViewModePick *out_pick)
 {
     struct DP_PickFrameContext c = {cs, x, y, out_pick, false};
-    DP_view_mode_get_layers_visible_in_frame(cs, ls, pick_frame_layer, &c);
+    get_layers_visible_in_frame_with(cs, ls, true, pick_frame_layer, &c);
     return c.found;
 }
 
@@ -695,6 +809,11 @@ DP_ViewModePick DP_view_mode_pick(DP_CanvasState *cs, DP_LocalState *ls, int x,
             break;
         case DP_VIEW_MODE_LAYER:
             if (pick_layer(cs, ls, x, y, &pick)) {
+                return pick;
+            }
+            break;
+        case DP_VIEW_MODE_GROUP:
+            if (pick_group(cs, ls, x, y, &pick)) {
                 return pick;
             }
             break;
@@ -809,29 +928,21 @@ const DP_OnionSkin *DP_onion_skins_skin_above_at(const DP_OnionSkins *oss,
 }
 
 void DP_onion_skins_skin_below_at_set(DP_OnionSkins *oss, int index,
-                                      uint16_t opacity, DP_UPixel15 tint)
+                                      uint16_t opacity, DP_UPixel8 tint)
 {
     DP_ASSERT(oss);
     DP_ASSERT(index >= 0);
     DP_ASSERT(index < oss->count_below);
     DP_ASSERT(opacity <= DP_BIT15);
-    DP_ASSERT(tint.b <= DP_BIT15);
-    DP_ASSERT(tint.g <= DP_BIT15);
-    DP_ASSERT(tint.r <= DP_BIT15);
-    DP_ASSERT(tint.a <= DP_BIT15);
     oss->skins[index] = (DP_OnionSkin){opacity, tint};
 }
 
 void DP_onion_skins_skin_above_at_set(DP_OnionSkins *oss, int index,
-                                      uint16_t opacity, DP_UPixel15 tint)
+                                      uint16_t opacity, DP_UPixel8 tint)
 {
     DP_ASSERT(oss);
     DP_ASSERT(index >= 0);
     DP_ASSERT(index < oss->count_above);
     DP_ASSERT(opacity <= DP_BIT15);
-    DP_ASSERT(tint.b <= DP_BIT15);
-    DP_ASSERT(tint.g <= DP_BIT15);
-    DP_ASSERT(tint.r <= DP_BIT15);
-    DP_ASSERT(tint.a <= DP_BIT15);
     oss->skins[oss->count_below + index] = (DP_OnionSkin){opacity, tint};
 }

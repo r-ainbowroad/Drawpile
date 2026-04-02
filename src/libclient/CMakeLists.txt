@@ -1,5 +1,10 @@
 find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS Gui)
 
+add_compile_definitions(
+    WIN32_LEAN_AND_MEAN
+    NOMINMAX
+)
+
 add_library(dpclient)
 
 target_sources(dpclient PRIVATE
@@ -29,12 +34,14 @@ target_sources(dpclient PRIVATE
 	canvas/paintengine.cpp
 	canvas/paintengine.h
 	canvas/point.h
-	canvas/selection.cpp
-	canvas/selection.h
+	canvas/selectionmodel.cpp
+	canvas/selectionmodel.h
 	canvas/tilecache.cpp
 	canvas/tilecache.h
 	canvas/timelinemodel.cpp
 	canvas/timelinemodel.h
+	canvas/transformmodel.cpp
+	canvas/transformmodel.h
 	canvas/userlist.cpp
 	canvas/userlist.h
 	parentalcontrols/parentalcontrols.cpp
@@ -77,6 +84,10 @@ target_sources(dpclient PRIVATE
 	drawdance/paintengine.h
 	drawdance/perf.cpp
 	drawdance/perf.h
+	drawdance/selection.cpp
+	drawdance/selection.h
+	drawdance/selectionset.cpp
+	drawdance/selectionset.h
 	drawdance/snapshotqueue.cpp
 	drawdance/snapshotqueue.h
 	drawdance/tile.cpp
@@ -89,6 +100,8 @@ target_sources(dpclient PRIVATE
 	drawdance/viewmode.h
 	drawdance/ziparchive.cpp
 	drawdance/ziparchive.h
+	export/animationformat.cpp
+	export/animationformat.h
 	export/animationsaverrunnable.cpp
 	export/animationsaverrunnable.h
 	export/canvassaverrunnable.cpp
@@ -107,6 +120,8 @@ target_sources(dpclient PRIVATE
 	net/banlistmodel.h
 	net/client.cpp
 	net/client.h
+	net/invitelistmodel.cpp
+	net/invitelistmodel.h
 	net/login.cpp
 	net/login.h
 	net/loginsessions.cpp
@@ -121,8 +136,10 @@ target_sources(dpclient PRIVATE
 	tools/annotation.h
 	tools/beziertool.cpp
 	tools/beziertool.h
+	tools/clickdetector.h
 	tools/colorpicker.cpp
 	tools/colorpicker.h
+	tools/enums.h
 	tools/floodfill.cpp
 	tools/floodfill.h
 	tools/freehand.cpp
@@ -131,6 +148,8 @@ target_sources(dpclient PRIVATE
 	tools/inspector.h
 	tools/laser.cpp
 	tools/laser.h
+	tools/magicwand.cpp
+	tools/magicwand.h
 	tools/pan.cpp
 	tools/pan.h
 	tools/selection.cpp
@@ -143,6 +162,8 @@ target_sources(dpclient PRIVATE
 	tools/toolcontroller.h
 	tools/toolproperties.cpp
 	tools/toolproperties.h
+	tools/transform.cpp
+	tools/transform.h
 	tools/utils.cpp
 	tools/utils.h
 	tools/zoom.cpp
@@ -152,19 +173,24 @@ target_sources(dpclient PRIVATE
 	utils/avatarlistmodel.cpp
 	utils/avatarlistmodel.h
 	utils/avatarlistmodeldelegate.h
+	utils/brushshortcutmodel.cpp
+	utils/brushshortcutmodel.h
 	utils/canvasshortcutsmodel.cpp
 	utils/canvasshortcutsmodel.h
 	utils/certificatestoremodel.cpp
 	utils/certificatestoremodel.h
-	utils/changeflags.h
 	utils/colorscheme.cpp
 	utils/colorscheme.h
+	utils/cursors.cpp
+	utils/cursors.h
 	utils/customshortcutmodel.cpp
 	utils/customshortcutmodel.h
 	utils/debouncetimer.cpp
 	utils/debouncetimer.h
 	utils/funstuff.cpp
 	utils/funstuff.h
+	utils/hostpresetmodel.cpp
+	utils/hostpresetmodel.h
 	utils/html.cpp
 	utils/html.h
 	utils/html_gen.cpp
@@ -180,6 +206,11 @@ target_sources(dpclient PRIVATE
 	utils/listservermodel.h
 	utils/logging.cpp
 	utils/logging.h
+	utils/scopedoverridecursor.h
+	utils/selectionalteration.cpp
+	utils/selectionalteration.h
+	utils/selectionoutlinegenerator.cpp
+	utils/selectionoutlinegenerator.h
 	utils/sessionfilterproxymodel.cpp
 	utils/sessionfilterproxymodel.h
 	utils/sessionidvalidator.cpp
@@ -188,6 +219,7 @@ target_sources(dpclient PRIVATE
 	utils/shortcutdetector.h
 	utils/statedatabase.cpp
 	utils/statedatabase.h
+	utils/transformquad.h
 	utils/usernamevalidator.cpp
 	utils/usernamevalidator.h
 	utils/wasmpersistence.h
@@ -229,6 +261,8 @@ if(HAVE_TCPSOCKETS)
 		target_sources(dpclient PRIVATE
 			server/builtinclient.cpp
 			server/builtinclient.h
+			server/builtinreset.cpp
+			server/builtinreset.h
 			server/builtinsession.cpp
 			server/builtinsession.h
 			server/builtinserver.cpp
@@ -253,7 +287,7 @@ target_link_libraries(dpclient
 		cmake-config
 	PUBLIC
 		dpshared
-		drawdance
+		drawdance_client
 		${QT_PACKAGE_NAME}::Core
 		${QT_PACKAGE_NAME}::Network
 		${QT_PACKAGE_NAME}::Gui

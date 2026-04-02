@@ -10,13 +10,16 @@
 #include "desktop/toolwidgets/annotationsettings.h"
 #include "desktop/toolwidgets/brushsettings.h"
 #include "desktop/toolwidgets/lasersettings.h"
-#include "desktop/toolwidgets/selectionsettings.h"
+#include "desktop/toolwidgets/transformsettings.h"
 #include "desktop/toolwidgets/zoomsettings.h"
 #include "desktop/widgets/canvasframe.h"
 #include "desktop/widgets/viewstatus.h"
 #include "desktop/widgets/viewstatusbar.h"
 #include "libclient/document.h"
 #include "libclient/tools/toolcontroller.h"
+#include <functional>
+
+using std::placeholders::_6;
 
 namespace drawingboard {
 
@@ -28,8 +31,11 @@ SceneWrapper::SceneWrapper(QWidget *parent)
 	m_scene->setBackgroundBrush(
 		parent->palette().brush(QPalette::Active, QPalette::Window));
 	m_view->setCanvas(m_scene);
-	dpApp().settings().bindUserMarkerPersistence(
+	desktop::settings::Settings &settings = dpApp().settings();
+	settings.bindUserMarkerPersistence(
 		m_scene, &CanvasScene::setUserMarkerPersistence);
+	settings.bindSamplingRingVisibility(
+		m_scene, &CanvasScene::setColorPickVisibility);
 }
 
 QAbstractScrollArea *SceneWrapper::viewWidget() const
@@ -44,7 +50,7 @@ bool SceneWrapper::isTabletEnabled() const
 
 bool SceneWrapper::isTouchScrollEnabled() const
 {
-	return m_view->isTouchScrollEnabled();
+	return m_view->isTouchPanEnabled();
 }
 
 bool SceneWrapper::isTouchDrawEnabled() const
@@ -60,6 +66,11 @@ QString SceneWrapper::pressureCurveAsString() const
 QPoint SceneWrapper::viewCenterPoint() const
 {
 	return m_view->viewCenterPoint();
+}
+
+QPointF SceneWrapper::viewTransformOffset() const
+{
+	return QPointF(0, 0);
 }
 
 bool SceneWrapper::isPointVisible(const QPointF &point) const
@@ -134,6 +145,13 @@ void SceneWrapper::setPointerTracking(bool pointerTracking)
 	m_view->setPointerTracking(pointerTracking);
 }
 
+void SceneWrapper::setShowSelectionMask(bool showSelectionMask)
+{
+	if(m_scene) {
+		m_scene->setShowSelectionMask(showSelectionMask);
+	}
+}
+
 void SceneWrapper::setShowToggleItems(bool showToggleItems)
 {
 	if(m_scene) {
@@ -145,6 +163,13 @@ void SceneWrapper::setCatchupProgress(int percent, bool force)
 {
 	if(m_scene && (force || m_scene->hasCatchup())) {
 		m_scene->setCatchupProgress(percent);
+	}
+}
+
+void SceneWrapper::setStreamResetProgress(int percent)
+{
+	if(m_scene) {
+		m_scene->setStreamResetProgress(percent);
 	}
 }
 
@@ -167,6 +192,13 @@ void SceneWrapper::hideDisconnectedWarning()
 void SceneWrapper::showResetNotice(bool compatibilityMode, bool saveInProgress)
 {
 	m_view->showResetNotice(compatibilityMode, saveInProgress);
+}
+
+void SceneWrapper::showPopupNotice(const QString &message)
+{
+	if(m_scene) {
+		m_scene->showPopupNotice(message);
+	}
 }
 
 void SceneWrapper::hideResetNotice()
@@ -194,10 +226,23 @@ void SceneWrapper::connectActions(const Actions &actions)
 	connect(
 		actions.movedown, &QAction::triggered, m_view,
 		&CanvasView::scrollStepDown);
-	connect(actions.zoomin, &QAction::triggered, m_view, &CanvasView::zoomin);
-	connect(actions.zoomout, &QAction::triggered, m_view, &CanvasView::zoomout);
 	connect(
-		actions.zoomorig, &QAction::triggered, m_view, &CanvasView::resetZoom);
+		actions.zoomin, &QAction::triggered, m_view, &CanvasView::zoominCursor);
+	connect(
+		actions.zoomincenter, &QAction::triggered, m_view,
+		&CanvasView::zoominCenter);
+	connect(
+		actions.zoomout, &QAction::triggered, m_view,
+		&CanvasView::zoomoutCursor);
+	connect(
+		actions.zoomoutcenter, &QAction::triggered, m_view,
+		&CanvasView::zoomoutCenter);
+	connect(
+		actions.zoomorig, &QAction::triggered, m_view,
+		&CanvasView::resetZoomCursor);
+	connect(
+		actions.zoomorigcenter, &QAction::triggered, m_view,
+		&CanvasView::resetZoomCenter);
 	connect(
 		actions.zoomfit, &QAction::triggered, m_view, &CanvasView::zoomToFit);
 	connect(
@@ -259,14 +304,38 @@ void SceneWrapper::connectDocument(Document *doc)
 		toolCtrl, &tools::ToolController::activeAnnotationChanged, m_scene,
 		&drawingboard::CanvasScene::setActiveAnnotation);
 	connect(
-		toolCtrl, &tools::ToolController::busyStateChanged, m_view,
-		&CanvasView::setBusy);
+		toolCtrl, &tools::ToolController::transformToolStateChanged, m_scene,
+		&drawingboard::CanvasScene::setTransformToolState);
+	connect(
+		toolCtrl, &tools::ToolController::toolStateChanged, m_view,
+		&CanvasView::setToolState, Qt::QueuedConnection);
 	connect(
 		toolCtrl, &tools::ToolController::panRequested, m_view,
 		&CanvasView::scrollBy);
 	connect(
 		toolCtrl, &tools::ToolController::zoomRequested, m_view,
 		&CanvasView::zoomTo);
+	connect(
+		toolCtrl, &tools::ToolController::foregroundColorChanged, m_scene,
+		&CanvasScene::setForegroundColor);
+	connect(
+		toolCtrl, &tools::ToolController::colorUsed, m_scene,
+		&CanvasScene::setComparisonColor);
+	connect(
+		toolCtrl, &tools::ToolController::showColorPickRequested, m_view,
+		&CanvasView::showSceneColorPick);
+	connect(
+		toolCtrl, &tools::ToolController::hideColorPickRequested, m_view,
+		&CanvasView::hideSceneColorPick);
+	connect(
+		toolCtrl, &tools::ToolController::maskPreviewRequested, m_scene,
+		&CanvasScene::setMaskPreview);
+	connect(
+		toolCtrl, &tools::ToolController::pathPreviewRequested, m_scene,
+		&CanvasScene::setPathPreview);
+	connect(
+		toolCtrl, &tools::ToolController::toolNoticeRequested, m_scene,
+		&CanvasScene::setToolNotice, Qt::QueuedConnection);
 
 	connect(
 		m_scene, &drawingboard::CanvasScene::annotationDeleted, toolCtrl,
@@ -274,6 +343,15 @@ void SceneWrapper::connectDocument(Document *doc)
 	connect(
 		m_scene, &drawingboard::CanvasScene::canvasResized, toolCtrl,
 		&tools::ToolController::offsetActiveTool);
+	connect(
+		toolCtrl, &tools::ToolController::toolCapabilitiesChanged, m_scene,
+		[this](unsigned int capabilities) {
+			m_scene->setSelectionIgnored(
+				tools::Capabilities(capabilities)
+					.testFlag(tools::Capability::IgnoresSelections));
+		});
+	m_scene->setSelectionIgnored(toolCtrl->activeToolCapabilities().testFlag(
+		tools::Capability::IgnoresSelections));
 
 	connect(
 		toolCtrl, &tools::ToolController::toolCursorChanged, m_view,
@@ -283,10 +361,7 @@ void SceneWrapper::connectDocument(Document *doc)
 	connect(
 		toolCtrl, &tools::ToolController::toolCapabilitiesChanged, m_view,
 		&CanvasView::setToolCapabilities);
-	m_view->setToolCapabilities(
-		toolCtrl->activeToolAllowColorPick(),
-		toolCtrl->activeToolAllowToolAdjust(),
-		toolCtrl->activeToolHandlesRightClick());
+	m_view->setToolCapabilities(toolCtrl->activeToolCapabilities());
 
 	connect(
 		m_view, &CanvasView::penDown, toolCtrl,
@@ -295,11 +370,16 @@ void SceneWrapper::connectDocument(Document *doc)
 		m_view, &CanvasView::penMove, toolCtrl,
 		&tools::ToolController::continueDrawing);
 	connect(
+		m_view, &CanvasView::penModify, toolCtrl,
+		&tools::ToolController::modifyDrawing);
+	connect(
 		m_view, &CanvasView::penHover, toolCtrl,
 		&tools::ToolController::hoverDrawing);
 	connect(
 		m_view, &CanvasView::penUp, toolCtrl,
 		&tools::ToolController::endDrawing);
+
+	m_scene->setComparisonColor(toolCtrl->foregroundColor());
 }
 
 void SceneWrapper::connectLock(view::Lock *lock)
@@ -333,6 +413,9 @@ void SceneWrapper::connectMainWindow(MainWindow *mainWindow)
 	connect(
 		m_view, &CanvasView::toggleActionActivated, mainWindow,
 		&MainWindow::handleToggleAction);
+	connect(
+		m_view, &CanvasView::touchTapActionActivated, mainWindow,
+		&MainWindow::handleTouchTapAction);
 	connect(
 		m_view, &CanvasView::reconnectRequested, mainWindow,
 		&MainWindow::reconnect);
@@ -378,7 +461,7 @@ void SceneWrapper::connectToolSettings(docks::ToolSettings *toolSettings)
 		&docks::ToolSettings::setForegroundColor);
 	connect(
 		m_view, &CanvasView::quickAdjust, toolSettings,
-		&docks::ToolSettings::quickAdjustCurrent1);
+		&docks::ToolSettings::quickAdjust);
 
 	tools::BrushSettings *brushSettings = toolSettings->brushSettings();
 	connect(
@@ -395,13 +478,13 @@ void SceneWrapper::connectToolSettings(docks::ToolSettings *toolSettings)
 	tools::ZoomSettings *zoomSettings = toolSettings->zoomSettings();
 	connect(
 		zoomSettings, &tools::ZoomSettings::resetZoom, m_view,
-		&CanvasView::resetZoom);
+		&CanvasView::resetZoomCenter);
 	connect(
 		zoomSettings, &tools::ZoomSettings::fitToWindow, m_view,
 		&CanvasView::zoomToFit);
 
 	toolSettings->annotationSettings()->setCanvasView(this);
-	toolSettings->selectionSettings()->setCanvasView(this);
+	toolSettings->transformSettings()->setCanvasView(this);
 }
 
 void SceneWrapper::connectViewStatus(widgets::ViewStatus *viewStatus)

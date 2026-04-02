@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#ifndef TOOLSETTINGS_H
-#define TOOLSETTINGS_H
-
+#ifndef DESKTOP_TOOLWIDGETS_TOOLSETTINGS_H
+#define DESKTOP_TOOLWIDGETS_TOOLSETTINGS_H
 #include "libclient/tools/tool.h"
 #include "libclient/tools/toolproperties.h"
-
 #include <QObject>
 
-class QComboBox;
-
-namespace widgets { class BrushPreview; }
+class QButtonGroup;
 
 namespace tools {
 
@@ -27,7 +22,9 @@ class ToolSettings : public QObject {
 	Q_OBJECT
 public:
 	ToolSettings(ToolController *ctrl, QObject *parent)
-		: QObject(parent), m_ctrl(ctrl), m_widget(nullptr)
+		: QObject(parent)
+		, m_ctrl(ctrl)
+		, m_widget(nullptr)
 	{
 		Q_ASSERT(ctrl);
 	}
@@ -65,7 +62,10 @@ public:
 	virtual void setActiveTool(tools::Tool::Type tool) { Q_UNUSED(tool); }
 
 	//! Set the foreground color
-	virtual void setForeground(const QColor& color) = 0;
+	virtual void setForeground(const QColor &color) { Q_UNUSED(color); }
+
+	//! Set the background color
+	virtual void setBackground(const QColor &color) { Q_UNUSED(color); }
 
 	/**
 	 * @brief Quick adjust a tool parameter
@@ -90,7 +90,7 @@ public:
 	 * @brief Get the current brush size
 	 * @return size of the current brush
 	 */
-	virtual int getSize() const = 0;
+	virtual int getSize() const { return 0; }
 
 	/**
 	 * @brief Is this tool in subpixel precision mode
@@ -99,7 +99,7 @@ public:
 	 * At integer resolution, the outline should snap to
 	 * pixel edges.
 	 */
-	virtual bool getSubpixelMode() const = 0;
+	virtual bool getSubpixelMode() const { return false; }
 
 	/**
 	 * @brief Does the tool need a square brush outline
@@ -141,22 +141,24 @@ public:
 	 * Used for increasing or decreasing MyPaint brush sizes by one step. Their
 	 * size is already logarithmic, so the value change needs to be linear.
 	 */
-	static int stepLinear(
-		int min, int max, int current, bool increase, int stepSize = 12);
+	static int
+	stepLinear(int min, int max, int current, bool increase, int stepSize = 12);
 
+	virtual bool affectsCanvas() = 0;
+	virtual bool affectsLayer() = 0;
 	virtual bool isLocked() { return false; }
-
-	virtual bool keepTitleBarButtonSpace() const { return false; }
 
 public slots:
 	//! Toggle tool eraser mode (if it has one)
-	virtual void toggleEraserMode() { }
+	virtual void toggleEraserMode() {}
 	//! Toggle tool recolor mode (if it has one)
-	virtual void toggleRecolorMode() { }
+	virtual void toggleRecolorMode() {}
 
 protected:
 	virtual QWidget *createUiWidget(QWidget *parent) = 0;
 	ToolController *controller() { return m_ctrl; }
+
+	static void checkGroupButton(QButtonGroup *group, int id);
 
 private:
 	ToolController *m_ctrl;
@@ -166,4 +168,3 @@ private:
 }
 
 #endif
-

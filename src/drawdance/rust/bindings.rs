@@ -9,6 +9,7 @@ pub const DP_TILE_SIZE: u32 = 64;
 pub const DP_TILE_LENGTH: u32 = 4096;
 pub const DP_FLAT_IMAGE_INCLUDE_BACKGROUND: u32 = 1;
 pub const DP_FLAT_IMAGE_INCLUDE_SUBLAYERS: u32 = 2;
+pub const DP_FLAT_IMAGE_ONE_BIT_ALPHA: u32 = 4;
 pub const DP_FLAT_IMAGE_RENDER_FLAGS: u32 = 3;
 pub const DP_DOCUMENT_METADATA_DPIX_DEFAULT: u32 = 72;
 pub const DP_DOCUMENT_METADATA_DPIY_DEFAULT: u32 = 72;
@@ -20,6 +21,7 @@ pub const DP_DRAW_CONTEXT_TRANSFORM_BUFFER_SIZE: u32 = 204;
 pub const DP_DRAW_CONTEXT_RASTER_POOL_MIN_SIZE: u32 = 8192;
 pub const DP_DRAW_CONTEXT_RASTER_POOL_MAX_SIZE: u32 = 1048576;
 pub const DP_DRAW_CONTEXT_ID_COUNT: u32 = 256;
+pub const DP_IMAGE_TRANSFORM_MAX_AREA: u32 = 35000000;
 pub const DP_KEY_FRAME_LAYER_HIDDEN: u32 = 1;
 pub const DP_KEY_FRAME_LAYER_REVEALED: u32 = 2;
 pub const DP_AFFECTED_INDIRECT_AREAS_COUNT: u32 = 256;
@@ -32,9 +34,11 @@ pub const DP_USER_CURSOR_FLAG_PEN_UP: u32 = 4;
 pub const DP_USER_CURSOR_FLAG_PEN_DOWN: u32 = 8;
 pub const DP_CANVAS_HISTORY_UNDO_DEPTH_MIN: u32 = 3;
 pub const DP_CANVAS_HISTORY_UNDO_DEPTH_MAX: u32 = 255;
+pub const DP_PREVIEW_BASE_SUBLAYER_ID: i32 = -100;
+pub const DP_PREVIEW_TRANSFORM_COUNT: u32 = 16;
+pub const DP_PAINT_ENGINE_FILTER_MESSAGE_FLAG_NO_TIME: u32 = 1;
 pub const DP_LOAD_FLAG_NONE: u32 = 0;
 pub const DP_LOAD_FLAG_SINGLE_THREAD: u32 = 1;
-pub const DP_PREVIEW_BASE_SUBLAYER_ID: i32 = -100;
 pub const DP_ACL_ALL_LOCKED_BIT: u32 = 128;
 pub const DP_ACL_STATE_FILTERED_BIT: u32 = 1;
 pub const DP_ACL_STATE_CHANGE_USERS_BIT: u32 = 2;
@@ -99,6 +103,9 @@ pub const DP_MSG_SOFT_RESET_STATIC_LENGTH: u32 = 0;
 pub const DP_MSG_PRIVATE_CHAT_STATIC_LENGTH: u32 = 2;
 pub const DP_MSG_PRIVATE_CHAT_MESSAGE_MIN_LEN: u32 = 0;
 pub const DP_MSG_PRIVATE_CHAT_MESSAGE_MAX_LEN: u32 = 65533;
+pub const DP_MSG_RESET_STREAM_STATIC_LENGTH: u32 = 0;
+pub const DP_MSG_RESET_STREAM_DATA_MIN_SIZE: u32 = 0;
+pub const DP_MSG_RESET_STREAM_DATA_MAX_SIZE: u32 = 65535;
 pub const DP_MSG_INTERVAL_STATIC_LENGTH: u32 = 2;
 pub const DP_MSG_LASER_TRAIL_STATIC_LENGTH: u32 = 5;
 pub const DP_MSG_MOVE_POINTER_STATIC_LENGTH: u32 = 8;
@@ -134,7 +141,8 @@ pub const DP_MSG_LOCAL_CHANGE_TYPE_ACTIVE_FRAME: u32 = 4;
 pub const DP_MSG_LOCAL_CHANGE_TYPE_ONION_SKINS: u32 = 5;
 pub const DP_MSG_LOCAL_CHANGE_TYPE_TRACK_VISIBILITY: u32 = 6;
 pub const DP_MSG_LOCAL_CHANGE_TYPE_TRACK_ONION_SKIN: u32 = 7;
-pub const DP_MSG_LOCAL_CHANGE_NUM_TYPE: u32 = 8;
+pub const DP_MSG_LOCAL_CHANGE_TYPE_LAYER_SKETCH: u32 = 8;
+pub const DP_MSG_LOCAL_CHANGE_NUM_TYPE: u32 = 9;
 pub const DP_MSG_LOCAL_CHANGE_BODY_MIN_SIZE: u32 = 0;
 pub const DP_MSG_LOCAL_CHANGE_BODY_MAX_SIZE: u32 = 65534;
 pub const DP_MSG_UNDO_POINT_STATIC_LENGTH: u32 = 0;
@@ -239,6 +247,19 @@ pub const DP_MSG_KEY_FRAME_LAYER_ATTRIBUTES_STATIC_LENGTH: u32 = 4;
 pub const DP_MSG_KEY_FRAME_LAYER_ATTRIBUTES_LAYERS_MIN_COUNT: u32 = 0;
 pub const DP_MSG_KEY_FRAME_LAYER_ATTRIBUTES_LAYERS_MAX_COUNT: u32 = 32765;
 pub const DP_MSG_KEY_FRAME_DELETE_STATIC_LENGTH: u32 = 8;
+pub const DP_MSG_SELECTION_PUT_STATIC_LENGTH: u32 = 14;
+pub const DP_MSG_SELECTION_PUT_OP_REPLACE: u32 = 0;
+pub const DP_MSG_SELECTION_PUT_OP_UNITE: u32 = 1;
+pub const DP_MSG_SELECTION_PUT_OP_INTERSECT: u32 = 2;
+pub const DP_MSG_SELECTION_PUT_OP_EXCLUDE: u32 = 3;
+pub const DP_MSG_SELECTION_PUT_OP_COMPLEMENT: u32 = 4;
+pub const DP_MSG_SELECTION_PUT_NUM_OP: u32 = 5;
+pub const DP_MSG_SELECTION_PUT_MASK_MIN_SIZE: u32 = 0;
+pub const DP_MSG_SELECTION_PUT_MASK_MAX_SIZE: u32 = 65521;
+pub const DP_MSG_SELECTION_CLEAR_STATIC_LENGTH: u32 = 1;
+pub const DP_MSG_LOCAL_MATCH_STATIC_LENGTH: u32 = 1;
+pub const DP_MSG_LOCAL_MATCH_DATA_MIN_SIZE: u32 = 0;
+pub const DP_MSG_LOCAL_MATCH_DATA_MAX_SIZE: u32 = 65534;
 pub const DP_MSG_UNDO_STATIC_LENGTH: u32 = 2;
 pub const DP_MESSAGE_MAX: u32 = 255;
 pub const DP_MESSAGE_HEADER_LENGTH: u32 = 4;
@@ -683,8 +704,9 @@ pub struct DP_OutputMethods {
     pub qiodevice: ::std::option::Option<
         unsafe extern "C" fn(internal: *mut ::std::os::raw::c_void) -> *mut QIODevice,
     >,
-    pub dispose:
-        ::std::option::Option<unsafe extern "C" fn(internal: *mut ::std::os::raw::c_void) -> bool>,
+    pub dispose: ::std::option::Option<
+        unsafe extern "C" fn(internal: *mut ::std::os::raw::c_void, discard: bool) -> bool,
+    >,
 }
 #[test]
 fn bindgen_test_layout_DP_OutputMethods() {
@@ -786,6 +808,9 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_output_free(output: *mut DP_Output) -> bool;
+}
+extern "C" {
+    pub fn DP_output_free_discard(output: *mut DP_Output) -> bool;
 }
 extern "C" {
     pub fn DP_output_write(
@@ -1399,6 +1424,9 @@ extern "C" {
     pub fn DP_channel15_to_float(c: u16) -> f32;
 }
 extern "C" {
+    pub fn DP_channel15_to_float_round8(c: u16) -> f32;
+}
+extern "C" {
     pub fn DP_channel_float_to_8(c: f32) -> u8;
 }
 extern "C" {
@@ -1423,7 +1451,7 @@ extern "C" {
     pub fn DP_upixel15_to_float(pixel: DP_UPixel15) -> DP_UPixelFloat;
 }
 extern "C" {
-    pub fn DP_upixel15_to_float_round(pixel: DP_UPixel15) -> DP_UPixelFloat;
+    pub fn DP_upixel15_to_float_round8(pixel: DP_UPixel15) -> DP_UPixelFloat;
 }
 extern "C" {
     pub fn DP_upixel_float_to_8(pixel: DP_UPixelFloat) -> DP_UPixel8;
@@ -1494,6 +1522,13 @@ extern "C" {
     );
 }
 extern "C" {
+    pub fn DP_tint_pixels(
+        dst: *mut DP_Pixel15,
+        pixel_count: ::std::os::raw::c_int,
+        tint: DP_UPixel8,
+    );
+}
+extern "C" {
     pub fn DP_blend_tile(
         dst: *mut DP_Pixel15,
         src: *const DP_Pixel15,
@@ -1512,6 +1547,9 @@ extern "C" {
         mask_skip: ::std::os::raw::c_int,
         base_skip: ::std::os::raw::c_int,
     );
+}
+extern "C" {
+    pub fn DP_pixel8_mul(a: ::std::os::raw::c_uint, b: ::std::os::raw::c_uint) -> u8;
 }
 extern "C" {
     pub fn DP_blend_color8_to(
@@ -1572,6 +1610,16 @@ pub struct DP_Message {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
+pub struct DP_Selection {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_SelectionSet {
+    _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
 pub struct DP_Tile {
     _unused: [u8; 0],
 }
@@ -1596,10 +1644,17 @@ pub type DP_TransientLayerContent = DP_LayerContent;
 pub type DP_TransientLayerList = DP_LayerList;
 pub type DP_TransientLayerPropsList = DP_LayerPropsList;
 pub type DP_TransientLayerRoutes = DP_LayerRoutes;
+pub type DP_TransientSelectionSet = DP_SelectionSet;
 pub type DP_TransientTile = DP_Tile;
 pub type DP_TransientTimeline = DP_Timeline;
 extern "C" {
     pub fn DP_canvas_state_new() -> *mut DP_CanvasState;
+}
+extern "C" {
+    pub fn DP_canvas_state_new_with_selections_noinc(
+        cs: *mut DP_CanvasState,
+        ss: *mut DP_SelectionSet,
+    ) -> *mut DP_CanvasState;
 }
 extern "C" {
     pub fn DP_canvas_state_incref(cs: *mut DP_CanvasState) -> *mut DP_CanvasState;
@@ -1654,6 +1709,18 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_canvas_state_metadata_noinc(cs: *mut DP_CanvasState) -> *mut DP_DocumentMetadata;
+}
+extern "C" {
+    pub fn DP_canvas_state_selections_noinc_nullable(
+        cs: *mut DP_CanvasState,
+    ) -> *mut DP_SelectionSet;
+}
+extern "C" {
+    pub fn DP_canvas_state_selection_search_noinc(
+        cs: *mut DP_CanvasState,
+        context_id: ::std::os::raw::c_uint,
+        selection_id: ::std::os::raw::c_int,
+    ) -> *mut DP_Selection;
 }
 extern "C" {
     pub fn DP_canvas_state_frame_count(cs: *mut DP_CanvasState) -> ::std::os::raw::c_int;
@@ -1711,6 +1778,15 @@ extern "C" {
     ) -> *mut DP_Image;
 }
 extern "C" {
+    pub fn DP_canvas_state_into_flat_image(
+        cs: *mut DP_CanvasState,
+        flags: ::std::os::raw::c_uint,
+        area_or_null: *const DP_Rect,
+        vmf_or_null: *const DP_ViewModeFilter,
+        inout_img_or_null: *mut *mut DP_Image,
+    ) -> *mut DP_Image;
+}
+extern "C" {
     pub fn DP_canvas_state_to_flat_separated_urgba8(
         cs: *mut DP_CanvasState,
         flags: ::std::os::raw::c_uint,
@@ -1750,6 +1826,7 @@ extern "C" {
         cs: *mut DP_CanvasState,
         prev_or_null: *mut DP_CanvasState,
         diff: *mut DP_CanvasDiff,
+        only_layer_id: ::std::os::raw::c_int,
     );
 }
 extern "C" {
@@ -1870,6 +1947,11 @@ extern "C" {
     ) -> *mut DP_DocumentMetadata;
 }
 extern "C" {
+    pub fn DP_transient_canvas_state_selections_noinc_nullable(
+        tcs: *mut DP_TransientCanvasState,
+    ) -> *mut DP_SelectionSet;
+}
+extern "C" {
     pub fn DP_transient_canvas_state_layers_set_inc(
         tcs: *mut DP_TransientCanvasState,
         ll: *mut DP_LayerList,
@@ -1935,6 +2017,15 @@ extern "C" {
     ) -> *mut DP_TransientDocumentMetadata;
 }
 extern "C" {
+    pub fn DP_transient_canvas_state_transient_selections_set_noinc(
+        tcs: *mut DP_TransientCanvasState,
+        tss: *mut DP_TransientSelectionSet,
+    );
+}
+extern "C" {
+    pub fn DP_transient_canvas_state_transient_selections_clear(tcs: *mut DP_TransientCanvasState);
+}
+extern "C" {
     pub fn DP_transient_canvas_state_intuit_background(tcs: *mut DP_TransientCanvasState);
 }
 extern "C" {
@@ -1976,6 +2067,9 @@ extern "C" {
     pub fn DP_transient_document_metadata_new(
         dm: *mut DP_DocumentMetadata,
     ) -> *mut DP_TransientDocumentMetadata;
+}
+extern "C" {
+    pub fn DP_transient_document_metadata_new_init() -> *mut DP_TransientDocumentMetadata;
 }
 extern "C" {
     pub fn DP_transient_document_metadata_incref(
@@ -2236,8 +2330,21 @@ extern "C" {
 pub const DP_IMAGE_FILE_TYPE_GUESS: DP_ImageFileType = 0;
 pub const DP_IMAGE_FILE_TYPE_PNG: DP_ImageFileType = 1;
 pub const DP_IMAGE_FILE_TYPE_JPEG: DP_ImageFileType = 2;
+pub const DP_IMAGE_FILE_TYPE_WEBP: DP_ImageFileType = 3;
 pub const DP_IMAGE_FILE_TYPE_UNKNOWN: DP_ImageFileType = 0;
 pub type DP_ImageFileType = ::std::os::raw::c_uint;
+pub const DP_IMAGE_SCALE_INTERPOLATION_FAST_BILINEAR: DP_ImageScaleInterpolation = -1;
+pub const DP_IMAGE_SCALE_INTERPOLATION_BILINEAR: DP_ImageScaleInterpolation = -2;
+pub const DP_IMAGE_SCALE_INTERPOLATION_BICUBIC: DP_ImageScaleInterpolation = -3;
+pub const DP_IMAGE_SCALE_INTERPOLATION_EXPERIMENTAL: DP_ImageScaleInterpolation = -4;
+pub const DP_IMAGE_SCALE_INTERPOLATION_NEAREST: DP_ImageScaleInterpolation = -5;
+pub const DP_IMAGE_SCALE_INTERPOLATION_AREA: DP_ImageScaleInterpolation = -6;
+pub const DP_IMAGE_SCALE_INTERPOLATION_BICUBLIN: DP_ImageScaleInterpolation = -7;
+pub const DP_IMAGE_SCALE_INTERPOLATION_GAUSS: DP_ImageScaleInterpolation = -8;
+pub const DP_IMAGE_SCALE_INTERPOLATION_SINC: DP_ImageScaleInterpolation = -9;
+pub const DP_IMAGE_SCALE_INTERPOLATION_LANCZOS: DP_ImageScaleInterpolation = -10;
+pub const DP_IMAGE_SCALE_INTERPOLATION_SPLINE: DP_ImageScaleInterpolation = -11;
+pub type DP_ImageScaleInterpolation = ::std::os::raw::c_int;
 pub type DP_ImageGetPixelFn = ::std::option::Option<
     unsafe extern "C" fn(
         user: *mut ::std::os::raw::c_void,
@@ -2252,19 +2359,7 @@ extern "C" {
     ) -> *mut DP_Image;
 }
 extern "C" {
-    pub fn DP_image_new_from_file_guess(
-        input: *mut DP_Input,
-        buf: *const ::std::os::raw::c_uchar,
-        size: usize,
-        out_type: *mut DP_ImageFileType,
-    ) -> *mut DP_Image;
-}
-extern "C" {
-    pub fn DP_image_new_from_file(
-        input: *mut DP_Input,
-        type_: DP_ImageFileType,
-        out_type: *mut DP_ImageFileType,
-    ) -> *mut DP_Image;
+    pub fn DP_image_guess(buf: *const ::std::os::raw::c_uchar, size: usize) -> DP_ImageFileType;
 }
 extern "C" {
     pub fn DP_image_new_from_compressed(
@@ -2334,6 +2429,7 @@ extern "C" {
         dc: *mut DP_DrawContext,
         dst_quad: *const DP_Quad,
         interpolation: ::std::os::raw::c_int,
+        check_bounds: bool,
         out_offset_x: *mut ::std::os::raw::c_int,
         out_offset_y: *mut ::std::os::raw::c_int,
     ) -> *mut DP_Image;
@@ -2358,6 +2454,26 @@ extern "C" {
     ) -> bool;
 }
 extern "C" {
+    pub fn DP_image_scale_pixels(
+        src_width: ::std::os::raw::c_int,
+        src_height: ::std::os::raw::c_int,
+        src_pixels: *const DP_Pixel8,
+        dc: *mut DP_DrawContext,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        interpolation: ::std::os::raw::c_int,
+    ) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_image_scale(
+        img: *mut DP_Image,
+        dc: *mut DP_DrawContext,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        interpolation: ::std::os::raw::c_int,
+    ) -> *mut DP_Image;
+}
+extern "C" {
     pub fn DP_image_same_pixel(img: *mut DP_Image, out_pixel: *mut DP_Pixel8) -> bool;
 }
 extern "C" {
@@ -2373,18 +2489,6 @@ extern "C" {
         opaque: bool,
         in_out_last_diameter: *mut ::std::os::raw::c_int,
     ) -> DP_UPixelFloat;
-}
-extern "C" {
-    pub fn DP_image_read_png(input: *mut DP_Input) -> *mut DP_Image;
-}
-extern "C" {
-    pub fn DP_image_read_jpeg(input: *mut DP_Input) -> *mut DP_Image;
-}
-extern "C" {
-    pub fn DP_image_write_png(img: *mut DP_Image, output: *mut DP_Output) -> bool;
-}
-extern "C" {
-    pub fn DP_image_write_jpeg(img: *mut DP_Image, output: *mut DP_Output) -> bool;
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -2568,6 +2672,7 @@ extern "C" {
         prev_lc: *mut DP_LayerContent,
         prev_lp: *mut DP_LayerProps,
         diff: *mut DP_CanvasDiff,
+        only_layer_id: ::std::os::raw::c_int,
     );
 }
 extern "C" {
@@ -2578,6 +2683,12 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_layer_content_height(lc: *mut DP_LayerContent) -> ::std::os::raw::c_int;
+}
+extern "C" {
+    pub fn DP_layer_content_tile_at_index_noinc(
+        lc: *mut DP_LayerContent,
+        i: ::std::os::raw::c_int,
+    ) -> *mut DP_Tile;
 }
 extern "C" {
     pub fn DP_layer_content_tile_at_noinc(
@@ -2625,6 +2736,9 @@ extern "C" {
     ) -> bool;
 }
 extern "C" {
+    pub fn DP_layer_content_bounds(lc: *mut DP_LayerContent, out_bounds: *mut DP_Rect) -> bool;
+}
+extern "C" {
     pub fn DP_layer_content_search_change_bounds(
         lc: *mut DP_LayerContent,
         context_id: ::std::os::raw::c_uint,
@@ -2632,6 +2746,19 @@ extern "C" {
         out_y: *mut ::std::os::raw::c_int,
         out_width: *mut ::std::os::raw::c_int,
         out_height: *mut ::std::os::raw::c_int,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_layer_content_is_blank_in_bounds(
+        lc: *mut DP_LayerContent,
+        rect: *const DP_Rect,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_layer_content_is_blank_in_mask(
+        lc: *mut DP_LayerContent,
+        rect: *const DP_Rect,
+        mask: *const DP_Pixel8,
     ) -> bool;
 }
 extern "C" {
@@ -2648,7 +2775,25 @@ extern "C" {
     ) -> *mut DP_UPixel8;
 }
 extern "C" {
+    pub fn DP_layer_content_to_pixels8_cropped(
+        lc: *mut DP_LayerContent,
+        out_offset_x: *mut ::std::os::raw::c_int,
+        out_offset_y: *mut ::std::os::raw::c_int,
+        out_width: *mut ::std::os::raw::c_int,
+        out_height: *mut ::std::os::raw::c_int,
+    ) -> *mut DP_Pixel8;
+}
+extern "C" {
     pub fn DP_layer_content_to_upixels8(
+        lc: *mut DP_LayerContent,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+    ) -> *mut DP_UPixel8;
+}
+extern "C" {
+    pub fn DP_layer_content_to_upixels8_censored(
         lc: *mut DP_LayerContent,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
@@ -2663,6 +2808,16 @@ extern "C" {
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
         height: ::std::os::raw::c_int,
+    ) -> *mut DP_Pixel8;
+}
+extern "C" {
+    pub fn DP_layer_content_to_pixels8_mask(
+        lc: *mut DP_LayerContent,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        color: DP_UPixel8,
     ) -> *mut DP_Pixel8;
 }
 extern "C" {
@@ -2683,7 +2838,18 @@ extern "C" {
     ) -> *mut DP_TransientLayerContent;
 }
 extern "C" {
+    pub fn DP_layer_content_has_sublayers(lc: *mut DP_LayerContent) -> bool;
+}
+extern "C" {
     pub fn DP_layer_content_merge_sublayers(lc: *mut DP_LayerContent) -> *mut DP_LayerContent;
+}
+extern "C" {
+    pub fn DP_layer_content_flatten_tile(
+        lc: *mut DP_LayerContent,
+        tile_index: ::std::os::raw::c_int,
+        censored: bool,
+        include_sublayers: bool,
+    ) -> *mut DP_Tile;
 }
 extern "C" {
     pub fn DP_layer_content_flatten_tile_to(
@@ -2692,6 +2858,7 @@ extern "C" {
         tt_or_null: *mut DP_TransientTile,
         opacity: u16,
         blend_mode: ::std::os::raw::c_int,
+        tint: DP_UPixel8,
         censored: bool,
         include_sublayers: bool,
     ) -> *mut DP_TransientTile;
@@ -2699,6 +2866,11 @@ extern "C" {
 extern "C" {
     pub fn DP_transient_layer_content_new(
         lc: *mut DP_LayerContent,
+    ) -> *mut DP_TransientLayerContent;
+}
+extern "C" {
+    pub fn DP_transient_layer_content_new_transient(
+        tlc: *mut DP_TransientLayerContent,
     ) -> *mut DP_TransientLayerContent;
 }
 extern "C" {
@@ -2746,6 +2918,12 @@ extern "C" {
     ) -> ::std::os::raw::c_int;
 }
 extern "C" {
+    pub fn DP_transient_layer_content_tile_at_index_noinc(
+        tlc: *mut DP_TransientLayerContent,
+        i: ::std::os::raw::c_int,
+    ) -> *mut DP_Tile;
+}
+extern "C" {
     pub fn DP_transient_layer_content_tile_at_noinc(
         tlc: *mut DP_TransientLayerContent,
         x: ::std::os::raw::c_int,
@@ -2769,6 +2947,12 @@ extern "C" {
     pub fn DP_transient_layer_content_sub_props_noinc(
         tlc: *mut DP_TransientLayerContent,
     ) -> *mut DP_LayerPropsList;
+}
+extern "C" {
+    pub fn DP_transient_layer_content_bounds(
+        tlc: *mut DP_TransientLayerContent,
+        out_bounds: *mut DP_Rect,
+    ) -> bool;
 }
 extern "C" {
     pub fn DP_transient_layer_content_resize_to(
@@ -2805,6 +2989,18 @@ extern "C" {
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
         pixel: DP_Pixel15,
+    );
+}
+extern "C" {
+    pub fn DP_transient_layer_content_put_pixels(
+        tlc: *mut DP_TransientLayerContent,
+        context_id: ::std::os::raw::c_uint,
+        blend_mode: ::std::os::raw::c_int,
+        left: ::std::os::raw::c_int,
+        top: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        pixels: *const DP_Pixel8,
     );
 }
 extern "C" {
@@ -2946,6 +3142,7 @@ extern "C" {
         prev_lg: *mut DP_LayerGroup,
         prev_lp: *mut DP_LayerProps,
         diff: *mut DP_CanvasDiff,
+        only_layer_id: ::std::os::raw::c_int,
     );
 }
 extern "C" {
@@ -2959,6 +3156,9 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_layer_group_children_noinc(lg: *mut DP_LayerGroup) -> *mut DP_LayerList;
+}
+extern "C" {
+    pub fn DP_layer_group_bounds(lg: *mut DP_LayerGroup, out_bounds: *mut DP_Rect) -> bool;
 }
 extern "C" {
     pub fn DP_layer_group_search_change_bounds(
@@ -2989,12 +3189,14 @@ extern "C" {
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
         height: ::std::os::raw::c_int,
+        reveal_censored: bool,
     ) -> *mut DP_Pixel8;
 }
 extern "C" {
     pub fn DP_layer_group_merge(
         lg: *mut DP_LayerGroup,
         lp: *mut DP_LayerProps,
+        include_sublayers: bool,
     ) -> *mut DP_TransientLayerContent;
 }
 extern "C" {
@@ -3008,12 +3210,21 @@ extern "C" {
     );
 }
 extern "C" {
+    pub fn DP_layer_group_flatten_tile(
+        lg: *mut DP_LayerGroup,
+        lp: *mut DP_LayerProps,
+        tile_index: ::std::os::raw::c_int,
+        include_sublayers: bool,
+    ) -> *mut DP_TransientTile;
+}
+extern "C" {
     pub fn DP_layer_group_flatten_tile_to(
         lg: *mut DP_LayerGroup,
         lp: *mut DP_LayerProps,
         tile_index: ::std::os::raw::c_int,
         tt_or_null: *mut DP_TransientTile,
         parent_opacity: u16,
+        parent_tint: DP_UPixel8,
         include_sublayers: bool,
         pass_through_censored: bool,
         vmc: *const DP_ViewModeContext,
@@ -3130,6 +3341,7 @@ extern "C" {
         prev_ll: *mut DP_LayerList,
         prev_lpl: *mut DP_LayerPropsList,
         diff: *mut DP_CanvasDiff,
+        only_layer_id: ::std::os::raw::c_int,
     );
 }
 extern "C" {
@@ -3173,6 +3385,7 @@ extern "C" {
         tlc: *mut DP_TransientLayerContent,
         parent_opacity: u16,
         include_sublayers: bool,
+        reveal_censored: bool,
         pass_through_censored: bool,
     );
 }
@@ -3183,6 +3396,7 @@ extern "C" {
         tile_index: ::std::os::raw::c_int,
         tt: *mut DP_TransientTile,
         parent_opacity: u16,
+        parent_tint: DP_UPixel8,
         include_sublayers: bool,
         pass_through_censored: bool,
         vmc: *const DP_ViewModeContext,
@@ -3195,6 +3409,7 @@ extern "C" {
         tile_index: ::std::os::raw::c_int,
         tt_or_null: *mut DP_TransientTile,
         parent_opacity: u16,
+        parent_tint: DP_UPixel8,
         include_sublayers: bool,
         pass_through_censored: bool,
         vmc: *const DP_ViewModeContext,
@@ -3369,6 +3584,18 @@ extern "C" {
     pub fn DP_layer_props_opacity(lp: *mut DP_LayerProps) -> u16;
 }
 extern "C" {
+    pub fn DP_layer_props_sketch_opacity(lp: *mut DP_LayerProps) -> u16;
+}
+extern "C" {
+    pub fn DP_layer_props_effective_opacity(lp: *mut DP_LayerProps) -> u16;
+}
+extern "C" {
+    pub fn DP_layer_props_sketch_tint(lp: *mut DP_LayerProps) -> u32;
+}
+extern "C" {
+    pub fn DP_layer_props_effective_tint(lp: *mut DP_LayerProps) -> u32;
+}
+extern "C" {
     pub fn DP_layer_props_blend_mode(lp: *mut DP_LayerProps) -> ::std::os::raw::c_int;
 }
 extern "C" {
@@ -3445,6 +3672,12 @@ extern "C" {
     pub fn DP_transient_layer_props_opacity(tlp: *mut DP_TransientLayerProps) -> u16;
 }
 extern "C" {
+    pub fn DP_transient_layer_props_sketch_opacity(tlp: *mut DP_TransientLayerProps) -> u16;
+}
+extern "C" {
+    pub fn DP_transient_layer_props_sketch_tint(tlp: *mut DP_TransientLayerProps) -> u32;
+}
+extern "C" {
     pub fn DP_transient_layer_props_blend_mode(
         tlp: *mut DP_TransientLayerProps,
     ) -> ::std::os::raw::c_int;
@@ -3486,6 +3719,18 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_transient_layer_props_opacity_set(tlp: *mut DP_TransientLayerProps, opacity: u16);
+}
+extern "C" {
+    pub fn DP_transient_layer_props_sketch_opacity_set(
+        tlp: *mut DP_TransientLayerProps,
+        sketch_opacity: u16,
+    );
+}
+extern "C" {
+    pub fn DP_transient_layer_props_sketch_tint_set(
+        tlp: *mut DP_TransientLayerProps,
+        sketch_tint: u32,
+    );
 }
 extern "C" {
     pub fn DP_transient_layer_props_blend_mode_set(
@@ -3951,7 +4196,8 @@ pub const DP_AFFECTED_DOMAIN_PIXELS: DP_AffectedDomain = 3;
 pub const DP_AFFECTED_DOMAIN_CANVAS_BACKGROUND: DP_AffectedDomain = 4;
 pub const DP_AFFECTED_DOMAIN_DOCUMENT_METADATA: DP_AffectedDomain = 5;
 pub const DP_AFFECTED_DOMAIN_TIMELINE: DP_AffectedDomain = 6;
-pub const DP_AFFECTED_DOMAIN_EVERYTHING: DP_AffectedDomain = 7;
+pub const DP_AFFECTED_DOMAIN_SELECTIONS: DP_AffectedDomain = 7;
+pub const DP_AFFECTED_DOMAIN_EVERYTHING: DP_AffectedDomain = 8;
 pub type DP_AffectedDomain = ::std::os::raw::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -4080,13 +4326,22 @@ fn bindgen_test_layout_DP_AffectedIndirectAreas() {
 extern "C" {
     pub fn DP_affected_area_make(
         msg: *mut DP_Message,
-        aia: *mut DP_AffectedIndirectAreas,
+        aia_or_null: *mut DP_AffectedIndirectAreas,
     ) -> DP_AffectedArea;
 }
 extern "C" {
     pub fn DP_affected_area_concurrent_with(
         aa: *const DP_AffectedArea,
         other: *const DP_AffectedArea,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_affected_area_in_bounds(
+        aa: *const DP_AffectedArea,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
     ) -> bool;
 }
 extern "C" {
@@ -4785,6 +5040,11 @@ extern "C" {
     );
 }
 extern "C" {
+    pub fn DP_canvas_history_stream_start_state_inc(
+        ch: *mut DP_CanvasHistory,
+    ) -> *mut DP_CanvasState;
+}
+extern "C" {
     pub fn DP_canvas_history_undo_depth_limit(ch: *mut DP_CanvasHistory) -> ::std::os::raw::c_int;
 }
 extern "C" {
@@ -4936,7 +5196,8 @@ pub struct DP_LocalState {
 }
 pub const DP_VIEW_MODE_NORMAL: DP_ViewMode = 0;
 pub const DP_VIEW_MODE_LAYER: DP_ViewMode = 1;
-pub const DP_VIEW_MODE_FRAME: DP_ViewMode = 2;
+pub const DP_VIEW_MODE_GROUP: DP_ViewMode = 2;
+pub const DP_VIEW_MODE_FRAME: DP_ViewMode = 3;
 pub type DP_ViewMode = ::std::os::raw::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -4996,6 +5257,49 @@ fn bindgen_test_layout_DP_ViewModeBuffer() {
     );
 }
 #[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_ViewModeCallback {
+    pub is_visible: ::std::option::Option<
+        unsafe extern "C" fn(arg1: *mut ::std::os::raw::c_void, arg2: *mut DP_LayerProps) -> bool,
+    >,
+    pub user: *mut ::std::os::raw::c_void,
+}
+#[test]
+fn bindgen_test_layout_DP_ViewModeCallback() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_ViewModeCallback> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_ViewModeCallback>(),
+        16usize,
+        concat!("Size of: ", stringify!(DP_ViewModeCallback))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_ViewModeCallback>(),
+        8usize,
+        concat!("Alignment of ", stringify!(DP_ViewModeCallback))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).is_visible) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeCallback),
+            "::",
+            stringify!(is_visible)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).user) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeCallback),
+            "::",
+            stringify!(user)
+        )
+    );
+}
+#[repr(C)]
 #[derive(Copy, Clone)]
 pub struct DP_ViewModeFilter {
     pub internal_type: ::std::os::raw::c_int,
@@ -5006,6 +5310,7 @@ pub struct DP_ViewModeFilter {
 pub union DP_ViewModeFilter__bindgen_ty_1 {
     pub layer_id: ::std::os::raw::c_int,
     pub vmb: *mut DP_ViewModeBuffer,
+    pub callback: *mut DP_ViewModeCallback,
 }
 #[test]
 fn bindgen_test_layout_DP_ViewModeFilter__bindgen_ty_1() {
@@ -5040,6 +5345,16 @@ fn bindgen_test_layout_DP_ViewModeFilter__bindgen_ty_1() {
             stringify!(DP_ViewModeFilter__bindgen_ty_1),
             "::",
             stringify!(vmb)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).callback) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeFilter__bindgen_ty_1),
+            "::",
+            stringify!(callback)
         )
     );
 }
@@ -5079,6 +5394,7 @@ pub struct DP_ViewModeContext {
 pub union DP_ViewModeContext__bindgen_ty_1 {
     pub layer_id: ::std::os::raw::c_int,
     pub frame: DP_ViewModeContext__bindgen_ty_1__bindgen_ty_1,
+    pub callback: *mut DP_ViewModeCallback,
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -5166,6 +5482,16 @@ fn bindgen_test_layout_DP_ViewModeContext__bindgen_ty_1() {
             stringify!(frame)
         )
     );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).callback) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeContext__bindgen_ty_1),
+            "::",
+            stringify!(callback)
+        )
+    );
 }
 #[test]
 fn bindgen_test_layout_DP_ViewModeContext() {
@@ -5237,7 +5563,11 @@ fn bindgen_test_layout_DP_ViewModeContextRoot() {
 #[repr(C)]
 #[derive(Copy, Clone)]
 pub struct DP_ViewModeResult {
-    pub hidden_by_view_mode: bool,
+    pub visible: bool,
+    pub isolated: bool,
+    pub opacity: u16,
+    pub blend_mode: ::std::os::raw::c_int,
+    pub tint: DP_UPixel8,
     pub child_vmc: DP_ViewModeContext,
 }
 #[test]
@@ -5246,7 +5576,7 @@ fn bindgen_test_layout_DP_ViewModeResult() {
     let ptr = UNINIT.as_ptr();
     assert_eq!(
         ::std::mem::size_of::<DP_ViewModeResult>(),
-        32usize,
+        40usize,
         concat!("Size of: ", stringify!(DP_ViewModeResult))
     );
     assert_eq!(
@@ -5255,18 +5585,58 @@ fn bindgen_test_layout_DP_ViewModeResult() {
         concat!("Alignment of ", stringify!(DP_ViewModeResult))
     );
     assert_eq!(
-        unsafe { ::std::ptr::addr_of!((*ptr).hidden_by_view_mode) as usize - ptr as usize },
+        unsafe { ::std::ptr::addr_of!((*ptr).visible) as usize - ptr as usize },
         0usize,
         concat!(
             "Offset of field: ",
             stringify!(DP_ViewModeResult),
             "::",
-            stringify!(hidden_by_view_mode)
+            stringify!(visible)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).isolated) as usize - ptr as usize },
+        1usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeResult),
+            "::",
+            stringify!(isolated)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).opacity) as usize - ptr as usize },
+        2usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeResult),
+            "::",
+            stringify!(opacity)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).blend_mode) as usize - ptr as usize },
+        4usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeResult),
+            "::",
+            stringify!(blend_mode)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).tint) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_ViewModeResult),
+            "::",
+            stringify!(tint)
         )
     );
     assert_eq!(
         unsafe { ::std::ptr::addr_of!((*ptr).child_vmc) as usize - ptr as usize },
-        8usize,
+        16usize,
         concat!(
             "Offset of field: ",
             stringify!(DP_ViewModeResult),
@@ -5317,10 +5687,10 @@ fn bindgen_test_layout_DP_ViewModePick() {
     );
 }
 #[repr(C)]
-#[derive(Debug, Copy, Clone)]
+#[derive(Copy, Clone)]
 pub struct DP_OnionSkin {
     pub opacity: u16,
-    pub tint: DP_UPixel15,
+    pub tint: DP_UPixel8,
 }
 #[test]
 fn bindgen_test_layout_DP_OnionSkin() {
@@ -5328,12 +5698,12 @@ fn bindgen_test_layout_DP_OnionSkin() {
     let ptr = UNINIT.as_ptr();
     assert_eq!(
         ::std::mem::size_of::<DP_OnionSkin>(),
-        10usize,
+        8usize,
         concat!("Size of: ", stringify!(DP_OnionSkin))
     );
     assert_eq!(
         ::std::mem::align_of::<DP_OnionSkin>(),
-        2usize,
+        4usize,
         concat!("Alignment of ", stringify!(DP_OnionSkin))
     );
     assert_eq!(
@@ -5348,7 +5718,7 @@ fn bindgen_test_layout_DP_OnionSkin() {
     );
     assert_eq!(
         unsafe { ::std::ptr::addr_of!((*ptr).tint) as usize - ptr as usize },
-        2usize,
+        4usize,
         concat!(
             "Offset of field: ",
             stringify!(DP_OnionSkin),
@@ -5405,6 +5775,11 @@ extern "C" {
     ) -> DP_ViewModeFilter;
 }
 extern "C" {
+    pub fn DP_view_mode_filter_make_callback(
+        callback: *mut DP_ViewModeCallback,
+    ) -> DP_ViewModeFilter;
+}
+extern "C" {
     pub fn DP_view_mode_filter_excludes_everything(vmf: *const DP_ViewModeFilter) -> bool;
 }
 extern "C" {
@@ -5428,20 +5803,15 @@ extern "C" {
         out_lp: *mut *mut DP_LayerProps,
         out_os: *mut *const DP_OnionSkin,
         out_parent_opacity: *mut u16,
+        out_parent_tint: *mut DP_UPixel8,
     ) -> DP_ViewModeContext;
 }
 extern "C" {
     pub fn DP_view_mode_context_apply(
         vmc: *const DP_ViewModeContext,
         lp: *mut DP_LayerProps,
-    ) -> DP_ViewModeResult;
-}
-extern "C" {
-    pub fn DP_view_mode_context_should_flatten(
-        vmc: *const DP_ViewModeContext,
-        lp: *mut DP_LayerProps,
         parent_opacity: u16,
-    ) -> bool;
+    ) -> DP_ViewModeResult;
 }
 extern "C" {
     pub fn DP_view_mode_get_layers_visible_in_frame(
@@ -5514,7 +5884,7 @@ extern "C" {
         oss: *mut DP_OnionSkins,
         index: ::std::os::raw::c_int,
         opacity: u16,
-        tint: DP_UPixel15,
+        tint: DP_UPixel8,
     );
 }
 extern "C" {
@@ -5522,13 +5892,76 @@ extern "C" {
         oss: *mut DP_OnionSkins,
         index: ::std::os::raw::c_int,
         opacity: u16,
-        tint: DP_UPixel15,
+        tint: DP_UPixel8,
     );
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct DP_MsgLocalChange {
     _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_LocalLayerState {
+    pub layer_id: ::std::os::raw::c_int,
+    pub hidden: bool,
+    pub sketch_opacity: u16,
+    pub sketch_tint: u32,
+}
+#[test]
+fn bindgen_test_layout_DP_LocalLayerState() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_LocalLayerState> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_LocalLayerState>(),
+        12usize,
+        concat!("Size of: ", stringify!(DP_LocalLayerState))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_LocalLayerState>(),
+        4usize,
+        concat!("Alignment of ", stringify!(DP_LocalLayerState))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).layer_id) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LocalLayerState),
+            "::",
+            stringify!(layer_id)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).hidden) as usize - ptr as usize },
+        4usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LocalLayerState),
+            "::",
+            stringify!(hidden)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).sketch_opacity) as usize - ptr as usize },
+        6usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LocalLayerState),
+            "::",
+            stringify!(sketch_opacity)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).sketch_tint) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LocalLayerState),
+            "::",
+            stringify!(sketch_tint)
+        )
+    );
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -5603,13 +6036,13 @@ extern "C" {
     pub fn DP_local_state_free(ls: *mut DP_LocalState);
 }
 extern "C" {
-    pub fn DP_local_state_hidden_layer_ids(
+    pub fn DP_local_state_layer_states(
         ls: *mut DP_LocalState,
         out_count: *mut ::std::os::raw::c_int,
-    ) -> *const ::std::os::raw::c_int;
+    ) -> *const DP_LocalLayerState;
 }
 extern "C" {
-    pub fn DP_local_state_hidden_layer_id_count(ls: *mut DP_LocalState) -> ::std::os::raw::c_int;
+    pub fn DP_local_state_layer_state_count(ls: *mut DP_LocalState) -> ::std::os::raw::c_int;
 }
 extern "C" {
     pub fn DP_local_state_background_tile_noinc(ls: *mut DP_LocalState) -> *mut DP_Tile;
@@ -5697,159 +6130,12 @@ extern "C" {
         onion_skin: bool,
     ) -> *mut DP_Message;
 }
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct DP_SaveFormat {
-    pub title: *const ::std::os::raw::c_char,
-    pub extensions: *mut *const ::std::os::raw::c_char,
-}
-#[test]
-fn bindgen_test_layout_DP_SaveFormat() {
-    const UNINIT: ::std::mem::MaybeUninit<DP_SaveFormat> = ::std::mem::MaybeUninit::uninit();
-    let ptr = UNINIT.as_ptr();
-    assert_eq!(
-        ::std::mem::size_of::<DP_SaveFormat>(),
-        16usize,
-        concat!("Size of: ", stringify!(DP_SaveFormat))
-    );
-    assert_eq!(
-        ::std::mem::align_of::<DP_SaveFormat>(),
-        8usize,
-        concat!("Alignment of ", stringify!(DP_SaveFormat))
-    );
-    assert_eq!(
-        unsafe { ::std::ptr::addr_of!((*ptr).title) as usize - ptr as usize },
-        0usize,
-        concat!(
-            "Offset of field: ",
-            stringify!(DP_SaveFormat),
-            "::",
-            stringify!(title)
-        )
-    );
-    assert_eq!(
-        unsafe { ::std::ptr::addr_of!((*ptr).extensions) as usize - ptr as usize },
-        8usize,
-        concat!(
-            "Offset of field: ",
-            stringify!(DP_SaveFormat),
-            "::",
-            stringify!(extensions)
-        )
-    );
-}
 extern "C" {
-    pub fn DP_save_supported_formats() -> *const DP_SaveFormat;
-}
-pub type DP_SaveBakeAnnotationFn = ::std::option::Option<
-    unsafe extern "C" fn(
-        user: *mut ::std::os::raw::c_void,
-        a: *mut DP_Annotation,
-        out: *mut ::std::os::raw::c_uchar,
-    ) -> bool,
->;
-pub const DP_SAVE_IMAGE_UNKNOWN: DP_SaveImageType = 0;
-pub const DP_SAVE_IMAGE_ORA: DP_SaveImageType = 1;
-pub const DP_SAVE_IMAGE_PNG: DP_SaveImageType = 2;
-pub const DP_SAVE_IMAGE_JPEG: DP_SaveImageType = 3;
-pub const DP_SAVE_IMAGE_PSD: DP_SaveImageType = 4;
-pub type DP_SaveImageType = ::std::os::raw::c_uint;
-pub const DP_SAVE_RESULT_SUCCESS: DP_SaveResult = 0;
-pub const DP_SAVE_RESULT_BAD_ARGUMENTS: DP_SaveResult = 1;
-pub const DP_SAVE_RESULT_UNKNOWN_FORMAT: DP_SaveResult = 2;
-pub const DP_SAVE_RESULT_FLATTEN_ERROR: DP_SaveResult = 3;
-pub const DP_SAVE_RESULT_OPEN_ERROR: DP_SaveResult = 4;
-pub const DP_SAVE_RESULT_WRITE_ERROR: DP_SaveResult = 5;
-pub const DP_SAVE_RESULT_INTERNAL_ERROR: DP_SaveResult = 6;
-pub const DP_SAVE_RESULT_CANCEL: DP_SaveResult = 7;
-pub type DP_SaveResult = ::std::os::raw::c_uint;
-extern "C" {
-    pub fn DP_save_image_type_guess(path: *const ::std::os::raw::c_char) -> DP_SaveImageType;
-}
-extern "C" {
-    pub fn DP_save(
-        cs: *mut DP_CanvasState,
-        dc: *mut DP_DrawContext,
-        type_: DP_SaveImageType,
-        path: *const ::std::os::raw::c_char,
-        bake_annotation: DP_SaveBakeAnnotationFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_SaveResult;
-}
-pub type DP_SaveAnimationProgressFn = ::std::option::Option<
-    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, progress: f64) -> bool,
->;
-extern "C" {
-    pub fn DP_save_animation_frames(
-        cs: *mut DP_CanvasState,
-        path: *const ::std::os::raw::c_char,
-        crop: *mut DP_Rect,
-        start: ::std::os::raw::c_int,
-        end_inclusive: ::std::os::raw::c_int,
-        progress_fn: DP_SaveAnimationProgressFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_SaveResult;
-}
-extern "C" {
-    pub fn DP_save_animation_gif(
-        cs: *mut DP_CanvasState,
-        path: *const ::std::os::raw::c_char,
-        crop: *mut DP_Rect,
-        start: ::std::os::raw::c_int,
-        end_inclusive: ::std::os::raw::c_int,
-        framerate: ::std::os::raw::c_int,
-        progress_fn: DP_SaveAnimationProgressFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_SaveResult;
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct DP_Player {
-    _unused: [u8; 0],
-}
-#[repr(C)]
-#[derive(Debug, Copy, Clone)]
-pub struct DP_LoadFormat {
-    pub title: *const ::std::os::raw::c_char,
-    pub extensions: *mut *const ::std::os::raw::c_char,
-}
-#[test]
-fn bindgen_test_layout_DP_LoadFormat() {
-    const UNINIT: ::std::mem::MaybeUninit<DP_LoadFormat> = ::std::mem::MaybeUninit::uninit();
-    let ptr = UNINIT.as_ptr();
-    assert_eq!(
-        ::std::mem::size_of::<DP_LoadFormat>(),
-        16usize,
-        concat!("Size of: ", stringify!(DP_LoadFormat))
-    );
-    assert_eq!(
-        ::std::mem::align_of::<DP_LoadFormat>(),
-        8usize,
-        concat!("Alignment of ", stringify!(DP_LoadFormat))
-    );
-    assert_eq!(
-        unsafe { ::std::ptr::addr_of!((*ptr).title) as usize - ptr as usize },
-        0usize,
-        concat!(
-            "Offset of field: ",
-            stringify!(DP_LoadFormat),
-            "::",
-            stringify!(title)
-        )
-    );
-    assert_eq!(
-        unsafe { ::std::ptr::addr_of!((*ptr).extensions) as usize - ptr as usize },
-        8usize,
-        concat!(
-            "Offset of field: ",
-            stringify!(DP_LoadFormat),
-            "::",
-            stringify!(extensions)
-        )
-    );
-}
-extern "C" {
-    pub fn DP_load_supported_formats() -> *const DP_LoadFormat;
+    pub fn DP_local_state_msg_layer_sketch_new(
+        layer_id: ::std::os::raw::c_int,
+        opacity: u16,
+        tint: u32,
+    ) -> *mut DP_Message;
 }
 pub const DP_LOAD_RESULT_SUCCESS: DP_LoadResult = 0;
 pub const DP_LOAD_RESULT_BAD_ARGUMENTS: DP_LoadResult = 1;
@@ -5863,54 +6149,17 @@ pub const DP_LOAD_RESULT_UNSUPPORTED_PSD_COLOR_MODE: DP_LoadResult = 8;
 pub const DP_LOAD_RESULT_IMAGE_TOO_LARGE: DP_LoadResult = 9;
 pub const DP_LOAD_RESULT_INTERNAL_ERROR: DP_LoadResult = 10;
 pub type DP_LoadResult = ::std::os::raw::c_uint;
-pub type DP_LoadFixedLayerFn = ::std::option::Option<
-    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, layer_id: ::std::os::raw::c_int),
->;
-extern "C" {
-    pub fn DP_load(
-        dc: *mut DP_DrawContext,
-        path: *const ::std::os::raw::c_char,
-        flat_image_layer_title: *const ::std::os::raw::c_char,
-        flags: ::std::os::raw::c_uint,
-        out_result: *mut DP_LoadResult,
-        out_type: *mut DP_SaveImageType,
-    ) -> *mut DP_CanvasState;
-}
-extern "C" {
-    pub fn DP_load_ora(
-        dc: *mut DP_DrawContext,
-        path: *const ::std::os::raw::c_char,
-        flags: ::std::os::raw::c_uint,
-        on_fixed_layer: DP_LoadFixedLayerFn,
-        user: *mut ::std::os::raw::c_void,
-        out_result: *mut DP_LoadResult,
-    ) -> *mut DP_CanvasState;
-}
-extern "C" {
-    pub fn DP_load_psd(
-        dc: *mut DP_DrawContext,
-        input: *mut DP_Input,
-        out_result: *mut DP_LoadResult,
-    ) -> *mut DP_CanvasState;
-}
-extern "C" {
-    pub fn DP_load_recording(
-        path: *const ::std::os::raw::c_char,
-        out_result: *mut DP_LoadResult,
-    ) -> *mut DP_Player;
-}
-extern "C" {
-    pub fn DP_load_debug_dump(
-        path: *const ::std::os::raw::c_char,
-        out_result: *mut DP_LoadResult,
-    ) -> *mut DP_Player;
-}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct json_object_t {
     _unused: [u8; 0],
 }
 pub type JSON_Object = json_object_t;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_Player {
+    _unused: [u8; 0],
+}
 pub const DP_PLAYER_TYPE_GUESS: DP_PlayerType = 0;
 pub const DP_PLAYER_TYPE_BINARY: DP_PlayerType = 1;
 pub const DP_PLAYER_TYPE_TEXT: DP_PlayerType = 2;
@@ -5927,6 +6176,10 @@ pub const DP_PLAYER_MINOR_INCOMPATIBILITY: DP_PlayerCompatibility = 1;
 pub const DP_PLAYER_BACKWARD_COMPATIBLE: DP_PlayerCompatibility = 2;
 pub const DP_PLAYER_INCOMPATIBLE: DP_PlayerCompatibility = 3;
 pub type DP_PlayerCompatibility = ::std::os::raw::c_uint;
+pub const DP_PLAYER_PASS_CLIENT_PLAYBACK: DP_PlayerPass = 0;
+pub const DP_PLAYER_PASS_FEATURE_ACCESS: DP_PlayerPass = 1;
+pub const DP_PLAYER_PASS_ALL: DP_PlayerPass = 2;
+pub type DP_PlayerPass = ::std::os::raw::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct DP_PlayerIndexEntry {
@@ -5992,14 +6245,67 @@ fn bindgen_test_layout_DP_PlayerIndexEntry() {
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
-pub struct DP_PlayerIndexEntrySnapshot {
-    _unused: [u8; 0],
+pub struct DP_PlayerIndex {
+    pub input: DP_BufferedInput,
+    pub message_count: ::std::os::raw::c_uint,
+    pub entries: *mut DP_PlayerIndexEntry,
+    pub entry_count: usize,
 }
-pub type DP_PlayerIndexShouldSnapshotFn =
-    ::std::option::Option<unsafe extern "C" fn(user: *mut ::std::os::raw::c_void) -> bool>;
-pub type DP_PlayerIndexProgressFn = ::std::option::Option<
-    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, percent: ::std::os::raw::c_int),
->;
+#[test]
+fn bindgen_test_layout_DP_PlayerIndex() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_PlayerIndex> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_PlayerIndex>(),
+        48usize,
+        concat!("Size of: ", stringify!(DP_PlayerIndex))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_PlayerIndex>(),
+        8usize,
+        concat!("Alignment of ", stringify!(DP_PlayerIndex))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).input) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PlayerIndex),
+            "::",
+            stringify!(input)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).message_count) as usize - ptr as usize },
+        24usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PlayerIndex),
+            "::",
+            stringify!(message_count)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).entries) as usize - ptr as usize },
+        32usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PlayerIndex),
+            "::",
+            stringify!(entries)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).entry_count) as usize - ptr as usize },
+        40usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PlayerIndex),
+            "::",
+            stringify!(entry_count)
+        )
+    );
+}
 extern "C" {
     pub fn DP_player_new(
         type_: DP_PlayerType,
@@ -6027,7 +6333,22 @@ extern "C" {
     pub fn DP_player_acl_override_set(player: *mut DP_Player, override_: bool);
 }
 extern "C" {
+    pub fn DP_player_pass_set(player: *mut DP_Player, pass: DP_PlayerPass);
+}
+extern "C" {
+    pub fn DP_player_recording_path(player: *mut DP_Player) -> *const ::std::os::raw::c_char;
+}
+extern "C" {
+    pub fn DP_player_index_path(player: *mut DP_Player) -> *const ::std::os::raw::c_char;
+}
+extern "C" {
     pub fn DP_player_index_loaded(player: *mut DP_Player) -> bool;
+}
+extern "C" {
+    pub fn DP_player_index(player: *mut DP_Player) -> *mut DP_PlayerIndex;
+}
+extern "C" {
+    pub fn DP_player_index_set(player: *mut DP_Player, index: DP_PlayerIndex);
 }
 extern "C" {
     pub fn DP_player_tell(player: *mut DP_Player) -> usize;
@@ -6058,6 +6379,9 @@ extern "C" {
     ) -> bool;
 }
 extern "C" {
+    pub fn DP_player_body_offset(player: *mut DP_Player) -> usize;
+}
+extern "C" {
     pub fn DP_player_rewind(player: *mut DP_Player) -> bool;
 }
 extern "C" {
@@ -6066,68 +6390,12 @@ extern "C" {
         position: ::std::os::raw::c_longlong,
     ) -> bool;
 }
-extern "C" {
-    pub fn DP_player_index_build(
-        player: *mut DP_Player,
-        dc: *mut DP_DrawContext,
-        should_snapshot_fn: DP_PlayerIndexShouldSnapshotFn,
-        progress_fn: DP_PlayerIndexProgressFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> bool;
-}
-extern "C" {
-    pub fn DP_player_index_load(player: *mut DP_Player) -> bool;
-}
-extern "C" {
-    pub fn DP_player_index_message_count(player: *mut DP_Player) -> ::std::os::raw::c_uint;
-}
-extern "C" {
-    pub fn DP_player_index_entry_count(player: *mut DP_Player) -> usize;
-}
-extern "C" {
-    pub fn DP_player_index_entry_search(
-        player: *mut DP_Player,
-        position: ::std::os::raw::c_longlong,
-        after: bool,
-    ) -> DP_PlayerIndexEntry;
-}
-extern "C" {
-    pub fn DP_player_index_entry_load(
-        player: *mut DP_Player,
-        dc: *mut DP_DrawContext,
-        entry: DP_PlayerIndexEntry,
-    ) -> *mut DP_PlayerIndexEntrySnapshot;
-}
-extern "C" {
-    pub fn DP_player_index_entry_snapshot_canvas_state_inc(
-        snapshot: *mut DP_PlayerIndexEntrySnapshot,
-    ) -> *mut DP_CanvasState;
-}
-extern "C" {
-    pub fn DP_player_index_entry_snapshot_message_count(
-        snapshot: *mut DP_PlayerIndexEntrySnapshot,
-    ) -> ::std::os::raw::c_int;
-}
-extern "C" {
-    pub fn DP_player_index_entry_snapshot_message_at_inc(
-        snapshot: *mut DP_PlayerIndexEntrySnapshot,
-        i: ::std::os::raw::c_int,
-    ) -> *mut DP_Message;
-}
-extern "C" {
-    pub fn DP_player_index_entry_snapshot_free(snapshot: *mut DP_PlayerIndexEntrySnapshot);
-}
-extern "C" {
-    pub fn DP_player_index_thumbnail_at(
-        player: *mut DP_Player,
-        index: usize,
-        out_error: *mut bool,
-    ) -> *mut DP_Image;
-}
 pub const DP_PREVIEW_CUT: DP_PreviewType = 0;
-pub const DP_PREVIEW_TRANSFORM: DP_PreviewType = 1;
-pub const DP_PREVIEW_DABS: DP_PreviewType = 2;
-pub const DP_PREVIEW_COUNT: DP_PreviewType = 3;
+pub const DP_PREVIEW_DABS: DP_PreviewType = 1;
+pub const DP_PREVIEW_FILL: DP_PreviewType = 2;
+pub const DP_PREVIEW_TRANSFORM_FIRST: DP_PreviewType = 3;
+pub const DP_PREVIEW_TRANSFORM_LAST: DP_PreviewType = 18;
+pub const DP_PREVIEW_COUNT: DP_PreviewType = 19;
 pub type DP_PreviewType = ::std::os::raw::c_uint;
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -6150,7 +6418,7 @@ pub type DP_PreviewRenderedFn = ::std::option::Option<
 pub type DP_PreviewRerenderedFn =
     ::std::option::Option<unsafe extern "C" fn(user: *mut ::std::os::raw::c_void)>;
 pub type DP_PreviewClearFn = ::std::option::Option<
-    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, type_: DP_PreviewType),
+    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, type_: ::std::os::raw::c_int),
 >;
 extern "C" {
     pub static mut DP_preview_null: DP_Preview;
@@ -6171,7 +6439,7 @@ extern "C" {
     pub fn DP_preview_refcount(pv: *mut DP_Preview) -> ::std::os::raw::c_int;
 }
 extern "C" {
-    pub fn DP_preview_type(pv: *mut DP_Preview) -> DP_PreviewType;
+    pub fn DP_preview_type(pv: *mut DP_Preview) -> ::std::os::raw::c_int;
 }
 extern "C" {
     pub fn DP_preview_apply(
@@ -6194,19 +6462,23 @@ extern "C" {
     pub fn DP_preview_new_cut(
         initial_offset_x: ::std::os::raw::c_int,
         initial_offset_y: ::std::os::raw::c_int,
-        layer_id: ::std::os::raw::c_int,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
         height: ::std::os::raw::c_int,
         mask_or_null: *const DP_Pixel8,
+        layer_id_count: ::std::os::raw::c_int,
+        layer_ids: *const ::std::os::raw::c_int,
     ) -> *mut DP_Preview;
 }
 extern "C" {
     pub fn DP_preview_new_transform(
+        id: ::std::os::raw::c_int,
         initial_offset_x: ::std::os::raw::c_int,
         initial_offset_y: ::std::os::raw::c_int,
         layer_id: ::std::os::raw::c_int,
+        blend_mode: ::std::os::raw::c_int,
+        opacity: u16,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
@@ -6225,6 +6497,20 @@ extern "C" {
         layer_id: ::std::os::raw::c_int,
         count: ::std::os::raw::c_int,
         messages: *mut *mut DP_Message,
+    ) -> *mut DP_Preview;
+}
+extern "C" {
+    pub fn DP_preview_new_fill(
+        initial_offset_x: ::std::os::raw::c_int,
+        initial_offset_y: ::std::os::raw::c_int,
+        layer_id: ::std::os::raw::c_int,
+        blend_mode: ::std::os::raw::c_int,
+        opacity: u16,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        pixels: *const DP_Pixel8,
     ) -> *mut DP_Preview;
 }
 extern "C" {
@@ -6260,7 +6546,10 @@ extern "C" {
     );
 }
 extern "C" {
-    pub fn DP_preview_renderer_cancel(pvr: *mut DP_PreviewRenderer, type_: DP_PreviewType);
+    pub fn DP_preview_renderer_cancel(pvr: *mut DP_PreviewRenderer, type_: ::std::os::raw::c_int);
+}
+extern "C" {
+    pub fn DP_preview_renderer_cancel_all_transforms(pvr: *mut DP_PreviewRenderer);
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -6314,6 +6603,9 @@ extern "C" {
     pub fn DP_renderer_checkers(renderer: *mut DP_Renderer) -> bool;
 }
 extern "C" {
+    pub fn DP_renderer_checkers_visible(renderer: *mut DP_Renderer) -> bool;
+}
+extern "C" {
     pub fn DP_renderer_apply(
         renderer: *mut DP_Renderer,
         cs: *mut DP_CanvasState,
@@ -6346,6 +6638,14 @@ pub type DP_PaintEngineDumpPlaybackFn = ::std::option::Option<
         user: *mut ::std::os::raw::c_void,
         position: ::std::os::raw::c_longlong,
         chs: *mut DP_CanvasHistorySnapshot,
+    ),
+>;
+pub type DP_PaintEngineStreamResetStartFn = ::std::option::Option<
+    unsafe extern "C" fn(
+        user: *mut ::std::os::raw::c_void,
+        cs: *mut DP_CanvasState,
+        correlator_length: usize,
+        correlator: *const ::std::os::raw::c_char,
     ),
 >;
 pub type DP_PaintEngineAclsChangedFn = ::std::option::Option<
@@ -6401,6 +6701,9 @@ pub type DP_PaintEngineDocumentMetadataChangedFn = ::std::option::Option<
 pub type DP_PaintEngineTimelineChangedFn = ::std::option::Option<
     unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, tl: *mut DP_Timeline),
 >;
+pub type DP_PaintEngineSelectionsChangedFn = ::std::option::Option<
+    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, ss_or_null: *mut DP_SelectionSet),
+>;
 pub type DP_PaintEngineCursorMovedFn = ::std::option::Option<
     unsafe extern "C" fn(
         user: *mut ::std::os::raw::c_void,
@@ -6411,6 +6714,12 @@ pub type DP_PaintEngineCursorMovedFn = ::std::option::Option<
         y: ::std::os::raw::c_int,
     ),
 >;
+pub type DP_PaintEngineFilterMessageFn = ::std::option::Option<
+    unsafe extern "C" fn(
+        user: *mut ::std::os::raw::c_void,
+        msg: *mut DP_Message,
+    ) -> ::std::os::raw::c_uint,
+>;
 pub type DP_PaintEnginePushMessageFn = ::std::option::Option<
     unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, msg: *mut DP_Message),
 >;
@@ -6418,6 +6727,92 @@ pub type DP_PaintEnginePushMessageFn = ::std::option::Option<
 #[derive(Debug, Copy, Clone)]
 pub struct DP_PaintEngine {
     _unused: [u8; 0],
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_PaintEnginePlayback {
+    pub player: *mut DP_Player,
+    pub msecs: ::std::os::raw::c_longlong,
+    pub next_has_time: bool,
+    pub fn_: DP_PaintEnginePlaybackFn,
+    pub dump_fn: DP_PaintEngineDumpPlaybackFn,
+    pub user: *mut ::std::os::raw::c_void,
+}
+#[test]
+fn bindgen_test_layout_DP_PaintEnginePlayback() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_PaintEnginePlayback> =
+        ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_PaintEnginePlayback>(),
+        48usize,
+        concat!("Size of: ", stringify!(DP_PaintEnginePlayback))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_PaintEnginePlayback>(),
+        8usize,
+        concat!("Alignment of ", stringify!(DP_PaintEnginePlayback))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).player) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(player)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).msecs) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(msecs)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).next_has_time) as usize - ptr as usize },
+        16usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(next_has_time)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).fn_) as usize - ptr as usize },
+        24usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(fn_)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).dump_fn) as usize - ptr as usize },
+        32usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(dump_fn)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).user) as usize - ptr as usize },
+        40usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_PaintEnginePlayback),
+            "::",
+            stringify!(user)
+        )
+    );
 }
 extern "C" {
     pub fn DP_paint_engine_new_inc(
@@ -6445,6 +6840,8 @@ extern "C" {
         playback_fn: DP_PaintEnginePlaybackFn,
         dump_playback_fn: DP_PaintEngineDumpPlaybackFn,
         playback_user: *mut ::std::os::raw::c_void,
+        stream_reset_start_fn: DP_PaintEngineStreamResetStartFn,
+        stream_reset_user: *mut ::std::os::raw::c_void,
         sync_canvas_state_fn: DP_PaintEngineSyncCanvasStateFn,
         sync_canvas_state_user: *mut ::std::os::raw::c_void,
     ) -> *mut DP_PaintEngine;
@@ -6521,6 +6918,9 @@ extern "C" {
     );
 }
 extern "C" {
+    pub fn DP_paint_engine_checkers_visible(pe: *mut DP_PaintEngine) -> bool;
+}
+extern "C" {
     pub fn DP_paint_engine_checker_color1(pe: *mut DP_PaintEngine) -> u32;
 }
 extern "C" {
@@ -6550,108 +6950,7 @@ extern "C" {
     pub fn DP_paint_engine_recorder_is_recording(pe: *mut DP_PaintEngine) -> bool;
 }
 extern "C" {
-    pub fn DP_paint_engine_playback_step(
-        pe: *mut DP_PaintEngine,
-        steps: ::std::os::raw::c_longlong,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_skip_by(
-        pe: *mut DP_PaintEngine,
-        dc: *mut DP_DrawContext,
-        steps: ::std::os::raw::c_longlong,
-        by_snapshots: bool,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_jump_to(
-        pe: *mut DP_PaintEngine,
-        dc: *mut DP_DrawContext,
-        position: ::std::os::raw::c_longlong,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_begin(pe: *mut DP_PaintEngine) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_play(
-        pe: *mut DP_PaintEngine,
-        msecs: ::std::os::raw::c_longlong,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_index_build(
-        pe: *mut DP_PaintEngine,
-        dc: *mut DP_DrawContext,
-        should_snapshot_fn: DP_PlayerIndexShouldSnapshotFn,
-        progress_fn: DP_PlayerIndexProgressFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> bool;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_index_load(pe: *mut DP_PaintEngine) -> bool;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_index_message_count(
-        pe: *mut DP_PaintEngine,
-    ) -> ::std::os::raw::c_uint;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_index_entry_count(pe: *mut DP_PaintEngine) -> usize;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_index_thumbnail_at(
-        pe: *mut DP_PaintEngine,
-        index: usize,
-        out_error: *mut bool,
-    ) -> *mut DP_Image;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_dump_step(
-        pe: *mut DP_PaintEngine,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_dump_jump_previous_reset(
-        pe: *mut DP_PaintEngine,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_dump_jump_next_reset(
-        pe: *mut DP_PaintEngine,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_dump_jump(
-        pe: *mut DP_PaintEngine,
-        position: ::std::os::raw::c_longlong,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> DP_PlayerResult;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_flush(
-        pe: *mut DP_PaintEngine,
-        push_message: DP_PaintEnginePushMessageFn,
-        user: *mut ::std::os::raw::c_void,
-    ) -> bool;
-}
-extern "C" {
-    pub fn DP_paint_engine_playback_close(pe: *mut DP_PaintEngine) -> bool;
+    pub fn DP_paint_engine_playback(pe: *mut DP_PaintEngine) -> *mut DP_PaintEnginePlayback;
 }
 extern "C" {
     pub fn DP_paint_engine_handle_inc(
@@ -6678,6 +6977,7 @@ extern "C" {
         annotations_changed: DP_PaintEngineAnnotationsChangedFn,
         document_metadata_changed: DP_PaintEngineDocumentMetadataChangedFn,
         timeline_changed: DP_PaintEngineTimelineChangedFn,
+        selections_changed: DP_PaintEngineSelectionsChangedFn,
         cursor_moved: DP_PaintEngineCursorMovedFn,
         default_layer_set: DP_PaintEngineDefaultLayerSetFn,
         undo_depth_limit_set: DP_PaintEngineUndoDepthLimitSetFn,
@@ -6705,18 +7005,22 @@ extern "C" {
 extern "C" {
     pub fn DP_paint_engine_preview_cut(
         pe: *mut DP_PaintEngine,
-        layer_id: ::std::os::raw::c_int,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
         height: ::std::os::raw::c_int,
         mask_or_null: *const DP_Pixel8,
+        layer_id_count: ::std::os::raw::c_int,
+        layer_ids: *const ::std::os::raw::c_int,
     );
 }
 extern "C" {
     pub fn DP_paint_engine_preview_transform(
         pe: *mut DP_PaintEngine,
+        id: ::std::os::raw::c_int,
         layer_id: ::std::os::raw::c_int,
+        blend_mode: ::std::os::raw::c_int,
+        opacity: u16,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
         width: ::std::os::raw::c_int,
@@ -6737,7 +7041,23 @@ extern "C" {
     );
 }
 extern "C" {
-    pub fn DP_paint_engine_preview_clear(pe: *mut DP_PaintEngine, type_: DP_PreviewType);
+    pub fn DP_paint_engine_preview_fill(
+        pe: *mut DP_PaintEngine,
+        layer_id: ::std::os::raw::c_int,
+        blend_mode: ::std::os::raw::c_int,
+        opacity: u16,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        pixels: *const DP_Pixel8,
+    );
+}
+extern "C" {
+    pub fn DP_paint_engine_preview_clear(pe: *mut DP_PaintEngine, type_: ::std::os::raw::c_int);
+}
+extern "C" {
+    pub fn DP_paint_engine_preview_clear_all_transforms(pe: *mut DP_PaintEngine);
 }
 extern "C" {
     pub fn DP_paint_engine_view_canvas_state_inc(pe: *mut DP_PaintEngine) -> *mut DP_CanvasState;
@@ -7108,6 +7428,24 @@ extern "C" {
     pub fn DP_tile_same_pixel(tile_or_null: *mut DP_Tile, out_pixel: *mut DP_Pixel15) -> bool;
 }
 extern "C" {
+    pub fn DP_tile_pixels_equal(t1: *mut DP_Tile, t2: *mut DP_Tile) -> bool;
+}
+extern "C" {
+    pub fn DP_tile_pixels_equal_pixel(tile: *mut DP_Tile, pixel: DP_Pixel15) -> bool;
+}
+extern "C" {
+    pub fn DP_tile_compress_pixel(
+        pixel: DP_Pixel15,
+        get_output_buffer: ::std::option::Option<
+            unsafe extern "C" fn(
+                arg1: usize,
+                arg2: *mut ::std::os::raw::c_void,
+            ) -> *mut ::std::os::raw::c_uchar,
+        >,
+        user: *mut ::std::os::raw::c_void,
+    ) -> usize;
+}
+extern "C" {
     pub fn DP_tile_compress(
         tile: *mut DP_Tile,
         pixel_buffer: *mut DP_Pixel8,
@@ -7126,6 +7464,16 @@ extern "C" {
         img: *mut DP_Image,
         x: ::std::os::raw::c_int,
         y: ::std::os::raw::c_int,
+    );
+}
+extern "C" {
+    pub fn DP_tile_copy_to_pixels8(
+        tile_or_null: *mut DP_Tile,
+        pixels: *mut DP_Pixel8,
+        x: ::std::os::raw::c_int,
+        y: ::std::os::raw::c_int,
+        pixels_width: ::std::os::raw::c_int,
+        pixels_height: ::std::os::raw::c_int,
     );
 }
 extern "C" {
@@ -7158,6 +7506,12 @@ extern "C" {
 extern "C" {
     pub fn DP_transient_tile_new(
         tile: *mut DP_Tile,
+        context_id: ::std::os::raw::c_uint,
+    ) -> *mut DP_TransientTile;
+}
+extern "C" {
+    pub fn DP_transient_tile_new_transient(
+        tt: *mut DP_TransientTile,
         context_id: ::std::os::raw::c_uint,
     ) -> *mut DP_TransientTile;
 }
@@ -7286,6 +7640,9 @@ extern "C" {
         h: ::std::os::raw::c_int,
         skip: ::std::os::raw::c_int,
     );
+}
+extern "C" {
+    pub fn DP_transient_tile_tint(tt: *mut DP_TransientTile, tint: DP_UPixel8);
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -7599,6 +7956,410 @@ extern "C" {
 extern "C" {
     pub fn DP_transient_track_delete_at(tt: *mut DP_TransientTrack, index: ::std::os::raw::c_int);
 }
+extern "C" {
+    pub fn DP_image_impex_init();
+}
+extern "C" {
+    pub fn DP_image_new_from_file(
+        input: *mut DP_Input,
+        type_: DP_ImageFileType,
+        out_type: *mut DP_ImageFileType,
+    ) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_image_read_png(input: *mut DP_Input) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_image_read_jpeg(input: *mut DP_Input) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_image_write_png(img: *mut DP_Image, output: *mut DP_Output) -> bool;
+}
+extern "C" {
+    pub fn DP_image_write_jpeg(img: *mut DP_Image, output: *mut DP_Output) -> bool;
+}
+extern "C" {
+    pub fn DP_image_write_webp(img: *mut DP_Image, output: *mut DP_Output) -> bool;
+}
+pub const DP_SAVE_IMAGE_UNKNOWN: DP_SaveImageType = 0;
+pub const DP_SAVE_IMAGE_ORA: DP_SaveImageType = 1;
+pub const DP_SAVE_IMAGE_PNG: DP_SaveImageType = 2;
+pub const DP_SAVE_IMAGE_JPEG: DP_SaveImageType = 3;
+pub const DP_SAVE_IMAGE_PSD: DP_SaveImageType = 4;
+pub const DP_SAVE_IMAGE_WEBP: DP_SaveImageType = 5;
+pub type DP_SaveImageType = ::std::os::raw::c_uint;
+pub const DP_SAVE_RESULT_SUCCESS: DP_SaveResult = 0;
+pub const DP_SAVE_RESULT_BAD_ARGUMENTS: DP_SaveResult = 1;
+pub const DP_SAVE_RESULT_UNKNOWN_FORMAT: DP_SaveResult = 2;
+pub const DP_SAVE_RESULT_FLATTEN_ERROR: DP_SaveResult = 3;
+pub const DP_SAVE_RESULT_OPEN_ERROR: DP_SaveResult = 4;
+pub const DP_SAVE_RESULT_WRITE_ERROR: DP_SaveResult = 5;
+pub const DP_SAVE_RESULT_INTERNAL_ERROR: DP_SaveResult = 6;
+pub const DP_SAVE_RESULT_CANCEL: DP_SaveResult = 7;
+pub type DP_SaveResult = ::std::os::raw::c_uint;
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_LoadFormat {
+    pub title: *const ::std::os::raw::c_char,
+    pub extensions: *mut *const ::std::os::raw::c_char,
+}
+#[test]
+fn bindgen_test_layout_DP_LoadFormat() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_LoadFormat> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_LoadFormat>(),
+        16usize,
+        concat!("Size of: ", stringify!(DP_LoadFormat))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_LoadFormat>(),
+        8usize,
+        concat!("Alignment of ", stringify!(DP_LoadFormat))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).title) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LoadFormat),
+            "::",
+            stringify!(title)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).extensions) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_LoadFormat),
+            "::",
+            stringify!(extensions)
+        )
+    );
+}
+extern "C" {
+    pub fn DP_load_supported_formats() -> *const DP_LoadFormat;
+}
+pub type DP_LoadFixedLayerFn = ::std::option::Option<
+    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, layer_id: ::std::os::raw::c_int),
+>;
+extern "C" {
+    pub fn DP_load_guess(buf: *const ::std::os::raw::c_uchar, size: usize) -> DP_SaveImageType;
+}
+extern "C" {
+    pub fn DP_load(
+        dc: *mut DP_DrawContext,
+        path: *const ::std::os::raw::c_char,
+        flat_image_layer_title: *const ::std::os::raw::c_char,
+        flags: ::std::os::raw::c_uint,
+        out_result: *mut DP_LoadResult,
+        out_type: *mut DP_SaveImageType,
+    ) -> *mut DP_CanvasState;
+}
+extern "C" {
+    pub fn DP_load_ora(
+        dc: *mut DP_DrawContext,
+        path: *const ::std::os::raw::c_char,
+        flags: ::std::os::raw::c_uint,
+        on_fixed_layer: DP_LoadFixedLayerFn,
+        user: *mut ::std::os::raw::c_void,
+        out_result: *mut DP_LoadResult,
+    ) -> *mut DP_CanvasState;
+}
+extern "C" {
+    pub fn DP_load_psd(
+        dc: *mut DP_DrawContext,
+        input: *mut DP_Input,
+        out_result: *mut DP_LoadResult,
+    ) -> *mut DP_CanvasState;
+}
+extern "C" {
+    pub fn DP_load_recording(
+        path: *const ::std::os::raw::c_char,
+        out_result: *mut DP_LoadResult,
+    ) -> *mut DP_Player;
+}
+extern "C" {
+    pub fn DP_load_debug_dump(
+        path: *const ::std::os::raw::c_char,
+        out_result: *mut DP_LoadResult,
+    ) -> *mut DP_Player;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_PlayerIndexEntrySnapshot {
+    _unused: [u8; 0],
+}
+pub type DP_PlayerIndexShouldSnapshotFn =
+    ::std::option::Option<unsafe extern "C" fn(user: *mut ::std::os::raw::c_void) -> bool>;
+pub type DP_PlayerIndexProgressFn = ::std::option::Option<
+    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, percent: ::std::os::raw::c_int),
+>;
+extern "C" {
+    pub fn DP_player_index_build(
+        player: *mut DP_Player,
+        dc: *mut DP_DrawContext,
+        should_snapshot_fn: DP_PlayerIndexShouldSnapshotFn,
+        progress_fn: DP_PlayerIndexProgressFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_player_index_load(player: *mut DP_Player) -> bool;
+}
+extern "C" {
+    pub fn DP_player_index_message_count(player: *mut DP_Player) -> ::std::os::raw::c_uint;
+}
+extern "C" {
+    pub fn DP_player_index_entry_count(player: *mut DP_Player) -> usize;
+}
+extern "C" {
+    pub fn DP_player_index_entry_search(
+        player: *mut DP_Player,
+        position: ::std::os::raw::c_longlong,
+        after: bool,
+    ) -> DP_PlayerIndexEntry;
+}
+extern "C" {
+    pub fn DP_player_index_entry_load(
+        player: *mut DP_Player,
+        dc: *mut DP_DrawContext,
+        entry: DP_PlayerIndexEntry,
+    ) -> *mut DP_PlayerIndexEntrySnapshot;
+}
+extern "C" {
+    pub fn DP_player_index_entry_snapshot_canvas_state_inc(
+        snapshot: *mut DP_PlayerIndexEntrySnapshot,
+    ) -> *mut DP_CanvasState;
+}
+extern "C" {
+    pub fn DP_player_index_entry_snapshot_message_count(
+        snapshot: *mut DP_PlayerIndexEntrySnapshot,
+    ) -> ::std::os::raw::c_int;
+}
+extern "C" {
+    pub fn DP_player_index_entry_snapshot_message_at_inc(
+        snapshot: *mut DP_PlayerIndexEntrySnapshot,
+        i: ::std::os::raw::c_int,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_player_index_entry_snapshot_free(snapshot: *mut DP_PlayerIndexEntrySnapshot);
+}
+extern "C" {
+    pub fn DP_player_index_thumbnail_at(
+        player: *mut DP_Player,
+        index: usize,
+        out_error: *mut bool,
+    ) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_step(
+        pe: *mut DP_PaintEngine,
+        steps: ::std::os::raw::c_longlong,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_skip_by(
+        pe: *mut DP_PaintEngine,
+        dc: *mut DP_DrawContext,
+        steps: ::std::os::raw::c_longlong,
+        by_snapshots: bool,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_jump_to(
+        pe: *mut DP_PaintEngine,
+        dc: *mut DP_DrawContext,
+        position: ::std::os::raw::c_longlong,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_begin(pe: *mut DP_PaintEngine) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_play(
+        pe: *mut DP_PaintEngine,
+        msecs: ::std::os::raw::c_longlong,
+        filter_message_or_null: DP_PaintEngineFilterMessageFn,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_index_build(
+        pe: *mut DP_PaintEngine,
+        dc: *mut DP_DrawContext,
+        should_snapshot_fn: DP_PlayerIndexShouldSnapshotFn,
+        progress_fn: DP_PlayerIndexProgressFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_index_load(pe: *mut DP_PaintEngine) -> bool;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_index_message_count(
+        pe: *mut DP_PaintEngine,
+    ) -> ::std::os::raw::c_uint;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_index_entry_count(pe: *mut DP_PaintEngine) -> usize;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_index_thumbnail_at(
+        pe: *mut DP_PaintEngine,
+        index: usize,
+        out_error: *mut bool,
+    ) -> *mut DP_Image;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_dump_step(
+        pe: *mut DP_PaintEngine,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_dump_jump_previous_reset(
+        pe: *mut DP_PaintEngine,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_dump_jump_next_reset(
+        pe: *mut DP_PaintEngine,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_dump_jump(
+        pe: *mut DP_PaintEngine,
+        position: ::std::os::raw::c_longlong,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_PlayerResult;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_flush(
+        pe: *mut DP_PaintEngine,
+        push_message: DP_PaintEnginePushMessageFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> bool;
+}
+extern "C" {
+    pub fn DP_paint_engine_playback_close(pe: *mut DP_PaintEngine) -> bool;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_SaveFormat {
+    pub title: *const ::std::os::raw::c_char,
+    pub extensions: *mut *const ::std::os::raw::c_char,
+}
+#[test]
+fn bindgen_test_layout_DP_SaveFormat() {
+    const UNINIT: ::std::mem::MaybeUninit<DP_SaveFormat> = ::std::mem::MaybeUninit::uninit();
+    let ptr = UNINIT.as_ptr();
+    assert_eq!(
+        ::std::mem::size_of::<DP_SaveFormat>(),
+        16usize,
+        concat!("Size of: ", stringify!(DP_SaveFormat))
+    );
+    assert_eq!(
+        ::std::mem::align_of::<DP_SaveFormat>(),
+        8usize,
+        concat!("Alignment of ", stringify!(DP_SaveFormat))
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).title) as usize - ptr as usize },
+        0usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_SaveFormat),
+            "::",
+            stringify!(title)
+        )
+    );
+    assert_eq!(
+        unsafe { ::std::ptr::addr_of!((*ptr).extensions) as usize - ptr as usize },
+        8usize,
+        concat!(
+            "Offset of field: ",
+            stringify!(DP_SaveFormat),
+            "::",
+            stringify!(extensions)
+        )
+    );
+}
+extern "C" {
+    pub fn DP_save_supported_formats() -> *const DP_SaveFormat;
+}
+pub type DP_SaveBakeAnnotationFn = ::std::option::Option<
+    unsafe extern "C" fn(
+        user: *mut ::std::os::raw::c_void,
+        a: *mut DP_Annotation,
+        out: *mut ::std::os::raw::c_uchar,
+    ) -> bool,
+>;
+extern "C" {
+    pub fn DP_save_image_type_guess(path: *const ::std::os::raw::c_char) -> DP_SaveImageType;
+}
+extern "C" {
+    pub fn DP_save_image_type_is_flat_image(type_: DP_SaveImageType) -> bool;
+}
+extern "C" {
+    pub fn DP_save(
+        cs: *mut DP_CanvasState,
+        dc: *mut DP_DrawContext,
+        type_: DP_SaveImageType,
+        path: *const ::std::os::raw::c_char,
+        vmf_or_null: *const DP_ViewModeFilter,
+        bake_annotation: DP_SaveBakeAnnotationFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_SaveResult;
+}
+pub type DP_SaveAnimationProgressFn = ::std::option::Option<
+    unsafe extern "C" fn(user: *mut ::std::os::raw::c_void, progress: f64) -> bool,
+>;
+extern "C" {
+    pub fn DP_save_animation_frames(
+        cs: *mut DP_CanvasState,
+        dc: *mut DP_DrawContext,
+        path: *const ::std::os::raw::c_char,
+        crop: *mut DP_Rect,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        interpolation: ::std::os::raw::c_int,
+        start: ::std::os::raw::c_int,
+        end_inclusive: ::std::os::raw::c_int,
+        progress_fn: DP_SaveAnimationProgressFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_SaveResult;
+}
+extern "C" {
+    pub fn DP_save_animation_zip(
+        cs: *mut DP_CanvasState,
+        dc: *mut DP_DrawContext,
+        path: *const ::std::os::raw::c_char,
+        crop: *mut DP_Rect,
+        width: ::std::os::raw::c_int,
+        height: ::std::os::raw::c_int,
+        interpolation: ::std::os::raw::c_int,
+        start: ::std::os::raw::c_int,
+        end_inclusive: ::std::os::raw::c_int,
+        progress_fn: DP_SaveAnimationProgressFn,
+        user: *mut ::std::os::raw::c_void,
+    ) -> DP_SaveResult;
+}
 pub const DP_ACCESS_TIER_OPERATOR: DP_AccessTier = 0;
 pub const DP_ACCESS_TIER_TRUSTED: DP_AccessTier = 1;
 pub const DP_ACCESS_TIER_AUTHENTICATED: DP_AccessTier = 2;
@@ -7796,6 +8557,15 @@ extern "C" {
     pub fn DP_feature_enum_name(feature: ::std::os::raw::c_int) -> *const ::std::os::raw::c_char;
 }
 extern "C" {
+    pub fn DP_feature_name(feature: ::std::os::raw::c_int) -> *const ::std::os::raw::c_char;
+}
+extern "C" {
+    pub fn DP_feature_access_tier_default(
+        feature: ::std::os::raw::c_int,
+        fallback: ::std::os::raw::c_int,
+    ) -> ::std::os::raw::c_int;
+}
+extern "C" {
     pub fn DP_user_bit_get(users: *const u8, user_id: u8) -> bool;
 }
 extern "C" {
@@ -7902,6 +8672,13 @@ extern "C" {
         acls: *mut DP_AclState,
         context_id: ::std::os::raw::c_uint,
         include_flags: ::std::os::raw::c_uint,
+        override_feature_tier: ::std::option::Option<
+            unsafe extern "C" fn(
+                arg1: *mut ::std::os::raw::c_void,
+                arg2: DP_Feature,
+                arg3: DP_AccessTier,
+            ) -> DP_AccessTier,
+        >,
         push_message: ::std::option::Option<
             unsafe extern "C" fn(arg1: *mut ::std::os::raw::c_void, arg2: *mut DP_Message) -> bool,
         >,
@@ -7934,7 +8711,9 @@ pub const DP_BLEND_MODE_SATURATION: DP_BlendMode = 22;
 pub const DP_BLEND_MODE_LUMINOSITY: DP_BlendMode = 23;
 pub const DP_BLEND_MODE_COLOR: DP_BlendMode = 24;
 pub const DP_BLEND_MODE_ALPHA_DARKEN: DP_BlendMode = 25;
-pub const DP_BLEND_MODE_LAST_EXCEPT_REPLACE: DP_BlendMode = 26;
+pub const DP_BLEND_MODE_ALPHA_DARKEN_LERP: DP_BlendMode = 26;
+pub const DP_BLEND_MODE_LAST_EXCEPT_REPLACE: DP_BlendMode = 27;
+pub const DP_BLEND_MODE_COMPAT_LOCAL_MATCH: DP_BlendMode = 252;
 pub const DP_BLEND_MODE_REPLACE: DP_BlendMode = 255;
 pub const DP_BLEND_MODE_COUNT: DP_BlendMode = 256;
 pub type DP_BlendMode = ::std::os::raw::c_uint;
@@ -8079,6 +8858,7 @@ pub const DP_MSG_CHAT: DP_MessageType = 35;
 pub const DP_MSG_TRUSTED_USERS: DP_MessageType = 36;
 pub const DP_MSG_SOFT_RESET: DP_MessageType = 37;
 pub const DP_MSG_PRIVATE_CHAT: DP_MessageType = 38;
+pub const DP_MSG_RESET_STREAM: DP_MessageType = 39;
 pub const DP_MSG_INTERVAL: DP_MessageType = 64;
 pub const DP_MSG_LASER_TRAIL: DP_MessageType = 65;
 pub const DP_MSG_MOVE_POINTER: DP_MessageType = 66;
@@ -8130,6 +8910,9 @@ pub const DP_MSG_KEY_FRAME_SET: DP_MessageType = 170;
 pub const DP_MSG_KEY_FRAME_RETITLE: DP_MessageType = 171;
 pub const DP_MSG_KEY_FRAME_LAYER_ATTRIBUTES: DP_MessageType = 172;
 pub const DP_MSG_KEY_FRAME_DELETE: DP_MessageType = 173;
+pub const DP_MSG_SELECTION_PUT: DP_MessageType = 174;
+pub const DP_MSG_SELECTION_CLEAR: DP_MessageType = 175;
+pub const DP_MSG_LOCAL_MATCH: DP_MessageType = 176;
 pub const DP_MSG_UNDO: DP_MessageType = 255;
 pub const DP_MSG_TYPE_COUNT: DP_MessageType = 256;
 pub type DP_MessageType = ::std::os::raw::c_uint;
@@ -8594,6 +9377,50 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_msg_private_chat_message_len(mpc: *const DP_MsgPrivateChat) -> usize;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_MsgResetStream {
+    _unused: [u8; 0],
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_new(
+        context_id: ::std::os::raw::c_uint,
+        set_data: ::std::option::Option<
+            unsafe extern "C" fn(
+                arg1: usize,
+                arg2: *mut ::std::os::raw::c_uchar,
+                arg3: *mut ::std::os::raw::c_void,
+            ),
+        >,
+        data_size: usize,
+        data_user: *mut ::std::os::raw::c_void,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_deserialize(
+        context_id: ::std::os::raw::c_uint,
+        buffer: *const ::std::os::raw::c_uchar,
+        length: usize,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_parse(
+        context_id: ::std::os::raw::c_uint,
+        reader: *mut DP_TextReader,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_cast(msg: *mut DP_Message) -> *mut DP_MsgResetStream;
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_data(
+        mrs: *const DP_MsgResetStream,
+        out_size: *mut usize,
+    ) -> *const ::std::os::raw::c_uchar;
+}
+extern "C" {
+    pub fn DP_msg_reset_stream_data_size(mrs: *const DP_MsgResetStream) -> usize;
 }
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
@@ -10991,6 +11818,157 @@ extern "C" {
 extern "C" {
     pub fn DP_msg_key_frame_delete_move_frame_index(mkfd: *const DP_MsgKeyFrameDelete) -> u16;
 }
+extern "C" {
+    pub fn DP_msg_selection_put_op_variant_name(
+        value: ::std::os::raw::c_uint,
+    ) -> *const ::std::os::raw::c_char;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_MsgSelectionPut {
+    _unused: [u8; 0],
+}
+extern "C" {
+    pub fn DP_msg_selection_put_new(
+        context_id: ::std::os::raw::c_uint,
+        selection_id: u8,
+        op: u8,
+        x: i32,
+        y: i32,
+        w: u16,
+        h: u16,
+        set_mask: ::std::option::Option<
+            unsafe extern "C" fn(
+                arg1: usize,
+                arg2: *mut ::std::os::raw::c_uchar,
+                arg3: *mut ::std::os::raw::c_void,
+            ),
+        >,
+        mask_size: usize,
+        mask_user: *mut ::std::os::raw::c_void,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_deserialize(
+        context_id: ::std::os::raw::c_uint,
+        buffer: *const ::std::os::raw::c_uchar,
+        length: usize,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_parse(
+        context_id: ::std::os::raw::c_uint,
+        reader: *mut DP_TextReader,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_cast(msg: *mut DP_Message) -> *mut DP_MsgSelectionPut;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_selection_id(msp: *const DP_MsgSelectionPut) -> u8;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_op(msp: *const DP_MsgSelectionPut) -> u8;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_x(msp: *const DP_MsgSelectionPut) -> i32;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_y(msp: *const DP_MsgSelectionPut) -> i32;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_w(msp: *const DP_MsgSelectionPut) -> u16;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_h(msp: *const DP_MsgSelectionPut) -> u16;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_mask(
+        msp: *const DP_MsgSelectionPut,
+        out_size: *mut usize,
+    ) -> *const ::std::os::raw::c_uchar;
+}
+extern "C" {
+    pub fn DP_msg_selection_put_mask_size(msp: *const DP_MsgSelectionPut) -> usize;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_MsgSelectionClear {
+    _unused: [u8; 0],
+}
+extern "C" {
+    pub fn DP_msg_selection_clear_new(
+        context_id: ::std::os::raw::c_uint,
+        selection_id: u8,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_clear_deserialize(
+        context_id: ::std::os::raw::c_uint,
+        buffer: *const ::std::os::raw::c_uchar,
+        length: usize,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_clear_parse(
+        context_id: ::std::os::raw::c_uint,
+        reader: *mut DP_TextReader,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_selection_clear_cast(msg: *mut DP_Message) -> *mut DP_MsgSelectionClear;
+}
+extern "C" {
+    pub fn DP_msg_selection_clear_selection_id(msc: *const DP_MsgSelectionClear) -> u8;
+}
+#[repr(C)]
+#[derive(Debug, Copy, Clone)]
+pub struct DP_MsgLocalMatch {
+    _unused: [u8; 0],
+}
+extern "C" {
+    pub fn DP_msg_local_match_new(
+        context_id: ::std::os::raw::c_uint,
+        type_: u8,
+        set_data: ::std::option::Option<
+            unsafe extern "C" fn(
+                arg1: usize,
+                arg2: *mut ::std::os::raw::c_uchar,
+                arg3: *mut ::std::os::raw::c_void,
+            ),
+        >,
+        data_size: usize,
+        data_user: *mut ::std::os::raw::c_void,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_local_match_deserialize(
+        context_id: ::std::os::raw::c_uint,
+        buffer: *const ::std::os::raw::c_uchar,
+        length: usize,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_local_match_parse(
+        context_id: ::std::os::raw::c_uint,
+        reader: *mut DP_TextReader,
+    ) -> *mut DP_Message;
+}
+extern "C" {
+    pub fn DP_msg_local_match_cast(msg: *mut DP_Message) -> *mut DP_MsgLocalMatch;
+}
+extern "C" {
+    pub fn DP_msg_local_match_type(mlm: *const DP_MsgLocalMatch) -> u8;
+}
+extern "C" {
+    pub fn DP_msg_local_match_data(
+        mlm: *const DP_MsgLocalMatch,
+        out_size: *mut usize,
+    ) -> *const ::std::os::raw::c_uchar;
+}
+extern "C" {
+    pub fn DP_msg_local_match_data_size(mlm: *const DP_MsgLocalMatch) -> usize;
+}
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct DP_MsgUndo {
@@ -11108,6 +12086,9 @@ extern "C" {
 }
 extern "C" {
     pub fn DP_message_equals(msg: *mut DP_Message, other: *mut DP_Message) -> bool;
+}
+extern "C" {
+    pub fn DP_message_payload_equals(msg: *mut DP_Message, other: *mut DP_Message) -> bool;
 }
 extern "C" {
     pub fn DP_message_deserialize_length(

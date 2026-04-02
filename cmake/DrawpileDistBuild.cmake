@@ -34,7 +34,7 @@ if(APPLE)
 elseif(WIN32)
 	set(helper_name windeployqt)
 	# Required translation files are already copied by install
-	set(helper_flags "--release;--no-translations;--pdb;--no-system-d3d-compiler;--no-compiler-runtime")
+	set(helper_flags "--release;--no-translations;--no-system-d3d-compiler;--no-compiler-runtime")
 	set(path_flags "")
 	set(extra_exe_flag "")
 	set(app_path "${CMAKE_INSTALL_BINDIR}/$<TARGET_FILE_NAME:${dist_primary_target}>")

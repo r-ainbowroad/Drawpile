@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "desktop/dialogs/settingsdialog/tools.h"
 #include "desktop/settings.h"
+#include "desktop/utils/qtguicompat.h"
 #include "desktop/utils/widgetutils.h"
 #include "desktop/view/cursor.h"
+#include "desktop/widgets/kis_slider_spin_box.h"
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
@@ -37,43 +39,16 @@ void Tools::setUp(desktop::settings::Settings &settings, QVBoxLayout *layout)
 {
 	initKeyboardShortcuts(settings, utils::addFormSection(layout));
 	utils::addFormSeparator(layout);
-	initGeneralTools(settings, utils::addFormSection(layout));
+	initSlots(settings, utils::addFormSection(layout));
 	utils::addFormSeparator(layout);
-	initColorWheel(settings, layout);
+	initCursors(settings, utils::addFormSection(layout));
+	utils::addFormSeparator(layout);
+	initColorSpace(settings, utils::addFormSection(layout));
 }
 
-void Tools::initColorWheel(
-	desktop::settings::Settings &settings, QVBoxLayout *layout)
+void Tools::initColorSpace(
+	desktop::settings::Settings &settings, QFormLayout *form)
 {
-	QHBoxLayout *section = new QHBoxLayout;
-	layout->addLayout(section);
-
-	QFormLayout *form = utils::addFormSection(section);
-
-	auto *shape = utils::addRadioGroup(
-		form, tr("Shape:"), true,
-		{{tr("Triangle"), color_widgets::ColorWheel::ShapeEnum::ShapeTriangle},
-		 {tr("Square"), color_widgets::ColorWheel::ShapeEnum::ShapeSquare}});
-	settings.bindColorWheelShape(shape);
-
-	utils::addFormSpacer(form);
-
-	auto *angle = utils::addRadioGroup(
-		form, tr("Angle:"), true,
-		{{tr("Fixed"), color_widgets::ColorWheel::AngleEnum::AngleFixed},
-		 {tr("Rotating"),
-		  color_widgets::ColorWheel::AngleEnum::AngleRotating}});
-	settings.bindColorWheelAngle(angle);
-
-	utils::addFormSpacer(form);
-
-	auto *mirror = utils::addRadioGroup(
-		form, tr("Direction:"), true,
-		{{tr("Ascending"), true}, {tr("Descending"), false}});
-	settings.bindColorWheelMirror(mirror);
-
-	utils::addFormSpacer(form);
-
 	auto *space = utils::addRadioGroup(
 		form, tr("Color space:"), false,
 		{{tr("HSV (Hue–Saturation–Value)"),
@@ -83,28 +58,11 @@ void Tools::initColorWheel(
 		 {tr("HCL (Hue–Chroma–Luminance)"),
 		  color_widgets::ColorWheel::ColorSpaceEnum::ColorLCH}});
 	settings.bindColorWheelSpace(space);
-
-	auto *preview = new color_widgets::ColorWheel;
-	preview->setMinimumWidth(150);
-	settings.bindColorWheelShape(
-		preview, &color_widgets::ColorWheel::setSelectorShape);
-	settings.bindColorWheelAngle(
-		preview, &color_widgets::ColorWheel::setRotatingSelector);
-	settings.bindColorWheelMirror(
-		preview, &color_widgets::ColorWheel::setMirroredSelector);
-	settings.bindColorWheelSpace(
-		preview, &color_widgets::ColorWheel::setColorSpace);
-	section->addWidget(preview);
 }
 
-void Tools::initGeneralTools(
+void Tools::initCursors(
 	desktop::settings::Settings &settings, QFormLayout *form)
 {
-	auto *shareColor =
-		new QCheckBox(tr("Share one color across all brush slots"));
-	settings.bindShareBrushSlotColor(shareColor);
-	form->addRow(tr("Brushes:"), shareColor);
-
 	auto *outlineSize = new QDoubleSpinBox;
 	settings.bindBrushOutlineWidth(outlineSize);
 	outlineSize->setDecimals(1);
@@ -131,7 +89,7 @@ void Tools::initGeneralTools(
 		outlineSize->setEnabled(enabled);
 	});
 
-	form->addRow(nullptr, outlineSizeLayout);
+	form->addRow(tr("Brush outline:"), outlineSizeLayout);
 
 	auto *brushCursor = new QComboBox;
 	auto *eraseCursor = new QComboBox;
@@ -165,6 +123,20 @@ void Tools::initGeneralTools(
 	form->addRow(tr("Brush cursor:"), brushCursor);
 	form->addRow(tr("Eraser cursor:"), eraseCursor);
 	form->addRow(tr("Alpha lock cursor:"), alphaLockCursor);
+
+	QCheckBox *samplingRing = new QCheckBox(tr("Show sampling ring"));
+	samplingRing->setChecked(
+		settings.samplingRingVisibility() ==
+		int(desktop::settings::SamplingRingVisibility::Always));
+	connect(
+		samplingRing, COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(QCheckBox), this,
+		[&settings](compat::CheckBoxState state) {
+			settings.setSamplingRingVisibility(
+				state == Qt::Unchecked
+					? int(desktop::settings::SamplingRingVisibility::TouchOnly)
+					: int(desktop::settings::SamplingRingVisibility::Always));
+		});
+	form->addRow(tr("Color picker:"), samplingRing);
 }
 
 void Tools::initKeyboardShortcuts(
@@ -178,6 +150,48 @@ void Tools::initKeyboardShortcuts(
 	auto *focusCanvas = new QCheckBox(tr("Double-tap Alt key to focus canvas"));
 	settings.bindDoubleTapAltToFocusCanvas(focusCanvas);
 	form->addRow(nullptr, focusCanvas);
+
+	auto *temporarySwitchMs = new QSpinBox;
+	temporarySwitchMs->setRange(0, 4000);
+	settings.bindTemporaryToolSwitchMs(temporarySwitchMs);
+	//: This stands for millseconds.
+	temporarySwitchMs->setSuffix(tr("ms"));
+	auto *temporarySwitchLayout = utils::encapsulate(
+		tr("Switch tool temporarily by holding primary shortcut for %1"),
+		temporarySwitchMs);
+	auto *temporarySwitch = utils::addCheckable(
+		tr("Enable brush outline"), temporarySwitchLayout, temporarySwitchMs);
+	settings.bindTemporaryToolSwitch(temporarySwitch);
+	form->addRow(nullptr, temporarySwitchLayout);
+}
+
+void Tools::initSlots(desktop::settings::Settings &settings, QFormLayout *form)
+{
+	QCheckBox *presetsAttach = new QCheckBox(tr("Attach selected brushes"));
+	presetsAttach->setToolTip(
+		tr("When enabled, changes in a brush slot will be saved to the brush "
+		   "itself automatically. When disabled, the brush itself only changes "
+		   "when you save it explicitly."));
+	settings.bindBrushPresetsAttach(presetsAttach);
+	form->addRow(tr("Brush slots:"), presetsAttach);
+
+	auto *shareColor =
+		new QCheckBox(tr("Share one color across all brush slots"));
+	settings.bindShareBrushSlotColor(shareColor);
+	form->addRow(nullptr, shareColor);
+
+	KisSliderSpinBox *brushSlotCount = new KisSliderSpinBox;
+	brushSlotCount->setRange(1, 9);
+	settings.bindBrushSlotCount(brushSlotCount);
+	settings.bindBrushSlotCount(brushSlotCount, [brushSlotCount](int count) {
+		QString sep = QStringLiteral("%1");
+		QStringList parts =
+			tr("Show %1 brush slot(s)", nullptr, count).split(sep);
+		brushSlotCount->setPrefix(
+			parts.isEmpty() ? QString() : parts.takeFirst());
+		brushSlotCount->setSuffix(parts.join(sep));
+	});
+	form->addRow(nullptr, brushSlotCount);
 }
 
 } // namespace settingsdialog

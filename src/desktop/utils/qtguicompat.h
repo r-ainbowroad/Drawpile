@@ -2,6 +2,7 @@
 #ifndef DP_DESKTOP_UTILS_QTGUICOMPAT_H
 #define DP_DESKTOP_UTILS_QTGUICOMPAT_H
 #include <QApplication>
+#include <QCheckBox>
 #include <QDragMoveEvent>
 #include <QDropEvent>
 #include <QKeyEvent>
@@ -15,6 +16,7 @@
 #include <QtGlobal>
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #	include <QEventPoint>
+#	include <QImageReader>
 #	include <QInputDevice>
 #else
 #	include <QTouchDevice>
@@ -86,10 +88,10 @@ using DeviceType = QInputDevice::DeviceType;
 using EnterEvent = QEnterEvent;
 using PointerType = QPointingDevice::PointerType;
 using TouchPoint = QEventPoint;
-const auto UnknownPointer = PointerType::Unknown;
-const auto NoDevice = DeviceType::Unknown;
-const auto FourDMouseDevice = DeviceType::Mouse;
-const auto RotationStylusDevice = DeviceType::Stylus;
+constexpr auto UnknownPointer = PointerType::Unknown;
+constexpr auto NoDevice = DeviceType::Unknown;
+constexpr auto FourDMouseDevice = DeviceType::Mouse;
+constexpr auto RotationStylusDevice = DeviceType::Stylus;
 
 inline auto makeTabletEvent(
 	QEvent::Type type, const QPointF &pos, const QPointF &globalPos,
@@ -157,14 +159,14 @@ inline const QList<TouchPoint> &touchPoints(const QTouchEvent &event)
 	return event.points();
 }
 
+inline auto touchId(const QEventPoint &event)
+{
+	return event.id();
+}
+
 inline auto touchStartPos(const QEventPoint &event)
 {
 	return event.pressPosition();
-}
-
-inline auto touchLastPos(const QEventPoint &event)
-{
-	return event.lastPosition();
 }
 
 inline auto touchPos(const QEventPoint &event)
@@ -202,16 +204,15 @@ inline bool isTouchPad(const QTouchEvent *event)
 {
 	return event->deviceType() == QInputDevice::DeviceType::TouchPad;
 }
-
 #else
 using DeviceType = QTabletEvent::TabletDevice;
 using EnterEvent = QEvent;
 using PointerType = QTabletEvent::PointerType;
 using TouchPoint = QTouchEvent::TouchPoint;
-const auto UnknownPointer = PointerType::UnknownPointer;
-const auto NoDevice = DeviceType::NoDevice;
-const auto FourDMouseDevice = DeviceType::FourDMouse;
-const auto RotationStylusDevice = DeviceType::RotationStylus;
+constexpr auto UnknownPointer = PointerType::UnknownPointer;
+constexpr auto NoDevice = DeviceType::NoDevice;
+constexpr auto FourDMouseDevice = DeviceType::FourDMouse;
+constexpr auto RotationStylusDevice = DeviceType::RotationStylus;
 
 inline auto makeTabletEvent(
 	QEvent::Type type, const QPointF &pos, const QPointF &globalPos,
@@ -260,14 +261,14 @@ inline const QList<TouchPoint> &touchPoints(const QTouchEvent &event)
 	return event.touchPoints();
 }
 
+inline auto touchId(const QTouchEvent::TouchPoint &event)
+{
+	return event.id();
+}
+
 inline auto touchStartPos(const QTouchEvent::TouchPoint &event)
 {
 	return event.startPos();
-}
-
-inline auto touchLastPos(const QTouchEvent::TouchPoint &event)
-{
-	return event.lastPos();
 }
 
 inline auto touchPos(const QTouchEvent::TouchPoint &event)
@@ -306,6 +307,16 @@ inline bool isTouchPad(const QTouchEvent *event)
 {
 	return touchDeviceType(event) == int(QTouchDevice::TouchPad);
 }
+#endif
+
+// Do not attempt to replace these #defines with something more C++ish.
+// That gets miscompiled on MSVC and your signals will not connect.
+#if QT_VERSION >= QT_VERSION_CHECK(6, 7, 0)
+using CheckBoxState = Qt::CheckState;
+#	define COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(CLS) &CLS::checkStateChanged
+#else
+using CheckBoxState = int;
+#	define COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(CLS) &CLS::stateChanged
 #endif
 }
 

@@ -1,8 +1,59 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "libserver/sessionhistory.h"
+extern "C" {
+#include <dpmsg/reset_stream.h>
+}
 #include "libserver/client.h"
+#include "libserver/sessionhistory.h"
+#include "libshared/net/servercmd.h"
+#include "libshared/util/ulid.h"
+#include <QJsonObject>
 
 namespace server {
+
+QJsonObject InviteUse::toJson(const QString &sid) const
+{
+	QJsonObject json = {
+		{QStringLiteral("name"), name},
+		{QStringLiteral("at"), at},
+	};
+	if(sid.isEmpty()) {
+		json.insert(QStringLiteral("s"), sid);
+	}
+	return json;
+}
+
+QJsonObject Invite::toJson(bool full) const
+{
+	QJsonObject json = {
+		{QStringLiteral("secret"), secret},
+		{QStringLiteral("at"), at},
+		{QStringLiteral("maxUses"), maxUses},
+		{QStringLiteral("uses"), usesToJson(full)},
+	};
+	if(!creator.isEmpty()) {
+		json.insert(QStringLiteral("creator"), creator);
+	}
+	if(op) {
+		json.insert(QStringLiteral("op"), op);
+	}
+	if(trust) {
+		json.insert(QStringLiteral("trust"), trust);
+	}
+	return json;
+}
+
+QJsonArray Invite::usesToJson(bool full) const
+{
+	QJsonArray json;
+	for(QHash<QString, InviteUse>::const_key_value_iterator
+			it = uses.constKeyValueBegin(),
+			end = uses.constKeyValueEnd();
+		it != end; ++it) {
+		json.append(it->second.toJson(full ? it->first : QString()));
+	}
+	return json;
+}
+
 
 SessionHistory::SessionHistory(const QString &id, QObject *parent)
 	: QObject(parent)
@@ -16,7 +67,7 @@ SessionHistory::SessionHistory(const QString &id, QObject *parent)
 {
 }
 
-bool SessionHistory::hasSpaceFor(uint bytes, uint extra) const
+bool SessionHistory::hasSpaceFor(size_t bytes, size_t extra) const
 {
 	return m_sizeLimit <= 0 || m_sizeInBytes + bytes <= m_sizeLimit + extra;
 }
@@ -73,7 +124,7 @@ void SessionHistory::joinUser(uint8_t id, const QString &name)
 	idQueue().setIdForName(id, name);
 }
 
-void SessionHistory::historyLoaded(uint size, int messageCount)
+void SessionHistory::historyLoaded(size_t size, int messageCount)
 {
 	Q_ASSERT(m_lastIndex == -1);
 	m_sizeInBytes = size;
@@ -83,9 +134,10 @@ void SessionHistory::historyLoaded(uint size, int messageCount)
 
 bool SessionHistory::addMessage(const net::Message &msg)
 {
-	uint bytes = uint(msg.length());
+	size_t bytes = msg.length();
 	if(hasRegularSpaceFor(bytes)) {
 		addMessageInternal(msg, bytes);
+		emit newMessagesAvailable();
 		return true;
 	} else {
 		return false;
@@ -97,50 +149,256 @@ bool SessionHistory::addEmergencyMessage(const net::Message &msg)
 	uint bytes = uint(msg.length());
 	if(hasEmergencySpaceFor(bytes)) {
 		addMessageInternal(msg, bytes);
+		emit newMessagesAvailable();
 		return true;
 	} else {
 		return false;
 	}
 }
 
-void SessionHistory::addMessageInternal(const net::Message &msg, uint bytes)
+void SessionHistory::addMessageInternal(const net::Message &msg, size_t bytes)
 {
 	m_sizeInBytes += bytes;
 	++m_lastIndex;
 	historyAdd(msg);
-	emit newMessagesAvailable();
 }
 
 bool SessionHistory::reset(const net::MessageList &newHistory)
 {
-	uint newSize = 0;
+	size_t newSize = 0;
 	for(const net::Message &msg : newHistory) {
-		newSize += uint(msg.length());
+		newSize += msg.length();
 	}
 	if(m_sizeLimit > 0 && newSize > m_sizeLimit) {
 		return false;
 	}
 
+	abortStreamedReset();
 	m_sizeInBytes = newSize;
-	m_firstIndex = m_lastIndex + 1;
+	m_firstIndex = m_lastIndex + 1LL;
 	m_lastIndex += newHistory.size();
-	m_autoResetBaseSize = newSize;
+	resetAutoResetThresholdBase();
 	historyReset(newHistory);
 	emit newMessagesAvailable();
 	return true;
 }
 
-uint SessionHistory::effectiveAutoResetThreshold() const
+StreamResetStartResult SessionHistory::startStreamedReset(
+	uint8_t ctxId, const QString &correlator,
+	const net::MessageList &serverSideStateMessages)
 {
-	uint t = autoResetThreshold();
+	if(m_resetStreamState != ResetStreamState::None) {
+		return StreamResetStartResult::AlreadyActive;
+	}
+
+	net::Message softResetMsg = net::makeSoftResetMessage(0);
+	net::Message resetStartMsg =
+		net::ServerReply::makeStreamedResetStart(ctxId, correlator);
+	size_t softResetBytes = softResetMsg.length();
+	size_t resetStartBytes = resetStartMsg.length();
+	if(!hasRegularSpaceFor(softResetBytes + resetStartBytes)) {
+		return StreamResetStartResult::OutOfSpace;
+	}
+
+	addMessageInternal(softResetMsg, softResetBytes);
+	addMessageInternal(resetStartMsg, resetStartBytes);
+
+	StreamResetStartResult result = openResetStream(serverSideStateMessages);
+	if(result == StreamResetStartResult::Ok) {
+		m_resetStreamState = ResetStreamState::Streaming;
+		m_resetStreamCtxId = ctxId;
+		m_resetStreamSize = 0;
+		m_resetStreamStartIndex = m_lastIndex + 1LL;
+		m_resetStreamMessageCount = 0;
+	}
+
+	emit newMessagesAvailable();
+	return result;
+}
+
+bool SessionHistory::receiveResetStreamMessageCallback(
+	void *user, DP_Message *msg)
+{
+	return static_cast<SessionHistory *>(user)->receiveResetStreamMessage(
+		net::Message::noinc(msg));
+}
+
+bool SessionHistory::receiveResetStreamMessage(const net::Message &msg)
+{
+	if(msg.isControl() || (msg.isServerMeta() && msg.type() != DP_MSG_CHAT)) {
+		m_resetStreamAddError = StreamResetAddResult::DisallowedType;
+		return false;
+	}
+
+	size_t newSize = m_resetStreamSize + msg.length();
+	if(m_sizeLimit > 0 && newSize > m_sizeLimit) {
+		m_resetStreamAddError = StreamResetAddResult::OutOfSpace;
+		return false;
+	}
+	m_resetStreamSize = newSize;
+
+	StreamResetAddResult result = addResetStreamMessage(msg);
+	if(result == StreamResetAddResult::Ok) {
+		++m_resetStreamMessageCount;
+		return true;
+	} else {
+		m_resetStreamAddError = result;
+		return false;
+	}
+}
+
+StreamResetAddResult
+SessionHistory::addStreamResetMessage(uint8_t ctxId, const net::Message &msg)
+{
+	if(m_resetStreamState != ResetStreamState::Streaming) {
+		return StreamResetAddResult::NotActive;
+	}
+
+	if(m_resetStreamCtxId != ctxId) {
+		return StreamResetAddResult::InvalidUser;
+	}
+
+	if(msg.type() != DP_MSG_RESET_STREAM) {
+		return StreamResetAddResult::BadType;
+	}
+
+	size_t size;
+	const unsigned char *data =
+		DP_msg_reset_stream_data(msg.toResetStream(), &size);
+	if(size != 0) {
+		if(!m_resetStreamConsumer) {
+			m_resetStreamConsumer = DP_reset_stream_consumer_new(
+				&receiveResetStreamMessageCallback, this, false);
+			if(!m_resetStreamConsumer) {
+				abortActiveStreamedReset();
+				return StreamResetAddResult::ConsumerError;
+			}
+		}
+
+		m_resetStreamAddError = StreamResetAddResult::ConsumerError;
+		if(!DP_reset_stream_consumer_push(m_resetStreamConsumer, data, size)) {
+			Q_ASSERT(m_resetStreamAddError != StreamResetAddResult::Ok);
+			return m_resetStreamAddError;
+		}
+	}
+	return StreamResetAddResult::Ok;
+}
+
+StreamResetAbortResult SessionHistory::abortStreamedReset(int ctxId)
+{
+	if(m_resetStreamState == ResetStreamState::Streaming) {
+		if(ctxId < 0 || ctxId == m_resetStreamCtxId) {
+			abortActiveStreamedReset();
+			return StreamResetAbortResult::Ok;
+		} else {
+			return StreamResetAbortResult::InvalidUser;
+		}
+	} else {
+		return StreamResetAbortResult::NotActive;
+	}
+}
+
+StreamResetPrepareResult
+SessionHistory::prepareStreamedReset(uint8_t ctxId, int expectedMessageCount)
+{
+	if(m_resetStreamState != ResetStreamState::Streaming) {
+		return StreamResetPrepareResult::NotActive;
+	}
+
+	if(m_resetStreamCtxId != ctxId) {
+		return StreamResetPrepareResult::InvalidUser;
+	}
+
+	m_resetStreamAddError = StreamResetAddResult::ConsumerError;
+	bool freeOk = DP_reset_stream_consumer_free_finish(m_resetStreamConsumer);
+	m_resetStreamConsumer = nullptr;
+	if(!freeOk) {
+		switch(m_resetStreamAddError) {
+		case StreamResetAddResult::OutOfSpace:
+			return StreamResetPrepareResult::OutOfSpace;
+		default:
+			return StreamResetPrepareResult::ConsumerError;
+		}
+	}
+
+	if(m_resetStreamMessageCount != expectedMessageCount ||
+	   expectedMessageCount == 0) {
+		abortActiveStreamedReset();
+		return StreamResetPrepareResult::InvalidMessageCount;
+	}
+
+	switch(addResetStreamMessage(net::ServerReply::makeCaughtUp(0))) {
+	case StreamResetAddResult::Ok:
+		break;
+	case StreamResetAddResult::OutOfSpace:
+		return StreamResetPrepareResult::OutOfSpace;
+	default:
+		return StreamResetPrepareResult::ConsumerError;
+	}
+
+	StreamResetPrepareResult result = prepareResetStream();
+	if(result == StreamResetPrepareResult::Ok) {
+		m_resetStreamState = ResetStreamState::Prepared;
+	} else {
+		m_resetStreamState = ResetStreamState::None;
+	}
+
+	m_resetStreamCtxId = 0;
+	return result;
+}
+
+bool SessionHistory::resolveStreamedReset(
+	long long &outOffset, QString &outError)
+{
+	if(m_resetStreamState != ResetStreamState::Prepared) {
+		outError = QStringLiteral("reset stream is not prepared");
+		return false;
+	}
+
+	long long newFirstIndex = m_lastIndex + 1LL;
+	long long messageCount;
+	size_t sizeInBytes;
+	bool ok =
+		resolveResetStream(newFirstIndex, messageCount, sizeInBytes, outError);
+	m_resetStreamState = ResetStreamState::None;
+	m_resetStreamCtxId = 0;
+	if(!ok) {
+		return false;
+	}
+
+	m_sizeInBytes = sizeInBytes;
+	m_firstIndex = newFirstIndex;
+	m_lastIndex += messageCount;
+	m_autoResetBaseSize = m_resetStreamSize;
+	outOffset = messageCount;
+	return true;
+}
+
+void SessionHistory::abortActiveStreamedReset()
+{
+	discardResetStream();
+	m_resetStreamState = ResetStreamState::None;
+	m_resetStreamCtxId = 0;
+	DP_reset_stream_consumer_free_discard(m_resetStreamConsumer);
+	m_resetStreamConsumer = nullptr;
+}
+
+size_t SessionHistory::effectiveAutoResetThreshold() const
+{
+	size_t t = autoResetThreshold();
 	// Zero means autoreset is not enabled
 	if(t > 0) {
 		t += m_autoResetBaseSize;
 		if(m_sizeLimit > 0) {
-			t = qMin(t, uint(m_sizeLimit * 0.9));
+			t = qMin(t, size_t(m_sizeLimit * 0.9));
 		}
 	}
 	return t;
+}
+
+void SessionHistory::resetAutoResetThresholdBase()
+{
+	m_autoResetBaseSize = m_sizeInBytes;
 }
 
 void SessionHistory::setAuthenticatedOperator(const QString &authId, bool op)
@@ -175,6 +433,159 @@ const QString *SessionHistory::authenticatedUsernameFor(const QString &authId)
 {
 	QHash<QString, QString>::const_iterator it = m_authUsernames.find(authId);
 	return it == m_authUsernames.constEnd() ? nullptr : &it.value();
+}
+
+QJsonValue SessionHistory::getStreamedResetDescription() const
+{
+	QString state;
+	switch(m_resetStreamState) {
+	case ResetStreamState::None:
+		return QJsonValue();
+	case ResetStreamState::Streaming:
+		state = QStringLiteral("streaming");
+		break;
+	case ResetStreamState::Prepared:
+		state = QStringLiteral("prepared");
+		break;
+	}
+	return QJsonObject({
+		{QStringLiteral("state"), state},
+		{QStringLiteral("ctxId"), m_resetStreamCtxId},
+		{QStringLiteral("size"), double(m_resetStreamSize)},
+		{QStringLiteral("startIndex"), double(m_resetStreamStartIndex)},
+		{QStringLiteral("messageCount"), m_resetStreamMessageCount},
+		{QStringLiteral("haveConsumer"), m_resetStreamConsumer != nullptr},
+	});
+}
+
+Invite *SessionHistory::createInvite(
+	const QString &createdBy, int maxUses, bool trust, bool op)
+{
+	if(m_invites.size() < MAX_INVITES) {
+		return &setInvite(
+			generateInviteSecret(), createdBy,
+			QDateTime::currentDateTimeUtc().toString(Qt::ISODate), maxUses,
+			trust, op);
+	} else {
+		return nullptr;
+	}
+}
+
+bool SessionHistory::removeInvite(const QString &secret)
+{
+	return m_invites.remove(secret);
+}
+
+bool SessionHistory::removeOldestInvite(QString *outSecret)
+{
+	QString oldestSecret;
+	QString oldestAt;
+	for(QHash<QString, Invite>::const_iterator it = m_invites.constBegin(),
+											   end = m_invites.constEnd();
+		it != end; ++it) {
+		if(oldestSecret.isEmpty() || it->at < oldestAt) {
+			oldestSecret = it->secret;
+			oldestAt = it->at;
+		}
+	}
+	if(outSecret) {
+		*outSecret = oldestSecret;
+	}
+	return !oldestSecret.isEmpty() && removeInvite(oldestSecret);
+}
+
+CheckInviteResult SessionHistory::checkInvite(
+	Client *client, const QString &secret, bool use, QString *outClientKey,
+	Invite **outInvite, InviteUse **outInviteUse)
+{
+	Q_ASSERT(client);
+	const QString &clientKey = client->sid();
+	if(outClientKey) {
+		*outClientKey = clientKey;
+	}
+	return checkInviteFor(
+		clientKey, client->username(), secret, use, outInvite, outInviteUse);
+}
+
+Invite &SessionHistory::setInvite(
+	const QString &secret, const QString &createdBy, const QString &at,
+	int maxUses, bool trust, bool op)
+{
+	return resetInvite(
+		m_invites[secret], secret, createdBy, at, maxUses, trust, op);
+}
+
+CheckInviteResult SessionHistory::checkInviteFor(
+	const QString &clientKey, const QString &name, const QString &secret,
+	bool use, Invite **outInvite, InviteUse **outInviteUse)
+{
+	if(clientKey.isEmpty()) {
+		return CheckInviteResult::NoClientKey;
+	}
+
+	if(!secret.isEmpty()) {
+		QHash<QString, Invite>::iterator it = m_invites.find(secret);
+		if(it != m_invites.end()) {
+			Invite &invite = *it;
+			if(outInvite) {
+				*outInvite = &invite;
+			}
+
+			QHash<QString, InviteUse>::iterator u = invite.uses.find(clientKey);
+			if(u != invite.uses.end()) {
+				if(outInviteUse) {
+					*outInviteUse = &*u;
+				}
+				if(!use || u->name == name) {
+					return CheckInviteResult::AlreadyInvited;
+				} else {
+					u->name = name;
+					return CheckInviteResult::AlreadyInvitedNameChanged;
+				}
+			} else if(invite.hasUsesRemaining()) {
+				if(use) {
+					u = invite.uses.insert(
+						clientKey,
+						InviteUse{
+							name, QDateTime::currentDateTimeUtc().toString(
+									  Qt::ISODate)});
+					if(outInviteUse) {
+						*outInviteUse = &*u;
+					}
+					return CheckInviteResult::InviteUsed;
+				} else {
+					return CheckInviteResult::InviteOk;
+				}
+			} else {
+				return CheckInviteResult::MaxUsesReached;
+			}
+		}
+	}
+
+	return CheckInviteResult::NotFound;
+}
+
+QString SessionHistory::generateInviteSecret() const
+{
+	QString secret;
+	do {
+		secret = Ulid::makeShortIdentifier();
+	} while(m_invites.contains(secret));
+	return secret;
+}
+
+Invite &SessionHistory::resetInvite(
+	Invite &invite, const QString &secret, const QString &createdBy,
+	const QString &at, int maxUses, bool trust, bool op)
+{
+	invite.secret = secret;
+	invite.creator = createdBy;
+	invite.at = at;
+	invite.maxUses = qBound(1, maxUses, MAX_INVITE_USES);
+	invite.uses.clear();
+	invite.trust = trust;
+	invite.op = op;
+	return invite;
 }
 
 int SessionHistory::incrementNextCatchupKey(int &nextCatchupKey)

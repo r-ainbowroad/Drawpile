@@ -13,8 +13,11 @@
 
 namespace net {
 
-Client::Client(QObject *parent)
+Client::CommandHandler::~CommandHandler() {}
+
+Client::Client(CommandHandler *commandHandler, QObject *parent)
 	: QObject(parent)
+	, m_commandHandler(commandHandler)
 	, m_catchupTimer(new QTimer(this))
 {
 	m_catchupTimer->setSingleShot(true);
@@ -23,12 +26,12 @@ Client::Client(QObject *parent)
 }
 
 void Client::connectToServer(
-	int timeoutSecs, LoginHandler *loginhandler, bool builtin)
+	int timeoutSecs, int proxyMode, LoginHandler *loginhandler, bool builtin)
 {
 	Q_ASSERT(!isConnected());
 	m_builtin = builtin;
 
-	m_server = Server::make(loginhandler->url(), timeoutSecs, this);
+	m_server = Server::make(loginhandler->url(), timeoutSecs, proxyMode, this);
 	m_server->setSmoothDrainRate(m_smoothDrainRate);
 
 #ifdef Q_OS_ANDROID
@@ -57,7 +60,6 @@ void Client::connectToServer(
 	connect(
 		m_server, &Server::serverDisconnected, this, &Client::handleDisconnect);
 	connect(m_server, &Server::loggedIn, this, &Client::handleConnect);
-	connect(m_server, &Server::messagesReceived, this, &Client::handleMessages);
 	connect(m_server, &Server::bytesReceived, this, &Client::bytesReceived);
 	connect(m_server, &Server::bytesSent, this, &Client::bytesSent);
 	connect(m_server, &Server::lagMeasured, this, &Client::lagMeasured);
@@ -97,7 +99,7 @@ void Client::connectToServer(
 				}
 				break;
 			}
-			emit serverMessage(chat, true);
+			emit serverMessage(chat, int(ServerMessageType::Alert));
 		});
 
 	if(loginhandler->mode() == LoginHandler::Mode::HostRemote)
@@ -193,6 +195,12 @@ int Client::uploadQueueBytes() const
 }
 
 
+void Client::sendCommands(int count, const net::Message *msgs)
+{
+	emit commandsAboutToSend();
+	sendMessages(count, msgs);
+}
+
 void Client::sendMessage(const net::Message &msg)
 {
 	sendMessages(1, &msg);
@@ -213,14 +221,16 @@ void Client::sendMessages(int count, const net::Message *msgs)
 void Client::sendCompatibleMessages(int count, const net::Message *msgs)
 {
 	if(count > 0) {
-		emit drawingCommandsLocal(count, msgs);
-		// Note: we could emit drawingCommandLocal only in connected mode,
-		// but it's good to exercise the code path in local mode too
-		// to make potential bugs more obvious.
-		if(m_server) {
-			m_server->sendMessages(count, msgs);
+		m_commandHandler->handleLocalCommands(count, msgs);
+		// Note: we could only send only local commands here when offline, but
+		// do the remote part anyway to not have to deal with two code paths.
+		QVector<net::Message> matched = replaceLocalMatchMessages(count, msgs);
+		int matchedCount = matched.size();
+		if(matchedCount == 0) {
+			sendRemoteMessages(count, msgs);
 		} else {
-			emit messagesReceived(count, msgs);
+			Q_ASSERT(matchedCount == count);
+			sendRemoteMessages(matchedCount, matched.constData());
 		}
 	}
 }
@@ -245,11 +255,17 @@ void Client::sendResetMessages(int count, const net::Message *msgs)
 void Client::sendCompatibleResetMessages(int count, const net::Message *msgs)
 {
 	if(count > 0) {
-		if(m_server) {
-			m_server->sendMessages(count, msgs);
-		} else {
-			emit messagesReceived(count, msgs);
-		}
+		sendRemoteMessages(count, msgs);
+	}
+}
+
+void Client::sendRemoteMessages(int count, const net::Message *msgs)
+{
+	Q_ASSERT(count > 0);
+	if(m_server) {
+		m_server->sendMessages(count, msgs);
+	} else {
+		m_commandHandler->handleCommands(count, msgs);
 	}
 }
 
@@ -274,6 +290,35 @@ Client::filterCompatibleMessages(int count, const net::Message *msgs)
 	return compatibleMsgs;
 }
 
+QVector<net::Message>
+Client::replaceLocalMatchMessages(int count, const net::Message *msgs)
+{
+	// If we're connected to a thick server, we don't want to send it unknown
+	// message types because that'll get us kicked.
+	bool shouldDisguiseAsPutImage = seemsConnectedToThickServer();
+	for(int i = 0; i < count; ++i) {
+		DP_Message *first =
+			net::makeLocalMatchMessage(msgs[i], shouldDisguiseAsPutImage);
+		if(first) {
+			QVector<net::Message> matched;
+			matched.reserve(count);
+			for(int j = 0; j < i; ++j) {
+				matched.append(msgs[j]);
+			}
+			matched.append(net::Message::noinc(first));
+
+			for(int j = i + 1; j < count; ++j) {
+				DP_Message *m = net::makeLocalMatchMessage(
+					msgs[j], shouldDisguiseAsPutImage);
+				matched.append(m ? net::Message::noinc(m) : msgs[j]);
+			}
+
+			return matched;
+		}
+	}
+	return {};
+}
+
 void Client::setConnectionUrl(const QUrl &url)
 {
 	m_connectionUrl = url;
@@ -285,12 +330,19 @@ void Client::handleMessages(int count, net::Message *msgs)
 		m_catchupTimer->stop();
 	}
 
+	int handled = 0;
 	for(int i = 0; i < count; ++i) {
 		net::Message &msg = msgs[i];
 		switch(msg.type()) {
-		case DP_MSG_SERVER_COMMAND:
+		case DP_MSG_SERVER_COMMAND: {
+			int handleCount = i - handled;
+			if(handleCount > 0) {
+				m_commandHandler->handleCommands(handleCount, msgs + handled);
+			}
+			handled = i;
 			handleServerReply(ServerReply::fromMessage(msg), i);
 			break;
+		}
 		case DP_MSG_DATA:
 			handleData(msg);
 			break;
@@ -305,7 +357,11 @@ void Client::handleMessages(int count, net::Message *msgs)
 			break;
 		}
 	}
-	emit messagesReceived(count, msgs);
+
+	int handleCount = count - handled;
+	if(handleCount > 0) {
+		m_commandHandler->handleCommands(handleCount, msgs + handled);
+	}
 
 	// The server can send a "catchup" message when there is a significant
 	// number of messages queued. During login, we can show a progress bar and
@@ -340,12 +396,21 @@ void Client::handleServerReply(const ServerReply &msg, int handledMessageIndex)
 		qWarning("got login message while in session!");
 		break;
 	case ServerReply::ReplyType::Message:
-	case ServerReply::ReplyType::Alert:
 	case ServerReply::ReplyType::Error:
 	case ServerReply::ReplyType::Result:
 		emit serverMessage(
-			translateMessage(reply), msg.type == ServerReply::ReplyType::Alert);
+			translateMessage(reply), int(ServerMessageType::Message));
 		break;
+	case ServerReply::ReplyType::Alert: {
+		bool preparing = reply[QStringLiteral("reset")].toString() ==
+						 QStringLiteral("prepare");
+		emit serverPreparingReset(preparing);
+		emit serverMessage(
+			translateMessage(reply),
+			int(preparing ? ServerMessageType::ResetNotice
+						  : ServerMessageType::Alert));
+		break;
+	}
 	case ServerReply::ReplyType::Log: {
 		QString time =
 			QDateTime::fromString(reply["timestamp"].toString(), Qt::ISODate)
@@ -365,10 +430,19 @@ void Client::handleServerReply(const ServerReply &msg, int handledMessageIndex)
 	case ServerReply::ReplyType::SizeLimitWarning:
 		// No longer used since 2.1.0. Replaced by RESETREQUEST
 		break;
-	case ServerReply::ReplyType::ResetRequest:
-		emit autoresetRequested(
-			reply["maxSize"].toInt(), reply["query"].toBool());
+	case ServerReply::ReplyType::ResetRequest: {
+		int maxSize = reply[QStringLiteral("maxSize")].toInt();
+		if(reply[QStringLiteral("query")].toBool()) {
+			emit autoresetQueried(
+				maxSize, reply[QStringLiteral("payload")].toString());
+		} else {
+			emit autoresetRequested(
+				reply[QStringLiteral("maxSize")].toInt(),
+				reply[QStringLiteral("correlator")].toString(),
+				reply[QStringLiteral("stream")].toString());
+		}
 		break;
+	}
 	case ServerReply::ReplyType::Status:
 		emit serverStatusUpdate(reply["size"].toInt());
 		break;
@@ -415,6 +489,19 @@ void Client::handleServerReply(const ServerReply &msg, int handledMessageIndex)
 	case ServerReply::ReplyType::OutOfSpace:
 		emit sessionOutOfSpace();
 		break;
+	case ServerReply::ReplyType::StreamStart:
+		emit streamResetStarted(reply[QStringLiteral("correlator")].toString());
+		break;
+	case ServerReply::ReplyType::StreamProgress:
+		emit streamResetProgressed(reply[QStringLiteral("cancel")].toBool());
+		break;
+	case ServerReply::ReplyType::PasswordChange:
+		emit sessionPasswordChanged(
+			reply.value(QStringLiteral("password")).toString());
+		break;
+	case ServerReply::ReplyType::InviteCreated:
+		emit inviteCodeCreated(
+			reply.value(QStringLiteral("secret")).toString());
 	}
 }
 
@@ -425,6 +512,7 @@ Client::translateMessage(const QJsonObject &reply, const QString &fallbackKey)
 	if(keyValue.isString()) {
 		QString key = keyValue.toString();
 		QJsonObject params = reply[QStringLiteral("P")].toObject();
+
 		if(key == net::ServerReply::KEY_BANEXPORT_MODONLY) {
 			//: "Plain" meaning "not encrypted."
 			return tr("Only moderators can export plain bans.");
@@ -459,6 +547,18 @@ Client::translateMessage(const QJsonObject &reply, const QString &fallbackKey)
 				.arg(
 					params[QStringLiteral("target")].toString(),
 					params[QStringLiteral("by")].toString());
+		} else if(key == net::ServerReply::KEY_KICK_WEB_USERS) {
+			QString by = params[QStringLiteral("by")].toString();
+			if(by.isEmpty()) {
+				return tr("Session password removed by a server administrator. "
+						  "This server doesn't allow web browsers in public "
+						  "sessions, they will be disconnected.");
+			} else {
+				return tr("Session password removed by %1. This server doesn't "
+						  "allow web browsers in public sessions, they will be "
+						  "disconnected.")
+					.arg(by);
+			}
 		} else if(key == net::ServerReply::KEY_OP_GIVE) {
 			QString target = params[QStringLiteral("target")].toString();
 			QString by = params[QStringLiteral("by")].toString();
@@ -466,6 +566,17 @@ Client::translateMessage(const QJsonObject &reply, const QString &fallbackKey)
 				return tr("%1 made operator by the server.").arg(target);
 			} else {
 				return tr("%1 made operator by %2.").arg(target, by);
+			}
+		} else if(key == net::ServerReply::KEY_OP_GIVE_INVITE) {
+			QString target = params[QStringLiteral("target")].toString();
+			QString creator = params[QStringLiteral("creator")].toString();
+			if(creator.isEmpty()) {
+				return tr("%1 made operator via invite created by a server "
+						  "administrator.")
+					.arg(target);
+			} else {
+				return tr("%1 made operator via invite created by %2.")
+					.arg(target, creator);
 			}
 		} else if(key == net::ServerReply::KEY_OP_TAKE) {
 			QString target = params[QStringLiteral("target")].toString();
@@ -490,6 +601,26 @@ Client::translateMessage(const QJsonObject &reply, const QString &fallbackKey)
 		} else if(key == net::ServerReply::KEY_RESET_PREPARE) {
 			return tr("Preparing for session reset! Please wait, the session "
 					  "should be available again shortly…");
+		} else if(key == net::ServerReply::KEY_RESET_PREPARE_BY) {
+			// %1 is the name of the operator resetting the canvas.
+			return tr("Preparing for session reset by %1! Please wait, the "
+					  "session should be available again shortly…")
+				.arg(params[QStringLiteral("name")].toString());
+		} else if(key == net::ServerReply::KEY_RESET_PREPARE_CURRENT) {
+			// %1 is the name of the operator reverting the canvas.
+			return tr("%1 is compressing the canvas! Please wait, the session "
+					  "should be available again shortly…")
+				.arg(params[QStringLiteral("name")].toString());
+		} else if(key == net::ServerReply::KEY_RESET_PREPARE_EXTERNAL) {
+			// %1 is the name of the operator replacing the canvas.
+			return tr("%1 is replacing the canvas! Please wait, the session "
+					  "should be available again shortly…")
+				.arg(params[QStringLiteral("name")].toString());
+		} else if(key == net::ServerReply::KEY_RESET_PREPARE_PAST) {
+			// %1 is the name of the operator reverting the canvas.
+			return tr("%1 is reverting the canvas to a previous state! Please "
+					  "wait, the session should be available again shortly…")
+				.arg(params[QStringLiteral("name")].toString());
 		} else if(key == net::ServerReply::KEY_TERMINATE_SESSION) {
 			//: %1 is the name of the moderator.
 			return tr("Session terminated by moderator (%1).")
@@ -511,6 +642,17 @@ Client::translateMessage(const QJsonObject &reply, const QString &fallbackKey)
 				return tr("%1 trusted by the server.").arg(target);
 			} else {
 				return tr("%1 trusted by %2.").arg(target, by);
+			}
+		} else if(key == net::ServerReply::KEY_TRUST_GIVE_INVITE) {
+			QString target = params[QStringLiteral("target")].toString();
+			QString creator = params[QStringLiteral("creator")].toString();
+			if(creator.isEmpty()) {
+				return tr("%1 trusted via invite created by a server "
+						  "administrator.")
+					.arg(target);
+			} else {
+				return tr("%1 trusted via invite created by %2.")
+					.arg(target, creator);
 			}
 		} else if(key == net::ServerReply::KEY_TRUST_TAKE) {
 			QString target = params[QStringLiteral("target")].toString();

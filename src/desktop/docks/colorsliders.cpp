@@ -1,14 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 #include "desktop/docks/colorsliders.h"
 #include "desktop/docks/colorpalette.h"
 #include "desktop/docks/titlewidget.h"
 #include "desktop/docks/toolsettingsdock.h"
 #include "desktop/main.h"
+#include "desktop/utils/widgetutils.h"
+#include "desktop/widgets/groupedtoolbutton.h"
+#include <QAction>
+#include <QActionGroup>
+#include <QButtonGroup>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
+#include <QLineEdit>
+#include <QMenu>
 #include <QScopedValueRollback>
 #include <QSpinBox>
+#include <QStackedWidget>
+#include <QVBoxLayout>
+#include <QtColorWidgets/color_line_edit.hpp>
+#include <QtColorWidgets/color_names.hpp>
 #include <QtColorWidgets/color_utils.hpp>
 #include <QtColorWidgets/hue_slider.hpp>
 #include <QtColorWidgets/swatch.hpp>
@@ -16,8 +27,18 @@
 namespace docks {
 
 struct ColorSliderDock::Private {
+	widgets::GroupedToolButton *menuButton = nullptr;
+	QAction *colorSpaceHsvAction = nullptr;
+	QAction *colorSpaceHslAction = nullptr;
+	QAction *colorSpaceHclAction = nullptr;
+	QAction *showAllSlidersAction = nullptr;
+	QAction *showInputAction = nullptr;
+
 	QColor lastColor = Qt::black;
 	color_widgets::Swatch *lastUsedSwatch = nullptr;
+
+	QWidget *hsvWidget = nullptr;
+	QWidget *rgbWidget = nullptr;
 
 	QLabel *hueLabel = nullptr;
 	color_widgets::HueSlider *hue = nullptr;
@@ -36,19 +57,79 @@ struct ColorSliderDock::Private {
 	QSpinBox *greenbox = nullptr;
 	QSpinBox *bluebox = nullptr;
 
+	widgets::GroupedToolButton *hsvButton = nullptr;
+	widgets::GroupedToolButton *rgbButton = nullptr;
+	QButtonGroup *group = nullptr;
+	color_widgets::ColorLineEdit *lineEdit = nullptr;
+
 	color_widgets::ColorWheel::ColorSpaceEnum colorSpace =
 		color_widgets::ColorWheel::ColorHSV;
 
 	bool updating = false;
 };
 
-ColorSliderDock::ColorSliderDock(const QString &title, QWidget *parent)
-	: DockBase(title, parent)
+ColorSliderDock::ColorSliderDock(QWidget *parent)
+	: DockBase(
+		  tr("Color Sliders"), tr("Sliders"),
+		  QIcon::fromTheme("drawpile_colorsliders"), parent)
 	, d(new Private)
 {
 	// Create title bar widget
-	auto *titlebar = new TitleWidget(this);
+	TitleWidget *titlebar = new TitleWidget(this);
 	setTitleBarWidget(titlebar);
+
+	QMenu *menu = new QMenu(this);
+	QMenu *colorSpaceMenu = menu->addMenu(tr("Color space"));
+	QActionGroup *colorSpaceGroup = new QActionGroup(this);
+
+	d->colorSpaceHsvAction = colorSpaceMenu->addAction(tr("HSV"));
+	d->colorSpaceHsvAction->setCheckable(true);
+	colorSpaceGroup->addAction(d->colorSpaceHsvAction);
+	connect(
+		d->colorSpaceHsvAction, &QAction::toggled, this, [this](bool toggled) {
+			if(toggled && !d->updating) {
+				dpApp().settings().setColorWheelSpace(
+					color_widgets::ColorWheel::ColorHSV);
+			}
+		});
+
+	d->colorSpaceHslAction = colorSpaceMenu->addAction(tr("HSL"));
+	d->colorSpaceHslAction->setCheckable(true);
+	colorSpaceGroup->addAction(d->colorSpaceHslAction);
+	connect(
+		d->colorSpaceHslAction, &QAction::toggled, this, [this](bool toggled) {
+			if(toggled && !d->updating) {
+				dpApp().settings().setColorWheelSpace(
+					color_widgets::ColorWheel::ColorHSL);
+			}
+		});
+
+	d->colorSpaceHclAction = colorSpaceMenu->addAction(tr("HCL"));
+	d->colorSpaceHclAction->setCheckable(true);
+	colorSpaceGroup->addAction(d->colorSpaceHclAction);
+	connect(
+		d->colorSpaceHclAction, &QAction::toggled, this, [this](bool toggled) {
+			if(toggled && !d->updating) {
+				dpApp().settings().setColorWheelSpace(
+					color_widgets::ColorWheel::ColorLCH);
+			}
+		});
+
+	desktop::settings::Settings &settings = dpApp().settings();
+
+	d->showAllSlidersAction = menu->addAction(tr("Show all sliders at once"));
+	d->showAllSlidersAction->setCheckable(true);
+
+	d->showInputAction = menu->addAction(tr("Show hex input"));
+	d->showInputAction->setCheckable(true);
+
+	menu->addSeparator();
+	ColorPaletteDock::addSwatchOptionsToMenu(menu, COLOR_SWATCH_NO_SLIDERS);
+
+	d->menuButton = new widgets::GroupedToolButton(this);
+	d->menuButton->setIcon(QIcon::fromTheme("application-menu"));
+	d->menuButton->setPopupMode(QToolButton::InstantPopup);
+	d->menuButton->setMenu(menu);
 
 	d->lastUsedSwatch = new color_widgets::Swatch(titlebar);
 	d->lastUsedSwatch->setForcedRows(1);
@@ -57,10 +138,12 @@ ColorSliderDock::ColorSliderDock(const QString &title, QWidget *parent)
 	d->lastUsedSwatch->setReadOnly(true);
 	d->lastUsedSwatch->setBorder(Qt::NoPen);
 	d->lastUsedSwatch->setMinimumHeight(24);
+	utils::setWidgetRetainSizeWhenHidden(d->lastUsedSwatch, true);
 
-	titlebar->addSpace(24);
-	titlebar->addCustomWidget(d->lastUsedSwatch, true);
-	titlebar->addSpace(24);
+	titlebar->addCustomWidget(d->menuButton);
+	titlebar->addSpace(4);
+	titlebar->addCustomWidget(d->lastUsedSwatch, 1);
+	titlebar->addSpace(4);
 
 	connect(
 		d->lastUsedSwatch, &color_widgets::Swatch::colorSelected, this,
@@ -68,86 +151,113 @@ ColorSliderDock::ColorSliderDock(const QString &title, QWidget *parent)
 
 	// Create main UI widget
 	QWidget *w = new QWidget;
-	auto *layout = new QGridLayout;
-	w->setLayout(layout);
+	QVBoxLayout *layout = new QVBoxLayout(w);
+	layout->setSpacing(3);
 
-	int row = 0;
+	d->hsvWidget = new QWidget;
+	QGridLayout *hsvGrid = new QGridLayout(d->hsvWidget);
+	hsvGrid->setContentsMargins(0, 0, 0, 0);
+	hsvGrid->setSpacing(3);
+	d->hsvWidget->hide();
+	layout->addWidget(d->hsvWidget);
 
-	d->hueLabel = new QLabel{w};
-	d->hue = new color_widgets::HueSlider(w);
+	d->hueLabel = new QLabel;
+	d->hue = new color_widgets::HueSlider;
 	d->hue->setMaximum(359);
-	d->huebox = new QSpinBox(w);
+	d->huebox = new QSpinBox;
 	d->huebox->setMaximum(359);
 	d->hue->setMaximumHeight(d->huebox->height());
-	layout->addWidget(d->hueLabel, row, 0);
-	layout->addWidget(d->hue, row, 1);
-	layout->addWidget(d->huebox, row, 2);
+	hsvGrid->addWidget(d->hueLabel, 0, 0);
+	hsvGrid->addWidget(d->hue, 0, 1);
+	hsvGrid->addWidget(d->huebox, 0, 2);
 
-	++row;
-
-	d->saturationLabel = new QLabel{w};
-	d->saturation = new color_widgets::GradientSlider(w);
+	d->saturationLabel = new QLabel;
+	d->saturation = new color_widgets::GradientSlider;
 	d->saturation->setMaximum(255);
-	d->saturationbox = new QSpinBox(w);
+	d->saturationbox = new QSpinBox;
 	d->saturationbox->setMaximum(255);
 	d->saturation->setMaximumHeight(d->saturationbox->height());
-	layout->addWidget(d->saturationLabel, row, 0);
-	layout->addWidget(d->saturation, row, 1);
-	layout->addWidget(d->saturationbox, row, 2);
+	hsvGrid->addWidget(d->saturationLabel, 1, 0);
+	hsvGrid->addWidget(d->saturation, 1, 1);
+	hsvGrid->addWidget(d->saturationbox, 1, 2);
 
-	++row;
-
-	d->valueLabel = new QLabel{w};
-	d->value = new color_widgets::GradientSlider(w);
+	d->valueLabel = new QLabel;
+	d->value = new color_widgets::GradientSlider;
 	d->value->setMaximum(255);
-	d->valuebox = new QSpinBox(w);
+	d->valuebox = new QSpinBox;
 	d->valuebox->setMaximum(255);
 	d->value->setMaximumHeight(d->valuebox->height());
-	layout->addWidget(d->valueLabel, row, 0);
-	layout->addWidget(d->value, row, 1);
-	layout->addWidget(d->valuebox, row, 2);
+	hsvGrid->addWidget(d->valueLabel, 2, 0);
+	hsvGrid->addWidget(d->value, 2, 1);
+	hsvGrid->addWidget(d->valuebox, 2, 2);
 
-	++row;
+	d->rgbWidget = new QWidget;
+	QGridLayout *rgbGrid = new QGridLayout(d->rgbWidget);
+	rgbGrid->setContentsMargins(0, 0, 0, 0);
+	rgbGrid->setSpacing(3);
+	d->rgbWidget->hide();
+	layout->addWidget(d->rgbWidget);
 
-	d->red = new color_widgets::GradientSlider(w);
+	d->red = new color_widgets::GradientSlider;
 	d->red->setMaximum(255);
-	d->redbox = new QSpinBox(w);
+	d->redbox = new QSpinBox;
 	d->redbox->setMaximum(255);
 	d->red->setMaximumHeight(d->redbox->height());
 	//: The "Red" R of RGB.
-	layout->addWidget(new QLabel{tr("R"), w}, row, 0);
-	layout->addWidget(d->red, row, 1);
-	layout->addWidget(d->redbox, row, 2);
+	rgbGrid->addWidget(new QLabel(tr("R")), 0, 0);
+	rgbGrid->addWidget(d->red, 0, 1);
+	rgbGrid->addWidget(d->redbox, 0, 2);
 
-	++row;
-
-	d->green = new color_widgets::GradientSlider(w);
+	d->green = new color_widgets::GradientSlider;
 	d->green->setMaximum(255);
-	d->greenbox = new QSpinBox(w);
+	d->greenbox = new QSpinBox;
 	d->greenbox->setMaximum(255);
 	d->green->setMaximumHeight(d->greenbox->height());
 	//: The "Green" G of RGB.
-	layout->addWidget(new QLabel{tr("G"), w}, row, 0);
-	layout->addWidget(d->green, row, 1);
-	layout->addWidget(d->greenbox, row, 2);
+	rgbGrid->addWidget(new QLabel(tr("G")), 1, 0);
+	rgbGrid->addWidget(d->green, 1, 1);
+	rgbGrid->addWidget(d->greenbox, 1, 2);
 
-	++row;
-
-	d->blue = new color_widgets::GradientSlider(w);
+	d->blue = new color_widgets::GradientSlider;
 	d->blue->setMaximum(255);
-	d->bluebox = new QSpinBox(w);
+	d->bluebox = new QSpinBox;
 	d->bluebox->setMaximum(255);
 	d->blue->setMaximumHeight(d->bluebox->height());
 	//: The "Blue" B of RGB.
-	layout->addWidget(new QLabel{tr("B"), w}, row, 0);
-	layout->addWidget(d->blue, row, 1);
-	layout->addWidget(d->bluebox, row, 2);
+	rgbGrid->addWidget(new QLabel(tr("B")), 2, 0);
+	rgbGrid->addWidget(d->blue, 2, 1);
+	rgbGrid->addWidget(d->bluebox, 2, 2);
 
-	++row;
+	QHBoxLayout *buttonsLayout = new QHBoxLayout;
+	buttonsLayout->setContentsMargins(0, 0, 0, 0);
+	buttonsLayout->setSpacing(0);
+	layout->addLayout(buttonsLayout);
 
-	layout->setSpacing(3);
-	layout->setRowStretch(row, 1);
+	d->hsvButton =
+		new widgets::GroupedToolButton(widgets::GroupedToolButton::GroupLeft);
+	d->hsvButton->setCheckable(true);
+	d->hsvButton->setChecked(true);
+	d->hsvButton->hide();
+	buttonsLayout->addWidget(d->hsvButton);
 
+	d->rgbButton =
+		new widgets::GroupedToolButton(widgets::GroupedToolButton::GroupRight);
+	d->rgbButton->setCheckable(true);
+	d->rgbButton->setText(tr("RGB"));
+	d->rgbButton->hide();
+	buttonsLayout->addWidget(d->rgbButton);
+
+	d->group = new QButtonGroup(w);
+	d->group->addButton(d->hsvButton, 0);
+	d->group->addButton(d->rgbButton, 1);
+
+	buttonsLayout->addSpacing(3);
+
+	d->lineEdit = new color_widgets::ColorLineEdit;
+	d->lineEdit->hide();
+	buttonsLayout->addWidget(d->lineEdit);
+
+	layout->addStretch(1);
 	setWidget(w);
 
 	connect(
@@ -197,8 +307,30 @@ ColorSliderDock::ColorSliderDock(const QString &title, QWidget *parent)
 		d->bluebox, QOverload<int>::of(&QSpinBox::valueChanged), this,
 		&ColorSliderDock::updateFromRgbSpinbox);
 
-	dpApp().settings().bindColorWheelSpace(
-		this, &ColorSliderDock::setColorSpace);
+	connect(
+		d->group, &QButtonGroup::idClicked, this, &ColorSliderDock::setMode);
+
+	connect(
+		d->lineEdit, &color_widgets::ColorLineEdit::colorEdited, this,
+		&ColorSliderDock::updateFromLineEdit);
+	connect(
+		d->lineEdit, &color_widgets::ColorLineEdit::colorEditingFinished, this,
+		&ColorSliderDock::updateFromLineEditFinished);
+
+	settings.bindColorSlidersShowAll(d->showAllSlidersAction);
+	settings.bindColorSlidersShowInput(d->showInputAction);
+	settings.bindColorWheelSpace(this, &ColorSliderDock::setColorSpace);
+	settings.bindColorSlidersMode(this, &ColorSliderDock::setMode);
+	updateWidgetVisibilities();
+
+	connect(
+		d->showAllSlidersAction, &QAction::toggled, this,
+		&ColorSliderDock::updateWidgetVisibilities);
+	connect(
+		d->showInputAction, &QAction::toggled, this,
+		&ColorSliderDock::updateWidgetVisibilities);
+
+	settings.bindColorSwatchFlags(this, &ColorSliderDock::setSwatchFlags);
 }
 
 ColorSliderDock::~ColorSliderDock()
@@ -219,6 +351,30 @@ void ColorSliderDock::setLastUsedColors(const color_widgets::ColorPalette &pal)
 	const QColor color(d->red->value(), d->green->value(), d->blue->value());
 	d->lastUsedSwatch->setSelected(
 		findPaletteColor(d->lastUsedSwatch->palette(), color));
+}
+
+void ColorSliderDock::adjustColor(int channel, int amount)
+{
+	switch(channel) {
+	case 0: {
+		int mod = d->huebox->maximum() + 1;
+		int h = (d->huebox->value() + amount) % mod;
+		if(h < 0) {
+			h = mod + h;
+		}
+		d->huebox->setValue(h);
+		break;
+	}
+	case 1:
+		d->saturationbox->setValue(d->saturationbox->value() + amount);
+		break;
+	case 2:
+		d->valuebox->setValue(d->valuebox->value() + amount);
+		break;
+	default:
+		qWarning("Unknown color channel %d", channel);
+		break;
+	}
 }
 
 void ColorSliderDock::updateFromRgbSliders()
@@ -264,11 +420,30 @@ void ColorSliderDock::updateFromHsvSpinbox()
 	}
 }
 
+void ColorSliderDock::updateFromLineEdit(const QColor &color)
+{
+	if(!d->updating) {
+		updateColor(color, false, true);
+	}
+}
+
+void ColorSliderDock::updateFromLineEditFinished(const QColor &color)
+{
+	if(!d->updating) {
+		updateColor(color, false, true);
+		// Force the line edit to be in #RRGGBB format, since it may not be.
+		d->lineEdit->setText(
+			color_widgets::stringFromColor(color, d->lineEdit->showAlpha()));
+	}
+}
+
 void ColorSliderDock::setColorSpace(
 	color_widgets::ColorWheel::ColorSpaceEnum colorSpace)
 {
+	QScopedValueRollback<bool> guard(d->updating, true);
 	switch(colorSpace) {
 	case color_widgets::ColorWheel::ColorHSL:
+		d->colorSpaceHslAction->setChecked(true);
 		d->colorSpace = color_widgets::ColorWheel::ColorHSL;
 		//: The "Hue" H of HSL.
 		d->hueLabel->setText(tr("H", "HSL"));
@@ -276,8 +451,11 @@ void ColorSliderDock::setColorSpace(
 		d->saturationLabel->setText(tr("S", "HSL"));
 		//: The "Lightness" L HSL.
 		d->valueLabel->setText(tr("L", "HSL"));
+		//: Color space HSL (hue, saturation, lightness)
+		d->hsvButton->setText(tr("HSL"));
 		break;
 	case color_widgets::ColorWheel::ColorLCH:
+		d->colorSpaceHclAction->setChecked(true);
 		d->colorSpace = color_widgets::ColorWheel::ColorLCH;
 		//: The "Hue" H of HCL.
 		d->hueLabel->setText(tr("H", "HCL"));
@@ -285,8 +463,11 @@ void ColorSliderDock::setColorSpace(
 		d->saturationLabel->setText(tr("C", "HCL"));
 		//: The "Luma" L of HCL.
 		d->valueLabel->setText(tr("L", "HCL"));
+		//: Color space HCL (hue, chroma, lightness)
+		d->hsvButton->setText(tr("HCL"));
 		break;
 	default:
+		d->colorSpaceHsvAction->setChecked(true);
 		d->colorSpace = color_widgets::ColorWheel::ColorHSV;
 		//: The "Hue" H of HSV.
 		d->hueLabel->setText(tr("H", "HSV"));
@@ -294,11 +475,40 @@ void ColorSliderDock::setColorSpace(
 		d->saturationLabel->setText(tr("S", "HSV"));
 		//: The "Value" V of HSV.
 		d->valueLabel->setText(tr("V", "HSV"));
+		//: Color space HSV (hue, chroma, value)
+		d->hsvButton->setText(tr("HSV"));
 		break;
 	}
-	QScopedValueRollback<bool> guard{d->updating, true};
 	updateSaturationSlider(d->lastColor, false);
 	updateValueSlider(d->lastColor, false);
+}
+
+void ColorSliderDock::setMode(int mode)
+{
+	if(mode == 0 || mode == 1) {
+		QSignalBlocker blocker(d->group);
+		d->group->button(mode)->setChecked(true);
+		dpApp().settings().setColorSlidersMode(mode);
+		updateWidgetVisibilities();
+	} else {
+		qWarning("Unknown color slider mode %d", mode);
+	}
+}
+
+void ColorSliderDock::updateWidgetVisibilities()
+{
+	utils::ScopedUpdateDisabler disabler(this);
+	d->hsvWidget->hide();
+	d->rgbWidget->hide();
+	d->hsvButton->hide();
+	d->rgbButton->hide();
+	d->lineEdit->hide();
+	bool allSliders = d->showAllSlidersAction->isChecked();
+	d->hsvWidget->setVisible(allSliders || d->group->checkedId() == 0);
+	d->rgbWidget->setVisible(allSliders || d->group->checkedId() == 1);
+	d->hsvButton->setVisible(!allSliders);
+	d->rgbButton->setVisible(!allSliders);
+	d->lineEdit->setVisible(d->showInputAction->isChecked());
 }
 
 void ColorSliderDock::updateColor(
@@ -328,6 +538,8 @@ void ColorSliderDock::updateColor(
 	d->blue->setLastColor(QColor(color.red(), color.green(), 255));
 	d->blue->setValue(color.blue());
 	d->bluebox->setValue(color.blue());
+
+	d->lineEdit->setColor(color);
 
 	if(selected) {
 		emit colorSelected(color);
@@ -475,6 +687,12 @@ QColor ColorSliderDock::getColorSpaceColor(int h, int s, int v) const
 QColor ColorSliderDock::fixHue(int h, const QColor &color)
 {
 	return QColor::fromHsv(h, color.saturation(), color.value());
+}
+
+void ColorSliderDock::setSwatchFlags(int flags)
+{
+	bool hideSwatch = flags & COLOR_SWATCH_NO_SLIDERS;
+	d->lastUsedSwatch->setVisible(!hideSwatch);
 }
 
 }

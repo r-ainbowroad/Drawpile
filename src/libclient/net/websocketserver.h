@@ -12,9 +12,8 @@ class WebSocketMessageQueue;
 class WebSocketServer final : public Server {
 	Q_OBJECT
 public:
-	explicit WebSocketServer(int timeoutSecs, QObject *parent = nullptr);
-
-	bool isWebSocket() const override;
+	explicit WebSocketServer(
+		int timeoutSecs, int proxyMode, Client *client);
 
 	bool hasSslSupport() const override;
 
@@ -30,6 +29,7 @@ protected:
 	QString socketErrorString() const override;
 	bool loginStartTls(LoginHandler *loginstate) override;
 	bool loginIgnoreTlsErrors(const QList<QSslError> &ignore) override;
+	bool isWebSocket() const override;
 
 private:
 	QWebSocket *m_socket;

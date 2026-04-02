@@ -5,7 +5,9 @@
 #include "libclient/canvas/paintengine.h"
 #include "libclient/document.h"
 #include "libclient/import/canvasloaderrunnable.h"
+#include "libclient/utils/scopedoverridecursor.h"
 #include "libshared/util/paths.h"
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
@@ -18,6 +20,7 @@
 #include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QThreadPool>
+#include <dpcommon/platform_qt.h>
 #if defined(Q_OS_ANDROID) || defined(__EMSCRIPTEN__)
 #	include "desktop/dialogs/filetypedialog.h"
 #endif
@@ -43,11 +46,26 @@ void FileWrangler::openMain(const MainOpenFn &onOpen) const
 		onOpen);
 }
 
-void FileWrangler::openAnimationImport(const MainOpenFn &onOpen) const
+QStringList FileWrangler::openAnimationFramesImport() const
+{
+	QStringList paths = QFileDialog::getOpenFileNames(
+		parentWidget(), tr("Import Animation Frames"),
+		getLastPath(LastPath::ANIMATION_FRAMES),
+		tr("%1 (%2)").arg(
+			tr("Frame Images"), cmake_config::file_group::flatImage()));
+	if(!paths.isEmpty()) {
+		updateLastPath(LastPath::ANIMATION_FRAMES, paths.first());
+	}
+	return paths;
+}
+
+void FileWrangler::openAnimationLayersImport(const MainOpenFn &onOpen) const
 {
 	openMainContent(
-		tr("Import Animation"), LastPath::IMAGE,
-		{QStringLiteral("%1 (*.ora)").arg(tr("OpenRaster Image"))}, onOpen);
+		tr("Import Animation from Layers"), LastPath::IMAGE,
+		{QStringLiteral("%1 (%2)").arg(
+			tr("Layered Images"), cmake_config::file_group::layeredImage())},
+		onOpen);
 }
 
 void FileWrangler::openDebugDump(const MainOpenFn &onOpen) const
@@ -79,6 +97,18 @@ void FileWrangler::openAuthList(const BytesOpenFn &onOpen) const
 	openBytesContent(
 		tr("Import Roles"), LastPath::AUTH_LIST,
 		utils::fileFormatFilterList(utils::FileFormatOption::AuthList), onOpen);
+}
+
+void FileWrangler::openSessionSettings(const BytesOpenFn &onOpen) const
+{
+	openBytesContent(
+		tr("Import Session Settings"), LastPath::SESSION_SETTINGS,
+		{tr("All Supported Files (%1)")
+			 .arg(QStringLiteral("*.dphost *.dpbans *.dproles")),
+		 tr("Session Settings (%1)").arg("*.dphost"),
+		 tr("Session Bans (%1)").arg(QStringLiteral("*.dpbans")),
+		 tr("Session Roles (%1)").arg(QStringLiteral("*.dproles"))},
+		onOpen);
 }
 
 void FileWrangler::openCanvasState(
@@ -126,6 +156,11 @@ void FileWrangler::openPasteImage(const ImageOpenFn &imageOpenCompleted)
 	openImageFileContent(tr("Paste File"), imageOpenCompleted);
 }
 
+void FileWrangler::openReferenceImage(const ImageOpenFn &imageOpenCompleted)
+{
+	openImageFileContent(tr("Reference Image"), imageOpenCompleted);
+}
+
 
 #ifndef __EMSCRIPTEN__
 QStringList FileWrangler::getImportCertificatePaths(const QString &title) const
@@ -154,17 +189,17 @@ QStringList FileWrangler::getImportCertificatePaths(const QString &title) const
 }
 #endif
 
-QString FileWrangler::saveImage(Document *doc) const
+QString FileWrangler::saveImage(Document *doc, bool exported) const
 {
-	QString path = doc->currentPath();
-	DP_SaveImageType type = doc->currentType();
+	QString path = exported ? doc->exportPath() : doc->currentPath();
+	DP_SaveImageType type = exported ? doc->exportType() : doc->currentType();
 	qCDebug(
-		lcDpFileWrangler, "saveImage path='%s', type=%d", qUtf8Printable(path),
-		int(type));
+		lcDpFileWrangler, "saveImage exported=%d, path='%s', type=%d",
+		int(exported), qUtf8Printable(path), int(type));
 	if(path.isEmpty() || type == DP_SAVE_IMAGE_UNKNOWN) {
-		return saveImageAs(doc, false);
-	} else if(confirmFlatten(doc, path, type)) {
-		doc->saveCanvasAs(path, type, false);
+		return saveImageAs(doc, exported);
+	} else if(exported || confirmFlatten(doc, path, type)) {
+		doc->saveCanvasAs(path, type, exported);
 		return path;
 	} else {
 		return QString();
@@ -244,6 +279,7 @@ QString FileWrangler::saveSelectionAs(Document *doc) const
 		&selectedFilter);
 
 	if(!filename.isEmpty()) {
+		utils::ScopedOverrideCursor waitCursor;
 		doc->saveSelection(filename);
 		return filename;
 	} else {
@@ -267,11 +303,52 @@ QString FileWrangler::getSaveTemplatePath() const
 		utils::FileFormatOption::SaveRecordings);
 }
 
-QString FileWrangler::getSaveGifPath() const
+QString FileWrangler::getSaveAnimationFramesPath() const
+{
+	QString dirname = QFileDialog::getExistingDirectory(
+		parentWidget(), tr("Save Animation Frames"),
+		getLastPath(LastPath::ANIMATION_FRAMES));
+	if(dirname.isEmpty()) {
+		return QString{};
+	} else {
+		setLastPath(LastPath::ANIMATION_FRAMES, dirname);
+		return dirname;
+	}
+}
+
+QString FileWrangler::getSaveAnimationGifPath() const
 {
 	return showSaveFileDialog(
 		tr("Export Animated GIF"), LastPath::IMAGE, ".gif",
 		utils::FileFormatOption::SaveGif);
+}
+
+QString FileWrangler::getSaveAnimationZipPath() const
+{
+	return showSaveFileDialogFilters(
+		tr("Export Frames in ZIP"), LastPath::IMAGE, ".zip",
+		{QStringLiteral("ZIP (*.zip)")});
+}
+
+QString FileWrangler::getSaveAnimationMp4Path() const
+{
+	return showSaveFileDialogFilters(
+		tr("Export MP4 Video"), LastPath::IMAGE, ".mp4",
+		{QStringLiteral("MP4 (*.mp4)")});
+}
+
+QString FileWrangler::getSaveAnimationWebmPath() const
+{
+	return showSaveFileDialogFilters(
+		tr("Export WEBM Video"), LastPath::IMAGE, ".webm",
+		{QStringLiteral("WEBM (*.webm)")});
+}
+
+QString FileWrangler::getSaveAnimationWebpPath() const
+{
+	return showSaveFileDialogFilters(
+		tr("Export Animated WEBP"), LastPath::IMAGE, ".webp",
+		{QStringLiteral("WEBP (*.webp)")});
 }
 
 QString FileWrangler::getSavePerformanceProfilePath() const
@@ -324,97 +401,56 @@ QString FileWrangler::getSaveImageSeriesPath() const
 }
 #endif
 
-#ifndef Q_OS_ANDROID
-QString FileWrangler::getSaveAnimationFramesPath() const
-{
-	QString dirname = QFileDialog::getExistingDirectory(
-		parentWidget(), tr("Save Animation Frames"),
-		getLastPath(LastPath::ANIMATION_FRAMES));
-	if(dirname.isEmpty()) {
-		return QString{};
-	} else {
-		setLastPath(LastPath::ANIMATION_FRAMES, dirname);
-		return dirname;
-	}
-}
-#endif
-
-
 #ifdef __EMSCRIPTEN__
-void FileWrangler::downloadImage(Document *doc)
+void FileWrangler::downloadImage(Document *doc) const
 {
-	dialogs::FileTypeDialog nameAndTypeDialog(
+	withFileTypeDialog(
 		doc->downloadName(),
-		utils::fileFormatFilterList(utils::FileFormatOption::SaveImages),
-		parentWidget());
-	if(nameAndTypeDialog.exec() != QDialog::Accepted) {
-		return;
-	}
+		utils::fileFormatFilterList(utils::FileFormatOption::SaveImages), doc,
+		[doc](const QString &name, const QString &type) {
+			doc->setDownloadName(name);
+			QString selectedExt = guessExtension(type, QStringLiteral(".ora"));
+			QString filename = name;
+			replaceExtension(filename, selectedExt);
 
-	QString filename = nameAndTypeDialog.name();
-	if(filename.isEmpty()) {
-		return;
-	}
-
-	doc->setDownloadName(filename);
-	QString filter = nameAndTypeDialog.type();
-	QString selectedExt = guessExtension(filter, QStringLiteral(".ora"));
-	replaceExtension(filename, selectedExt);
-
-	DP_SaveImageType type = guessType(filename);
-	QTemporaryDir *tempDir = new QTemporaryDir;
-	doc->downloadCanvas(filename, type, tempDir);
+			QTemporaryDir *tempDir = new QTemporaryDir;
+			doc->downloadCanvas(filename, guessType(filename), tempDir);
+		});
 }
 
 bool FileWrangler::downloadPreResetImage(
 	Document *doc, const drawdance::CanvasState &canvasState) const
 {
-	dialogs::FileTypeDialog nameAndTypeDialog(
+	withFileTypeDialog(
 		doc->downloadName(),
-		utils::fileFormatFilterList(utils::FileFormatOption::SaveImages),
-		parentWidget());
-	if(nameAndTypeDialog.exec() != QDialog::Accepted) {
-		return false;
-	}
+		utils::fileFormatFilterList(utils::FileFormatOption::SaveImages), doc,
+		[doc, canvasState](const QString &name, const QString &type) {
+			doc->setDownloadName(name);
+			QString selectedExt = guessExtension(type, QStringLiteral(".ora"));
+			QString filename = name;
+			replaceExtension(filename, selectedExt);
 
-	QString filename = nameAndTypeDialog.name();
-	if(filename.isEmpty()) {
-		return false;
-	}
-
-	doc->setDownloadName(filename);
-	QString filter = nameAndTypeDialog.type();
-	QString selectedExt = guessExtension(filter, QStringLiteral(".ora"));
-	replaceExtension(filename, selectedExt);
-
-	DP_SaveImageType type = guessType(filename);
-	QTemporaryDir *tempDir = new QTemporaryDir;
-	doc->downloadCanvasState(filename, type, tempDir, canvasState);
+			QTemporaryDir *tempDir = new QTemporaryDir;
+			doc->downloadCanvasState(
+				filename, guessType(filename), tempDir, canvasState);
+		});
 	return true;
 }
 
 void FileWrangler::downloadSelection(Document *doc)
 {
-	dialogs::FileTypeDialog nameAndTypeDialog(
+	withFileTypeDialog(
 		doc->downloadName(),
 		utils::fileFormatFilterList(
 			utils::FileFormatOption::SaveImages |
 			utils::FileFormatOption::QtImagesOnly),
-		parentWidget());
-	if(nameAndTypeDialog.exec() != QDialog::Accepted) {
-		return;
-	}
-
-	QString filename = nameAndTypeDialog.name();
-	if(filename.isEmpty()) {
-		return;
-	}
-
-	doc->setDownloadName(filename);
-	QString filter = nameAndTypeDialog.type();
-	QString selectedExt = guessExtension(filter, QStringLiteral(".png"));
-	replaceExtension(filename, selectedExt);
-	doc->downloadSelection(filename);
+		doc, [doc](const QString &name, const QString &type) {
+			doc->setDownloadName(name);
+			QString selectedExt = guessExtension(type, QStringLiteral(".png"));
+			QString filename = name;
+			replaceExtension(filename, selectedExt);
+			doc->downloadSelection(filename);
+		});
 }
 
 void FileWrangler::saveFileContent(
@@ -452,6 +488,15 @@ bool FileWrangler::saveAuthList(
 		QStringLiteral("roles.dproles"),
 		utils::fileFormatFilterList(utils::FileFormatOption::SaveAuthList),
 		bytes, outError);
+}
+
+bool FileWrangler::saveSessionSettings(
+	const QByteArray &bytes, QString *outError) const
+{
+	return saveBytesContent(
+		tr("Export Session Settings"), LastPath::AUTH_LIST,
+		QStringLiteral(".dphost"), QStringLiteral("session.dphost"),
+		{tr("Session Settings (%1)").arg("*.dphost")}, bytes, outError);
 }
 
 bool FileWrangler::saveLogFile(
@@ -505,6 +550,9 @@ bool FileWrangler::confirmFlatten(
 		break;
 	case DP_SAVE_IMAGE_PNG:
 		format = QStringLiteral("PNG");
+		break;
+	case DP_SAVE_IMAGE_WEBP:
+		format = QStringLiteral("WEBP");
 		break;
 	case DP_SAVE_IMAGE_JPEG:
 		format = QStringLiteral("JPEG");
@@ -637,6 +685,22 @@ void FileWrangler::setLastPath(LastPath type, const QString &path)
 	settings.setLastFileOpenPaths(paths);
 }
 
+void FileWrangler::updateLastPath(LastPath type, const QString &path)
+{
+#ifdef Q_OS_ANDROID
+	// On Android, the last path is really just the name of the last
+	// file, since paths are weird content URIs that don't interact
+	// with the native Android file picker in any kind of sensible
+	// way.
+	QString basename = utils::paths::extractBasename(path);
+	if(!basename.isEmpty()) {
+		setLastPath(type, basename);
+	}
+#else
+	setLastPath(type, path);
+#endif
+}
+
 QString FileWrangler::getLastPathKey(LastPath type)
 {
 	switch(type) {
@@ -658,6 +722,8 @@ QString FileWrangler::getLastPathKey(LastPath type)
 		return QStringLiteral("authlist");
 	case LastPath::LOG_FILE:
 		return QStringLiteral("logfile");
+	case LastPath::SESSION_SETTINGS:
+		return QStringLiteral("sessionsettings");
 	}
 	return QStringLiteral("unknown");
 }
@@ -693,18 +759,33 @@ void FileWrangler::openImageFileContent(
 	OpenFn fileOpenCompleted =
 		[imageOpenCompleted](const QString &, const QByteArray &fileContent) {
 			QImage img;
-			img.loadFromData(fileContent);
-			imageOpenCompleted(img);
+			QString error;
+			{
+				QBuffer buf;
+				buf.setData(fileContent);
+				QImageReader reader(&buf);
+				if(!reader.read(&img)) {
+					error = reader.errorString();
+				}
+			}
+			imageOpenCompleted(img, error);
 		};
 #else
 	OpenFn fileOpenCompleted = [imageOpenCompleted](const QString &fileName) {
 		QImage img;
-		img.load(fileName);
-		imageOpenCompleted(img);
+		QString error;
+		{
+			QImageReader reader(fileName);
+			if(!reader.read(&img)) {
+				error = reader.errorString();
+			}
+		}
+		imageOpenCompleted(img, error);
 	};
 #endif
 	showOpenFileContentDialog(
-		title, LastPath::IMAGE, utils::fileFormatFilterList(utils::OpenImages),
+		title, LastPath::IMAGE,
+		utils::fileFormatFilterList(utils::OpenImages | utils::QtImagesOnly),
 		fileOpenCompleted);
 }
 
@@ -743,8 +824,8 @@ void FileWrangler::openBytesContent(
 #ifdef __EMSCRIPTEN__
 	OpenFn fileOpenCompleted =
 		[parent = parentWidget(),
-		 onOpen](const QString &, const QByteArray &fileContent) {
-			onOpen(nullptr, &fileContent);
+		 onOpen](const QString &fileName, const QByteArray &fileContent) {
+			onOpen(&fileName, &fileContent);
 		};
 #else
 	OpenFn fileOpenCompleted = [parent = parentWidget(),
@@ -834,7 +915,7 @@ bool FileWrangler::saveBytesContent(
 		return true;
 	} else {
 		QFile file(path);
-		bool ok = file.open(QFile::WriteOnly) &&
+		bool ok = file.open(DP_QT_WRITE_FLAGS) &&
 				  file.write(bytes) == bytes.size() && file.flush();
 		if(!ok && outError) {
 			*outError = file.errorString();
@@ -1005,6 +1086,15 @@ void FileWrangler::showOpenFileContentDialog(
 				fileOpenCompleted(fileName, fileContent);
 			}
 		});
+#elif defined(Q_OS_ANDROID)
+	// QFileDialog to open files just doesn't work in Android, it doesn't emit
+	// the signals it's supposed to and trying to read selected files crashes.
+	QString fileName = QFileDialog::getOpenFileName(
+		parentWidget(), title, getLastPath(type), nameFilter);
+	if(!fileName.isEmpty()) {
+		updateLastPath(type, fileName);
+		fileOpenCompleted(fileName);
+	}
 #else
 	QFileDialog *dialog =
 		new QFileDialog(parentWidget(), title, getLastPath(type), nameFilter);
@@ -1014,24 +1104,8 @@ void FileWrangler::showOpenFileContentDialog(
 
 	std::function<void(const QString &)> fileSelected =
 		[=](const QString &fileName) {
-			QByteArray fileContent;
 			if(!fileName.isNull()) {
-#	ifdef Q_OS_ANDROID
-				// On Android, the last path is really just the name of the last
-				// file, since paths are weird content URIs that don't interact
-				// with the native Android file picker in any kind of sensible
-				// way.
-				QString basename = utils::paths::extractBasename(fileName);
-				if(!basename.isEmpty()) {
-					setLastPath(type, basename);
-				}
-#	else
-				setLastPath(type, fileName);
-#	endif
-				QFile selectedFile(fileName);
-				if(selectedFile.open(QIODevice::ReadOnly)) {
-					fileContent = selectedFile.readAll();
-				}
+				updateLastPath(type, fileName);
 				fileOpenCompleted(fileName);
 			}
 		};
@@ -1054,6 +1128,26 @@ QString FileWrangler::getEffectiveFilter(const QStringList &filters)
 	return filters.join(QStringLiteral(";;"));
 #endif
 }
+
+#ifdef __EMSCRIPTEN__
+void FileWrangler::withFileTypeDialog(
+	const QString &name, const QStringList &formats, QObject *context,
+	const std::function<void(const QString &, const QString &)> fn) const
+{
+	dialogs::FileTypeDialog *nameAndTypeDialog =
+		new dialogs::FileTypeDialog(name, formats, parentWidget());
+	nameAndTypeDialog->setAttribute(Qt::WA_DeleteOnClose);
+	connect(
+		nameAndTypeDialog, &dialogs::FileTypeDialog::accepted, context,
+		[nameAndTypeDialog, fn] {
+			QString name = nameAndTypeDialog->name();
+			if(!name.isEmpty()) {
+				fn(name, nameAndTypeDialog->type());
+			}
+		});
+	nameAndTypeDialog->show();
+}
+#endif
 
 QWidget *FileWrangler::parentWidget() const
 {

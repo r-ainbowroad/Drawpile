@@ -5,15 +5,15 @@
 #include "libclient/net/client.h"
 #include "libclient/net/message.h"
 #include "libclient/tools/toolcontroller.h"
+#include "libclient/utils/cursors.h"
 #include <QPixmap>
 
 namespace tools {
 
 Annotation::Annotation(ToolController &owner)
 	: Tool(
-		  owner, ANNOTATION, QCursor(QPixmap(":cursors/text.png"), 2, 2), false,
-		  false, true)
-	, m_selectedId{0}
+		  owner, ANNOTATION, utils::Cursors::text(),
+		  Capability::HandlesRightClick | Capability::IgnoresSelections)
 {
 }
 
@@ -21,28 +21,30 @@ Annotation::Annotation(ToolController &owner)
  * The annotation tool has fairly complex needs. Clicking on an existing
  * annotation selects it, otherwise a new annotation is started.
  */
-void Annotation::begin(
-	const canvas::Point &point, bool right, float zoom, const QPointF &viewPos)
+void Annotation::begin(const BeginParams &params)
 {
-	Q_UNUSED(viewPos);
-	if(right) {
-		m_selectedId = 0;
-		m_owner.setActiveAnnotation(m_selectedId);
+	if(params.right) {
+		deselectAnnotation();
 		return;
 	}
 
+	QPointF point = params.point;
 	m_p1 = point;
 	m_p2 = point;
 
-	const int handleSize = qRound(qMax(10.0, 10.0 / zoom) / 2.0);
+	const int handleSize = qRound(qMax(10.0, 10.0 / params.zoom) / 2.0);
 	drawdance::Annotation selection =
 		m_owner.model()->paintEngine()->getAnnotationAt(
 			point.x(), point.y(), handleSize);
 
 	if(selection.isNull()) {
+		if(m_owner.activeAnnotation() != 0) {
+			deselectAnnotation();
+			return;
+		}
+
 		// No annotation, start creating a new one
-		if(!m_owner.model()->aclState()->canUseFeature(
-			   DP_FEATURE_CREATE_ANNOTATION)) {
+		if(!m_owner.model()->checkPermission(DP_FEATURE_CREATE_ANNOTATION)) {
 			m_handle = Handle::Outside;
 			return;
 		}
@@ -106,16 +108,12 @@ Annotation::handleAt(const QRect &rect, const QPoint &point, int handleSize)
 /**
  * Change the shape of the selected annotation.
  */
-void Annotation::motion(
-	const canvas::Point &point, bool constrain, bool center,
-	const QPointF &viewPos)
+void Annotation::motion(const MotionParams &params)
 {
-	Q_UNUSED(constrain);
-	Q_UNUSED(center);
-	Q_UNUSED(viewPos);
 	if(m_selectedId == 0)
 		return;
 
+	QPointF point = params.point;
 	const QPoint delta = (point - m_p2).toPoint();
 	if(delta.manhattanLength() == 0)
 		return;
@@ -214,7 +212,7 @@ void Annotation::motion(
  * If we have a selected annotation, adjust its shape.
  * Otherwise, create a new annotation.
  */
-void Annotation::end()
+void Annotation::end(const EndParams &)
 {
 	if(m_selectedId == 0)
 		return;
@@ -245,10 +243,16 @@ void Annotation::end()
 			net::makeUndoPointMessage(contextId),
 			msg,
 		};
-		m_owner.client()->sendMessages(DP_ARRAY_LENGTH(messages), messages);
+		m_owner.client()->sendCommands(DP_ARRAY_LENGTH(messages), messages);
 	}
 
 	m_selectedId = 0;
+}
+
+void Annotation::deselectAnnotation()
+{
+	m_selectedId = 0;
+	m_owner.setActiveAnnotation(0);
 }
 
 }

@@ -16,6 +16,7 @@ extern "C" {
 #include "libclient/drawdance/viewmode.h"
 #include "libclient/net/message.h"
 #include "libclient/settings.h"
+#include "libshared/util/qtcompat.h"
 #include <QPainter>
 #include <QSet>
 #include <QTimer>
@@ -61,8 +62,8 @@ PaintEngine::PaintEngine(
 		  m_useTileCache ? PaintEngine::onRenderResizeTileCache
 						 : PaintEngine::onRenderResizePixmap,
 		  this, ON_SOFT_RESET_FN, this, PaintEngine::onPlayback,
-		  PaintEngine::onDumpPlayback, this, PaintEngine::onSyncCanvasState,
-		  this)
+		  PaintEngine::onDumpPlayback, this, PaintEngine::onStreamResetStart,
+		  this, PaintEngine::onSyncCanvasState, this)
 	, m_fps{fps}
 	, m_timerId{0}
 	, m_cache{}
@@ -129,8 +130,8 @@ void PaintEngine::reset(
 		m_useTileCache ? PaintEngine::onRenderResizeTileCache
 					   : PaintEngine::onRenderResizePixmap,
 		this, ON_SOFT_RESET_FN, this, PaintEngine::onPlayback,
-		PaintEngine::onDumpPlayback, this, PaintEngine::onSyncCanvasState,
-		this, canvasState, player);
+		PaintEngine::onDumpPlayback, this, PaintEngine::onStreamResetStart,
+		this, PaintEngine::onSyncCanvasState, this, canvasState, player);
 	DP_mutex_lock(m_cacheMutex);
 	if(m_useTileCache) {
 		m_tileCache.clear();
@@ -156,8 +157,9 @@ void PaintEngine::timerEvent(QTimerEvent *)
 		&PaintEngine::onResetLockChanged, &PaintEngine::onRecorderStateChanged,
 		&PaintEngine::onLayerPropsChanged, &PaintEngine::onAnnotationsChanged,
 		&PaintEngine::onDocumentMetadataChanged,
-		&PaintEngine::onTimelineChanged, &PaintEngine::onCursorMoved,
-		&PaintEngine::onDefaultLayer, &PaintEngine::onUndoDepthLimitSet,
+		&PaintEngine::onTimelineChanged, &PaintEngine::onSelectionsChanged,
+		&PaintEngine::onCursorMoved, &PaintEngine::onDefaultLayer,
+		&PaintEngine::onUndoDepthLimitSet,
 		&PaintEngine::onCensoredLayerRevealed, this);
 	if(m_tileCacheDirtyCheckOnTick && m_tileCache.needsDirtyCheck()) {
 		emit tileCacheDirtyCheckNeeded();
@@ -171,8 +173,7 @@ void PaintEngine::updateLayersVisibleInFrame()
 {
 	m_updateLayersVisibleInFrame = false;
 	QSet<int> layersVisibleInFrame = m_paintEngine.getLayersVisibleInFrame();
-	bool frameMode = m_paintEngine.viewMode() == DP_VIEW_MODE_FRAME;
-	emit frameVisibilityChanged(layersVisibleInFrame, frameMode);
+	emit frameVisibilityChanged(layersVisibleInFrame, m_paintEngine.viewMode());
 }
 
 int PaintEngine::receiveMessages(
@@ -290,6 +291,19 @@ uint16_t PaintEngine::findAvailableAnnotationId(uint8_t forUser) const
 	return 0;
 }
 
+drawdance::Annotation PaintEngine::getAnnotationById(int annotationId) const
+{
+	drawdance::AnnotationList annotations = viewCanvasState().annotations();
+	int count = annotations.count();
+	for(int i = 0; i < count; ++i) {
+		drawdance::Annotation annotation = annotations.at(i);
+		if(annotation.id() == annotationId) {
+			return annotation;
+		}
+	}
+	return drawdance::Annotation::null();
+}
+
 drawdance::Annotation
 PaintEngine::getAnnotationAt(int x, int y, int expand) const
 {
@@ -336,6 +350,14 @@ void PaintEngine::setLayerVisibility(int layerId, bool hidden)
 	receiveMessages(false, 1, &msg);
 }
 
+void PaintEngine::setLayerSketch(
+	int layerId, uint16_t opacity, const QColor &tint)
+{
+	net::Message msg =
+		net::makeLocalChangeLayerSketchMessage(layerId, opacity, tint);
+	receiveMessages(false, 1, &msg);
+}
+
 void PaintEngine::setTrackVisibility(int trackId, bool hidden)
 {
 	net::Message msg =
@@ -378,16 +400,16 @@ void PaintEngine::setOnionSkins(
 
 	for(int i = 0; i < countBelow; ++i) {
 		const QPair<float, QColor> &skin = skinsBelow[i];
+		DP_UPixel8 tint = {skin.second.rgba()};
 		DP_onion_skins_skin_below_at_set(
-			oss, i, DP_channel_float_to_15(skin.first),
-			DP_upixel15_from_color(skin.second.rgba()));
+			oss, i, DP_channel_float_to_15(skin.first), tint);
 	}
 
 	for(int i = 0; i < countAbove; ++i) {
 		const QPair<float, QColor> &skin = skinsAbove[i];
+		DP_UPixel8 tint = {skin.second.rgba()};
 		DP_onion_skins_skin_above_at_set(
-			oss, i, DP_channel_float_to_15(skin.first),
-			DP_upixel15_from_color(skin.second.rgba()));
+			oss, i, DP_channel_float_to_15(skin.first), tint);
 	}
 
 	net::Message msg = net::makeLocalChangeOnionSkinsMessage(oss);
@@ -484,14 +506,15 @@ QColor PaintEngine::sampleColor(int x, int y, int layerId, int diameter)
 				m_sampleColorLastDiameter);
 		}
 	} else {
-		drawdance::LayerContent lc =
-			viewCanvasState().searchLayerContent(layerId, false);
-		if(lc.isNull()) {
-			return Qt::transparent;
-		} else {
-			return lc.sampleColorAt(
+		drawdance::LayerSearchResult lsr =
+			viewCanvasState().searchLayer(layerId, false);
+		if(drawdance::LayerContent *layerContent =
+			   std::get_if<drawdance::LayerContent>(&lsr.data)) {
+			return layerContent->sampleColorAt(
 				m_sampleColorStampBuffer, x, y, diameter, true,
 				m_sampleColorLastDiameter);
+		} else {
+			return Qt::transparent;
 		}
 	}
 }
@@ -650,9 +673,9 @@ bool PaintEngine::closePlayback()
 }
 
 void PaintEngine::previewCut(
-	int layerId, const QRect &bounds, const QImage &mask)
+	const QSet<int> &layerIds, const QRect &bounds, const QImage &mask)
 {
-	m_paintEngine.previewCut(layerId, bounds, mask);
+	m_paintEngine.previewCut(layerIds, bounds, mask);
 }
 
 void PaintEngine::clearCutPreview()
@@ -661,16 +684,21 @@ void PaintEngine::clearCutPreview()
 }
 
 void PaintEngine::previewTransform(
-	int layerId, int x, int y, const QImage &img, const QPolygon &dstPolygon,
-	int interpolation)
+	int id, int layerId, int blendMode, qreal opacity, int x, int y,
+	const QImage &img, const QPolygon &dstPolygon, int interpolation)
 {
 	m_paintEngine.previewTransform(
-		layerId, x, y, img, dstPolygon, interpolation);
+		id, layerId, blendMode, opacity, x, y, img, dstPolygon, interpolation);
 }
 
-void PaintEngine::clearTransformPreview()
+void PaintEngine::clearTransformPreview(int id)
 {
-	m_paintEngine.clearTransformPreview();
+	m_paintEngine.clearTransformPreview(id);
+}
+
+void PaintEngine::clearAllTransformPreviews()
+{
+	m_paintEngine.clearAllTransformPreviews();
 }
 
 void PaintEngine::previewDabs(int layerId, const net::MessageList &msgs)
@@ -681,6 +709,17 @@ void PaintEngine::previewDabs(int layerId, const net::MessageList &msgs)
 void PaintEngine::clearDabsPreview()
 {
 	m_paintEngine.clearDabsPreview();
+}
+
+void PaintEngine::previewFill(
+	int layerId, int blendMode, qreal opacity, int x, int y, const QImage &img)
+{
+	m_paintEngine.previewFill(layerId, blendMode, opacity, x, y, img);
+}
+
+void PaintEngine::clearFillPreview()
+{
+	m_paintEngine.clearFillPreview();
 }
 
 void PaintEngine::withPixmap(
@@ -745,12 +784,19 @@ int PaintEngine::frameCount() const
 	return historyCanvasState().frameCount();
 }
 
+DP_ViewModeFilter PaintEngine::viewModeFilter(
+	drawdance::ViewModeBuffer &vmb,
+	const drawdance::CanvasState &canvasState) const
+{
+	return DP_paint_engine_view_mode_filter(
+		m_paintEngine.get(), vmb.get(), canvasState.get());
+}
+
 QImage PaintEngine::getFlatImage(
 	drawdance::ViewModeBuffer &vmb, const drawdance::CanvasState &canvasState,
 	bool includeBackground, bool includeSublayers, const QRect *rect) const
 {
-	DP_ViewModeFilter vmf = DP_paint_engine_view_mode_filter(
-		m_paintEngine.get(), vmb.get(), canvasState.get());
+	DP_ViewModeFilter vmf = viewModeFilter(vmb, canvasState);
 	return canvasState.toFlatImage(
 		includeBackground, includeSublayers, rect, &vmf);
 }
@@ -798,6 +844,18 @@ void PaintEngine::onDumpPlayback(
 	PaintEngine *pe = static_cast<PaintEngine *>(user);
 	emit pe->dumpPlaybackAt(
 		position, drawdance::CanvasHistorySnapshot::inc(chs));
+}
+
+void PaintEngine::onStreamResetStart(
+	void *user, DP_CanvasState *cs, size_t correlatorLength,
+	const char *correlator)
+{
+	PaintEngine *pe = static_cast<PaintEngine *>(user);
+	emit pe->streamResetStarted(
+		drawdance::CanvasState::noinc(cs),
+		correlator ? QString::fromUtf8(QByteArray::fromRawData(
+						 correlator, compat::sizetype(correlatorLength)))
+				   : QString());
 }
 
 void PaintEngine::onSyncCanvasState(void *user, DP_CanvasState *cs)
@@ -889,6 +947,14 @@ void PaintEngine::onTimelineChanged(void *user, DP_Timeline *tl)
 	PaintEngine *pe = static_cast<PaintEngine *>(user);
 	pe->m_updateLayersVisibleInFrame = true;
 	emit pe->timelineChanged(drawdance::Timeline::inc(tl));
+}
+
+void PaintEngine::onSelectionsChanged(void *user, DP_SelectionSet *ssOrNull)
+{
+	PaintEngine *pe = static_cast<PaintEngine *>(user);
+	emit pe->selectionsChanged(
+		ssOrNull ? drawdance::SelectionSet::inc(ssOrNull)
+				 : drawdance::SelectionSet::null());
 }
 
 void PaintEngine::onCursorMoved(

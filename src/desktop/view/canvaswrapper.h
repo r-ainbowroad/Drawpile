@@ -53,8 +53,11 @@ public:
 		QAction *moveup;
 		QAction *movedown;
 		QAction *zoomin;
+		QAction *zoomincenter;
 		QAction *zoomout;
+		QAction *zoomoutcenter;
 		QAction *zoomorig;
+		QAction *zoomorigcenter;
 		QAction *zoomfit;
 		QAction *zoomfitwidth;
 		QAction *zoomfitheight;
@@ -84,6 +87,7 @@ public:
 	virtual QString pressureCurveAsString() const = 0;
 
 	virtual QPoint viewCenterPoint() const = 0;
+	virtual QPointF viewTransformOffset() const = 0;
 	virtual bool isPointVisible(const QPointF &point) const = 0;
 	virtual QRectF screenRect() const = 0;
 
@@ -105,8 +109,10 @@ public:
 	virtual void setShowOwnUserMarker(bool showOwnUserMarker) = 0;
 	virtual void setPointerTracking(bool pointerTracking) = 0;
 	virtual void setShowToggleItems(bool showToggleItems) = 0;
+	virtual void setShowSelectionMask(bool showSelectionMask) = 0;
 
 	virtual void setCatchupProgress(int percent, bool force) = 0;
+	virtual void setStreamResetProgress(int percent) = 0;
 	virtual void setSaveInProgress(bool saveInProgress) = 0;
 
 	virtual void
@@ -115,6 +121,8 @@ public:
 	virtual void
 	showResetNotice(bool compatibilityMode, bool saveInProgress) = 0;
 	virtual void hideResetNotice() = 0;
+
+	virtual void showPopupNotice(const QString &message) = 0;
 
 	virtual void disposeScene() = 0;
 

@@ -78,12 +78,13 @@ if(FILE_IO_IMPL STREQUAL "QT")
         dpcommon/input_qt.h
         dpcommon/output_qt.cpp
         dpcommon/output_qt.h
+        dpcommon/platform_qt.h
     )
     target_link_libraries(dpcommon PUBLIC "Qt${QT_VERSION_MAJOR}::Core")
 
-    if(ZIP_IMPL STREQUAL "KARCHIVE")
+    if(CLIENT OR TOOLS AND ZIP_IMPL STREQUAL "KARCHIVE")
         target_compile_definitions(dpcommon PUBLIC DP_QT_IO_KARCHIVE)
-        target_link_libraries(dpcommon PUBLIC KF5::Archive)
+        target_link_libraries(dpcommon PUBLIC "KF${QT_VERSION_MAJOR}::Archive")
     endif()
 elseif(NOT FILE_IO_IMPL STREQUAL "STDIO")
     message(SEND_ERROR "Unknown FILE_IO_IMPL value '${FILE_IO_IMPL}'")

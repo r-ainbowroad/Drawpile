@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+import InAppSpy from "inapp-spy";
 import { UAParser } from "ua-parser-js";
 
 (function () {
@@ -7,6 +8,15 @@ import { UAParser } from "ua-parser-js";
   const cachebusterSuffix = cachebuster
     ? `?cachebuster=${encodeURIComponent(cachebuster)}`
     : "";
+  let uaParserInstance = null;
+  let initialConsoleMessages = [];
+  const pathMappings = {};
+
+  function locateFile(path, scriptDirectory) {
+    return (
+      (scriptDirectory || "") + (pathMappings[path] || path) + cachebusterSuffix
+    );
+  }
 
   function isString(arg) {
     return typeof arg === "string";
@@ -63,8 +73,7 @@ import { UAParser } from "ua-parser-js";
 
   function isStandalone(params) {
     return (
-      (params.get("host") || "") === "" ||
-      isTrueParam(params.get("standalone"))
+      (params.get("host") || "") === "" || isTrueParam(params.get("standalone"))
     );
   }
 
@@ -225,6 +234,21 @@ import { UAParser } from "ua-parser-js";
     progress.textContent = percentText;
   }
 
+  function showFinishedProgressBar(title, total) {
+    const progressBar = getOrAddProgressBar();
+    const description = progressBar.querySelector("#progress-description");
+    description.textContent = title;
+
+    const size = progressBar.querySelector("#progress-size");
+    const mib = toMibString(total);
+    size.textContent = `${mib} / ${mib} MiB`;
+
+    const progress = progressBar.querySelector("progress");
+    progress.value = `${total}`;
+    progress.max = `${total}`;
+    progress.textContent = "100%";
+  }
+
   function showBusyStatus(text) {
     const status = document.querySelector("#status");
     status.textContent = text;
@@ -332,13 +356,15 @@ import { UAParser } from "ua-parser-js";
   // SPDX-License-Identifier: GPL-2.0-or-later
   // SDPX—SnippetName: WASM loading progress from wordpress-playground
   function patchInstantiateStreaming(assetSize, wasmSize) {
+    const totalSize = assetSize + wasmSize;
     function onProgress(done) {
       try {
-        showProgressBar(
-          "Loading application",
-          assetSize + Math.min(done, wasmSize),
-          assetSize + wasmSize,
-        );
+        if (done < wasmSize) {
+          showProgressBar("Loading application", assetSize + done, totalSize);
+        } else {
+          showFinishedProgressBar("Starting up…", totalSize);
+          showBusyStatus("Starting, this should only take a moment…");
+        }
       } catch (e) {
         console.error("Error showing WASM streaming progress", e);
       }
@@ -346,39 +372,51 @@ import { UAParser } from "ua-parser-js";
 
     const originalInstantiateStreaming = WebAssembly.instantiateStreaming;
     WebAssembly.instantiateStreaming = (response, ...args) => {
-      const reportingResponse = new Response(
-        new ReadableStream(
-          {
-            async start(controller) {
-              const reader = response.clone().body.getReader();
-              let loaded = 0;
-              for (;;) {
-                const { done, value } = await reader.read();
-                if (done) {
-                  onProgress(wasmSize);
-                  break;
+      if (typeof response.then === "function") {
+        return response.then((res) =>
+          WebAssembly.instantiateStreaming(res, ...args),
+        );
+      } else {
+        const reportingResponse = new Response(
+          new ReadableStream(
+            {
+              async start(controller) {
+                const reader = response.clone().body.getReader();
+                let loaded = 0;
+                for (;;) {
+                  const { done, value } = await reader.read();
+                  if (done) {
+                    onProgress(wasmSize);
+                    break;
+                  }
+                  loaded += value.byteLength;
+                  onProgress(Math.min(loaded, wasmSize - 1));
+                  controller.enqueue(value);
                 }
-                loaded += value.byteLength;
-                onProgress(loaded);
-                controller.enqueue(value);
-              }
-              controller.close();
+                controller.close();
+              },
             },
-          },
-          {
-            status: response.status,
-            statusText: response.statusText,
-          },
-        ),
-      );
-      for (const pair of response.headers.entries()) {
-        reportingResponse.headers.set(pair[0], pair[1]);
+            {
+              status: response.status,
+              statusText: response.statusText,
+            },
+          ),
+        );
+        for (const pair of response.headers.entries()) {
+          reportingResponse.headers.set(pair[0], pair[1]);
+        }
+        return originalInstantiateStreaming(reportingResponse, ...args);
       }
-
-      return originalInstantiateStreaming(reportingResponse, ...args);
     };
   }
   // SPDX-SnippetEnd
+
+  function getUa() {
+    if (!uaParserInstance) {
+      uaParserInstance = new UAParser();
+    }
+    return uaParserInstance;
+  }
 
   // Apple pencils have ludicrously low pressure, meaning that with a normal,
   // linear pressure curve, lines will come out almost invisibly thin unless the
@@ -386,7 +424,7 @@ import { UAParser } from "ua-parser-js";
   // We can't actually determine if the user has such a pen, so we guess.
   window.drawpileHasLowPressurePen = function () {
     try {
-      const ua = new UAParser();
+      const ua = getUa();
       const device = ua.getDevice?.model || "";
       const ios =
         device.indexOf("iPad") !== -1 || device.indexOf("iPhone") !== -1;
@@ -427,7 +465,7 @@ import { UAParser } from "ua-parser-js";
           }
           alert(message);
         },
-        entryFunction: window.createQtAppInstance,
+        entryFunction: window.drawpile_entry,
         containerElements: [screen],
       },
     };
@@ -435,6 +473,17 @@ import { UAParser } from "ua-parser-js";
     if (!isStandalone(params)) {
       config.arguments = ["--single-session", "--join", getUrlArgument(params)];
     }
+
+    const renderer = params.get("renderer");
+    if (renderer) {
+      if (config.arguments) {
+        config.arguments.push("--renderer", renderer);
+      } else {
+        config.arguments = ["--renderer", renderer];
+      }
+    }
+
+    window.drawpileLocale = params.get("locale")?.trim();
 
     config.qt.onLoaded = () => {
       showScreen();
@@ -452,9 +501,7 @@ import { UAParser } from "ua-parser-js";
     let assetBundlePath = "assets.bundle";
     if (cachebuster) {
       assetBundlePath += cachebusterSuffix;
-      config.locateFile = (path, scriptDirectory) => {
-        return (scriptDirectory || "") + path + cachebusterSuffix;
-      };
+      config.locateFile = locateFile;
     }
 
     if (isTrueParam(params.get("console"))) {
@@ -493,10 +540,18 @@ import { UAParser } from "ua-parser-js";
         ]);
         return true;
       });
-      appendToConsole("console-log", [
-        "Arguments:",
-        JSON.stringify(config.arguments),
-      ]);
+      if (config.arguments) {
+        appendToConsole("console-log", [
+          "Arguments:",
+          JSON.stringify(config.arguments),
+        ]);
+      } else {
+        appendToConsole("console-log", ["No arguments."]);
+      }
+      for (const message of initialConsoleMessages) {
+        appendToConsole("console-log", [message]);
+      }
+      initialConsoleMessages = undefined;
     }
 
     const response = await fetch(assetBundlePath);
@@ -555,7 +610,7 @@ import { UAParser } from "ua-parser-js";
     await window.qtLoad(config);
   }
 
-  async function start() {
+  async function startLoading() {
     try {
       const assetSize = getSizeFromDocument("assetsize");
       const wasmSize = getSizeFromDocument("wasmsize");
@@ -572,50 +627,42 @@ import { UAParser } from "ua-parser-js";
     }
   }
 
+  function start() {
+    showBusyStatus("Setting up…");
+
+    let loadStarted = false;
+    const onReady = () => {
+      if (!loadStarted) {
+        loadStarted = true;
+        startLoading();
+      }
+    };
+
+    const script = document.createElement("script");
+    script.src = locateFile("drawpile.js");
+    script.onreadystatechange = onReady;
+    script.onload = onReady;
+    document.body.appendChild(script);
+  }
+
+  function formatLastUpdateDate() {
+    const elem = document.querySelector("#last-update-date");
+    const timestamp = Date.parse(elem.getAttribute("title"));
+    if (
+      !Number.isNaN(timestamp) &&
+      typeof timestamp === "number" &&
+      timestamp > 0
+    ) {
+      const date = new Date(timestamp);
+      elem.textContent = date.toLocaleDateString();
+      elem.setAttribute("title", date.toLocaleString());
+    }
+  }
+
   function checkSharedArrayBuffer() {
     if (typeof SharedArrayBuffer === "function") {
       return true;
     } else {
-      const missing = [];
-      if ("crossOriginIsolated" in window && !window.crossOriginIsolated) {
-        missing.push("cross-origin isolation");
-      }
-      if ("isSecureContext" in window && !window.isSecureContext) {
-        missing.push("a secure context");
-      }
-      const reason =
-        missing.length === 0
-          ? tag("p", [
-              "Looks like your browser doesn't support it. For more " +
-                "information, check out ",
-              tag(
-                "a",
-                {
-                  href: "https://drawpile.net/sharedarraybufferhelp/",
-                  target: "_blank",
-                },
-                ["this help page"],
-              ),
-              ".",
-            ])
-          : tag("p", [
-              "Looks like this is due to a server misconfiguration, " +
-                "tell the owner of " +
-                window.location.hostname +
-                " that they are missing " +
-                missing.join(" and ") +
-                ". For more information, check out ",
-              tag(
-                "a",
-                {
-                  href: "https://drawpile.net/sharedarraybufferhelp/",
-                  target: "_blank",
-                },
-                ["this help page"],
-              ),
-              ".",
-            ]);
-
       const status = document.querySelector("#status");
       status.appendChild(
         tag("p", [
@@ -623,7 +670,23 @@ import { UAParser } from "ua-parser-js";
           " SharedArrayBuffer not available.",
         ]),
       );
-      status.appendChild(reason);
+      status.appendChild(
+        tag("p", [
+          "This is usually because your browser is outdated " +
+            "or you are viewing the page through some kind of " +
+            "embedded browser, like a chat application's, and " +
+            "need to open it properly. For more information, check out ",
+          tag(
+            "a",
+            {
+              href: "https://drawpile.net/sharedarraybufferhelp/",
+              target: "_blank",
+            },
+            ["this help page"],
+          ),
+          ".",
+        ]),
+      );
       return false;
     }
   }
@@ -654,8 +717,41 @@ import { UAParser } from "ua-parser-js";
     }
   }
 
+  function getBustedSafari(ua) {
+    const browser = ua.getBrowser();
+    const browserName = browser?.name || "";
+    if (/^safari$/i.test(browserName)) {
+      const browserVersion = browser?.version || "";
+      const match = /^([0-9]+)\./.exec(browserVersion);
+      if (match && Number.parseInt(match[1], 10) >= 18) {
+        return `${browserName} ${browserVersion}`;
+      }
+    }
+    return null;
+  }
+
+  function getIDevice(ua) {
+    const device = ua.getDevice()?.model || "";
+    return device.indexOf("iPad") !== -1
+      ? "iPad"
+      : device.indexOf("iPhone") !== -1
+        ? "iPhone"
+        : null;
+  }
+
   function checkBrowserSupport() {
-    const ua = new UAParser();
+    const { isInApp, appName } = InAppSpy();
+    if (isInApp) {
+      const prefix = appName ? `${appName}'s` : "an";
+      return tag("p", [
+        tag("strong", ["⚠️ In-app browser:"]),
+        ` it looks like you opened Drawpile in ${prefix} in-app browser. ` +
+          "That usually doesn't work properly, please open this page in a " +
+          "real web browser instead.",
+      ]);
+    }
+
+    const ua = getUa();
     const os = ua.getOS()?.name || "";
     const browser = ua.getBrowser()?.name || "";
     if (os.indexOf("Linux") !== -1 && browser.indexOf("Firefox") !== -1) {
@@ -674,7 +770,7 @@ import { UAParser } from "ua-parser-js";
     if (os.indexOf("Android") !== -1 && browser.indexOf("Firefox") !== -1) {
       return tag("p", [
         tag("strong", ["❌ Incompatible browser:"]),
-        " Firefox on Android is not able to run Drawpile. " +
+        " Firefox on Android does not support pressure-sensitive pens. " +
           "Consider using a different browser or ",
         tag(
           "a",
@@ -698,7 +794,89 @@ import { UAParser } from "ua-parser-js";
         ".",
       ]);
     }
+    const iDevice = getIDevice(ua);
+    if (iDevice) {
+      const engine = ua.getEngine()?.name || "";
+      if (browser.indexOf("Chrome") !== -1 && engine.indexOf("WebKit") !== -1) {
+        return tag("p", [
+          tag("strong", ["❌ Incompatible browser:"]),
+          `Chrome on ${iDevice} has some trouble running Drawpile. It's really ` +
+            "just the system browser (Safari) in a different shell, which " +
+            "causes problems with controls ending up off-screen. Consider " +
+            `using the ${iDevice} system browser (Safari) directly instead.`,
+        ]);
+      }
+    }
+
+    if (getBustedSafari(ua)) {
+      return tag("p", [
+        tag("strong", ["ℹ️ Browser workaround:"]),
+        " your web browser is affected by ",
+        tag(
+          "a",
+          {
+            href: "https://bugs.webkit.org/show_bug.cgi?id=284752",
+            target: "_blank",
+          },
+          "this bug that Apple introduced in Safari version 18",
+        ),
+        ". Drawpile will try to make it work anyway. If it doesn't run or ",
+        "crashes for you, ",
+        tag(
+          "a",
+          {
+            href: "https://drawpile.net/help/",
+            target: "_blank",
+          },
+          "please let us know!",
+        ),
+      ]);
+    }
+
     return null;
+  }
+
+  function debugUserAgent() {
+    const ua = getUa();
+    return tag("dl", [
+      tag("dt", ["Browser name:"]),
+      tag("dd", [JSON.stringify(ua.getBrowser()?.name || null)]),
+      tag("dt", ["Browser version:"]),
+      tag("dd", [JSON.stringify(ua.getBrowser()?.version || null)]),
+      tag("dt", ["CPU architecture:"]),
+      tag("dd", [JSON.stringify(ua.getCPU()?.architecture || null)]),
+      tag("dt", ["Device type:"]),
+      tag("dd", [JSON.stringify(ua.getDevice()?.type || null)]),
+      tag("dt", ["Device vendor:"]),
+      tag("dd", [JSON.stringify(ua.getDevice()?.vendor || null)]),
+      tag("dt", ["Device model:"]),
+      tag("dd", [JSON.stringify(ua.getDevice()?.model || null)]),
+      tag("dt", ["Engine name:"]),
+      tag("dd", [JSON.stringify(ua.getEngine()?.name || null)]),
+      tag("dt", ["Engine version:"]),
+      tag("dd", [JSON.stringify(ua.getEngine()?.version || null)]),
+      tag("dt", ["OS name:"]),
+      tag("dd", [JSON.stringify(ua.getOS()?.name || null)]),
+      tag("dt", ["OS version:"]),
+      tag("dd", [JSON.stringify(ua.getOS()?.version || null)]),
+    ]);
+  }
+
+  function makePathMappings(_wasmtype) {
+    let prefix = null;
+    // Currently there's only the base wasm, but this can be used to put other
+    // versions of the three below files into a directory and use those.
+    if (prefix) {
+      for (const path of [
+        "drawpile.js",
+        "drawpile.wasm",
+        "drawpile.worker.js",
+      ]) {
+        const mappedPath = prefix + path;
+        initialConsoleMessages.push(`Mapping path ${path} to ${mappedPath}`);
+        pathMappings[path] = mappedPath;
+      }
+    }
   }
 
   async function showStartup() {
@@ -715,6 +893,23 @@ import { UAParser } from "ua-parser-js";
       console.error(e);
     }
 
+    let haveDebugMessage = false;
+    const params = getQueryParams();
+    if (isTrueParam(params.get("uadebug"))) {
+      haveDebugMessage = true;
+      try {
+        startup.appendChild(debugUserAgent());
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    try {
+      makePathMappings(params.get("wasmtype"));
+    } catch (e) {
+      console.error(e);
+    }
+
     const updateLoading = tag("p", { "aria-busy": "true" }, [
       "Checking for updates…",
     ]);
@@ -724,7 +919,6 @@ import { UAParser } from "ua-parser-js";
     let upToDate = false;
     let haveNotice = false;
     const commit = document.documentElement.dataset.commit || "-missing-";
-    const params = getQueryParams();
     const standalone = isStandalone(params);
     try {
       if (isTrueParam(params.get("blockupdatecheck"))) {
@@ -828,7 +1022,12 @@ import { UAParser } from "ua-parser-js";
         start();
       };
 
-      if (!browserTrouble && upToDate && (standalone || !haveNotice)) {
+      if (
+        !browserTrouble &&
+        !haveDebugMessage &&
+        upToDate &&
+        (standalone || !haveNotice)
+      ) {
         doStart();
       } else {
         const button = tag(
@@ -840,6 +1039,12 @@ import { UAParser } from "ua-parser-js";
         startup.appendChild(button);
       }
     }
+  }
+
+  try {
+    formatLastUpdateDate();
+  } catch (e) {
+    console.error(e);
   }
 
   if (checkSharedArrayBuffer() && checkHost()) {

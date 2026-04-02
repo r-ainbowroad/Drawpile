@@ -2,7 +2,7 @@ extern "C" {
 #include "output_qt.h"
 #include "output.h"
 }
-
+#include "platform_qt.h"
 #include <QFile>
 #include <QSaveFile>
 #ifdef DP_QT_IO_KARCHIVE
@@ -22,14 +22,20 @@ static size_t do_write(const char *type, QIODevice *dev, const void *buffer,
     return written;
 }
 
-static bool do_flush(const char *type, QFileDevice *dev)
+static bool do_flush(const char *type, QFileDevice *dev, bool discard)
 {
     if (dev->flush()) {
         return true;
     }
     else {
-        DP_error_set("%s output flush error: %s", type,
-                     qUtf8Printable(dev->errorString()));
+        if (discard) {
+            DP_warn("%s output flush error: %s", type,
+                    qUtf8Printable(dev->errorString()));
+        }
+        else {
+            DP_error_set("%s output flush error: %s", type,
+                         qUtf8Printable(dev->errorString()));
+        }
         return false;
     }
 }
@@ -79,7 +85,7 @@ static size_t qfile_output_write(void *internal, const void *buffer,
 
 static bool qfile_output_flush(void *internal)
 {
-    return do_flush("QFile", get_file(internal));
+    return do_flush("QFile", get_file(internal), false);
 }
 
 static size_t qfile_output_tell(void *internal, bool *out_error)
@@ -97,11 +103,11 @@ static QIODevice *qfile_output_qiodevice(void *internal)
     return get_file(internal);
 }
 
-static bool qfile_output_dispose(void *internal)
+static bool qfile_output_dispose(void *internal, bool discard)
 {
     DP_QFileOutputState *state = static_cast<DP_QFileOutputState *>(internal);
     QFile *file = state->file;
-    bool ok = do_flush("QFile", file);
+    bool ok = do_flush("QFile", file, discard);
     if (state->close) {
         delete file;
     }
@@ -132,7 +138,7 @@ extern "C" DP_Output *DP_qfile_output_new_from_path(const char *path,
                                                     DP_OutputQtNewFn new_fn)
 {
     QFile *file = new QFile{QString::fromUtf8(path)};
-    if (file->open(QIODevice::WriteOnly)) {
+    if (file->open(DP_QT_WRITE_FLAGS)) {
         return DP_qfile_output_new(file, true, new_fn);
     }
     else {
@@ -161,7 +167,7 @@ static size_t qsavefile_output_write(void *internal, const void *buffer,
 
 static bool qsavefile_output_flush(void *internal)
 {
-    return do_flush("QSaveFile", get_save_file(internal));
+    return do_flush("QSaveFile", get_save_file(internal), false);
 }
 
 static size_t qsavefile_output_tell(void *internal, bool *out_error)
@@ -179,8 +185,9 @@ static QIODevice *qsavefile_output_qiodevice(void *internal)
     return get_save_file(internal);
 }
 
-static bool qsavefile_output_dispose(void *internal)
+static bool qsavefile_output_dispose(void *internal, bool discard)
 {
+    Q_UNUSED(discard);
     QSaveFile *sf = get_save_file(internal);
     bool ok = sf->commit();
     delete sf;
@@ -207,7 +214,7 @@ extern "C" DP_Output *DP_qsavefile_output_new_from_path(const char *path,
 {
     QSaveFile *sf = new QSaveFile{QString::fromUtf8(path)};
     sf->setDirectWriteFallback(true);
-    if (sf->open(QIODevice::WriteOnly)) {
+    if (sf->open(DP_QT_WRITE_FLAGS)) {
         return new_fn(qsavefile_output_init, sf, sizeof(DP_QFileOutputState));
     }
     else {
@@ -251,14 +258,20 @@ static QIODevice *kcompressiondevice_output_qiodevice(void *internal)
     return get_dev(internal);
 }
 
-static bool kcompressiondevice_output_dispose(void *internal)
+static bool kcompressiondevice_output_dispose(void *internal, bool discard)
 {
     KCompressionDevice *dev = get_dev(internal);
     dev->close();
     bool ok = dev->error() == QFileDevice::NoError;
     if (!ok) {
-        DP_error_set("KCompressionDevice output flush error: %s",
-                     qUtf8Printable(dev->errorString()));
+        if (discard) {
+            DP_warn("KCompressionDevice output flush error: %s",
+                    qUtf8Printable(dev->errorString()));
+        }
+        else {
+            DP_error_set("KCompressionDevice output flush error: %s",
+                         qUtf8Printable(dev->errorString()));
+        }
     }
     delete dev;
     return ok;
@@ -288,7 +301,7 @@ DP_karchive_gzip_output_new_from_path(const char *path, DP_OutputQtNewFn new_fn)
 {
     KCompressionDevice *dev = new KCompressionDevice{QString::fromUtf8(path),
                                                      KCompressionDevice::GZip};
-    if (dev->open(QIODevice::WriteOnly)) {
+    if (dev->open(DP_QT_WRITE_FLAGS)) {
         return new_fn(kcompressiondevice_output_init, dev,
                       sizeof(DP_KCompressionDeviceOutputState));
     }

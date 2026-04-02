@@ -30,7 +30,6 @@ struct Session {
 	protocol::ProtocolVersion protocol;
 	QString title;
 	int users;
-	QStringList usernames;
 	bool password;
 	bool nsfm;
 	QString owner;
@@ -39,6 +38,7 @@ struct Session {
 	bool closed;
 	int activeDrawingUsers;
 	bool allowWeb;
+	bool preferWebSockets;
 };
 
 struct Announcement {

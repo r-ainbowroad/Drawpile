@@ -10,6 +10,7 @@
 #include <QFont>
 #include <QLibraryInfo>
 #include <QMetaEnum>
+#include <QNetworkProxy>
 #include <QPushButton>
 #include <QScreen>
 #include <QStringList>
@@ -89,24 +90,27 @@ QString SystemInfoDialog::getSystemInfo() const
 	info += QStringLiteral("Word size: %1\n").arg(int(QSysInfo::WordSize));
 	info += QStringLiteral("\n");
 
-	desktop::settings::Settings &settings = dpApp().settings();
+	DrawpileApp &app = dpApp();
+	desktop::settings::Settings &settings = app.settings();
 	info += QStringLiteral("Interface mode: %1\n")
 				.arg(QMetaEnum::fromType<desktop::settings::InterfaceMode>()
 						 .valueToKey(settings.interfaceMode()));
 	info += QStringLiteral("Device pixel ratio: %1\n").arg(devicePixelRatioF());
+	info +=
+		QStringLiteral("Scale factor rounding: %1\n")
+			.arg(QMetaEnum::fromType<Qt::HighDpiScaleFactorRoundingPolicy>()
+					 .valueToKey(int(app.highDpiScaleFactorRoundingPolicy())));
 	QSettings *scalingSettings = settings.scalingSettings();
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-	QString highDpiScaling = QStringLiteral("%1").arg(boolToString(
-		scalingSettings->value(QStringLiteral("enabled")).toBool()));
-#else
-	QString highDpiScaling = QStringLiteral("always enabled");
-#endif
-	info += QStringLiteral("High-DPI scaling: %1\n").arg(highDpiScaling);
 	info += QStringLiteral("Override scaling setting: %1\n")
 				.arg(
-					scalingSettings->value(QStringLiteral("override")).toBool()
+					scalingSettings
+							->value(
+								QStringLiteral("scaling_override"),
+								SCALING_OVERRIDE_DEFAULT)
+							.toBool()
 						? QStringLiteral("%1%").arg(
-							  scalingSettings->value(QStringLiteral("factor"))
+							  scalingSettings
+								  ->value(QStringLiteral("scaling_factor"), 100)
 								  .toInt())
 						: QStringLiteral("disabled"));
 	info += QStringLiteral("Override font size: %1\n")
@@ -120,6 +124,16 @@ QString SystemInfoDialog::getSystemInfo() const
 				.arg(QString::fromUtf8(qgetenv("QT_OPENGL")));
 	info += QStringLiteral("QT_SCALE_FACTOR: \"%1\"\n")
 				.arg(QString::fromUtf8(qgetenv("QT_SCALE_FACTOR")));
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+	info += QStringLiteral("QT_AUTO_SCREEN_SCALE_FACTOR: \"%1\"\n")
+				.arg(QString::fromUtf8(qgetenv("QT_AUTO_SCREEN_SCALE_FACTOR")));
+#else
+	info += QStringLiteral("QT_ENABLE_HIGHDPI_SCALING: \"%1\"\n")
+				.arg(QString::fromUtf8(qgetenv("QT_ENABLE_HIGHDPI_SCALING")));
+#endif
+	info +=
+		QStringLiteral("QT_SCALE_FACTOR_ROUNDING_POLICY: \"%1\"\n")
+			.arg(QString::fromUtf8(qgetenv("QT_SCALE_FACTOR_ROUNDING_POLICY")));
 	info += QStringLiteral("DRAWPILE_VSYNC: \"%1\"\n")
 				.arg(QString::fromUtf8(qgetenv("DRAWPILE_VSYNC")));
 	info += QStringLiteral("\n");
@@ -152,38 +166,54 @@ QString SystemInfoDialog::getSystemInfo() const
 				QMetaEnum::fromType<libclient::settings::CanvasImplementation>()
 					.valueToKey(dpApp().canvasImplementation()));
 	info += QStringLiteral("Render smoothing: %1\n")
-				.arg(boolToString(settings.renderSmooth()));
+				.arg(boolToYesNo(settings.renderSmooth()));
 	info += QStringLiteral("Pixel jitter prevention: %1\n")
-				.arg(boolToString(settings.renderUpdateFull()));
+				.arg(boolToYesNo(settings.renderUpdateFull()));
 	for(const QString &s : view::GlCanvas::getSystemInfo()) {
 		info += QStringLiteral("%1\n").arg(s);
 	}
 	info += QStringLiteral("\n");
 
 	info += QStringLiteral("Tablet events: %1\n")
-				.arg(boolToString(settings.tabletEvents()));
+				.arg(boolToYesNo(settings.tabletEvents()));
 	info += QStringLiteral("Tablet driver: %1\n").arg(tabletinput::current());
 	info +=
 		QStringLiteral("Eraser action: %1\n")
 			.arg(QMetaEnum::fromType<tabletinput::EraserAction>().valueToKey(
 				settings.tabletEraserAction()));
 	info += QStringLiteral("Compensate jagged curves: %1\n")
-				.arg(boolToString(settings.interpolateInputs()));
+				.arg(boolToYesNo(settings.interpolateInputs()));
 	info += QStringLiteral("Smoothe mouse and touch drawing: %1\n")
-				.arg(boolToString(settings.mouseSmoothing()));
+				.arg(boolToYesNo(settings.mouseSmoothing()));
 	info += QStringLiteral("Global smoothing: %1\n").arg(settings.smoothing());
 	info += QStringLiteral("Global pressure curve: \"%1\"\n")
 				.arg(settings.globalPressureCurve());
-	info += QStringLiteral("One-finger draw: %1\n")
-				.arg(boolToString(settings.oneFingerDraw()));
-	info += QStringLiteral("One-finger scroll: %1\n")
-				.arg(boolToString(settings.oneFingerScroll()));
-	info += QStringLiteral("Two-finger zoom: %1\n")
-				.arg(boolToString(settings.twoFingerZoom()));
-	info += QStringLiteral("Two-finger rotate: %1\n")
-				.arg(boolToString(settings.twoFingerRotate()));
+	info +=
+		QStringLiteral("One-finger touch action: %1\n")
+			.arg(QMetaEnum::fromType<desktop::settings::OneFingerTouchAction>()
+					 .valueToKey(settings.oneFingerTouch()));
+	info +=
+		QStringLiteral("Two-finger pinch action: %1\n")
+			.arg(QMetaEnum::fromType<desktop::settings::TwoFingerPinchAction>()
+					 .valueToKey(settings.twoFingerPinch()));
+	info +=
+		QStringLiteral("Two-finger twist action: %1\n")
+			.arg(QMetaEnum::fromType<desktop::settings::TwoFingerTwistAction>()
+					 .valueToKey(settings.twoFingerTwist()));
+	info += QStringLiteral("One-finger tap action: %1\n")
+				.arg(QMetaEnum::fromType<desktop::settings::TouchTapAction>()
+						 .valueToKey(settings.oneFingerTap()));
+	info += QStringLiteral("Two-finger tap action: %1\n")
+				.arg(QMetaEnum::fromType<desktop::settings::TouchTapAction>()
+						 .valueToKey(settings.twoFingerTap()));
+	info += QStringLiteral("Three-finger tap action: %1\n")
+				.arg(QMetaEnum::fromType<desktop::settings::TouchTapAction>()
+						 .valueToKey(settings.threeFingerTap()));
+	info += QStringLiteral("Four-finger tap action: %1\n")
+				.arg(QMetaEnum::fromType<desktop::settings::TouchTapAction>()
+						 .valueToKey(settings.fourFingerTap()));
 	info += QStringLiteral("Touch gestures: %1\n")
-				.arg(boolToString(settings.touchGestures()));
+				.arg(boolToYesNo(settings.touchGestures()));
 	info += QStringLiteral("\n");
 
 	int screenNumber = 1;
@@ -226,6 +256,62 @@ QString SystemInfoDialog::getSystemInfo() const
 		++screenNumber;
 	}
 
+	QNetworkProxy proxy = QNetworkProxy::applicationProxy();
+	QNetworkProxy::ProxyType proxyType = proxy.type();
+	QString proxyTypeName = QStringLiteral("Unknown");
+	switch(proxyType) {
+	case QNetworkProxy::ProxyType::DefaultProxy:
+		proxyTypeName = QStringLiteral("DefaultProxy");
+		break;
+	case QNetworkProxy::ProxyType::Socks5Proxy:
+		proxyTypeName = QStringLiteral("Socks5Proxy");
+		break;
+	case QNetworkProxy::ProxyType::NoProxy:
+		proxyTypeName = QStringLiteral("NoProxy");
+		break;
+	case QNetworkProxy::ProxyType::HttpProxy:
+		proxyTypeName = QStringLiteral("HttpProxy");
+		break;
+	case QNetworkProxy::ProxyType::HttpCachingProxy:
+		proxyTypeName = QStringLiteral("HttpCachingProxy");
+		break;
+	case QNetworkProxy::ProxyType::FtpCachingProxy:
+		proxyTypeName = QStringLiteral("FtpCachingCachingProxy");
+		break;
+	}
+	info += QStringLiteral("Network proxy type: %1 (%2)\n")
+				.arg(int(proxyType))
+				.arg(proxyTypeName);
+	info += QStringLiteral("Hostname: \"%1\"\n").arg(proxy.hostName());
+	info += QStringLiteral("Port: %2\n").arg(proxy.port());
+	info += QStringLiteral("Username: %1\n")
+				.arg(boolToYesNo(!proxy.user().isEmpty()));
+	info += QStringLiteral("Password: %1\n")
+				.arg(boolToYesNo(!proxy.password().isEmpty()));
+	QNetworkProxy::Capabilities proxyCapabilities = proxy.capabilities();
+	info += QStringLiteral("TunnelingCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::TunnelingCapability)));
+	info += QStringLiteral("ListeningCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::ListeningCapability)));
+	info += QStringLiteral("UdpTunnelingCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::UdpTunnelingCapability)));
+	info += QStringLiteral("CachingCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::CachingCapability)));
+	info += QStringLiteral("HostNameLookupCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::HostNameLookupCapability)));
+	info += QStringLiteral("SctpTunnelingCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::SctpTunnelingCapability)));
+	info += QStringLiteral("SctpListeningCapability: %1\n")
+				.arg(boolToYesNo(proxyCapabilities.testFlag(
+					QNetworkProxy::SctpListeningCapability)));
+	info += QStringLiteral("\n");
+
 	info += "END OF SYSTEM INFORMATION";
 	return info;
 }
@@ -263,6 +349,9 @@ QString SystemInfoDialog::getCompileFeatures()
 #ifdef HAVE_QTKEYCHAIN
 	features.append(QStringLiteral("HAVE_QTKEYCHAIN"));
 #endif
+#ifdef HAVE_PROXY_STYLE
+	features.append(QStringLiteral("HAVE_PROXY_STYLE"));
+#endif
 #ifdef SINGLE_MAIN_WINDOW
 	features.append(QStringLiteral("SINGLE_MAIN_WINDOW"));
 #endif
@@ -275,12 +364,20 @@ QString SystemInfoDialog::getCompileFeatures()
 #ifdef DP_QT_IO_KARCHIVE
 	features.append(QStringLiteral("DP_QT_IO_KARCHIVE"));
 #endif
+#ifdef DP_LIBAV
+	features.append(QStringLiteral("DP_LIBAV"));
+#endif
 	return features.join(QStringLiteral(", "));
 }
 
-QString SystemInfoDialog::boolToString(bool b)
+QString SystemInfoDialog::boolToEnabledDisabled(bool b)
 {
 	return b ? QStringLiteral("enabled") : QStringLiteral("disabled");
+}
+
+QString SystemInfoDialog::boolToYesNo(bool b)
+{
+	return b ? QStringLiteral("yes") : QStringLiteral("no");
 }
 
 void SystemInfoDialog::copyToClipboard()

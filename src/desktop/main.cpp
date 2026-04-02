@@ -9,6 +9,8 @@
 #include "desktop/utils/globalkeyeventfilter.h"
 #include "desktop/utils/qtguicompat.h"
 #include "desktop/utils/recents.h"
+#include "dpcommon/platform_qt.h"
+#include "libclient/brushes/brushpresetmodel.h"
 #include "libclient/drawdance/global.h"
 #include "libclient/utils/colorscheme.h"
 #include "libclient/utils/logging.h"
@@ -30,6 +32,7 @@
 #include <QTranslator>
 #include <QUrl>
 #include <QWidget>
+#include <libclient/utils/cursors.h>
 #include <memory>
 #if defined(Q_OS_MACOS)
 #	include "desktop/utils/macui.h"
@@ -42,6 +45,9 @@
 #	include "libshared/util/androidutils.h"
 #elif defined(__EMSCRIPTEN__)
 #	include "libclient/wasmsupport.h"
+#endif
+#ifdef HAVE_PROXY_STYLE
+#	include "desktop/utils/fusionui.h"
 #endif
 #ifdef HAVE_RUN_IN_NEW_PROCESS
 #	include <QProcess>
@@ -69,15 +75,12 @@ DrawpileApp::DrawpileApp(int &argc, char **argv)
 
 	drawdance::initLogging();
 	drawdance::initCpuSupport();
+	drawdance::initImageImportExport();
 	drawdance::DrawContextPool::init();
+	utils::Cursors::init();
 
-	// Dockers are hard to drag around since their title bars are full of stuff.
-	// This event filter allows for hiding the title bars by holding shift.
 	GlobalKeyEventFilter *filter = new GlobalKeyEventFilter{this};
 	installEventFilter(filter);
-	connect(
-		filter, &GlobalKeyEventFilter::setDockTitleBarsHidden, this,
-		&DrawpileApp::setDockTitleBarsHidden);
 	connect(
 		filter, &GlobalKeyEventFilter::focusCanvas, this,
 		&DrawpileApp::focusCanvas);
@@ -176,13 +179,20 @@ void DrawpileApp::setThemeStyle(const QString &themeStyle)
 	if(themeStyle.isEmpty() || themeStyle.startsWith(QStringLiteral("mac"))) {
 		foundStyle = true;
 		setStyle(new macui::MacProxyStyle);
-	} else {
-		foundStyle = setStyle(themeStyle);
 	}
-#else
-	foundStyle =
-		setStyle(themeStyle.isEmpty() ? m_originalSystemStyle : themeStyle);
 #endif
+
+#ifdef HAVE_PROXY_STYLE
+	if(!foundStyle && fusionui::looksLikeFusionStyle(themeStyle)) {
+		foundStyle = true;
+		setStyle(new fusionui::FusionProxyStyle(themeStyle));
+	}
+#endif
+
+	if(!foundStyle) {
+		foundStyle =
+			setStyle(themeStyle.isEmpty() ? m_originalSystemStyle : themeStyle);
+	}
 
 	if(!foundStyle) {
 		qWarning() << "Could not find style" << themeStyle;
@@ -259,6 +269,27 @@ void DrawpileApp::setThemePalette(desktop::settings::ThemePalette themePalette)
 	}
 	case ThemePalette::HotdogStand:
 		newPalette = loadPalette(QStringLiteral("hotdogstand.colors"));
+		break;
+	case ThemePalette::Indigo:
+		newPalette = loadPalette(QStringLiteral("indigo.colors"));
+		break;
+	case ThemePalette::PoolTable:
+		newPalette = loadPalette(QStringLiteral("pooltable.colors"));
+		break;
+	case ThemePalette::Rust:
+		newPalette = loadPalette(QStringLiteral("rust.colors"));
+		break;
+	case ThemePalette::BlueApatite:
+		newPalette = loadPalette(QStringLiteral("blueapatite.colors"));
+		break;
+	case ThemePalette::OceanDeep:
+		newPalette = loadPalette(QStringLiteral("oceandeep.colors"));
+		break;
+	case ThemePalette::RoseQuartz:
+		newPalette = loadPalette(QStringLiteral("rosequartz.colors"));
+		break;
+	case ThemePalette::Watermelon:
+		newPalette = loadPalette(QStringLiteral("watermelon.colors"));
 		break;
 	}
 
@@ -339,6 +370,7 @@ void DrawpileApp::initCanvasImplementation(const QString &arg)
 			qWarning("Unknown --renderer '%s'", qUtf8Printable(arg));
 		}
 		canvasImplementation = m_settings.renderCanvas();
+		m_canvasImplementationFromSettings = true;
 	}
 	m_canvasImplementation = getCanvasImplementationFor(canvasImplementation);
 }
@@ -377,12 +409,14 @@ int DrawpileApp::getCanvasImplementationFor(int canvasImplementation)
 	case int(CanvasImplementation::Software):
 		return canvasImplementation;
 	default:
-#ifdef __EMSCRIPTEN__
-		return int(CanvasImplementation::OpenGl);
-#else
-		return int(CanvasImplementation::GraphicsView);
-#endif
+		return int(CANVAS_IMPLEMENTATION_DEFAULT);
 	}
+}
+
+void DrawpileApp::initBrushPresets()
+{
+	Q_ASSERT(!m_brushPresets);
+	m_brushPresets = new brushes::BrushPresetTagModel(this);
 }
 
 QPair<QSize, QSizeF> DrawpileApp::screenResolution()
@@ -418,14 +452,9 @@ bool DrawpileApp::runInNewProcess(const QStringList &args)
 {
 #ifdef HAVE_RUN_IN_NEW_PROCESS
 	// Escape hatch for testing and unexpected environments.
-	QByteArray singleProcess = qgetenv("DRAWPILE_SINGLE_PROCESS").trimmed();
-	if(!singleProcess.isEmpty()) {
-		bool ok;
-		int i = singleProcess.toInt(&ok);
-		if(!ok || i != 0) {
-			qDebug("runInNewProcess: DRAWPILE_SINGLE_PROCESS is set");
-			return false;
-		}
+	if(isEnvTrue("DRAWPILE_SINGLE_PROCESS")) {
+		qDebug("runInNewProcess: DRAWPILE_SINGLE_PROCESS is set");
+		return false;
 	}
 
 	QString path = QCoreApplication::applicationFilePath();
@@ -484,6 +513,19 @@ bool DrawpileApp::runInNewProcess(const QStringList &args)
 	Q_UNUSED(args);
 	return false;
 #endif
+}
+
+bool DrawpileApp::isEnvTrue(const char *key)
+{
+	QByteArray value = qgetenv(key).trimmed();
+	if(!value.isEmpty()) {
+		bool ok;
+		int i = value.toInt(&ok);
+		if(!ok || i != 0) {
+			return true;
+		}
+	}
+	return false;
 }
 
 MainWindow *
@@ -555,12 +597,18 @@ void DrawpileApp::openStart(const QString &page, bool restoreWindowPosition)
 	MainWindow *win = new MainWindow(restoreWindowPosition);
 	win->newDocument(
 		m_settings.newCanvasSize(), m_settings.newCanvasBackColor());
-	// Importing an old animation is not actually a start dialog page, it's just
+	// Importing an animation is not actually a start dialog page, it's just
 	// here as an internal option to let us start a new process if the user
 	// requests an animation import on a dirty canvas.
 	if(page.compare(
-		   QStringLiteral("import-old-animation"), Qt::CaseInsensitive) == 0) {
-		win->importOldAnimation();
+		   QStringLiteral("import-animation-frames"), Qt::CaseInsensitive) ==
+	   0) {
+		win->importAnimationFrames();
+	} else if(
+		page.compare(
+			QStringLiteral("import-animation-layers"), Qt::CaseInsensitive) ==
+		0) {
+		win->importAnimationLayers();
 	} else if(page.compare(QStringLiteral("none"), Qt::CaseInsensitive) != 0) {
 		dialogs::StartDialog *dlg = win->showStartDialog();
 		dlg->showPage(getStartDialogEntry(page));
@@ -580,10 +628,6 @@ void DrawpileApp::deleteAllMainWindowsExcept(MainWindow *win)
 static QStringList gatherPotentialLanguages(const QLocale &locale)
 {
 	QStringList langs;
-#ifdef __EMSCRIPTEN__
-	Q_UNUSED(locale);
-	langs.append(QStringLiteral("en_US"));
-#else
 	for(const QString &lang : locale.uiLanguages()) {
 		if(!langs.contains(lang)) {
 			langs.append(lang);
@@ -596,7 +640,6 @@ static QStringList gatherPotentialLanguages(const QLocale &locale)
 			langs.append(langWithUnderscores);
 		}
 	}
-#endif
 	return langs;
 }
 
@@ -635,6 +678,7 @@ struct StartupOptions {
 	QString startPage;
 	bool singleSession = false;
 	bool restoreWindowPosition = false;
+	bool playTestSound = false;
 	QString autoRecordPath;
 	QString joinUrl;
 	QString openPath;
@@ -795,10 +839,11 @@ static StartupOptions initApp(DrawpileApp &app)
 		// We'll flush the flag that we checked the input here in case we crash.
 		settings.setAndroidStylusChecked(true);
 		settings.trySubmit();
-		// Enable fingerpainting if this device doesn't have a stylus.
+		// Disable finerpainting if this device is detected to have a stylus.
 		bool hasStylus = utils::androidHasStylusInput();
-		settings.setOneFingerScroll(hasStylus);
-		settings.setOneFingerDraw(!hasStylus);
+		settings.setOneFingerTouch(
+			int(hasStylus ? desktop::settings::OneFingerTouchAction::Pan
+						  : desktop::settings::OneFingerTouchAction::Guess));
 	}
 
 	settings.bindCaptureVolumeRocker([](bool capture) {
@@ -830,6 +875,9 @@ static StartupOptions initApp(DrawpileApp &app)
 	tabletinput::init(app);
 	parentalcontrols::init(settings);
 
+#ifdef __EMSCRIPTEN__
+	QLocale locale(browser::getLocale());
+#else
 	// Set override locale from settings, use system locale if no override set.
 	QLocale locale = QLocale::c();
 	QString overrideLang = settings.language();
@@ -839,8 +887,10 @@ static StartupOptions initApp(DrawpileApp &app)
 	if(locale == QLocale::c()) {
 		locale = QLocale::system();
 	}
+#endif
 
 	initTranslations(app, locale);
+	app.initBrushPresets();
 
 	StartupOptions startupOptions;
 	startupOptions.files = parser.positionalArguments();
@@ -902,20 +952,34 @@ static int applyRenderSettingsFrom(const QString &path)
 {
 	QSettings cfg(path, QSettings::IniFormat);
 
-#ifndef HAVE_QT_COMPAT_DEFAULT_HIGHDPI_SCALING
-	QString enabledKey = QStringLiteral("enabled");
-	if(cfg.contains(enabledKey)) {
-		bool enabled = cfg.value(enabledKey).toBool();
-		QApplication::setAttribute(Qt::AA_EnableHighDpiScaling, enabled);
+	bool overrideScaling = false;
+	if(qgetenv("QT_SCALE_FACTOR").isEmpty()) {
+		if(cfg.value(
+				  QStringLiteral("scaling_override"), SCALING_OVERRIDE_DEFAULT)
+			   .toBool()) {
+			qreal factor = qBound(
+				1.0,
+				cfg.value(QStringLiteral("scaling_factor"), 100).toInt() /
+					100.0,
+				4.0);
+			qputenv("QT_SCALE_FACTOR", qUtf8Printable(QString::number(factor)));
+			overrideScaling = true;
+		}
+	}
+
+#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
+	if(qgetenv("QT_AUTO_SCREEN_SCALE_FACTOR").isEmpty()) {
+		qputenv("QT_AUTO_SCREEN_SCALE_FACTOR", overrideScaling ? "0" : "1");
+	}
+#else
+	if(qgetenv("QT_ENABLE_HIGHDPI_SCALING").isEmpty()) {
+		qputenv("QT_ENABLE_HIGHDPI_SCALING", overrideScaling ? "0" : "1");
 	}
 #endif
 
-	if(qgetenv("QT_SCALE_FACTOR").isEmpty()) {
-		if(cfg.value(QStringLiteral("override")).toBool()) {
-			qreal factor = qBound(
-				1.0, cfg.value(QStringLiteral("factor")).toInt() / 100.0, 4.0);
-			qputenv("QT_SCALE_FACTOR", qUtf8Printable(QString::number(factor)));
-		}
+	if(qgetenv("QT_SCALE_FACTOR_ROUNDING_POLICY").isEmpty()) {
+		QApplication::setHighDpiScaleFactorRoundingPolicy(
+			Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
 	}
 
 	bool vsyncOk;
@@ -992,8 +1056,8 @@ static void startApplication(DrawpileApp *app)
 		if(looksLikeSessionUrl) {
 			app->joinUrl(
 				QUrl(arg), startupOptions.autoRecordPath,
-				startupOptions.singleSession,
-				startupOptions.restoreWindowPosition);
+				startupOptions.restoreWindowPosition,
+				startupOptions.singleSession);
 		} else {
 			app->openPath(arg, startupOptions.restoreWindowPosition);
 		}
@@ -1027,6 +1091,10 @@ extern "C" void drawpileMain(int argc, char **argv)
 #ifdef Q_OS_ANDROID
 	// Android has a weird title bar by default, we want a menu bar instead.
 	QApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
+	// Android uses native dialogs for message boxes and the like, whose
+	// behavior is busted in various ways and who don't react like they're
+	// supposed to. We use proper Qt dialogs instead.
+	qputenv("QT_USE_ANDROID_NATIVE_DIALOGS", "0");
 #endif
 
 	// Don't compress input events, that causes jaggy lines on slow devices.
@@ -1077,6 +1145,7 @@ extern "C" void drawpileMain(int argc, char **argv)
 	DrawpileApp appInstance(argc, argv);
 	DrawpileApp *app = &appInstance;
 #endif
+	DP_QT_LOCALE_RESET();
 
 	startApplication(app);
 

@@ -213,13 +213,13 @@ static void layer_content_diff(DP_LayerContent *lc, bool censored,
         DP_canvas_diff_check(diff, diff_tile,
                              (DP_LayerContent *[]){lc, prev_lc});
         DP_layer_list_diff(lc->sub.contents, lc->sub.props,
-                           prev_lc->sub.contents, prev_lc->sub.props, diff);
+                           prev_lc->sub.contents, prev_lc->sub.props, diff, 0);
     }
     else if (censored && prev_censored) {
         DP_canvas_diff_check(diff, diff_tile_both_censored,
                              (DP_LayerContent *[]){lc, prev_lc});
         DP_layer_list_diff(lc->sub.contents, lc->sub.props,
-                           prev_lc->sub.contents, prev_lc->sub.props, diff);
+                           prev_lc->sub.contents, prev_lc->sub.props, diff, 0);
     }
     else {
         layer_content_diff_mark_both(lc, prev_lc, diff);
@@ -228,15 +228,24 @@ static void layer_content_diff(DP_LayerContent *lc, bool censored,
 
 void DP_layer_content_diff(DP_LayerContent *lc, DP_LayerProps *lp,
                            DP_LayerContent *prev_lc, DP_LayerProps *prev_lp,
-                           DP_CanvasDiff *diff)
+                           DP_CanvasDiff *diff, int only_layer_id)
 {
     DP_ASSERT(lc);
     DP_ASSERT(lp);
     DP_ASSERT(prev_lc);
     DP_ASSERT(prev_lp);
     DP_ASSERT(diff);
-    bool visible = DP_layer_props_visible(lp);
-    bool prev_visible = DP_layer_props_visible(prev_lp);
+
+    bool visible, prev_visible;
+    if (only_layer_id == 0) {
+        visible = DP_layer_props_visible(lp);
+        prev_visible = DP_layer_props_visible(prev_lp);
+    }
+    else {
+        visible = only_layer_id == DP_layer_props_id(lp);
+        prev_visible = only_layer_id == DP_layer_props_id(prev_lp);
+    }
+
     if (visible) {
         if (prev_visible) {
             if (DP_layer_props_differ(lp, prev_lp)) {
@@ -294,6 +303,15 @@ int DP_layer_content_height(DP_LayerContent *lc)
     DP_ASSERT(lc);
     DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
     return lc->height;
+}
+
+DP_Tile *DP_layer_content_tile_at_index_noinc(DP_LayerContent *lc, int i)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(i >= 0);
+    DP_ASSERT(i < DP_tile_total_round(lc->width, lc->height));
+    return lc->elements[i].tile;
 }
 
 DP_Tile *DP_layer_content_tile_at_noinc(DP_LayerContent *lc, int x, int y)
@@ -564,6 +582,77 @@ static bool get_sublayer_change_bounds(DP_LayerContent *lc, int i, int *out_x,
     }
 }
 
+static bool layer_content_crop(DP_LayerContent *lc, int *out_x, int *out_y,
+                               int *out_width, int *out_height)
+{
+    int tile_left, tile_top, tile_right, tile_bottom;
+    if (!layer_content_tile_bounds(lc, &tile_left, &tile_top, &tile_right,
+                                   &tile_bottom)) {
+        return false;
+    }
+
+    DP_Rect dst =
+        DP_rect_make(tile_left * DP_TILE_SIZE, tile_top * DP_TILE_SIZE,
+                     (tile_right - tile_left + 1) * DP_TILE_SIZE,
+                     (tile_bottom - tile_top + 1) * DP_TILE_SIZE);
+    DP_Rect crop = {INT_MAX, INT_MAX, INT_MIN, INT_MIN};
+    DP_TileIterator ti = DP_tile_iterator_make(lc->width, lc->height, dst);
+    while (DP_tile_iterator_next(&ti)) {
+        DP_Tile *t = DP_layer_content_tile_at_noinc(lc, ti.col, ti.row);
+        if (t) {
+            DP_TileIntoDstIterator tidi = DP_tile_into_dst_iterator_make(&ti);
+            while (DP_tile_into_dst_iterator_next(&tidi)) {
+                bool crop_left = tidi.dst_x < crop.x1;
+                bool crop_right = tidi.dst_x > crop.x2;
+                bool crop_top = tidi.dst_y < crop.y1;
+                bool crop_bottom = tidi.dst_y > crop.y2;
+                bool change_crop =
+                    (crop_left || crop_right || crop_top || crop_bottom)
+                    && DP_tile_pixel_at(t, tidi.tile_x, tidi.tile_y).a != 0;
+                if (change_crop) {
+                    if (crop_left) {
+                        crop.x1 = tidi.dst_x;
+                    }
+                    if (crop_right) {
+                        crop.x2 = tidi.dst_x;
+                    }
+                    if (crop_top) {
+                        crop.y1 = tidi.dst_y;
+                    }
+                    if (crop_bottom) {
+                        crop.y2 = tidi.dst_y;
+                    }
+                }
+            }
+        }
+    }
+
+    if (crop.x2 < crop.x1 || crop.y2 < crop.y1) {
+        return false;
+    }
+
+    *out_x = dst.x1 + crop.x1;
+    *out_y = dst.y1 + crop.y1;
+    *out_width = DP_rect_width(crop);
+    *out_height = DP_rect_height(crop);
+    return true;
+}
+
+bool DP_layer_content_bounds(DP_LayerContent *lc, DP_Rect *out_bounds)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(out_bounds);
+    int x, y, width, height;
+    if (layer_content_crop(lc, &x, &y, &width, &height)) {
+        *out_bounds = DP_rect_make(x, y, width, height);
+        return true;
+    }
+    else {
+        return false;
+    }
+}
+
 bool DP_layer_content_search_change_bounds(DP_LayerContent *lc,
                                            unsigned int context_id, int *out_x,
                                            int *out_y, int *out_width,
@@ -582,6 +671,46 @@ bool DP_layer_content_search_change_bounds(DP_LayerContent *lc,
         }
     }
     return false;
+}
+
+bool DP_layer_content_is_blank_in_bounds(DP_LayerContent *lc,
+                                         const DP_Rect *rect)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(rect);
+    DP_TileIterator ti = DP_tile_iterator_make(lc->width, lc->height, *rect);
+    while (DP_tile_iterator_next(&ti)) {
+        DP_Tile *t = DP_layer_content_tile_at_noinc(lc, ti.col, ti.row);
+        if (t && !DP_tile_blank(t)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool DP_layer_content_is_blank_in_mask(DP_LayerContent *lc, const DP_Rect *rect,
+                                       const DP_Pixel8 *mask)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(rect);
+    DP_ASSERT(mask);
+    int mask_width = DP_rect_width(*rect);
+    DP_TileIterator ti = DP_tile_iterator_make(lc->width, lc->height, *rect);
+    while (DP_tile_iterator_next(&ti)) {
+        DP_Tile *t = DP_layer_content_tile_at_noinc(lc, ti.col, ti.row);
+        if (t) {
+            DP_TileIntoDstIterator tidi = DP_tile_into_dst_iterator_make(&ti);
+            while (DP_tile_into_dst_iterator_next(&tidi)) {
+                if (mask[tidi.dst_y * mask_width + tidi.dst_x].a != 0
+                    && DP_tile_pixel_at(t, tidi.tile_x, tidi.tile_y).a != 0) {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 DP_Image *DP_layer_content_to_image(DP_LayerContent *lc)
@@ -607,6 +736,27 @@ DP_Image *DP_layer_content_to_image(DP_LayerContent *lc)
     return img;
 }
 
+static bool layer_content_crop_censored(DP_LayerContent *lc, int *out_x,
+                                        int *out_y, int *out_width,
+                                        int *out_height)
+{
+    int tile_left, tile_top, tile_right, tile_bottom;
+    if (!layer_content_tile_bounds(lc, &tile_left, &tile_top, &tile_right,
+                                   &tile_bottom)) {
+        return false;
+    }
+
+    DP_Rect crop =
+        DP_rect_make(tile_left * DP_TILE_SIZE, tile_top * DP_TILE_SIZE,
+                     (tile_right - tile_left + 1) * DP_TILE_SIZE,
+                     (tile_bottom - tile_top + 1) * DP_TILE_SIZE);
+    *out_x = crop.x1;
+    *out_y = crop.y1;
+    *out_width = DP_rect_width(crop);
+    *out_height = DP_rect_height(crop);
+    return true;
+}
+
 DP_UPixel8 *
 DP_layer_content_to_upixels8_cropped(DP_LayerContent *lc, bool censored,
                                      int *out_offset_x, int *out_offset_y,
@@ -615,87 +765,67 @@ DP_layer_content_to_upixels8_cropped(DP_LayerContent *lc, bool censored,
     DP_ASSERT(lc);
     DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
 
-    int left, top, right, bottom;
-    if (!layer_content_tile_bounds(lc, &left, &top, &right, &bottom)) {
-        return NULL; // Whole layer seems to be blank.
-    }
-
-    int width = (right - left + 1) * DP_TILE_SIZE;
-    int height = (bottom - top + 1) * DP_TILE_SIZE;
-    DP_UPixel8 *pixels = DP_malloc(sizeof(*pixels) * DP_int_to_size(width)
-                                   * DP_int_to_size(height));
-    DP_Tile *censor_tile = censored ? DP_tile_censored_noinc() : NULL;
-    for (int y = top; y <= bottom; ++y) {
-        int target_y = (y - top) * DP_TILE_SIZE;
-        for (int x = left; x <= right; ++x) {
-            DP_Tile *t = DP_layer_content_tile_at_noinc(lc, x, y);
-            int target_x = (x - left) * DP_TILE_SIZE;
-            DP_tile_copy_to_upixels8(censored && t ? censor_tile : t, pixels,
-                                     target_x, target_y, width, height);
+    int x, y, width, height;
+    DP_UPixel8 *pixels;
+    if (censored) {
+        if (layer_content_crop_censored(lc, &x, &y, &width, &height)) {
+            pixels =
+                DP_layer_content_to_upixels8_censored(lc, x, y, width, height);
         }
-    }
-
-    int min_x = width;
-    int min_y = height;
-    int max_x = -1;
-    int max_y = -1;
-    for (int y = 0; y < height; ++y) {
-        for (int x = 0; x < width; ++x) {
-            DP_UPixel8 pixel = pixels[y * width + x];
-            if (pixel.a != 0) {
-                if (x < min_x) {
-                    min_x = x;
-                }
-                if (y < min_y) {
-                    min_y = y;
-                }
-                if (x > max_x) {
-                    max_x = x;
-                }
-                if (y > max_y) {
-                    max_y = y;
-                }
-            }
+        else {
+            return NULL;
         }
-    }
-
-    if (max_x < min_x || max_y < min_y) {
-        // Turns out the image is empty after all. Can happen if almost
-        // transparent 15 bit pixels become actually transparent in 8 bits.
-        DP_free(pixels);
-        return NULL;
-    }
-
-    int pixel_width, pixel_height;
-    if (min_x == 0 && min_y == 0 && max_x == width - 1 && max_y == height - 1) {
-        pixel_width = width;
-        pixel_height = height;
     }
     else {
-        pixel_width = max_x - min_x + 1;
-        pixel_height = max_y - min_y + 1;
-        for (int y = 0; y < pixel_height; ++y) {
-            for (int x = 0; x < pixel_width; ++x) {
-                int tx = x + min_x;
-                int ty = y + min_y;
-                pixels[y * pixel_width + x] = pixels[ty * width + tx];
-            }
+        if (layer_content_crop(lc, &x, &y, &width, &height)) {
+            pixels = DP_layer_content_to_upixels8(lc, x, y, width, height);
+        }
+        else {
+            return NULL;
         }
     }
 
     if (out_offset_x) {
-        *out_offset_x = left * DP_TILE_SIZE + min_x;
+        *out_offset_x = x;
     }
     if (out_offset_y) {
-        *out_offset_y = top * DP_TILE_SIZE + min_y;
+        *out_offset_y = y;
     }
     if (out_width) {
-        *out_width = pixel_width;
+        *out_width = width;
     }
     if (out_height) {
-        *out_height = pixel_height;
+        *out_height = height;
     }
     return pixels;
+}
+
+DP_Pixel8 *DP_layer_content_to_pixels8_cropped(DP_LayerContent *lc,
+                                               int *out_offset_x,
+                                               int *out_offset_y,
+                                               int *out_width, int *out_height)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    int x, y, width, height;
+    if (layer_content_crop(lc, &x, &y, &width, &height)) {
+        if (out_offset_x) {
+            *out_offset_x = x;
+        }
+        if (out_offset_y) {
+            *out_offset_y = y;
+        }
+        if (out_width) {
+            *out_width = width;
+        }
+        if (out_height) {
+            *out_height = height;
+        }
+        return DP_layer_content_to_pixels8(lc, x, y, width, height);
+    }
+    else {
+        return NULL;
+    }
 }
 
 DP_UPixel8 *DP_layer_content_to_upixels8(DP_LayerContent *lc, int x, int y,
@@ -726,6 +856,34 @@ DP_UPixel8 *DP_layer_content_to_upixels8(DP_LayerContent *lc, int x, int y,
     return pixels;
 }
 
+DP_UPixel8 *DP_layer_content_to_upixels8_censored(DP_LayerContent *lc, int x,
+                                                  int y, int width, int height)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(width > 0);
+    DP_ASSERT(height > 0);
+
+    DP_TileIterator ti = DP_tile_iterator_make(
+        lc->width, lc->height, DP_rect_make(x, y, width, height));
+    DP_UPixel8 *pixels = DP_malloc_zeroed(
+        sizeof(*pixels) * DP_int_to_size(width) * DP_int_to_size(height));
+
+    DP_Tile *censor_tile = DP_tile_censored_noinc();
+    while (DP_tile_iterator_next(&ti)) {
+        if (DP_layer_content_tile_at_noinc(lc, ti.col, ti.row)) {
+            DP_TileIntoDstIterator tidi = DP_tile_into_dst_iterator_make(&ti);
+            while (DP_tile_into_dst_iterator_next(&tidi)) {
+                pixels[tidi.dst_y * width + tidi.dst_x] =
+                    DP_upixel15_to_8(DP_pixel15_unpremultiply(DP_tile_pixel_at(
+                        censor_tile, tidi.tile_x, tidi.tile_y)));
+            }
+        }
+    }
+
+    return pixels;
+}
+
 DP_Pixel8 *DP_layer_content_to_pixels8(DP_LayerContent *lc, int x, int y,
                                        int width, int height)
 {
@@ -746,6 +904,43 @@ DP_Pixel8 *DP_layer_content_to_pixels8(DP_LayerContent *lc, int x, int y,
             while (DP_tile_into_dst_iterator_next(&tidi)) {
                 pixels[tidi.dst_y * width + tidi.dst_x] = DP_pixel15_to_8(
                     DP_tile_pixel_at(t, tidi.tile_x, tidi.tile_y));
+            }
+        }
+    }
+
+    return pixels;
+}
+
+DP_Pixel8 *DP_layer_content_to_pixels8_mask(DP_LayerContent *lc, int x, int y,
+                                            int width, int height,
+                                            DP_UPixel8 color)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    DP_ASSERT(width > 0);
+    DP_ASSERT(height > 0);
+
+    DP_TileIterator ti = DP_tile_iterator_make(
+        lc->width, lc->height, DP_rect_make(x, y, width, height));
+    DP_Pixel8 *pixels = DP_malloc_zeroed(sizeof(*pixels) * DP_int_to_size(width)
+                                         * DP_int_to_size(height));
+
+    while (DP_tile_iterator_next(&ti)) {
+        DP_Tile *t = DP_layer_content_tile_at_noinc(lc, ti.col, ti.row);
+        if (t) {
+            DP_TileIntoDstIterator tidi = DP_tile_into_dst_iterator_make(&ti);
+            while (DP_tile_into_dst_iterator_next(&tidi)) {
+                uint16_t a = DP_tile_pixel_at(t, tidi.tile_x, tidi.tile_y).a;
+                if (a != 0) {
+                    unsigned int a8 = DP_max_uint(
+                        1, DP_pixel8_mul(DP_channel15_to_8(a), color.a));
+                    pixels[tidi.dst_y * width + tidi.dst_x] = (DP_Pixel8){
+                        .b = DP_pixel8_mul(a8, color.b),
+                        .g = DP_pixel8_mul(a8, color.g),
+                        .r = DP_pixel8_mul(a8, color.r),
+                        .a = DP_uint_to_uint8(a8),
+                    };
+                }
             }
         }
     }
@@ -794,27 +989,52 @@ DP_Image *DP_layer_content_select(DP_LayerContent *lc, const DP_Rect *rect,
 }
 
 static DP_Tile *flatten_tile(DP_LayerContent *lc, int tile_index,
-                             bool include_sublayers)
+                             DP_UPixel8 tint, bool include_sublayers)
 {
     DP_ASSERT(tile_index >= 0);
     DP_ASSERT(tile_index < DP_tile_total_round(lc->width, lc->height));
     DP_Tile *t = lc->elements[tile_index].tile;
     DP_LayerList *ll = lc->sub.contents;
     if (!include_sublayers || DP_layer_list_count(ll) == 0) {
-        return DP_tile_incref_nullable(t);
+        if (t) {
+            if (tint.a == 0) {
+                return DP_tile_incref(t);
+            }
+            else {
+                DP_TransientTile *tt = DP_transient_tile_new(t, 0);
+                DP_transient_tile_tint(tt, tint);
+                return DP_transient_tile_persist(tt);
+            }
+        }
+        else {
+            return NULL;
+        }
     }
     else if (t) {
         DP_TransientTile *tt = DP_transient_tile_new(t, 0);
         DP_ViewModeContext vmc = DP_view_mode_context_make_default();
         DP_layer_list_flatten_tile_to(ll, lc->sub.props, tile_index, tt,
-                                      DP_BIT15, false, false, &vmc);
+                                      DP_BIT15, (DP_UPixel8){.color = 0}, false,
+                                      false, &vmc);
+        if (tint.a != 0) {
+            DP_transient_tile_tint(tt, tint);
+        }
         return DP_transient_tile_persist(tt);
     }
     else {
         DP_ViewModeContext vmc = DP_view_mode_context_make_default();
         DP_TransientTile *tt_or_null = DP_layer_list_flatten_tile_to(
-            ll, lc->sub.props, tile_index, NULL, DP_BIT15, false, false, &vmc);
-        return tt_or_null ? DP_transient_tile_persist(tt_or_null) : NULL;
+            ll, lc->sub.props, tile_index, NULL, DP_BIT15,
+            (DP_UPixel8){.color = 0}, false, false, &vmc);
+        if (tt_or_null) {
+            if (tint.a != 0) {
+                DP_transient_tile_tint(tt_or_null, tint);
+            }
+            return DP_transient_tile_persist(tt_or_null);
+        }
+        else {
+            return NULL;
+        }
     }
 }
 
@@ -844,15 +1064,27 @@ static DP_Tile *flatten_censored_tile(DP_LayerContent *lc, int tile_index,
     }
 }
 
-DP_TransientTile *DP_layer_content_flatten_tile_to(
-    DP_LayerContent *lc, int tile_index, DP_TransientTile *tt_or_null,
-    uint16_t opacity, int blend_mode, bool censored, bool include_sublayers)
+DP_Tile *DP_layer_content_flatten_tile(DP_LayerContent *lc, int tile_index,
+                                       bool censored, bool include_sublayers)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    return censored ? flatten_censored_tile(lc, tile_index, include_sublayers)
+                    : flatten_tile(lc, tile_index, (DP_UPixel8){.color = 0},
+                                   include_sublayers);
+}
+
+DP_TransientTile *
+DP_layer_content_flatten_tile_to(DP_LayerContent *lc, int tile_index,
+                                 DP_TransientTile *tt_or_null, uint16_t opacity,
+                                 int blend_mode, DP_UPixel8 tint, bool censored,
+                                 bool include_sublayers)
 {
     DP_ASSERT(lc);
     DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
     DP_Tile *t = censored
                    ? flatten_censored_tile(lc, tile_index, include_sublayers)
-                   : flatten_tile(lc, tile_index, include_sublayers);
+                   : flatten_tile(lc, tile_index, tint, include_sublayers);
     if (t) {
         DP_TransientTile *tt = DP_transient_tile_merge_nullable(
             tt_or_null, t, opacity, blend_mode);
@@ -1097,6 +1329,15 @@ DP_TransientLayerContent *DP_layer_content_resize(DP_LayerContent *lc,
     return tlc;
 }
 
+bool DP_layer_content_has_sublayers(DP_LayerContent *lc)
+{
+    DP_ASSERT(lc);
+    DP_ASSERT(DP_atomic_get(&lc->refcount) > 0);
+    int count = DP_layer_list_count(lc->sub.contents);
+    DP_ASSERT(count == DP_layer_props_list_count(lc->sub.props));
+    return count != 0;
+}
+
 DP_LayerContent *DP_layer_content_merge_sublayers(DP_LayerContent *lc)
 {
     DP_ASSERT(lc);
@@ -1104,7 +1345,14 @@ DP_LayerContent *DP_layer_content_merge_sublayers(DP_LayerContent *lc)
     DP_LayerList *ll = lc->sub.contents;
     int count = DP_layer_list_count(ll);
     if (count > 0) {
-        DP_TransientLayerContent *tlc = DP_transient_layer_content_new(lc);
+        DP_TransientLayerContent *tlc;
+        if (DP_layer_content_transient(lc)) {
+            tlc = DP_transient_layer_content_new_transient(
+                (DP_TransientLayerContent *)lc);
+        }
+        else {
+            tlc = DP_transient_layer_content_new(lc);
+        }
         DP_transient_layer_content_merge_all_sublayers(tlc, 0);
         return DP_transient_layer_content_persist(tlc);
     }
@@ -1129,6 +1377,35 @@ DP_TransientLayerContent *DP_transient_layer_content_new(DP_LayerContent *lc)
     tlc->sub.contents = DP_layer_list_incref(lc->sub.contents);
     tlc->sub.props = DP_layer_props_list_incref(lc->sub.props);
     return tlc;
+}
+
+DP_TransientLayerContent *
+DP_transient_layer_content_new_transient(DP_TransientLayerContent *tlc)
+{
+    DP_ASSERT(tlc);
+    DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
+    int width = tlc->width;
+    int height = tlc->height;
+    DP_TransientLayerContent *new_tlc = alloc_layer_content(width, height);
+    int count = DP_tile_total_round(width, height);
+    for (int i = 0; i < count; ++i) {
+        DP_Tile *t = tlc->elements[i].tile;
+        if (t) {
+            if (DP_tile_transient(t)) {
+                new_tlc->elements[i].transient_tile =
+                    DP_transient_tile_new_transient((DP_TransientTile *)t, 0);
+            }
+            else {
+                new_tlc->elements[i].tile = DP_tile_incref(t);
+            }
+        }
+        else {
+            new_tlc->elements[i].tile = NULL;
+        }
+    }
+    new_tlc->sub.contents = DP_layer_list_incref(tlc->sub.contents);
+    new_tlc->sub.props = DP_layer_props_list_incref(tlc->sub.props);
+    return new_tlc;
 }
 
 DP_TransientLayerContent *
@@ -1231,6 +1508,16 @@ int DP_transient_layer_content_height(DP_TransientLayerContent *tlc)
     return DP_layer_content_height((DP_LayerContent *)tlc);
 }
 
+DP_Tile *
+DP_transient_layer_content_tile_at_index_noinc(DP_TransientLayerContent *tlc,
+                                               int i)
+{
+    DP_ASSERT(tlc);
+    DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
+    DP_ASSERT(tlc->transient);
+    return DP_layer_content_tile_at_index_noinc((DP_LayerContent *)tlc, i);
+}
+
 DP_Tile *DP_transient_layer_content_tile_at_noinc(DP_TransientLayerContent *tlc,
                                                   int x, int y)
 {
@@ -1268,6 +1555,17 @@ DP_transient_layer_content_sub_props_noinc(DP_TransientLayerContent *tlc)
     DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
     DP_ASSERT(tlc->transient);
     return DP_layer_content_sub_props_noinc((DP_LayerContent *)tlc);
+}
+
+
+bool DP_transient_layer_content_bounds(DP_TransientLayerContent *tlc,
+                                       DP_Rect *out_bounds)
+{
+    DP_ASSERT(tlc);
+    DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
+    DP_ASSERT(tlc->transient);
+    DP_ASSERT(out_bounds);
+    return DP_layer_content_bounds((DP_LayerContent *)tlc, out_bounds);
 }
 
 
@@ -1463,21 +1761,21 @@ static int put_image_handle_pixel(int blend_mode, DP_Pixel8 pixel,
     }
 }
 
-void DP_transient_layer_content_put_image(DP_TransientLayerContent *tlc,
-                                          unsigned int context_id,
-                                          int blend_mode, int left, int top,
-                                          DP_Image *img)
+void DP_transient_layer_content_put_pixels(DP_TransientLayerContent *tlc,
+                                           unsigned int context_id,
+                                           int blend_mode, int left, int top,
+                                           int width, int height,
+                                           const DP_Pixel8 *pixels)
 {
     DP_ASSERT(tlc);
     DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
     DP_ASSERT(tlc->transient);
-    DP_ASSERT(img);
+    DP_ASSERT(pixels);
 
-    int width = tlc->width;
-    int wt = DP_tile_count_round(width);
+    int canvas_width = tlc->width;
+    int wt = DP_tile_count_round(canvas_width);
     DP_TileIterator ti = DP_tile_iterator_make(
-        width, tlc->height,
-        DP_rect_make(left, top, DP_image_width(img), DP_image_height(img)));
+        canvas_width, tlc->height, DP_rect_make(left, top, width, height));
 
     while (DP_tile_iterator_next(&ti)) {
         int i = ti.row * wt + ti.col;
@@ -1485,8 +1783,7 @@ void DP_transient_layer_content_put_image(DP_TransientLayerContent *tlc,
             DP_TileIntoDstIterator tidi = DP_tile_into_dst_iterator_make(&ti);
             DP_TransientTile *tt = NULL;
             while (DP_tile_into_dst_iterator_next(&tidi)) {
-                DP_Pixel8 pixel =
-                    DP_image_pixel_at(img, tidi.dst_x, tidi.dst_y);
+                DP_Pixel8 pixel = pixels[tidi.dst_y * width + tidi.dst_x];
                 DP_Pixel15 dst_pixel;
                 switch (put_image_handle_pixel(blend_mode, pixel, &dst_pixel)) {
                 case PUT_IMAGE_PIXEL_SKIP:
@@ -1511,6 +1808,20 @@ void DP_transient_layer_content_put_image(DP_TransientLayerContent *tlc,
     }
 }
 
+void DP_transient_layer_content_put_image(DP_TransientLayerContent *tlc,
+                                          unsigned int context_id,
+                                          int blend_mode, int left, int top,
+                                          DP_Image *img)
+{
+    DP_ASSERT(tlc);
+    DP_ASSERT(DP_atomic_get(&tlc->refcount) > 0);
+    DP_ASSERT(tlc->transient);
+    DP_ASSERT(img);
+    DP_transient_layer_content_put_pixels(
+        tlc, context_id, blend_mode, left, top, DP_image_width(img),
+        DP_image_height(img), DP_image_pixels(img));
+}
+
 
 static bool can_blend_blank_pixel(int blend_mode, uint16_t opacity,
                                   DP_UPixel15 pixel)
@@ -1529,11 +1840,26 @@ static void fill_rect(DP_TransientLayerContent *tlc, unsigned int context_id,
     uint16_t opacity = pixel.a;
     bool blend_blank = can_blend_blank_pixel(blend_mode, opacity, pixel);
 
+    if (left < 0) {
+        left = 0;
+    }
+    if (top < 0) {
+        top = 0;
+    }
+    int width = tlc->width;
+    if (right > width) {
+        right = width;
+    }
+    int height = tlc->height;
+    if (bottom > height) {
+        bottom = height;
+    }
+
     int tx_min = left / DP_TILE_SIZE;
     int tx_max = (right - 1) / DP_TILE_SIZE;
     int ty_min = top / DP_TILE_SIZE;
     int ty_max = (bottom - 1) / DP_TILE_SIZE;
-    int xtiles = DP_tile_counts_round(tlc->width, tlc->height).x;
+    int xtiles = DP_tile_counts_round(width, height).x;
 
     for (int ty = ty_min; ty <= ty_max; ++ty) {
         int cy = ty * DP_TILE_SIZE;

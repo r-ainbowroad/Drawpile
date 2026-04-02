@@ -11,16 +11,16 @@
 #include <QJsonArray>
 #include <QUrlQuery>
 #include <QDebug>
+#include <QTimeZone>
 
 namespace sessionlisting {
 
-static void setUserAgent(QNetworkRequest &req) {
-#ifdef __EMSCRIPTEN__
-	Q_UNUSED(req);
-#else
+static void setCommonRequestParameters(QNetworkRequest &req) {
+#ifndef __EMSCRIPTEN__
 	static const QString USER_AGENT = QStringLiteral("DrawpileListingClient/%1").arg(cmake_config::version());
 	req.setHeader(QNetworkRequest::UserAgentHeader, USER_AGENT);
 #endif
+	req.setMaximumRedirectsAllowed(2);
 }
 
 static QString slashcat(QString s, const QString &s2)
@@ -171,7 +171,7 @@ AnnouncementApiResponse *getApiInfo(const QUrl &apiUrl)
 	AnnouncementApiResponse *res = new AnnouncementApiResponse(apiUrl);
 
 	QNetworkRequest req(apiUrl);
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 
 	QNetworkReply *reply = networkaccess::getInstance()->get(req);
 	reply->connect(reply, &QNetworkReply::finished, res, [reply, res]() {
@@ -198,7 +198,7 @@ AnnouncementApiResponse *getApiInfo(const QUrl &apiUrl)
 				res->updateRequestUrl(apiUrl2);
 
 				QNetworkRequest req2(apiUrl2);
-				setUserAgent(req2);
+				setCommonRequestParameters(req2);
 
 				QNetworkReply *reply2 = networkaccess::getInstance()->get(req2);
 				reply2->connect(reply2, &QNetworkReply::finished, res, [reply2, res]() {
@@ -229,7 +229,7 @@ AnnouncementApiResponse *getSessionList(const QUrl &apiUrl)
 	url.setQuery(query);
 
 	QNetworkRequest req(url);
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 
 	QNetworkReply *reply = networkaccess::getInstance()->get(req);
 	reply->connect(reply, &QNetworkReply::finished, res, [reply, res]() {
@@ -247,7 +247,11 @@ AnnouncementApiResponse *getSessionList(const QUrl &apiUrl)
 		}
 
 		QVector<Session> sessions;
-
+#if QT_CONFIG(timezone)
+		QTimeZone utc = QTimeZone::utc();
+#else
+		QTimeZone utc = QTimeZone(QTimeZone::UTC);
+#endif
 		for(const QJsonValue jsv : doc.array()) {
 			if(!jsv.isObject()) {
 				res->setError(QStringLiteral("Expected session description!"));
@@ -257,7 +261,7 @@ AnnouncementApiResponse *getSessionList(const QUrl &apiUrl)
 			const QJsonObject obj = jsv.toObject();
 
 			QDateTime started = QDateTime::fromString(obj["started"].toString(), Qt::ISODate);
-			started.setTimeSpec(Qt::UTC);
+			started.setTimeZone(utc);
 
 			sessions << Session {
 				obj["host"].toString(),
@@ -266,7 +270,6 @@ AnnouncementApiResponse *getSessionList(const QUrl &apiUrl)
 				protocol::ProtocolVersion::fromString(obj["protocol"].toString()),
 				obj["title"].toString(),
 				obj["users"].toInt(),
-				obj["usernames"].toVariant().toStringList(),
 				obj["password"].toBool(),
 				obj["nsfm"].toBool(),
 				obj["owner"].toString(),
@@ -275,6 +278,7 @@ AnnouncementApiResponse *getSessionList(const QUrl &apiUrl)
 				obj["closed"].toBool(),
 				obj["activedrawingusers"].toInt(-1),
 				obj["allowweb"].toBool(false),
+				obj["preferwebsockets"].toBool(),
 			};
 		}
 
@@ -300,7 +304,6 @@ AnnouncementApiResponse *announceSession(const QUrl &apiUrl, const Session &sess
 	o["title"] = session.title;
 	o["users"] = session.users;
 	o["activedrawingusers"] = session.activeDrawingUsers;
-	o["usernames"] = QJsonArray::fromStringList(session.usernames);
 	o["password"] = session.password;
 	o["owner"] = session.owner;
 	o["nsfm"] = session.nsfm;
@@ -313,6 +316,9 @@ AnnouncementApiResponse *announceSession(const QUrl &apiUrl, const Session &sess
 	if(session.allowWeb) {
 		o["allowweb"] = true;
 	}
+	if(session.preferWebSockets) {
+		o.insert(QStringLiteral("preferwebsockets"), true);
+	}
 
 	const QString sessionId = session.id;
 
@@ -321,7 +327,7 @@ AnnouncementApiResponse *announceSession(const QUrl &apiUrl, const Session &sess
 	url.setPath(slashcat(url.path(), "sessions/"));
 	QNetworkRequest req(url);
 	req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 
 	AnnouncementApiResponse *res = new AnnouncementApiResponse(apiUrl);
 
@@ -358,13 +364,13 @@ AnnouncementApiResponse *refreshSession(const Announcement &a, const Session &se
 	o["title"] = session.title;
 	o["users"] = session.users;
 	o["activedrawingusers"] = session.activeDrawingUsers;
-	o["usernames"] = QJsonArray::fromStringList(session.usernames);
 	o["password"] = session.password;
 	o["owner"] = session.owner;
 	o["nsfm"] = session.nsfm;
 	o["maxusers"] = session.maxUsers;
 	o["closed"] = session.closed;
 	o["allowweb"] = session.allowWeb;
+	o["preferwebsockets"] = session.preferWebSockets;
 
 	// Send request
 	QUrl url = a.apiUrl;
@@ -372,7 +378,7 @@ AnnouncementApiResponse *refreshSession(const Announcement &a, const Session &se
 
 	QNetworkRequest req(url);
 	req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 	req.setRawHeader("X-Update-Key", a.updateKey.toUtf8());
 
 	AnnouncementApiResponse *res = new AnnouncementApiResponse(a.apiUrl);
@@ -411,13 +417,13 @@ AnnouncementApiResponse *refreshSessions(const QVector<QPair<Announcement, Sessi
 		o["title"] = listing.second.title;
 		o["users"] = listing.second.users;
 		o["activedrawingusers"] = listing.second.activeDrawingUsers;
-		o["usernames"] = QJsonArray::fromStringList(listing.second.usernames);
 		o["password"] = listing.second.password;
 		o["owner"] = listing.second.owner;
 		o["nsfm"] = listing.second.nsfm;
 		o["maxusers"] = listing.second.maxUsers;
 		o["closed"] = listing.second.closed;
 		o["allowweb"] = listing.second.allowWeb;
+		o["preferwebsockets"] = listing.second.preferWebSockets;
 
 		batch[QString::number(listing.first.listingId)] = o;
 	}
@@ -430,7 +436,7 @@ AnnouncementApiResponse *refreshSessions(const QVector<QPair<Announcement, Sessi
 
 	QNetworkRequest req(url);
 	req.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 
 	AnnouncementApiResponse *res = new AnnouncementApiResponse(apiUrl);
 
@@ -464,7 +470,7 @@ AnnouncementApiResponse *unlistSession(const Announcement &a)
 	url.setPath(slashcat(url.path(), QStringLiteral("sessions/%1").arg(a.listingId)));
 
 	QNetworkRequest req(url);
-	setUserAgent(req);
+	setCommonRequestParameters(req);
 	req.setRawHeader("X-Update-Key", a.updateKey.toUtf8());
 
 	AnnouncementApiResponse *res = new AnnouncementApiResponse(a.apiUrl);

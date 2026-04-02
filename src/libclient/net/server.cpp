@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "libclient/net/server.h"
+#include "libclient/net/client.h"
 #include "libclient/net/login.h"
 #include "libshared/net/servercmd.h"
 #include "libshared/util/whatismyip.h"
 #include <QDebug>
+#include <QMetaEnum>
+#include <QScopedValueRollback>
 #include <QUrlQuery>
 #ifdef HAVE_TCPSOCKETS
 #	include "libclient/net/tcpserver.h"
@@ -14,20 +17,21 @@
 
 namespace net {
 
-Server *Server::make(const QUrl &url, int timeoutSecs, QObject *parent)
+Server *
+Server::make(const QUrl &url, int timeoutSecs, int proxyMode, Client *client)
 {
 #if defined(HAVE_WEBSOCKETS) && defined(HAVE_TCPSOCKETS)
 	if(url.scheme().startsWith(QStringLiteral("ws"), Qt::CaseInsensitive)) {
-		return new WebSocketServer(timeoutSecs, parent);
+		return new WebSocketServer(timeoutSecs, proxyMode, client);
 	} else {
-		return new TcpServer(timeoutSecs, parent);
+		return new TcpServer(timeoutSecs, proxyMode, client);
 	}
 #elif defined(HAVE_TCPSOCKETS)
 	Q_UNUSED(url);
-	return new TcpServer(timeoutSecs, parent);
+	return new TcpServer(timeoutSecs, proxyMode, client);
 #elif defined(HAVE_WEBSOCKETS)
 	Q_UNUSED(url);
-	return new WebSocketServer(timeoutSecs, parent);
+	return new WebSocketServer(timeoutSecs, proxyMode, client);
 #else
 #	error "No socket implementation compiled in."
 #endif
@@ -50,11 +54,21 @@ QString Server::addSchemeToUserSuppliedAddress(const QString &remoteAddress)
 
 QUrl Server::fixUpAddress(const QUrl &originalUrl, bool join)
 {
-#ifdef HAVE_TCPSOCKETS
-	Q_UNUSED(join);
-#else
-	if(originalUrl.scheme().compare(
-		   QStringLiteral("drawpile"), Qt::CaseInsensitive) == 0) {
+#ifdef HAVE_WEBSOCKETS
+	bool shouldTranslateToWebSocketUrl =
+		originalUrl.scheme().compare(
+			QStringLiteral("drawpile"), Qt::CaseInsensitive) == 0;
+#	ifdef HAVE_TCPSOCKETS
+	// If TCP is an option only translate if requested via query parameter.
+	if(shouldTranslateToWebSocketUrl) {
+		QUrlQuery originalQuery(originalUrl);
+		if(!originalQuery.hasQueryItem(QStringLiteral("w")) &&
+		   !originalQuery.hasQueryItem(QStringLiteral("W"))) {
+			shouldTranslateToWebSocketUrl = false;
+		}
+	}
+#	endif
+	if(shouldTranslateToWebSocketUrl) {
 		QUrl url = originalUrl;
 		url.setScheme(
 			WhatIsMyIp::looksLikeLocalhost(url.host()) ? QStringLiteral("ws")
@@ -64,15 +78,17 @@ QUrl Server::fixUpAddress(const QUrl &originalUrl, bool join)
 		QString path = url.path();
 		url.setPath(QStringLiteral("/drawpile-web/ws"));
 
+		QUrlQuery query(url);
+		query.removeAllQueryItems(QStringLiteral("w"));
+		query.removeAllQueryItems(QStringLiteral("W"));
 		if(join) {
 			QString autoJoinId = extractAutoJoinId(path);
 			if(!autoJoinId.isEmpty()) {
-				QUrlQuery query(url);
 				query.removeAllQueryItems(QStringLiteral("session"));
 				query.addQueryItem(QStringLiteral("session"), autoJoinId);
-				url.setQuery(query);
 			}
 		}
+		url.setQuery(query);
 
 		qInfo(
 			"Fixed up TCP URL '%s' to WebSocket URL '%s'",
@@ -80,9 +96,7 @@ QUrl Server::fixUpAddress(const QUrl &originalUrl, bool join)
 			qUtf8Printable(url.toDisplayString()));
 		return url;
 	}
-#endif
-
-#ifndef HAVE_WEBSOCKETS
+#else
 	if(originalUrl.scheme().compare(
 		   QStringLiteral("ws"), Qt::CaseInsensitive) == 0 ||
 	   originalUrl.scheme().compare(
@@ -109,13 +123,18 @@ QString Server::extractAutoJoinId(const QString &path)
 		QRegularExpressionMatch m = idre.match(path);
 		if(m.hasMatch()) {
 			return m.captured(1);
+		} else {
+			qWarning(
+				"Failed to extract auto-join id from '%s'",
+				qUtf8Printable(path));
 		}
 	}
 	return QString();
 }
 
-Server::Server(QObject *parent)
-	: QObject(parent)
+Server::Server(Client *client)
+	: QObject(client)
+	, m_client(client)
 {
 }
 
@@ -146,6 +165,25 @@ void Server::logout()
 		MessageQueue::GracefulDisconnect::Shutdown, QString());
 }
 
+bool Server::isBrowser() const
+{
+	switch(m_clientType) {
+	case CLIENT_TYPE_APPLICATION:
+		return false;
+	case CLIENT_TYPE_BROWSER:
+		return true;
+	default:
+		Q_ASSERT(CLIENT_TYPE_UNKNOWN);
+		return isWebSocket();
+	}
+}
+
+void Server::setBrowser(bool browser)
+{
+	Q_ASSERT(m_clientType == CLIENT_TYPE_UNKNOWN);
+	m_clientType = browser ? CLIENT_TYPE_BROWSER : CLIENT_TYPE_APPLICATION;
+}
+
 int Server::uploadQueueBytes() const
 {
 	return messageQueue()->uploadQueueBytes();
@@ -174,11 +212,34 @@ void Server::handleSocketStateChange(QAbstractSocket::SocketState state)
 
 void Server::handleSocketError()
 {
-	QString errorString = socketErrorString();
-	qWarning() << "Socket error:" << errorString;
-	if(socketError() != QAbstractSocket::RemoteHostClosedError) {
+	QAbstractSocket::SocketError errorCode = socketError();
+	if(m_handlingError) {
+		qWarning("Socket error %d while already handling one", int(errorCode));
+		return;
+	}
+
+	QScopedValueRollback<bool> rollback(m_handlingError, true);
+	QString errorString = socketErrorStringWithCode();
+	qWarning(
+		"Socket error %d: %s", int(errorCode), qUtf8Printable(errorString));
+	if(errorCode != QAbstractSocket::RemoteHostClosedError) {
 		if(m_error.isEmpty()) {
-			m_error = socketErrorString();
+			m_error = errorString;
+			switch(errorCode) {
+			case QAbstractSocket::ProxyAuthenticationRequiredError:
+			case QAbstractSocket::ProxyConnectionRefusedError:
+			case QAbstractSocket::ProxyConnectionClosedError:
+			case QAbstractSocket::ProxyConnectionTimeoutError:
+			case QAbstractSocket::ProxyNotFoundError:
+			case QAbstractSocket::ProxyProtocolError:
+				m_error += QStringLiteral("\n\n") +
+						   tr("If you don't intend to use a proxy, you can "
+							  "disable the network proxy in Drawpile's "
+							  "preferences under the Network tab.");
+				break;
+			default:
+				break;
+			}
 		}
 
 		if(isConnected()) {
@@ -191,7 +252,7 @@ void Server::handleSocketError()
 
 void Server::handleReadError()
 {
-	QString errorString = socketErrorString();
+	QString errorString = socketErrorStringWithCode();
 	qWarning() << "Socket read error:" << errorString;
 	if(m_error.isEmpty()) {
 		if(errorString.isEmpty()) {
@@ -204,7 +265,7 @@ void Server::handleReadError()
 
 void Server::handleWriteError()
 {
-	QString errorString = socketErrorString();
+	QString errorString = socketErrorStringWithCode();
 	qWarning() << "Socket write error:" << errorString;
 	if(m_error.isEmpty()) {
 		if(errorString.isEmpty()) {
@@ -261,6 +322,28 @@ void Server::connectMessageQueue(MessageQueue *mq)
 
 void Server::handleMessage()
 {
+	// In the browser at least it's possible that we get a message received
+	// signal while we're already handling messages. It doesn't seem to be a
+	// multithreading issue, since it's all on the main thread, so presumably
+	// it's asynchronous code where the WebSocket handler somehow manages to
+	// slide in at a point where other code yielded execution somehow. We'll
+	// just work around this by setting a flag while we're receiving and if we
+	// get a nested receive signal, we set another flag that we got more.
+	if(m_canReceive) {
+		m_canReceive = false;
+		do {
+			m_receiveMore = false;
+			receiveMessages();
+		} while(m_receiveMore);
+		m_canReceive = true;
+	} else {
+		m_receiveMore = true;
+	}
+}
+
+void Server::receiveMessages()
+{
+	Q_ASSERT(m_receiveBuffer.isEmpty());
 	messageQueue()->receive(m_receiveBuffer);
 	int count = m_receiveBuffer.count();
 	if(count != 0) {
@@ -274,13 +357,13 @@ void Server::handleMessage()
 				const bool expectMoreLogin = m_loginstate->receiveMessage(sr);
 				const int offset = i + 1;
 				if(!expectMoreLogin && offset < count) {
-					emit messagesReceived(
+					m_client->handleMessages(
 						count - offset, m_receiveBuffer.data() + offset);
 					break;
 				}
 			}
 		} else {
-			emit messagesReceived(count, m_receiveBuffer.data());
+			m_client->handleMessages(count, m_receiveBuffer.data());
 		}
 		m_receiveBuffer.clear();
 	}
@@ -332,6 +415,25 @@ void Server::loginFailure(const QString &message, const QString &errorcode)
 	m_errorcode = errorcode;
 	m_localDisconnect = errorcode == "CANCELLED";
 	disconnectFromHost();
+}
+
+QString Server::socketErrorStringWithCode() const
+{
+	int errorCode = int(socketError());
+	QString errorString = socketErrorString();
+	if(errorString.isEmpty()) {
+		const char *errorCodeKey =
+			QMetaEnum::fromType<QAbstractSocket::SocketError>().key(errorCode);
+		QString errorCodeString = errorCodeKey ? QString::fromUtf8(errorCodeKey)
+											   : QStringLiteral("Invalid");
+		//: This is a network socket error message. %1 is an error code number,
+		//: %2 is the English name for the error code.
+		return tr("Socket error %1: %2").arg(errorCode).arg(errorCodeString);
+	} else {
+		//: This is a network socket error message. %1 is the error message, %2
+		//: is an error code number.
+		return tr("%1 (error %2)").arg(errorString).arg(errorCode);
+	}
 }
 
 }

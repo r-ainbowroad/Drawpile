@@ -39,6 +39,7 @@ typedef struct DP_Image DP_Image;
 typedef struct DP_LayerPropsList DP_LayerPropsList;
 typedef struct DP_Message DP_Message;
 typedef struct DP_Quad DP_Quad;
+typedef struct DP_SelectionSet DP_SelectionSet;
 typedef union DP_Pixel8 DP_Pixel8;
 
 #ifdef DP_NO_STRICT_ALIASING
@@ -47,9 +48,17 @@ typedef struct DP_TransientLayerContent DP_TransientLayerContent;
 typedef struct DP_LayerContent DP_TransientLayerContent;
 #endif
 
+// Treat played message as if it took no time. Used to avoid delays in
+// drawpile-timelapse when stuff is happening outside the cropped area.
+#define DP_PAINT_ENGINE_FILTER_MESSAGE_FLAG_NO_TIME 0x1u
+
 typedef void (*DP_PaintEnginePlaybackFn)(void *user, long long position);
 typedef void (*DP_PaintEngineDumpPlaybackFn)(void *user, long long position,
                                              DP_CanvasHistorySnapshot *chs);
+// Takes ownership of the canvas state and must decrement the ref when done.
+typedef void (*DP_PaintEngineStreamResetStartFn)(void *user, DP_CanvasState *cs,
+                                                 size_t correlator_length,
+                                                 const char *correlator);
 typedef void (*DP_PaintEngineSyncCanvasStateFn)(void *user,
                                                 DP_CanvasState *cs);
 typedef void (*DP_PaintEngineAclsChangedFn)(void *user, int acl_change_flags);
@@ -71,13 +80,26 @@ typedef void (*DP_PaintEngineAnnotationsChangedFn)(void *user,
 typedef void (*DP_PaintEngineDocumentMetadataChangedFn)(
     void *user, DP_DocumentMetadata *dm);
 typedef void (*DP_PaintEngineTimelineChangedFn)(void *user, DP_Timeline *tl);
+typedef void (*DP_PaintEngineSelectionsChangedFn)(void *user,
+                                                  DP_SelectionSet *ss_or_null);
 typedef void (*DP_PaintEngineCursorMovedFn)(void *user, unsigned int flags,
                                             unsigned int context_id,
                                             int layer_id, int x, int y);
+typedef unsigned int (*DP_PaintEngineFilterMessageFn)(void *user,
+                                                      DP_Message *msg);
 typedef void (*DP_PaintEnginePushMessageFn)(void *user, DP_Message *msg);
 
 
 typedef struct DP_PaintEngine DP_PaintEngine;
+
+typedef struct DP_PaintEnginePlayback {
+    DP_Player *player;
+    long long msecs;
+    bool next_has_time;
+    DP_PaintEnginePlaybackFn fn;
+    DP_PaintEngineDumpPlaybackFn dump_fn;
+    void *user;
+} DP_PaintEnginePlayback;
 
 DP_PaintEngine *DP_paint_engine_new_inc(
     DP_DrawContext *paint_dc, DP_DrawContext *main_dc,
@@ -91,6 +113,8 @@ DP_PaintEngine *DP_paint_engine_new_inc(
     DP_RecorderGetTimeMsFn get_time_ms_fn, void *get_time_ms_user,
     DP_Player *player_or_null, DP_PaintEnginePlaybackFn playback_fn,
     DP_PaintEngineDumpPlaybackFn dump_playback_fn, void *playback_user,
+    DP_PaintEngineStreamResetStartFn stream_reset_start_fn,
+    void *stream_reset_user,
     DP_PaintEngineSyncCanvasStateFn sync_canvas_state_fn,
     void *sync_canvas_state_user);
 
@@ -149,60 +173,7 @@ bool DP_paint_engine_recorder_stop(DP_PaintEngine *pe);
 
 bool DP_paint_engine_recorder_is_recording(DP_PaintEngine *pe);
 
-DP_PlayerResult
-DP_paint_engine_playback_step(DP_PaintEngine *pe, long long steps,
-                              DP_PaintEnginePushMessageFn push_message,
-                              void *user);
-
-DP_PlayerResult DP_paint_engine_playback_skip_by(
-    DP_PaintEngine *pe, DP_DrawContext *dc, long long steps, bool by_snapshots,
-    DP_PaintEnginePushMessageFn push_message, void *user);
-
-DP_PlayerResult DP_paint_engine_playback_jump_to(
-    DP_PaintEngine *pe, DP_DrawContext *dc, long long position,
-    DP_PaintEnginePushMessageFn push_message, void *user);
-
-DP_PlayerResult DP_paint_engine_playback_begin(DP_PaintEngine *pe);
-
-DP_PlayerResult
-DP_paint_engine_playback_play(DP_PaintEngine *pe, long long msecs,
-                              DP_PaintEnginePushMessageFn push_message,
-                              void *user);
-
-bool DP_paint_engine_playback_index_build(
-    DP_PaintEngine *pe, DP_DrawContext *dc,
-    DP_PlayerIndexShouldSnapshotFn should_snapshot_fn,
-    DP_PlayerIndexProgressFn progress_fn, void *user);
-
-bool DP_paint_engine_playback_index_load(DP_PaintEngine *pe);
-
-unsigned int DP_paint_engine_playback_index_message_count(DP_PaintEngine *pe);
-
-size_t DP_paint_engine_playback_index_entry_count(DP_PaintEngine *pe);
-
-DP_Image *DP_paint_engine_playback_index_thumbnail_at(DP_PaintEngine *pe,
-                                                      size_t index,
-                                                      bool *out_error);
-
-DP_PlayerResult DP_paint_engine_playback_dump_step(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user);
-
-DP_PlayerResult DP_paint_engine_playback_dump_jump_previous_reset(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user);
-
-DP_PlayerResult DP_paint_engine_playback_dump_jump_next_reset(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user);
-
-DP_PlayerResult
-DP_paint_engine_playback_dump_jump(DP_PaintEngine *pe, long long position,
-                                   DP_PaintEnginePushMessageFn push_message,
-                                   void *user);
-
-bool DP_paint_engine_playback_flush(DP_PaintEngine *pe,
-                                    DP_PaintEnginePushMessageFn push_message,
-                                    void *user);
-
-bool DP_paint_engine_playback_close(DP_PaintEngine *pe);
+DP_PaintEnginePlayback *DP_paint_engine_playback(DP_PaintEngine *pe);
 
 // Returns the number of drawing commands actually pushed to the paint engine.
 int DP_paint_engine_handle_inc(DP_PaintEngine *pe, bool local,
@@ -221,6 +192,7 @@ void DP_paint_engine_tick(
     DP_PaintEngineAnnotationsChangedFn annotations_changed,
     DP_PaintEngineDocumentMetadataChangedFn document_metadata_changed,
     DP_PaintEngineTimelineChangedFn timeline_changed,
+    DP_PaintEngineSelectionsChangedFn selections_changed,
     DP_PaintEngineCursorMovedFn cursor_moved,
     DP_PaintEngineDefaultLayerSetFn default_layer_set,
     DP_PaintEngineUndoDepthLimitSetFn undo_depth_limit_set,
@@ -234,20 +206,26 @@ void DP_paint_engine_change_bounds(DP_PaintEngine *pe, DP_Rect tile_bounds,
 
 void DP_paint_engine_render_everything(DP_PaintEngine *pe);
 
-void DP_paint_engine_preview_cut(DP_PaintEngine *pe, int layer_id, int x, int y,
-                                 int width, int height,
-                                 const DP_Pixel8 *mask_or_null);
+void DP_paint_engine_preview_cut(DP_PaintEngine *pe, int x, int y, int width,
+                                 int height, const DP_Pixel8 *mask_or_null,
+                                 int layer_id_count, const int *layer_ids);
 
 void DP_paint_engine_preview_transform(
-    DP_PaintEngine *pe, int layer_id, int x, int y, int width, int height,
-    const DP_Quad *dst_quad, int interpolation,
-    DP_PreviewTransformGetPixelsFn get_pixels,
+    DP_PaintEngine *pe, int id, int layer_id, int blend_mode, uint16_t opacity,
+    int x, int y, int width, int height, const DP_Quad *dst_quad,
+    int interpolation, DP_PreviewTransformGetPixelsFn get_pixels,
     DP_PreviewTransformDisposePixelsFn dispose_pixels, void *user);
 
 void DP_paint_engine_preview_dabs_inc(DP_PaintEngine *pe, int layer_id,
                                       int count, DP_Message **messages);
 
-void DP_paint_engine_preview_clear(DP_PaintEngine *pe, DP_PreviewType type);
+void DP_paint_engine_preview_fill(DP_PaintEngine *pe, int layer_id,
+                                  int blend_mode, uint16_t opacity, int x,
+                                  int y, int width, int height,
+                                  const DP_Pixel8 *pixels);
+
+void DP_paint_engine_preview_clear(DP_PaintEngine *pe, int type);
+void DP_paint_engine_preview_clear_all_transforms(DP_PaintEngine *pe);
 
 DP_CanvasState *DP_paint_engine_view_canvas_state_inc(DP_PaintEngine *pe);
 

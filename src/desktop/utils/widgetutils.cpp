@@ -6,6 +6,7 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QCursor>
+#include <QDesktopServices>
 #include <QEvent>
 #include <QFont>
 #include <QFontMetrics>
@@ -13,34 +14,23 @@
 #include <QFrame>
 #include <QGraphicsOpacityEffect>
 #include <QHeaderView>
+#include <QInputDialog>
+#include <QKeySequence>
 #include <QLabel>
-#include <QMessageBox>
 #include <QPaintEvent>
 #include <QPainter>
 #include <QPair>
+#include <QPixmap>
 #include <QRadioButton>
 #include <QResizeEvent>
 #include <QScreen>
 #include <QScrollBar>
+#include <QStyle>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
 
 namespace utils {
-
-ScopedOverrideCursor::ScopedOverrideCursor()
-	: ScopedOverrideCursor(QCursor(Qt::WaitCursor))
-{
-}
-
-ScopedOverrideCursor::ScopedOverrideCursor(const QCursor &cursor)
-{
-	QApplication::setOverrideCursor(cursor);
-}
-
-ScopedOverrideCursor::~ScopedOverrideCursor()
-{
-	QApplication::restoreOverrideCursor();
-}
 
 ScopedUpdateDisabler::ScopedUpdateDisabler(QWidget *widget)
 	: m_widget{widget}
@@ -272,31 +262,42 @@ void KineticScroller::setVerticalScrollBarPolicy(
 	}
 }
 
-void KineticScroller::setKineticScrollGesture(int kineticScrollGesture)
+void KineticScroller::setKineticScrollGestureDelayed(int kineticScrollGesture)
 {
 	if(kineticScrollGesture != m_kineticScrollGesture) {
-		reset(
-			kineticScrollGesture, m_kineticScrollSensitivity,
-			m_kineticScrollHideBars);
+		QTimer::singleShot(0, this, [this, kineticScrollGesture] {
+			reset(
+				kineticScrollGesture, m_kineticScrollSensitivity,
+				m_kineticScrollHideBars);
+			QCoreApplication::processEvents();
+		});
 	}
 }
 
-void KineticScroller::setKineticScrollThreshold(int kineticScrollThreshold)
+void KineticScroller::setKineticScrollThresholdDelayed(
+	int kineticScrollThreshold)
 {
 	int kineticScrollSensitivity = toSensitivity(kineticScrollThreshold);
 	if(kineticScrollSensitivity != m_kineticScrollSensitivity) {
-		reset(
-			m_kineticScrollGesture, kineticScrollSensitivity,
-			m_kineticScrollHideBars);
+		QTimer::singleShot(0, this, [this, kineticScrollSensitivity] {
+			reset(
+				m_kineticScrollGesture, kineticScrollSensitivity,
+				m_kineticScrollHideBars);
+			QCoreApplication::processEvents();
+		});
 	}
 }
 
-void KineticScroller::setKineticScrollHideBars(bool kineticScrollHideBars)
+void KineticScroller::setKineticScrollHideBarsDelayed(
+	bool kineticScrollHideBars)
 {
 	if(kineticScrollHideBars != m_kineticScrollHideBars) {
-		reset(
-			m_kineticScrollGesture, m_kineticScrollSensitivity,
-			kineticScrollHideBars);
+		QTimer::singleShot(0, this, [this, kineticScrollHideBars] {
+			reset(
+				m_kineticScrollGesture, m_kineticScrollSensitivity,
+				kineticScrollHideBars);
+			QCoreApplication::processEvents();
+		});
 	}
 }
 
@@ -307,13 +308,12 @@ bool KineticScroller::eventFilter(QObject *watched, QEvent *event)
 {
 	switch(event->type()) {
 	case QEvent::Enter:
-		QScroller::ungrabGesture(m_scrollArea);
+		ungrabViewport();
 		break;
 	case QEvent::Leave: {
 		QScroller::ScrollerGestureType gestureType;
 		if(isKineticScrollingEnabled(m_kineticScrollGesture, &gestureType)) {
-			QScroller::grabGesture(
-				m_scrollArea, QScroller::ScrollerGestureType(gestureType));
+			grabViewport(gestureType);
 		}
 		break;
 	}
@@ -364,11 +364,13 @@ void KineticScroller::enableKineticScrolling(
 
 	setScrollPerPixel(true);
 
-	QScroller *scroller = QScroller::scroller(m_scrollArea);
-	// XXX: this leaks memory, see QTBUG-82355.
-	QScroller::grabGesture(m_scrollArea, gestureType);
-	scroller->setScrollerProperties(
-		getScrollerPropertiesForSensitivity(kineticScrollSensitivity));
+	QScroller *scroller = makeViewportScroller();
+	if(scroller) {
+		// XXX: this leaks memory, see QTBUG-82355.
+		grabViewport(gestureType);
+		scroller->setScrollerProperties(
+			getScrollerPropertiesForSensitivity(kineticScrollSensitivity));
+	}
 }
 
 void KineticScroller::disableKineticScrolling()
@@ -377,8 +379,36 @@ void KineticScroller::disableKineticScrolling()
 	m_scrollArea->setVerticalScrollBarPolicy(m_verticalScrollBarPolicy);
 	setEventFilter(m_scrollArea->horizontalScrollBar(), false);
 	setEventFilter(m_scrollArea->verticalScrollBar(), false);
-	if(QScroller::hasScroller(m_scrollArea)) {
-		QScroller::ungrabGesture(m_scrollArea);
+	if(hasViewportScroller()) {
+		ungrabViewport();
+	}
+}
+
+QScroller *KineticScroller::makeViewportScroller()
+{
+	QWidget *viewport = m_scrollArea->viewport();
+	return viewport ? QScroller::scroller(viewport) : nullptr;
+}
+
+bool KineticScroller::hasViewportScroller() const
+{
+	QWidget *viewport = m_scrollArea->viewport();
+	return viewport && QScroller::hasScroller(viewport);
+}
+
+void KineticScroller::grabViewport(QScroller::ScrollerGestureType gestureType)
+{
+	QWidget *viewport = m_scrollArea->viewport();
+	if(viewport) {
+		QScroller::grabGesture(viewport, gestureType);
+	}
+}
+
+void KineticScroller::ungrabViewport()
+{
+	QWidget *viewport = m_scrollArea->viewport();
+	if(viewport) {
+		QScroller::ungrabGesture(viewport);
 	}
 }
 
@@ -499,6 +529,97 @@ bool KineticScroller::isKineticScrollingEnabled(
 }
 
 
+// TODO: This needs to update when the style changes
+static int indentSize(QWidget *widget)
+{
+	QStyle *style = widget->style();
+	QStyleOption option;
+	return style->subElementRect(QStyle::SE_CheckBoxContents, &option, nullptr)
+		.left();
+}
+
+FormNote::FormNote(
+	const QString &text, bool indent, const QIcon &icon, bool link)
+	: QWidget()
+	, m_text(text)
+	, m_icon(icon)
+	, m_link(link)
+	, m_indent(indent ? indentSize(this) : 0)
+{
+	setContentsMargins(0, 0, 0, 0);
+	setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+	if(m_link) {
+		setCursor(Qt::PointingHandCursor);
+	}
+}
+
+QSize FormNote::sizeHint() const
+{
+	return QSize(m_indent + m_iconSize + m_width, m_height);
+}
+
+QSize FormNote::minimumSizeHint() const
+{
+	return QSize(1, m_height);
+}
+
+void FormNote::paintEvent(QPaintEvent *event)
+{
+	Q_UNUSED(event);
+	QPainter painter(this);
+
+	if(m_link) {
+		QFont font = painter.font();
+		font.setUnderline(true);
+		painter.setFont(font);
+	} else {
+		painter.setOpacity(0.7);
+	}
+
+	if(!m_icon.isNull()) {
+		m_icon.paint(&painter, QRect(0, 0, m_iconSize, m_iconSize));
+	}
+
+	painter.setPen(palette().color(QPalette::Text));
+	painter.drawText(
+		QRect(m_indent + m_iconSize, 0, m_width, m_height), m_text);
+}
+
+void FormNote::resizeEvent(QResizeEvent *event)
+{
+	if(!m_icon.isNull()) {
+		m_iconSize =
+			style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, this);
+		m_indent = style()->pixelMetric(
+			QStyle::PM_LayoutHorizontalSpacing, nullptr, this);
+	}
+	int width = event->size().width() - m_indent - m_iconSize;
+	QSize size = QFontMetrics(font())
+					 .boundingRect(
+						 QRect(0, 0, width <= 0 ? 0xffff : width, 0xffff),
+						 Qt::TextWordWrap, m_text)
+					 .size();
+	if(size != QSize(m_width, m_height)) {
+		m_width = size.width();
+		m_height = qMax(m_iconSize, size.height());
+		setFixedHeight(m_height);
+	}
+}
+
+void FormNote::mousePressEvent(QMouseEvent *event)
+{
+	if(m_link && event->button() == Qt::LeftButton) {
+		event->accept();
+		emit linkClicked();
+	}
+}
+
+void FormNote::mouseDoubleClickEvent(QMouseEvent *event)
+{
+	mousePressEvent(event);
+}
+
+
 void showWindow(QWidget *widget, bool maximized, bool isMainWindow)
 {
 	// On platforms with a single main window (Android, Emscripten), we want to
@@ -518,7 +639,7 @@ void showWindow(QWidget *widget, bool maximized, bool isMainWindow)
 	// native UI works. This wrapper takes care of that very common switch.
 #ifdef Q_OS_ANDROID
 	Q_UNUSED(maximized);
-	widget->showFullScreen();
+	widget->showMaximized();
 #else
 	if(maximized) {
 		widget->showMaximized();
@@ -526,6 +647,18 @@ void showWindow(QWidget *widget, bool maximized, bool isMainWindow)
 		widget->show();
 	}
 #endif
+}
+
+void maximizeExistingWindow(QWidget *widget)
+{
+#ifdef Q_OS_ANDROID
+	// Qt just does absolutely nothing if the widget is already visible. Setting
+	// the window state to maximized also does nothing . Making the window
+	// full-screen does work, but on some devices it makes the widget larger
+	// than the screen viewport, so that also isn't an option.
+	widget->hide();
+#endif
+	widget->showMaximized();
 }
 
 void setWidgetRetainSizeWhenHidden(QWidget *widget, bool retainSize)
@@ -563,6 +696,44 @@ bool setGeometryIfOnScreen(QWidget *widget, const QRect &geometry)
 	return false;
 }
 
+QRect moveRectToFit(const QRect &subjectRect, const QRect &boundingRect)
+{
+	QRect rect = subjectRect;
+
+	if(rect.x() + rect.width() > boundingRect.x() + boundingRect.width()) {
+		rect.moveRight(boundingRect.x() + boundingRect.width() - 1);
+	} else if(rect.x() < boundingRect.x()) {
+		rect.moveLeft(boundingRect.x());
+	}
+
+	if(rect.y() + rect.height() > boundingRect.y() + boundingRect.height()) {
+		rect.moveBottom(boundingRect.y() + boundingRect.height() - 1);
+	} else if(rect.y() < boundingRect.y()) {
+		rect.moveTop(boundingRect.y());
+	}
+
+	return rect;
+}
+
+QRectF moveRectToFitF(const QRectF &subjectRect, const QRectF &boundingRect)
+{
+	QRectF rect = subjectRect;
+
+	if(rect.x() + rect.width() > boundingRect.x() + boundingRect.width()) {
+		rect.moveRight(boundingRect.x() + boundingRect.width() - 1.0);
+	} else if(rect.x() < boundingRect.x()) {
+		rect.moveLeft(boundingRect.x());
+	}
+
+	if(rect.y() + rect.height() > boundingRect.y() + boundingRect.height()) {
+		rect.moveBottom(boundingRect.y() + boundingRect.height() - 1.0);
+	} else if(rect.y() < boundingRect.y()) {
+		rect.moveTop(boundingRect.y());
+	}
+
+	return rect;
+}
+
 void initSortingHeader(QHeaderView *header, int sortColumn, Qt::SortOrder order)
 {
 	header->setSortIndicator(sortColumn, order);
@@ -589,11 +760,11 @@ KineticScroller *bindKineticScrollingWith(
 			settings.kineticScrollGesture(), settings.kineticScrollThreshold(),
 			settings.kineticScrollHideBars());
 		settings.bindKineticScrollGesture(
-			scroller, &KineticScroller::setKineticScrollGesture);
+			scroller, &KineticScroller::setKineticScrollGestureDelayed);
 		settings.bindKineticScrollThreshold(
-			scroller, &KineticScroller::setKineticScrollThreshold);
+			scroller, &KineticScroller::setKineticScrollThresholdDelayed);
 		settings.bindKineticScrollHideBars(
-			scroller, &KineticScroller::setKineticScrollHideBars);
+			scroller, &KineticScroller::setKineticScrollHideBarsDelayed);
 		return scroller;
 	} else {
 		return nullptr;
@@ -718,15 +889,6 @@ EncapsulatedLayout *encapsulate(const QString &label, QWidget *child)
 	return layout;
 }
 
-// TODO: This needs to update when the style changes
-static int indentSize(QWidget *widget)
-{
-	QStyle *style = widget->style();
-	QStyleOption option;
-	return style->subElementRect(QStyle::SE_CheckBoxContents, &option, nullptr)
-		.left();
-}
-
 EncapsulatedLayout *indent(QWidget *child)
 {
 	EncapsulatedLayout *layout = new EncapsulatedLayout;
@@ -736,77 +898,12 @@ EncapsulatedLayout *indent(QWidget *child)
 	return layout;
 }
 
-// QLabel refuses to behave, it will just take up excessive vertical space when
-// word wrap is enabled despite telling it not to. So we make our own widget
-// that just draws some slightly opaque, wrapped text sanely.
-class Note final : public QWidget {
-public:
-	Note(const QString &text, bool indent, const QIcon &icon)
-		: QWidget()
-		, m_text(text)
-		, m_indent(indent ? indentSize(this) : 0)
-		, m_icon(icon)
-	{
-		setContentsMargins(0, 0, 0, 0);
-		setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-	}
-
-	QSize sizeHint() const override
-	{
-		return QSize(m_indent + m_iconSize + m_width, m_height);
-	}
-
-	QSize minimumSizeHint() const override { return QSize(1, m_height); }
-
-protected:
-	void paintEvent(QPaintEvent *) override
-	{
-		QPainter painter(this);
-		painter.setOpacity(0.7);
-		if(!m_icon.isNull()) {
-			m_icon.paint(&painter, QRect(0, 0, m_iconSize, m_iconSize));
-		}
-		painter.setPen(palette().color(QPalette::Text));
-		painter.drawText(
-			QRect(m_indent + m_iconSize, 0, m_width, m_height), m_text);
-	}
-
-	void resizeEvent(QResizeEvent *event) override
-	{
-		if(!m_icon.isNull()) {
-			m_iconSize =
-				style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, this);
-			m_indent = style()->pixelMetric(
-				QStyle::PM_LayoutHorizontalSpacing, nullptr, this);
-		}
-		int width = event->size().width() - m_indent - m_iconSize;
-		QSize size = QFontMetrics(font())
-						 .boundingRect(
-							 QRect(0, 0, width <= 0 ? 0xffff : width, 0xffff),
-							 Qt::TextWordWrap, m_text)
-						 .size();
-		if(size != QSize(m_width, m_height)) {
-			m_width = size.width();
-			m_height = qMax(m_iconSize, size.height());
-			setFixedHeight(m_height);
-		}
-	}
-
-private:
-	QString m_text;
-	int m_indent;
-	QIcon m_icon;
-	int m_iconSize = 0;
-	int m_width = 1;
-	int m_height = 1;
-};
-
-QWidget *
+FormNote *
 formNote(const QString &text, QSizePolicy::ControlType type, const QIcon &icon)
 {
-	return new Note(
+	return new FormNote(
 		text, type == QSizePolicy::CheckBox || type == QSizePolicy::RadioButton,
-		icon);
+		icon, false);
 }
 
 void setSpacingControlType(
@@ -856,32 +953,20 @@ QButtonGroup *addRadioGroup(
 	return group;
 }
 
-// TODO: This needs to update when the style changes
-static int checkBoxLabelSpacing(const QWidget *widget)
-{
-	const QStyle *style = widget->style();
-
-	// This has to be done the stupid way instead of just asking for the pixel
-	// metric because at least QCommonStyle has an off-by-one error from using
-	// `QRect::right` without correct for that being an inclusive coordinate
-	QStyleOption option;
-	int l =
-		style->subElementRect(QStyle::SE_CheckBoxIndicator, &option, nullptr)
-			.width();
-	int r = style->subElementRect(QStyle::SE_CheckBoxContents, &option, nullptr)
-				.left();
-
-	return r - l;
-}
-
 QCheckBox *addCheckable(
 	const QString &accessibleName, EncapsulatedLayout *layout, QWidget *child)
 {
 	QCheckBox *check = new QCheckBox;
 	check->setAccessibleName(accessibleName);
+	if(layout->count() > 0) {
+		QLabel *label = qobject_cast<QLabel *>(layout->itemAt(0)->widget());
+		if(label) {
+			check->setText(label->text());
+			layout->removeWidget(label);
+			delete label;
+		}
+	}
 	layout->insertWidget(0, check);
-	// TODO: This needs to update when the style changes
-	layout->insertSpacing(1, utils::checkBoxLabelSpacing(child));
 	child->setEnabled(false);
 	QObject::connect(check, &QCheckBox::toggled, child, &QWidget::setEnabled);
 	setSpacingControlType(layout, QSizePolicy::CheckBox);
@@ -900,7 +985,7 @@ QLabel *makeIconLabel(const QIcon &icon, QWidget *parent)
 	return label;
 }
 
-static QMessageBox *makeMessage(
+QMessageBox *makeMessage(
 	QWidget *parent, const QString &title, const QString &text,
 	const QString &informativeText, QMessageBox::Icon icon,
 	QMessageBox::StandardButtons buttons)
@@ -995,6 +1080,146 @@ QMessageBox *showCritical(
 	QMessageBox *msgbox = makeCritical(parent, title, text, informativeText);
 	msgbox->show();
 	return msgbox;
+}
+
+QString makeActionShortcutText(QString text, const QKeySequence &shortcut)
+{
+	static const QRegularExpression acceleratorRegex(QStringLiteral("&([^&])"));
+	text.replace(acceleratorRegex, QStringLiteral("\\1"));
+
+	// In languages with non-latin alphabets, it's a common
+	// convention to add a keyboard shortcut like this:
+	// English: &File
+	// Japanese: ファイル(&F)
+	int i = text.lastIndexOf('(');
+	if(i > 0) {
+		text.truncate(i);
+	}
+
+	if(shortcut.isEmpty()) {
+		return text;
+	} else {
+		//: This makes an action and a keyboard shortcut, like "Undo
+		//: (Ctrl+Z)". %1 is the action, %2 is the shortcut. You only
+		//: need to change this if your language uses different spaces
+		//: or parentheses, otherwise just leave it as-is.
+		return QCoreApplication::translate("MainWindow", "%1 (%2)")
+			.arg(text, shortcut.toString(QKeySequence::NativeText));
+	}
+}
+
+namespace {
+static void getInputTextWith(
+	QWidget *parent, const QString &title, const QString &label,
+	const QString &text, const std::function<void(const QString &)> &fn,
+	QLineEdit::EchoMode echoMode)
+{
+	QInputDialog *dlg = new QInputDialog(parent);
+	dlg->setAttribute(Qt::WA_DeleteOnClose);
+	dlg->setWindowTitle(title);
+	dlg->setLabelText(label);
+	dlg->setInputMode(QInputDialog::TextInput);
+	dlg->setTextEchoMode(echoMode);
+	dlg->setTextValue(text);
+	QObject::connect(dlg, &QInputDialog::textValueSelected, parent, fn);
+	dlg->show();
+}
+}
+
+void getInputText(
+	QWidget *parent, const QString &title, const QString &label,
+	const QString &text, const std::function<void(const QString &)> &fn)
+{
+	getInputTextWith(parent, title, label, text, fn, QLineEdit::Normal);
+}
+
+void getInputPassword(
+	QWidget *parent, const QString &title, const QString &label,
+	const QString &text, const std::function<void(const QString &)> &fn)
+{
+	getInputTextWith(parent, title, label, text, fn, QLineEdit::Password);
+}
+
+void getInputInt(
+	QWidget *parent, const QString &title, const QString &label, int value,
+	int minValue, int maxValue, const std::function<void(int)> &fn)
+{
+	QInputDialog *dlg = new QInputDialog(parent);
+	dlg->setAttribute(Qt::WA_DeleteOnClose);
+	dlg->setWindowTitle(title);
+	dlg->setLabelText(label);
+	dlg->setInputMode(QInputDialog::IntInput);
+	dlg->setIntValue(value);
+	dlg->setIntMinimum(minValue);
+	dlg->setIntMaximum(maxValue);
+	QObject::connect(dlg, &QInputDialog::intValueSelected, parent, fn);
+	dlg->show();
+}
+
+bool openOrQuestionUrl(QWidget *parent, const QUrl &url)
+{
+	if(!url.isValid() || url.isLocalFile() || url.isRelative()) {
+		return false;
+	}
+
+	QString scheme = url.scheme();
+	if((scheme.compare(QStringLiteral("http"), Qt::CaseInsensitive) != 0 &&
+		scheme.compare(QStringLiteral("https"), Qt::CaseInsensitive) != 0)) {
+		return false;
+	}
+
+	QString host = url.host();
+	if(host.isEmpty()) {
+		return false;
+	}
+
+	if(host.compare(QStringLiteral("drawpile.net"), Qt::CaseInsensitive) == 0 ||
+	   host.endsWith(QStringLiteral(".drawpile.net"), Qt::CaseInsensitive)) {
+		QDesktopServices::openUrl(url);
+	} else {
+		qDebug("unsafe");
+		QMessageBox *box = makeQuestion(
+			parent, QCoreApplication::translate("LinkCheck", "Open Link"),
+			QCoreApplication::translate(
+				"LinkCheck",
+				"This link will take you to the website at \"%1\", which is "
+				"not run by Drawpile. Are you sure you want to go there?")
+				.arg(host));
+		box->setTextFormat(Qt::PlainText);
+		box->button(QMessageBox::Yes)
+			->setText(
+				QCoreApplication::translate("LinkCheck", "Yes, visit website"));
+		box->button(QMessageBox::No)
+			->setText(QCoreApplication::translate("LinkCheck", "No, cancel"));
+		QObject::connect(
+			box, &QMessageBox::accepted, parent,
+			std::bind(&QDesktopServices::openUrl, url));
+		box->show();
+	}
+	return true;
+}
+
+QIcon makeColorIcon(int size, const QColor &color)
+{
+	int half = size / 2;
+	QPixmap pixmap(size, size);
+	pixmap.fill(color);
+	if(color.alpha() != 255) {
+		QPainter painter{&pixmap};
+		painter.setCompositionMode(QPainter::CompositionMode_DestinationOver);
+		painter.fillRect(0, 0, half, half, Qt::gray);
+		painter.fillRect(half, 0, half, half, Qt::white);
+		painter.fillRect(0, half, half, half, Qt::white);
+		painter.fillRect(half, half, half, half, Qt::gray);
+	}
+	return QIcon(pixmap);
+}
+
+QIcon makeColorIconFor(const QWidget *parent, const QColor &color)
+{
+	Q_ASSERT(parent);
+	return makeColorIcon(
+		parent->style()->pixelMetric(QStyle::PM_ButtonIconSize), color);
 }
 
 }

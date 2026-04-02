@@ -18,8 +18,17 @@
 
 namespace server {
 
+namespace {
+static QString clientInfoKeys[] = {
+	QStringLiteral("app_version"), QStringLiteral("protocol_version"),
+	QStringLiteral("qt_version"),  QStringLiteral("os"),
+	QStringLiteral("s"),		   QStringLiteral("m"),
+};
+}
+
 Sessions::~Sessions() {}
 
+// Logs client info on destruction, to make sure we got it somewhere.
 class LoginHandler::ClientInfoLogGuard {
 public:
 	ClientInfoLogGuard(LoginHandler *loginHandler, const QJsonObject &info)
@@ -29,6 +38,18 @@ public:
 	}
 
 	~ClientInfoLogGuard() { m_loginHandler->logClientInfo(m_info); }
+
+	const QJsonObject &info() const { return m_info; }
+
+	const QString appVersion() const
+	{
+		return m_info.value(QStringLiteral("app_version")).toString();
+	}
+
+	const QString sid() const
+	{
+		return m_info.value(QStringLiteral("s")).toString();
+	}
 
 private:
 	LoginHandler *m_loginHandler;
@@ -48,50 +69,80 @@ LoginHandler::LoginHandler(
 
 void LoginHandler::startLoginProcess()
 {
+	m_requireMatchingHost =
+		m_config->getConfigBool(config::RequireMatchingHost);
 	m_mandatoryLookup = m_config->getConfigBool(config::MandatoryLookup);
-	m_state = m_mandatoryLookup ? State::WaitForLookup : State::WaitForIdent;
+	m_minimumProtocolVersionString =
+		m_config->getConfigString(config::MinimumProtocolVersion);
+	if(!m_minimumProtocolVersionString.isEmpty()) {
+		m_minimumProtocolVersion = protocol::ProtocolVersion::fromString(
+			m_minimumProtocolVersionString);
+		if(!m_minimumProtocolVersion.isValid()) {
+			qWarning(
+				"Invalid minimum protocol version '%s' configured",
+				qUtf8Printable(m_minimumProtocolVersionString));
+		}
+	}
 
 	QJsonArray flags;
 	if(m_config->getConfigInt(config::SessionCountLimit) > 1) {
-		flags << "MULTI";
+		flags << QStringLiteral("MULTI");
 	}
 	if(m_config->getConfigBool(config::EnablePersistence)) {
-		flags << "PERSIST";
+		flags << QStringLiteral("PERSIST");
 	}
 	if(m_client->hasSslSupport()) {
-		flags << "TLS"
-			  << "SECURE";
+		flags << QStringLiteral("TLS") << QStringLiteral("SECURE");
 		m_state = State::WaitForSecure;
+	} else {
+		m_state = m_requireMatchingHost ? State::WaitForClientInfo
+				  : needsLookup()		? State::WaitForLookup
+										: State::WaitForIdent;
 	}
-	bool allowGuests = m_config->getConfigBool(config::AllowGuests) &&
-					   (!m_client->isWebSocket() ||
-						m_config->getConfigBool(config::AllowGuestWeb));
+	bool browser = m_client->isBrowser();
+	bool allowGuests =
+		m_config->getConfigBool(config::AllowGuests) &&
+		(!browser || m_config->getConfigBool(config::AllowGuestWeb));
 	if(!allowGuests) {
-		flags << "NOGUEST";
+		flags << QStringLiteral("NOGUEST");
 	}
 	if(m_config->internalConfig().reportUrl.isValid() &&
 	   m_config->getConfigBool(config::AbuseReport)) {
-		flags << "REPORT";
+		flags << QStringLiteral("REPORT");
 	}
 	if(m_config->getConfigBool(config::AllowCustomAvatars)) {
-		flags << "AVATAR";
+		flags << QStringLiteral("AVATAR");
 	}
 #ifdef HAVE_LIBSODIUM
 	if(!m_config->internalConfig().cryptKey.isEmpty()) {
-		flags << "CBANIMPEX";
+		flags << QStringLiteral("CBANIMPEX");
 	}
 #endif
-	flags << "MBANIMPEX" // Moderators can always export bans.
-		  << "LOOKUP";	 // This server supports lookups.
+	flags << QStringLiteral("MBANIMPEX") // Moderators can always export bans.
+		  << QStringLiteral("LOOKUP")	 // This server supports lookups.
+		  << QStringLiteral("CINFO");	 // Supports client info messages.
 
 	QJsonObject methods;
 	bool allowGuestHosts =
 		m_config->getConfigBool(config::AllowGuestHosts) &&
-		(!m_client->isWebSocket() ||
-		 m_config->getConfigBool(config::AllowGuestWebSession));
+		(!browser || m_config->getConfigBool(config::AllowGuestWebHosts));
+	HostPrivilege guestHost = HostPrivilege::None;
 	if(allowGuests) {
 		QJsonArray guestActions = {QStringLiteral("join")};
 		if(allowGuestHosts) {
+			if(browser) {
+				if(!m_config->getConfigBool(config::AllowGuestWebSession) &&
+				   m_config->getConfigBool(
+					   config::PasswordDependentWebSession)) {
+					guestHost = HostPrivilege::Passworded;
+				} else {
+					guestHost = HostPrivilege::Any;
+				}
+			} else {
+				guestHost = HostPrivilege::Any;
+			}
+		}
+		if(guestHost != HostPrivilege::None) {
 			guestActions.append(QStringLiteral("host"));
 		}
 		methods[QStringLiteral("guest")] = QJsonObject{{
@@ -113,8 +164,19 @@ void LoginHandler::startLoginProcess()
 	const QUrl extAuthUrl = m_config->internalConfig().extAuthUrl;
 	if(extAuthUrl.isValid() && m_config->getConfigBool(config::UseExtAuth)) {
 		QJsonArray extauthActions = {QStringLiteral("join")};
-		if(allowGuestHosts || m_config->getConfigBool(config::ExtAuthHost)) {
+		switch(guestHost) {
+		case HostPrivilege::Any:
+		case HostPrivilege::Passworded:
 			extauthActions.append(QStringLiteral("host"));
+			break;
+		default:
+			if(allowGuestHosts ||
+			   (m_config->getConfigBool(config::ExtAuthHost) &&
+				(!browser ||
+				 m_config->getConfigBool(config::ExtAuthWebHost)))) {
+				extauthActions.append(QStringLiteral("host"));
+			}
+			break;
 		}
 		methods[QStringLiteral("extauth")] = QJsonObject{
 			{{QStringLiteral("actions"), extauthActions},
@@ -126,7 +188,8 @@ void LoginHandler::startLoginProcess()
 		QStringLiteral("Drawpile server %1").arg(cmake_config::version()),
 		cmake_config::proto::server(), flags, methods,
 		m_config->getConfigString(config::LoginInfoUrl),
-		m_config->getConfigString(config::RuleText).trimmed()));
+		m_config->getConfigString(config::RuleText).trimmed(),
+		m_config->preferWebSockets()));
 
 	// Client should disconnect upon receiving the above if the version number
 	// does not match
@@ -199,20 +262,35 @@ void LoginHandler::handleLoginMessage(const net::Message &msg)
 			sendError("tlsRequired", "TLS required");
 		}
 
+	} else if(m_state == State::WaitForClientInfo) {
+		if(cmd.cmd == QStringLiteral("cinfo")) {
+			handleClientInfoMessage(cmd);
+		} else {
+			sendError(
+				QStringLiteral("clientInfoUnsupported"),
+				QStringLiteral(
+					"Your version of Drawpile is too old. To update, go to "
+					"drawpile.net and download a newer version."));
+		}
+
 	} else if(m_state == State::WaitForLookup) {
-		// Client must either look up a session to join or want to host.
-		if(cmd.cmd == QStringLiteral("lookup")) {
+		if(cmd.cmd == QStringLiteral("cinfo")) {
+			handleClientInfoMessage(cmd);
+		} else if(cmd.cmd == QStringLiteral("lookup")) {
 			handleLookupMessage(cmd);
 		} else {
 			sendError(
 				QStringLiteral("clientLookupUnsupported"),
-				QStringLiteral("This server requires session lookups. You must "
-							   "update Drawpile for this to work."));
+				QStringLiteral(
+					"Your version of Drawpile is too old. To update, go to "
+					"drawpile.net and download a newer version."));
 		}
 
 	} else if(m_state == State::WaitForIdent) {
 		// Wait for user identification before moving on to session listing
-		if(cmd.cmd == QStringLiteral("lookup")) {
+		if(cmd.cmd == QStringLiteral("cinfo")) {
+			handleClientInfoMessage(cmd);
+		} else if(cmd.cmd == QStringLiteral("lookup")) {
 			handleLookupMessage(cmd);
 		} else if(cmd.cmd == "ident") {
 			handleIdentMessage(cmd);
@@ -223,6 +301,7 @@ void LoginHandler::handleLoginMessage(const net::Message &msg)
 					.message(
 						"Invalid login command (while waiting for ident): " +
 						cmd.cmd));
+			m_state = State::Ignore;
 			m_client->disconnectClient(
 				Client::DisconnectionReason::Error, "invalid message", cmd.cmd);
 		}
@@ -240,6 +319,7 @@ void LoginHandler::handleLoginMessage(const net::Message &msg)
 								  "Invalid login command (while waiting for "
 								  "join/host): " +
 								  cmd.cmd));
+			m_state = State::Ignore;
 			m_client->disconnectClient(
 				Client::DisconnectionReason::Error, "invalid message", cmd.cmd);
 		}
@@ -259,12 +339,79 @@ static QStringList jsonArrayToStringList(const QJsonArray &a)
 }
 #endif
 
+void LoginHandler::handleClientInfoMessage(const net::ServerCommand &cmd)
+{
+	if(!m_clientInfo.isEmpty()) {
+		sendError(
+			QStringLiteral("cinfoAlreadyDone"),
+			QStringLiteral("Client info already done"));
+		return;
+	}
+
+	if(cmd.args.size() != 2 || !cmd.args[0].isString() ||
+	   !cmd.args[1].isObject()) {
+		sendError(
+			QStringLiteral("syntax"),
+			QStringLiteral("Expected host name and client info object"));
+		return;
+	}
+
+	ClientInfoLogGuard clientInfoLogGuard(
+		this, extractClientInfo(cmd.args[1].toObject(), false));
+
+	static QRegularExpression versionRe(
+		QStringLiteral("\\A([0-9]+)\\.([0-9+])\\.([0-9]+)"));
+	QString clientVersion = clientInfoLogGuard.appVersion();
+	if(!versionRe.match(clientVersion).hasMatch()) {
+		sendError(
+			QStringLiteral("badversion"),
+			QStringLiteral("Invalid client version"));
+		return;
+	}
+
+	if(!verifySystemId(clientInfoLogGuard.sid(), true)) {
+		return;
+	}
+
+	QString expectedHost = m_config->internalConfig().normalizedHostname;
+	if(!expectedHost.isEmpty()) {
+		QString host = cmd.args[0].toString();
+		if(expectedHost.compare(host, Qt::CaseInsensitive) != 0) {
+			m_client->log(
+				Log()
+					.about(
+						m_requireMatchingHost ? Log::Level::Error
+											  : Log::Level::Warn,
+						Log::Topic::RuleBreak)
+					.message(
+						QStringLiteral(
+							"Client host name '%1' is not our host name '%2'")
+							.arg(host, expectedHost)));
+			if(m_requireMatchingHost) {
+				sendError(
+					QStringLiteral("mismatchedHostName"),
+					QStringLiteral("Invalid host name."));
+				return;
+			}
+		}
+	}
+
+	if(m_state == State::WaitForClientInfo) {
+		m_state = needsLookup() ? State::WaitForLookup : State::WaitForIdent;
+	}
+
+	m_clientInfo = clientInfoLogGuard.info();
+	send(net::ServerReply::makeResultClientInfo(
+		QStringLiteral("Client info OK!"), m_client->isBrowser()));
+}
+
 void LoginHandler::handleLookupMessage(const net::ServerCommand &cmd)
 {
 	if(!m_lookup.isNull()) {
 		sendError(
 			QStringLiteral("lookupAlreadyDone"),
 			QStringLiteral("Session lookup already done"));
+		return;
 	}
 
 	compat::sizetype argc = cmd.args.size();
@@ -276,6 +423,12 @@ void LoginHandler::handleLookupMessage(const net::ServerCommand &cmd)
 
 	} else if(argc == 1) {
 		QString sessionIdOrAlias = cmd.args[0].toString();
+		QString inviteSecret;
+		if(int pos = sessionIdOrAlias.lastIndexOf(':'); pos != -1) {
+			inviteSecret = sessionIdOrAlias.mid(pos + 1);
+			sessionIdOrAlias.truncate(pos);
+		}
+
 		if(sessionIdOrAlias.isEmpty()) {
 			if(m_mandatoryLookup) {
 				sendError(
@@ -289,19 +442,37 @@ void LoginHandler::handleLookupMessage(const net::ServerCommand &cmd)
 				QStringLiteral("Empty join lookup OK!"), QJsonObject());
 
 		} else {
-			Session *session =
-				m_sessions->getSessionById(sessionIdOrAlias, false);
-			if(!session) {
+			Sessions::JoinResult jr = m_sessions->checkSessionJoin(
+				m_client, sessionIdOrAlias, inviteSecret);
+			if(jr.id.isEmpty()) {
 				sendError(
 					"lookupFailed",
 					QStringLiteral(
 						"Session not found, it may have ended or its "
 						"invite link has changed"));
 				return;
+			} else {
+				switch(jr.invite) {
+				case Sessions::JoinResult::InviteOk:
+					break;
+				case Sessions::JoinResult::InviteNotFound:
+					sendError(
+						"inviteNotFound",
+						QStringLiteral(
+							"Invite is invalid or has been revoked"));
+					return;
+				case Sessions::JoinResult::InviteLimitReached:
+					sendError(
+						"inviteLimitReached",
+						QStringLiteral("Invite has already been used up"));
+					return;
+				}
 			}
-			m_lookup = session->id();
+
+			m_lookup = jr.id;
+			m_lookupInviteSecret = inviteSecret;
 			msg = net::ServerReply::makeResultJoinLookup(
-				QStringLiteral("Join lookup OK!"), session->getDescription());
+				QStringLiteral("Join lookup OK!"), jr.description);
 		}
 
 	} else {
@@ -435,7 +606,9 @@ void LoginHandler::handleIdentMessage(const net::ServerCommand &cmd)
 						m_config->getConfigBool(config::ExtAuthGhosts),
 					extAuthBanExempt,
 					m_config->getConfigBool(config::ExtAuthWeb),
-					m_config->getConfigBool(config::ExtAuthWebSession));
+					m_config->getConfigBool(config::ExtAuthWebHost),
+					m_config->getConfigBool(config::ExtAuthWebSession),
+					m_config->getConfigBool(config::ExtAuthPersist));
 
 			} else if(allowGuests) {
 				// No ext-auth token provided, but both guest logins and extauth
@@ -501,7 +674,8 @@ void LoginHandler::handleIdentMessage(const net::ServerCommand &cmd)
 		authLoginOk(
 			username, QStringLiteral("internal:%1").arg(userAccount.userId),
 			userAccount.flags, QByteArray(), true, true,
-			m_config->getConfigBool(config::EnableGhosts), true, true, true);
+			m_config->getConfigBool(config::EnableGhosts), true, true, true,
+			true, true);
 		break;
 	}
 }
@@ -509,43 +683,48 @@ void LoginHandler::handleIdentMessage(const net::ServerCommand &cmd)
 void LoginHandler::authLoginOk(
 	const QString &username, const QString &authId, const QStringList &flags,
 	const QByteArray &avatar, bool allowMod, bool allowHost, bool allowGhost,
-	bool allowBanExempt, bool allowWeb, bool allowWebSession)
+	bool allowBanExempt, bool allowWeb, bool allowWebHost, bool allowWebSession,
+	bool allowPersist)
 {
 	Q_ASSERT(!authId.isEmpty());
 
 	bool isMod = false;
 	bool wantGhost = false;
-	QStringList effectiveFlags;
+	QSet<QString> effectiveFlags;
 	for(const QString &flag : flags) {
 		if(!effectiveFlags.contains(flag)) {
-			bool shouldAppend;
+			bool shouldInsert;
 			if(flag == QStringLiteral("MOD")) {
-				shouldAppend = allowMod;
+				shouldInsert = allowMod;
 				isMod = allowMod;
 			} else if(flag == QStringLiteral("GHOST")) {
-				shouldAppend = allowGhost;
+				shouldInsert = allowGhost;
 				wantGhost = true;
 			} else if(flag == QStringLiteral("HOST")) {
-				shouldAppend = allowHost;
+				shouldInsert = allowHost;
 			} else if(flag == QStringLiteral("BANEXEMPT")) {
-				shouldAppend = allowBanExempt;
+				shouldInsert = allowBanExempt;
 			} else if(flag == QStringLiteral("WEB")) {
-				shouldAppend = allowWeb;
+				shouldInsert = allowWeb;
+			} else if(flag == QStringLiteral("WEBHOST")) {
+				shouldInsert = allowWebHost;
 			} else if(flag == QStringLiteral("WEBSESSION")) {
-				shouldAppend = allowWebSession;
+				shouldInsert = allowWebSession;
+			} else if(flag == QStringLiteral("PERSIST")) {
+				shouldInsert = allowPersist;
 			} else {
-				shouldAppend = true;
+				shouldInsert = true;
 			}
 
-			if(shouldAppend) {
-				effectiveFlags.append(flag);
+			if(shouldInsert) {
+				effectiveFlags.insert(flag);
 			}
 		}
 	}
 
 	insertImplicitFlags(effectiveFlags);
 
-	if(m_client->isWebSocket() &&
+	if(m_client->isBrowser() &&
 	   !effectiveFlags.contains(QStringLiteral("WEB"))) {
 		sendError(
 			QStringLiteral("webNotAllowed"),
@@ -574,11 +753,11 @@ void LoginHandler::authLoginOk(
 	m_client->setAuthFlags(effectiveFlags);
 
 	m_client->setModerator(isMod, isGhost);
-	if(!avatar.isEmpty())
+	if(!avatar.isEmpty()) {
 		m_client->setAvatar(avatar);
-	m_hostPrivilege =
-		effectiveFlags.contains(QStringLiteral("HOST")) &&
-		(!m_client->isWebSocket() || effectiveFlags.contains("WEBSESSION"));
+	}
+
+	m_hostPrivilege = getHostPrivilege(effectiveFlags);
 
 	if(m_client->triggerBan(true)) {
 		m_state = State::Ignore;
@@ -589,8 +768,7 @@ void LoginHandler::authLoginOk(
 
 	send(net::ServerReply::makeResultLoginOk(
 		QStringLiteral("Authenticated login OK!"), QStringLiteral("identOk"),
-		QJsonArray::fromStringList(effectiveFlags), m_client->username(),
-		false));
+		flagSetToJson(effectiveFlags), m_client->username(), false));
 	announceServerInfo();
 }
 
@@ -726,15 +904,19 @@ void LoginHandler::guestLogin(
 		m_state = State::WaitForLogin;
 	}
 
-	QStringList effectiveFlags;
+	QSet<QString> effectiveFlags;
 	insertImplicitFlags(effectiveFlags);
 	m_client->setAuthFlags(effectiveFlags);
-	m_hostPrivilege = effectiveFlags.contains(QStringLiteral("HOST"));
+	m_hostPrivilege = getHostPrivilege(effectiveFlags);
+
+	QJsonArray jsonFlags;
+	for(const QString &flag : effectiveFlags) {
+		jsonFlags.append(flag);
+	}
 
 	send(net::ServerReply::makeResultLoginOk(
-		QStringLiteral("Guest login OK!"), QStringLiteral("identOk"),
-		QJsonArray::fromStringList(effectiveFlags), m_client->username(),
-		true));
+		QStringLiteral("Guest login OK!"), QStringLiteral("identOk"), jsonFlags,
+		m_client->username(), true));
 	announceServerInfo();
 }
 
@@ -754,8 +936,11 @@ void LoginHandler::handleHostMessage(const net::ServerCommand &cmd)
 {
 	Q_ASSERT(!m_client->username().isEmpty());
 
-	// Logs client info on destruction, to make sure we got it somewhere.
-	ClientInfoLogGuard clientInfoLogGuard(this, extractClientInfo(cmd));
+	ClientInfoLogGuard clientInfoLogGuard(
+		this, extractClientInfo(cmd.kwargs, true));
+	if(!compareClientInfo(clientInfoLogGuard.info())) {
+		return;
+	}
 
 	// Basic validation
 	if(!m_lookup.isEmpty()) {
@@ -765,7 +950,21 @@ void LoginHandler::handleHostMessage(const net::ServerCommand &cmd)
 		return;
 	}
 
-	if(!m_hostPrivilege) {
+	QString password = cmd.kwargs.value(QStringLiteral("password")).toString();
+	switch(m_hostPrivilege) {
+	case HostPrivilege::Any:
+		break;
+	case HostPrivilege::Passworded:
+		if(password.isEmpty()) {
+			sendError(
+				QStringLiteral("passwordedHost"),
+				QStringLiteral("You're not allowed to host sessions without a "
+							   "session password"));
+			return;
+		}
+		break;
+	default:
+		Q_ASSERT(m_hostPrivilege == HostPrivilege::None);
 		sendError("unauthorizedHost", "Hosting not authorized");
 		return;
 	}
@@ -786,39 +985,29 @@ void LoginHandler::handleHostMessage(const net::ServerCommand &cmd)
 
 	// Moderators can host under any protocol version, but everyone else has to
 	// meet the minimum version, if one is configured.
-	if(!m_client->isModerator()) {
-		QString minimumProtocolVersionString =
-			m_config->getConfigString(config::MinimumProtocolVersion);
-		if(!minimumProtocolVersionString.isEmpty()) {
-			protocol::ProtocolVersion minimumProtocolVersion =
-				protocol::ProtocolVersion::fromString(
-					minimumProtocolVersionString);
-			if(minimumProtocolVersion.isValid()) {
-				if(protocolVersion.ns() != minimumProtocolVersion.ns()) {
-					sendError(
-						QStringLiteral("protoverns"),
-						QStringLiteral("Mismatched protocol namespace, minimum "
-									   "protocol version is %1")
-							.arg(minimumProtocolVersionString));
-					return;
-				} else if(!protocolVersion.isGreaterOrEqual(
-							  minimumProtocolVersion)) {
-					sendError(
-						QStringLiteral("protoverold"),
-						QStringLiteral(
-							"Outdated client, minimum protocol version is %1")
-							.arg(minimumProtocolVersionString));
-					return;
-				}
-			} else {
-				qWarning(
-					"Invalid minimum protocol version '%s' configured",
-					qUtf8Printable(minimumProtocolVersionString));
-			}
+	if(!m_client->isModerator() && m_minimumProtocolVersion.isValid()) {
+		if(protocolVersion.ns() != m_minimumProtocolVersion.ns()) {
+			sendError(
+				QStringLiteral("protoverns"),
+				QStringLiteral("Mismatched protocol namespace, minimum "
+							   "protocol version is %1")
+					.arg(m_minimumProtocolVersionString));
+			return;
+		} else if(!protocolVersion.isGreaterOrEqual(m_minimumProtocolVersion)) {
+			sendError(
+				QStringLiteral("protoverold"),
+				QStringLiteral(
+					"Your protocol version is too old, the minimum on "
+					"this server is %1. That probably means your "
+					"version of Drawpile is too old. To update, go to "
+					"drawpile.net and download a newer version.")
+					.arg(m_minimumProtocolVersionString));
+			return;
 		}
 	}
 
-	if(!verifySystemId(cmd, protocolVersion)) {
+	if(!verifySystemId(
+		   clientInfoLogGuard.sid(), protocolVersion.shouldHaveSystemId())) {
 		return;
 	}
 
@@ -866,11 +1055,16 @@ void LoginHandler::handleHostMessage(const net::ServerCommand &cmd)
 		return;
 	}
 
-	if(cmd.kwargs["password"].isString())
-		session->history()->setPassword(cmd.kwargs["password"].toString());
+	if(!password.isEmpty()) {
+		session->history()->setPassword(password);
+	}
 
 	if(shouldAllowWebOnHost(cmd, session)) {
 		session->history()->setFlag(SessionHistory::AllowWeb);
+	}
+
+	if(m_config->getConfigBool(config::Invites)) {
+		session->history()->setFlag(SessionHistory::Invites);
 	}
 
 	// Mark login phase as complete.
@@ -895,8 +1089,11 @@ void LoginHandler::handleJoinMessage(const net::ServerCommand &cmd)
 {
 	Q_ASSERT(!m_client->username().isEmpty());
 
-	// Logs client info on destruction.
-	ClientInfoLogGuard clientInfoLogGuard(this, extractClientInfo(cmd));
+	ClientInfoLogGuard clientInfoLogGuard(
+		this, extractClientInfo(cmd.kwargs, true));
+	if(!compareClientInfo(clientInfoLogGuard.info())) {
+		return;
+	}
 
 	if(cmd.args.size() != 1) {
 		sendError("syntax", "Expected session ID");
@@ -924,21 +1121,75 @@ void LoginHandler::handleJoinMessage(const net::ServerCommand &cmd)
 		return;
 	}
 
-	if(m_client->isWebSocket() &&
-	   !session->history()->hasFlag(SessionHistory::AllowWeb)) {
+	if(!verifySystemId(
+		   clientInfoLogGuard.sid(),
+		   session->history()->protocolVersion().shouldHaveSystemId())) {
+		return;
+	}
+
+	Invite *invite = nullptr;
+	if(!m_lookupInviteSecret.isEmpty()) {
+		switch(session->checkInvite(
+			m_client, m_lookupInviteSecret, true, &invite)) {
+		case CheckInviteResult::InviteOk:
+		case CheckInviteResult::InviteUsed:
+		case CheckInviteResult::AlreadyInvited:
+		case CheckInviteResult::AlreadyInvitedNameChanged:
+			break;
+		case CheckInviteResult::NoClientKey:
+			sendError(
+				"inviteNoClientKey",
+				QStringLiteral("No client key to use with invite"));
+			return;
+		case CheckInviteResult::NotFound:
+			sendError(
+				"inviteNotFound",
+				QStringLiteral("Invite is invalid or has been revoked"));
+			return;
+		case CheckInviteResult::MaxUsesReached:
+			sendError(
+				"inviteLimitReached",
+				QStringLiteral("Invite has already been used up"));
+			return;
+		}
+	}
+
+	QString password = cmd.kwargs.value(QStringLiteral("password")).toString();
+	if(!invite && !password.isEmpty()) {
+		switch(session->checkInvite(m_client, password, true, &invite)) {
+		case CheckInviteResult::InviteOk:
+		case CheckInviteResult::InviteUsed:
+		case CheckInviteResult::AlreadyInvited:
+		case CheckInviteResult::AlreadyInvitedNameChanged:
+			break;
+		case CheckInviteResult::NoClientKey:
+		case CheckInviteResult::NotFound:
+			invite = nullptr;
+			break;
+		case CheckInviteResult::MaxUsesReached:
+			sendError(
+				"inviteLimitReached",
+				QStringLiteral("Invite has already been used up"));
+			return;
+		}
+	}
+
+	if(invite) {
+		m_client->setInviteSecret(invite->secret);
+	}
+
+	SessionHistory *history = session->history();
+	if(!invite && m_client->isBrowser() &&
+	   !history->hasFlag(SessionHistory::AllowWeb)) {
 		sendError(
 			QStringLiteral("noWebJoin"),
 			QStringLiteral("This session does not allow joining from the web"));
 		return;
 	}
 
-	if(!verifySystemId(cmd, session->history()->protocolVersion())) {
-		return;
-	}
-
 	if(!m_client->isModerator()) {
 		// Non-moderators have to obey access restrictions
-		int banId = session->history()->banlist().isBanned(
+		int banId = history->banlist().isBanned(
 			m_client->username(), m_client->peerAddress(), m_client->authId(),
 			m_client->sid());
 		if(banId != 0) {
@@ -956,18 +1207,17 @@ void LoginHandler::handleJoinMessage(const net::ServerCommand &cmd)
 							  .arg(banId));
 			return;
 		}
-		if(session->isClosed()) {
+		if(!invite && session->isClosed()) {
 			sendError("closed", "This session is closed");
 			return;
 		}
-		if(session->history()->hasFlag(SessionHistory::AuthOnly) &&
+		if(!invite && history->hasFlag(SessionHistory::AuthOnly) &&
 		   !m_client->isAuthenticated()) {
 			sendError("authOnly", "This session does not allow guest logins");
 			return;
 		}
 
-		if(!session->history()->checkPassword(
-			   cmd.kwargs.value("password").toString())) {
+		if(!invite && !history->checkPassword(password)) {
 			++m_sessionPasswordAttempts;
 			m_client->log(
 				Log()
@@ -987,9 +1237,11 @@ void LoginHandler::handleJoinMessage(const net::ServerCommand &cmd)
 
 	Client *existingClient = session->getClientByUsername(m_client->username());
 	if(existingClient) {
-		bool shouldReplace = m_client->isAuthenticated() &&
-							 existingClient->isAuthenticated() &&
-							 m_client->authId() == existingClient->authId();
+		bool shouldReplace =
+			(m_client->isAuthenticated() && existingClient->isAuthenticated() &&
+			 m_client->authId() == existingClient->authId()) ||
+			(m_client->hasSid() && existingClient->hasSid() &&
+			 m_client->sid() == existingClient->sid());
 		if(!shouldReplace) {
 			sendError("nameInuse", "This username is already in use");
 			return;
@@ -1017,7 +1269,7 @@ void LoginHandler::handleJoinMessage(const net::ServerCommand &cmd)
 	checkClientCapabilities(cmd);
 
 	m_complete = true;
-	session->joinUser(m_client, false);
+	session->joinUser(m_client, false, invite);
 
 	deleteLater();
 }
@@ -1031,17 +1283,13 @@ void LoginHandler::checkClientCapabilities(const net::ServerCommand &cmd)
 	}
 }
 
-QJsonObject LoginHandler::extractClientInfo(const net::ServerCommand &cmd)
+QJsonObject
+LoginHandler::extractClientInfo(const QJsonObject &o, bool checkAuthenticated)
 {
 	QJsonObject info;
-	QString keys[] = {
-		QStringLiteral("app_version"), QStringLiteral("protocol_version"),
-		QStringLiteral("qt_version"),  QStringLiteral("os"),
-		QStringLiteral("s"),		   QStringLiteral("m"),
-	};
-	for(const QString &key : keys) {
-		if(cmd.kwargs.contains(key)) {
-			QJsonValue value = cmd.kwargs[key];
+	for(const QString &key : clientInfoKeys) {
+		if(o.contains(key)) {
+			QJsonValue value = o.value(key);
 			if(value.isString()) {
 				QString s = value.toString().trimmed();
 				if(!s.isEmpty()) {
@@ -1053,18 +1301,40 @@ QJsonObject LoginHandler::extractClientInfo(const net::ServerCommand &cmd)
 	}
 
 	info[QStringLiteral("address")] = m_client->peerAddress().toString();
-	if(m_client->isAuthenticated()) {
+	if(checkAuthenticated && m_client->isAuthenticated()) {
 		info[QStringLiteral("auth_id")] = m_client->authId();
 	}
 
 	return info;
 }
 
+bool LoginHandler::compareClientInfo(const QJsonObject &info)
+{
+	if(!m_clientInfo.isEmpty()) {
+		for(const QString &key : clientInfoKeys) {
+			if(info.value(key) != m_clientInfo.value(key)) {
+				m_client->log(
+					Log()
+						.about(Log::Level::Error, Log::Topic::RuleBreak)
+						.message(QStringLiteral("Mismatched client info '%1'")
+									 .arg(key)));
+				m_state = State::Ignore;
+				m_client->disconnectClient(
+					Client::DisconnectionReason::Error, "invalid message",
+					QStringLiteral("mismatched client info"));
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
 void LoginHandler::logClientInfo(const QJsonObject &info)
 {
-	bool infoChanged = m_lastClientInfo.isEmpty() || info != m_lastClientInfo;
+	bool infoChanged =
+		m_lastLoggedClientInfo.isEmpty() || info != m_lastLoggedClientInfo;
 	if(infoChanged) {
-		m_lastClientInfo = info;
+		m_lastLoggedClientInfo = info;
 	}
 
 	Session *session = m_client->session();
@@ -1076,7 +1346,7 @@ void LoginHandler::logClientInfo(const QJsonObject &info)
 	if(infoChanged || sessionChanged) {
 		m_client->log(Log()
 						  .about(Log::Level::Info, Log::Topic::ClientInfo)
-						  .message(QJsonDocument(m_lastClientInfo)
+						  .message(QJsonDocument(m_lastLoggedClientInfo)
 									   .toJson(QJsonDocument::Compact)));
 	}
 }
@@ -1114,7 +1384,9 @@ void LoginHandler::handleStarttls()
 		QStringLiteral("Start TLS now!"), true));
 
 	m_client->startTls();
-	m_state = m_mandatoryLookup ? State::WaitForLookup : State::WaitForIdent;
+	m_state = m_requireMatchingHost ? State::WaitForClientInfo
+			  : needsLookup()		? State::WaitForLookup
+									: State::WaitForIdent;
 }
 
 bool LoginHandler::send(const net::Message &msg)
@@ -1138,6 +1410,13 @@ void LoginHandler::sendError(
 		m_client->disconnectClient(
 			Client::DisconnectionReason::Error, "Login error", code);
 	}
+}
+
+bool LoginHandler::needsLookup() const
+{
+	return m_mandatoryLookup ||
+		   (m_minimumProtocolVersion.isValid() &&
+			m_minimumProtocolVersion.shouldSupportLookup());
 }
 
 LoginHandler::IdentIntent LoginHandler::parseIdentIntent(const QString &s)
@@ -1187,16 +1466,15 @@ bool LoginHandler::checkIdentIntent(
 	}
 }
 
-bool LoginHandler::verifySystemId(
-	const net::ServerCommand &cmd, const protocol::ProtocolVersion &protover)
+bool LoginHandler::verifySystemId(const QString &sid, bool required)
 {
-	QString sid = cmd.kwargs[QStringLiteral("s")].toString();
 	m_client->setSid(sid);
 	if(sid.isEmpty()) {
-		if(protover.shouldHaveSystemId()) {
+		if(required) {
 			m_client->log(Log()
 							  .about(Log::Level::Error, Log::Topic::RuleBreak)
 							  .message(QStringLiteral("Missing required sid")));
+			m_state = State::Ignore;
 			m_client->disconnectClient(
 				Client::DisconnectionReason::Error, "invalid message",
 				QStringLiteral("missing required sid"));
@@ -1206,6 +1484,7 @@ bool LoginHandler::verifySystemId(
 		m_client->log(Log()
 						  .about(Log::Level::Error, Log::Topic::RuleBreak)
 						  .message(QStringLiteral("Invalid sid %1").arg(sid)));
+		m_state = State::Ignore;
 		m_client->disconnectClient(
 			Client::DisconnectionReason::Error, "invalid message",
 			QStringLiteral("invalid sid"));
@@ -1232,30 +1511,80 @@ bool LoginHandler::verifyUserId(long long userId)
 	return true;
 }
 
-void LoginHandler::insertImplicitFlags(QStringList &effectiveFlags)
+void LoginHandler::insertImplicitFlags(QSet<QString> &effectiveFlags)
 {
 	std::pair<QString, server::ConfigKey> implicitFlags[] = {
 		{QStringLiteral("HOST"), config::AllowGuestHosts},
 		{QStringLiteral("WEB"), config::AllowGuestWeb},
 		{QStringLiteral("WEBSESSION"), config::AllowGuestWebSession},
+		{QStringLiteral("WEBHOST"), config::AllowGuestWebHosts},
 	};
 	for(const auto &[flag, cfg] : implicitFlags) {
 		if(!effectiveFlags.contains(flag) && m_config->getConfigBool(cfg)) {
-			effectiveFlags.append(flag);
+			effectiveFlags.insert(flag);
 		}
+	}
+	// Moderators can always persist sessions, so this flag isn't strictly
+	// necessary, but it tells the client that we're a server that supports
+	// overriding persistence even if the flag isn't set on a server level.
+	if(effectiveFlags.contains(QStringLiteral("MOD"))) {
+		effectiveFlags.insert(QStringLiteral("PERSIST"));
+	}
+}
+
+QJsonArray LoginHandler::flagSetToJson(const QSet<QString> &flags)
+{
+	QJsonArray json;
+	for(const QString &flag : flags) {
+		json.append(flag);
+	}
+	return json;
+}
+
+LoginHandler::HostPrivilege
+LoginHandler::getHostPrivilege(const QSet<QString> &effectiveFlags) const
+{
+	if(effectiveFlags.contains(QStringLiteral("HOST"))) {
+		if(m_client->isBrowser()) {
+			if(effectiveFlags.contains(QStringLiteral("WEBHOST"))) {
+				if(!effectiveFlags.contains(QStringLiteral("WEBSESSION")) &&
+				   m_config->getConfigBool(
+					   config::PasswordDependentWebSession)) {
+					return HostPrivilege::Passworded;
+				} else {
+					return HostPrivilege::Any;
+				}
+			}
+		} else {
+			return HostPrivilege::Any;
+		}
+	}
+	return HostPrivilege::None;
+}
+
+bool LoginHandler::haveHostPrivilege(bool passworded) const
+{
+	switch(m_hostPrivilege) {
+	case HostPrivilege::Passworded:
+		return passworded;
+	case HostPrivilege::Any:
+		return true;
+	default:
+		Q_ASSERT(m_hostPrivilege == HostPrivilege::None);
+		return false;
 	}
 }
 
 bool LoginHandler::shouldAllowWebOnHost(
 	const net::ServerCommand &cmd, const Session *session) const
 {
-	// If the client is hosting via WebSocket, the session must allow them.
+	// If the client is hosting via browser, the session must allow them.
 	// Otherwise they wouldn't be able to rejoin it if they leave.
-	if(m_client->isWebSocket()) {
+	if(m_client->isBrowser()) {
 		return true;
 	}
 	// If the client has the WEBSESSION flag, they may explicitly specify what
-	// they want the WebSocket allowance to be.
+	// they want the browser allowance to be.
 	QString webKey = QStringLiteral("web");
 	bool canManageWebSession = m_client->canManageWebSession();
 	if(canManageWebSession && cmd.kwargs.contains(webKey)) {
@@ -1264,7 +1593,7 @@ bool LoginHandler::shouldAllowWebOnHost(
 			return webValue.toBool();
 		}
 	}
-	// If password-dependent WebSocket allowance is enabled, follow that.
+	// If password-dependent browser allowance is enabled, follow that.
 	if(m_config->getConfigBool(config::PasswordDependentWebSession)) {
 		return !session->history()->passwordHash().isEmpty();
 	}

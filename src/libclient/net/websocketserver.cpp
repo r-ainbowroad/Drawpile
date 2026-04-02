@@ -2,10 +2,16 @@
 #include "libclient/net/websocketserver.h"
 #include "libshared/net/websocketmessagequeue.h"
 #include <QWebSocket>
+#ifndef __EMSCRIPTEN__
+#	include "cmake-config/config.h"
+#	include "libshared/net/proxy.h"
+#	include <QNetworkProxy>
+#	include <QNetworkRequest>
+#endif
 
 namespace {
 #ifdef HAVE_WEBSOCKETS
-#	if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#	if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
 const auto WebSocketError = &QWebSocket::errorOccurred;
 #	else
 const auto WebSocketError =
@@ -16,10 +22,17 @@ const auto WebSocketError =
 
 namespace net {
 
-WebSocketServer::WebSocketServer(int timeoutSecs, QObject *parent)
-	: Server(parent)
+WebSocketServer::WebSocketServer(int timeoutSecs, int proxyMode, Client *client)
+	: Server(client)
 {
 	m_socket = new QWebSocket(QString(), QWebSocketProtocol::Version13, this);
+#ifdef __EMSCRIPTEN__
+	Q_UNUSED(proxyMode);
+#else
+	if(shouldDisableProxy(proxyMode, m_socket->proxy(), true, false)) {
+		m_socket->setProxy(QNetworkProxy::NoProxy);
+	}
+#endif
 
 	m_msgqueue = new WebSocketMessageQueue(m_socket, true, this);
 	m_msgqueue->setIdleTimeout(timeoutSecs * 1000);
@@ -44,11 +57,6 @@ WebSocketServer::WebSocketServer(int timeoutSecs, QObject *parent)
 	connectMessageQueue(m_msgqueue);
 }
 
-bool WebSocketServer::isWebSocket() const
-{
-	return true;
-}
-
 bool WebSocketServer::hasSslSupport() const
 {
 	return false;
@@ -67,7 +75,15 @@ MessageQueue *WebSocketServer::messageQueue() const
 void WebSocketServer::connectToHost(const QUrl &url)
 {
 	qDebug() << "WebSocketServer connecting to" << url;
+#ifdef __EMSCRIPTEN__
 	m_socket->open(url);
+#else
+	QNetworkRequest request(url);
+	request.setHeader(
+		QNetworkRequest::UserAgentHeader,
+		QStringLiteral("DrawpileClient/%1").arg(cmake_config::version()));
+	m_socket->open(request);
+#endif
 }
 
 void WebSocketServer::disconnectFromHost()
@@ -105,6 +121,11 @@ bool WebSocketServer::loginIgnoreTlsErrors(const QList<QSslError> &ignore)
 {
 	Q_UNUSED(ignore);
 	return false;
+}
+
+bool WebSocketServer::isWebSocket() const
+{
+	return true;
 }
 
 }

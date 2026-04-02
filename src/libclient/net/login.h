@@ -107,19 +107,25 @@ public:
 	 */
 	void setInitialState(const net::MessageList &msgs)
 	{
-		Q_ASSERT(m_mode == Mode::HostRemote);
+		Q_ASSERT(m_mode != Mode::Join);
 		m_initialState = msgs;
 	}
 
+	void setOperatorPassword(const QString &operatorPassword)
+	{
+		Q_ASSERT(m_mode != Mode::Join);
+		m_operatorPassword = operatorPassword;
+	}
+
 	/**
-	 * @brief Set session announcement URL
+	 * @brief Set session announcement URLs
 	 *
 	 * Only for host mode.
 	 */
-	void setAnnounceUrl(const QString &url)
+	void setAnnounceUrls(const QStringList &urls)
 	{
 		Q_ASSERT(m_mode != Mode::Join);
-		m_announceUrl = url;
+		m_announceUrls = urls;
 	}
 
 	/**
@@ -131,6 +137,30 @@ public:
 	{
 		Q_ASSERT(m_mode != Mode::Join);
 		m_nsfm = nsfm;
+	}
+
+	void setKeepChat(bool keepChat)
+	{
+		Q_ASSERT(m_mode != Mode::Join);
+		m_keepChat = keepChat;
+	}
+
+	void setDeputies(bool deputies)
+	{
+		Q_ASSERT(m_mode != Mode::Join);
+		m_deputies = deputies;
+	}
+
+	void setAuthToImport(const QJsonArray &authToImport)
+	{
+		Q_ASSERT(m_mode != Mode::Join);
+		m_authToImport = authToImport;
+	}
+
+	void setBansToImport(const QStringList &bansToImport)
+	{
+		Q_ASSERT(m_mode != Mode::Join);
+		m_bansToImport = bansToImport;
 	}
 
 	/**
@@ -172,7 +202,7 @@ public:
 	/**
 	 * @brief Does the server support session persistence?
 	 */
-	bool supportsPersistence() const { return m_canPersist; }
+	bool supportsPersistence() const;
 
 	bool supportsCryptBanImEx() const { return m_supportsCryptBanImpEx; }
 	bool supportsModBanImEx() const { return m_supportsModBanImpEx; }
@@ -432,6 +462,7 @@ private:
 	enum State {
 		EXPECT_HELLO,
 		EXPECT_STARTTLS,
+		EXPECT_CLIENT_INFO_OK,
 		EXPECT_LOOKUP_OK,
 		WAIT_FOR_LOGIN_PASSWORD,
 		WAIT_FOR_EXTAUTH,
@@ -451,6 +482,8 @@ private:
 	void expectNothing();
 	void expectHello(const ServerReply &msg);
 	void expectStartTls(const ServerReply &msg);
+	void sendClientInfo();
+	void expectClientInfoOk(const ServerReply &msg);
 	void lookUpSession();
 	void expectLookupOk(const ServerReply &msg);
 	void presentRules();
@@ -461,6 +494,7 @@ private:
 	void showPasswordDialog(const QString &title, const QString &text);
 	void expectSessionDescriptionHost(const ServerReply &msg);
 	void sendHostCommand();
+	void sendInitialState();
 	void expectSessionDescriptionJoin(const ServerReply &msg);
 	LoginSession updateSession(const QJsonObject &js);
 	bool checkSession(const LoginSession &session, bool fail);
@@ -479,7 +513,7 @@ private:
 	static bool looksLikeSelfSignedCertificate(
 		const QSslCertificate &cert, const QList<QSslError> &errors);
 #endif
-	static QJsonObject makeClientInfoKwargs();
+	static QJsonObject makeClientInfo();
 	static QString getSid();
 	static QString generateTamperSid();
 	static QString generateSid();
@@ -501,8 +535,10 @@ private:
 	QString m_sessionPassword;
 	QString m_sessionAlias;
 	QString m_title;
-	QString m_announceUrl;
-	bool m_nsfm;
+	QString m_operatorPassword;
+	QStringList m_announceUrls;
+	QStringList m_bansToImport;
+	QJsonArray m_authToImport;
 	net::MessageList m_initialState;
 
 	// Settings for joining
@@ -515,29 +551,38 @@ private:
 
 	// Process state
 	Server *m_server;
-	State m_state;
-	State m_passwordState;
+	State m_state = EXPECT_HELLO;
+	State m_passwordState = WAIT_FOR_LOGIN_PASSWORD;
 	LoginSessionModel *m_sessions;
-	bool m_messageReceived = false;
 
 	QString m_selectedId;
 	QStringList m_sessionFlags;
 
 	QFileInfo m_certFile;
 
+	bool m_nsfm = false;
+	bool m_keepChat = false;
+	bool m_deputies = false;
+	bool m_messageReceived = false;
+#ifdef __EMSCRIPTEN__
+	bool m_inBrowserAuth = false;
+#endif
+
 	// Server flags
-	bool m_multisession;
-	bool m_canPersist;
-	bool m_canReport;
-	bool m_mustAuth;
-	bool m_needUserPassword;
-	bool m_supportsCustomAvatars;
-	bool m_supportsCryptBanImpEx;
-	bool m_supportsModBanImpEx;
-	bool m_supportsLookup;
-	bool m_supportsExtAuthAvatars;
-	bool m_compatibilityMode;
-	bool m_needSessionPassword;
+	bool m_multisession = false;
+	bool m_canAnyonePersist = false;
+	bool m_canReport = false;
+	bool m_mustAuth = false;
+	bool m_needUserPassword = false;
+	bool m_supportsCustomAvatars = false;
+	bool m_supportsCryptBanImpEx = false;
+	bool m_supportsModBanImpEx = false;
+	bool m_supportsClientInfo = false;
+	bool m_supportsLookup = false;
+	bool m_supportsExtAuthAvatars = false;
+	bool m_compatibilityMode = false;
+	bool m_needSessionPassword = false;
+	bool m_isGuest = true;
 
 	QString m_ruleText;
 	QString m_loginInfo;
@@ -547,11 +592,6 @@ private:
 
 	// User flags
 	QStringList m_userFlags;
-	bool m_isGuest;
-
-#ifdef __EMSCRIPTEN__
-	bool m_inBrowserAuth = false;
-#endif
 };
 }
 

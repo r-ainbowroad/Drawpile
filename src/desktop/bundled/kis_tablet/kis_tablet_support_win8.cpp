@@ -1,35 +1,14 @@
 /*
- * Copyright (c) 2017 Alvin Wong <alvinhochun@gmail.com>
+ * SPDX-FileCopyrightText: 2017 Alvin Wong <alvinhochun@gmail.com>
  *
- *  This program is free software; you can redistribute it and/or modify
- *  it under the terms of the GNU General Public License as published by
- *  the Free Software Foundation; either version 2 of the License, or
- *  (at your option) any later version.
- *
- *  This program is distributed in the hope that it will be useful,
- *  but WITHOUT ANY WARRANTY; without even the implied warranty of
- *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- *  GNU General Public License for more details.
- *
- *  You should have received a copy of the GNU General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301, USA.
+ * SPDX-License-Identifier: BSD-2-Clause
  */
-
-// Get Windows 8 API prototypes and types
-#ifdef WINVER
-#  undef WINVER
-#endif
-#ifdef _WIN32_WINNT
-#  undef _WIN32_WINNT
-#endif
-#define WINVER 0x0602
-#define _WIN32_WINNT 0x0602
 
 #include "kis_tablet_support_win8.h"
 #include "debug.h"
 #include "desktop/utils/qtguicompat.h"
 #include "libshared/util/qtcompat.h"
+#include "libclient/drawdance/eventlog.h"
 
 #include <QApplication>
 #include <QDebug>
@@ -40,6 +19,7 @@
 #include <QVector>
 #include <QWidget>
 #include <QWindow>
+#include <QtGui/private/qhighdpiscaling_p.h>
 
 #include <utility>
 
@@ -53,6 +33,8 @@
 namespace
 {
 
+static bool useNativePositions;
+
 class Win8PointerInputApi
 {
 #define WIN8_POINTER_INPUT_API_LIST(FUNC) \
@@ -61,7 +43,7 @@ class Win8PointerInputApi
     FUNC(GetPointerPenInfoHistory) \
     FUNC(GetPointerType) \
     /* Pointer Device Functions */ \
-    /*FUNC(GetPointerDevices)*/ \
+    FUNC(GetPointerDevices) \
     /*FUNC(GetPointerDeviceProperties)*/ \
     FUNC(GetPointerDevice) \
     FUNC(GetPointerDeviceRects) \
@@ -274,8 +256,8 @@ public:
 struct PointerDeviceItem
 {
     // HANDLE handle;
-    // RECT pointerDeviceRect;
-    // RECT displayRect;
+    RECT pointerDeviceRect;
+    RECT displayRect;
     qreal himetricToPixelX;
     qreal himetricToPixelY;
     qreal pixelOffsetX;
@@ -292,8 +274,9 @@ struct PenPointerItem
     HWND hwnd;
     HANDLE deviceHandle;
     QPointer<QWidget> activeWidget; // Current widget receiving events
+    QPointer<QWindow> activeWindow; // Top-level window receiving events
     qreal oneOverDpr; // 1 / devicePixelRatio of activeWidget
-    bool widgetIsCaptured; // Current widget is capturing a pen cown event
+    bool widgetIsCaptured; // Current widget is capturing a pen down event
     bool widgetIsIgnored; // Pen events should be ignored until pen up
     bool widgetAcceptsPenEvent; // Whether the widget accepts pen events
 
@@ -341,8 +324,42 @@ bool KisTabletSupportWin8::isAvailable()
     return api.init();
 }
 
-bool KisTabletSupportWin8::init()
+bool KisTabletSupportWin8::isPenDeviceAvailable()
 {
+    if (!api.init()) {
+        return false;
+    }
+    UINT32 deviceCount = 0;
+    if (!api.GetPointerDevices(&deviceCount, nullptr)) {
+        dbgTablet << "GetPointerDevices failed";
+        return false;
+    }
+    if (deviceCount == 0) {
+        dbgTablet << "No pointer devices";
+        return false;
+    }
+    QVector<POINTER_DEVICE_INFO> devices(deviceCount);
+    if (!api.GetPointerDevices(&deviceCount, devices.data())) {
+        dbgTablet << "GetPointerDevices failed";
+        return false;
+    }
+    bool hasPenDevice = false;
+    Q_FOREACH (const POINTER_DEVICE_INFO &device, devices) {
+        dbgTablet << "Found pointer device" << static_cast<void *>(device.device)
+                  << QString::fromWCharArray(device.productString)
+                  << "type:" << device.pointerDeviceType;
+        if (device.pointerDeviceType == POINTER_DEVICE_TYPE_INTEGRATED_PEN ||
+            device.pointerDeviceType == POINTER_DEVICE_TYPE_EXTERNAL_PEN) {
+            hasPenDevice = true;
+        }
+    }
+    dbgTablet << "hasPenDevice:" << hasPenDevice;
+    return hasPenDevice;
+}
+
+bool KisTabletSupportWin8::init(bool nativePositions)
+{
+    useNativePositions = nativePositions;
     return api.init();
 }
 
@@ -403,7 +420,7 @@ bool KisTabletSupportWin8::nativeEventFilter(const QByteArray &eventType, void *
         return true;
     }
 
-    Q_UNUSED(eventType)
+    Q_UNUSED(eventType);
     return false;
 }
 
@@ -431,6 +448,8 @@ bool registerOrUpdateDevice(HANDLE deviceHandle, const RECT &pointerDeviceRect, 
     PointerDeviceItem &deviceItem = penDevices[deviceHandle];
     PointerDeviceItem oldDeviceItem = deviceItem;
     // deviceItem.handle = deviceHandle;
+    deviceItem.pointerDeviceRect = pointerDeviceRect;
+    deviceItem.displayRect = displayRect;
     deviceItem.himetricToPixelX =
             static_cast<qreal>(displayRect.right - displayRect.left)
             / (pointerDeviceRect.right - pointerDeviceRect.left);
@@ -500,7 +519,7 @@ QTabletEvent makeProximityTabletEvent(const QEvent::Type eventType, const POINTE
         Qt::NoModifier, // keyState
         reinterpret_cast<qint64>(penInfo.pointerInfo.sourceDevice), // uniqueID
         Qt::NoButton, // button
-        Qt::MouseButtons{} // buttons
+        (Qt::MouseButtons)0 // buttons
     );
 }
 
@@ -529,20 +548,100 @@ QTabletEvent makeProximityTabletEvent(const QEvent::Type eventType, const POINTE
 //     tiltY = newTiltY;
 // }
 
+void setPositions(
+	const QWidget *targetWidget, const QPointF &globalPosF,
+	QPointF &outGlobalPosF, QPointF &outLocalPosF)
+{
+	QPoint globalPos = globalPosF.toPoint();
+	QPoint localPos = targetWidget->mapFromGlobal(globalPos);
+	QPointF delta = globalPosF - globalPos;
+	outGlobalPosF = globalPosF;
+	outLocalPosF = localPos + delta;
+}
+
+void calculatePositions(
+	const QWidget *targetWidget, const POINTER_PEN_INFO &penInfo,
+	const PointerDeviceItem &deviceItem, const PenPointerItem &penPointerItem,
+	QPointF &outGlobalPosF, QPointF &outLocalPosF)
+{
+	QPointF globalPosF(
+		(deviceItem.himetricToPixelX *
+			 penInfo.pointerInfo.ptHimetricLocationRaw.x +
+		 deviceItem.pixelOffsetX) *
+			penPointerItem.oneOverDpr,
+		(deviceItem.himetricToPixelY *
+			 penInfo.pointerInfo.ptHimetricLocationRaw.y +
+		 deviceItem.pixelOffsetY) *
+			penPointerItem.oneOverDpr);
+	setPositions(targetWidget, globalPosF, outGlobalPosF, outLocalPosF);
+}
+
+void calculatePositionsNative(
+	const QWidget *targetWidget, const POINTER_PEN_INFO &penInfo,
+	const PointerDeviceItem &deviceItem, const PenPointerItem &penPointerItem,
+	QPointF &outGlobalPosF, QPointF &outLocalPosF)
+{
+	QWindow *window = penPointerItem.activeWindow.data();
+	if(window) {
+		const RECT &pRect = deviceItem.pointerDeviceRect;
+		const RECT &dRect = deviceItem.displayRect;
+		QPointF nativeGlobalPosF = QPointF(
+			dRect.left +
+				qreal(penInfo.pointerInfo.ptHimetricLocation.x - pRect.left) /
+					(pRect.right - pRect.left) * (dRect.right - dRect.left),
+			dRect.top +
+				qreal(penInfo.pointerInfo.ptHimetricLocation.y - pRect.top) /
+					(pRect.bottom - pRect.top) * (dRect.bottom - dRect.top));
+		QPointF globalPosF =
+			QHighDpi::fromNativePixels(nativeGlobalPosF, window);
+		setPositions(targetWidget, globalPosF, outGlobalPosF, outLocalPosF);
+		if(DP_event_log_is_open()) {
+			POINT nativeLocalPos = penInfo.pointerInfo.ptPixelLocation;
+			ScreenToClient(penInfo.pointerInfo.hwndTarget, &nativeLocalPos);
+			QPointF windowLocalPosF = QHighDpi::fromNativeLocalPosition(
+				QPointF(nativeLocalPos.x, nativeLocalPos.y), window);
+			QPoint windowLocalPos = windowLocalPosF.toPoint();
+			QPoint globalPos = window->mapToGlobal(windowLocalPos);
+			QPoint localPos = targetWidget->mapFromGlobal(globalPos);
+			QPointF delta = windowLocalPosF - windowLocalPos;
+			QPointF localPosF = localPos + delta;
+			DP_event_log_write(
+				"KisTablet pRect(%ld,%ld,%ld,%ld) dRect(%ld,%ld,%ld,%ld) "
+				"himetricLocation(%ld,%ld) nativeGlobalPosF(%f,%f) "
+				"globalPosF(%f,%f) localPosF(%f,%f) pixelLocation(%ld,%ld) "
+				"nativeLocalPos(%ld,%ld) windowLocalPosF(%f,%f) "
+				"globalPos(%d,%d) localPosF(%f,%f)",
+				pRect.left, pRect.top, pRect.right, pRect.bottom, dRect.left,
+				dRect.top, dRect.right, dRect.bottom,
+				penInfo.pointerInfo.ptHimetricLocation.x,
+				penInfo.pointerInfo.ptHimetricLocation.y, nativeGlobalPosF.x(),
+				nativeGlobalPosF.y(), globalPosF.x(), globalPosF.y(),
+				outLocalPosF.x(), outLocalPosF.y(),
+				penInfo.pointerInfo.ptPixelLocation.x,
+				penInfo.pointerInfo.ptPixelLocation.y, nativeLocalPos.x,
+				nativeLocalPos.y, windowLocalPosF.x(), windowLocalPosF.y(),
+				globalPos.x(), globalPos.y(), localPosF.x(), localPosF.y());
+		}
+	} else {
+		calculatePositions(
+			targetWidget, penInfo, deviceItem, penPointerItem, outGlobalPosF,
+			outLocalPosF);
+	}
+}
+
 QTabletEvent makePositionalTabletEvent(const QWidget *targetWidget, const QEvent::Type eventType, const POINTER_PEN_INFO &penInfo, const PointerDeviceItem &deviceItem, const PenPointerItem &penPointerItem)
 {
     PenFlagsWrapper penFlags = PenFlagsWrapper::fromPenInfo(penInfo);
     PointerFlagsWrapper pointerFlags = PointerFlagsWrapper::fromPenInfo(penInfo);
     PenMaskWrapper penMask = PenMaskWrapper::fromPenInfo(penInfo);
 
-    const QPointF globalPosF(
-        (deviceItem.himetricToPixelX * penInfo.pointerInfo.ptHimetricLocationRaw.x + deviceItem.pixelOffsetX) * penPointerItem.oneOverDpr,
-        (deviceItem.himetricToPixelY * penInfo.pointerInfo.ptHimetricLocationRaw.y + deviceItem.pixelOffsetY) * penPointerItem.oneOverDpr
-    );
-    const QPoint globalPos = globalPosF.toPoint();
-    const QPoint localPos = targetWidget->mapFromGlobal(globalPos);
-    const QPointF delta = globalPosF - globalPos;
-    const QPointF localPosF = localPos + delta;
+    QPointF globalPosF;
+    QPointF localPosF;
+    if (useNativePositions) {
+        calculatePositionsNative(targetWidget, penInfo, deviceItem, penPointerItem, globalPosF, localPosF);
+    } else {
+        calculatePositions(targetWidget, penInfo, deviceItem, penPointerItem, globalPosF, localPosF);
+    }
 
     const compat::PointerType pointerType = penFlags.isInverted() ? compat::PointerType::Eraser : compat::PointerType::Pen;
 
@@ -751,6 +850,7 @@ bool handlePenEnterMsg(const POINTER_PEN_INFO &penInfo)
     penPointerItem.hwnd = penInfo.pointerInfo.hwndTarget;
     penPointerItem.deviceHandle = penInfo.pointerInfo.sourceDevice;
     penPointerItem.activeWidget = nullptr;
+    penPointerItem.activeWindow = nullptr;
     penPointerItem.oneOverDpr = 1.0;
     penPointerItem.widgetIsCaptured = false;
     penPointerItem.widgetIsIgnored = false;
@@ -787,6 +887,47 @@ bool handlePenLeaveMsg(const POINTER_PEN_INFO &penInfo)
     return false;
 }
 
+static QPoint getGlobalPosition(
+	const PenPointerItem &penPointerItem, const POINTER_PEN_INFO &penInfo)
+{
+	return QPoint(
+		int(penInfo.pointerInfo.ptPixelLocationRaw.x *
+			penPointerItem.oneOverDpr),
+		int(penInfo.pointerInfo.ptPixelLocationRaw.y *
+			penPointerItem.oneOverDpr));
+}
+
+static QPoint getGlobalPositionNative(
+	const PenPointerItem &penPointerItem, const POINTER_PEN_INFO &penInfo,
+	const PointerDeviceItem &deviceItem)
+{
+	QWindow *window = penPointerItem.activeWindow.data();
+	if(window) {
+		const RECT &pRect = deviceItem.pointerDeviceRect;
+		const RECT &dRect = deviceItem.displayRect;
+		QPointF nativeGlobalPosF = QPointF(
+			dRect.left +
+				qreal(penInfo.pointerInfo.ptHimetricLocation.x - pRect.left) /
+					(pRect.right - pRect.left) * (dRect.right - dRect.left),
+			dRect.top +
+				qreal(penInfo.pointerInfo.ptHimetricLocation.y - pRect.top) /
+					(pRect.bottom - pRect.top) * (dRect.bottom - dRect.top));
+		return QHighDpi::fromNativePixels(nativeGlobalPosF, window).toPoint();
+	} else {
+		return getGlobalPosition(penPointerItem, penInfo);
+	}
+}
+
+static QPoint getPosInHwndWidget(
+	const PenPointerItem &penPointerItem, const POINTER_PEN_INFO &penInfo,
+	const PointerDeviceItem &deviceItem, QWidget *hwndWidget)
+{
+	return hwndWidget->mapFromGlobal(
+		useNativePositions
+			? getGlobalPositionNative(penPointerItem, penInfo, deviceItem)
+			: getGlobalPosition(penPointerItem, penInfo));
+}
+
 bool handleSinglePenUpdate(PenPointerItem &penPointerItem, const POINTER_PEN_INFO &penInfo, const PointerDeviceItem &device, const bool shouldSynthesizeMouseEvent)
 {
     QWidget *targetWidget;
@@ -817,15 +958,14 @@ bool handleSinglePenUpdate(PenPointerItem &penPointerItem, const POINTER_PEN_INF
         {
             QWindow *topLevelWindow = hwndWidget->windowHandle();
             if (topLevelWindow) {
+                penPointerItem.activeWindow = topLevelWindow;
                 penPointerItem.oneOverDpr = 1.0 / topLevelWindow->devicePixelRatio();
             } else {
                 penPointerItem.oneOverDpr = 1.0 / qApp->devicePixelRatio();
             }
         }
-        QPoint posInHwndWidget = hwndWidget->mapFromGlobal(QPoint(
-            static_cast<int>(penInfo.pointerInfo.ptPixelLocationRaw.x * penPointerItem.oneOverDpr),
-            static_cast<int>(penInfo.pointerInfo.ptPixelLocationRaw.y * penPointerItem.oneOverDpr)
-        ));
+		QPoint posInHwndWidget =
+			getPosInHwndWidget(penPointerItem, penInfo, device, hwndWidget);
         targetWidget = hwndWidget->childAt(posInHwndWidget);
         if (!targetWidget) {
             // dbgTablet << "No childQWidget at cursor position";
@@ -866,6 +1006,7 @@ bool handlePenUpdateMsg(const POINTER_PEN_INFO &penInfo)
             dbgTablet << "GetPointerPenInfoHistory failed";
             return false;
         }
+        bool handled = false;
         // The returned array is in reverse chronological order
         const auto rbegin = penInfoArray.rbegin();
         const auto rend = penInfoArray.rend();
@@ -900,15 +1041,19 @@ bool handlePenDownMsg(const POINTER_PEN_INFO &penInfo)
     {
         QWindow *topLevelWindow = hwndWidget->windowHandle();
         if (topLevelWindow) {
+            currentPointerIt->activeWindow = topLevelWindow;
             currentPointerIt->oneOverDpr = 1.0 / topLevelWindow->devicePixelRatio();
         } else {
             currentPointerIt->oneOverDpr = 1.0 / qApp->devicePixelRatio();
         }
     }
-    QPoint posInHwndWidget = hwndWidget->mapFromGlobal(QPoint(
-        static_cast<int>(penInfo.pointerInfo.ptPixelLocationRaw.x * currentPointerIt->oneOverDpr),
-        static_cast<int>(penInfo.pointerInfo.ptPixelLocationRaw.y * currentPointerIt->oneOverDpr)
-    ));
+    const auto devIt = penDevices.find(penInfo.pointerInfo.sourceDevice);
+    if (devIt == penDevices.end()) {
+        dbgTablet << "Device not registered???";
+        return false;
+    }
+	QPoint posInHwndWidget =
+		getPosInHwndWidget(*currentPointerIt, penInfo, *devIt, hwndWidget);
     QWidget *targetWidget = hwndWidget->childAt(posInHwndWidget);
     if (!targetWidget) {
         dbgTablet << "No childQWidget at cursor position";
@@ -932,12 +1077,6 @@ bool handlePenDownMsg(const POINTER_PEN_INFO &penInfo)
     }
 
     // penDown
-    const auto devIt = penDevices.find(penInfo.pointerInfo.sourceDevice);
-    if (devIt == penDevices.end()) {
-        dbgTablet << "Device not registered???";
-        return false;
-    }
-
     bool handled = sendPositionalTabletEvent(targetWidget, QEvent::TabletPress, penInfo, *devIt, *currentPointerIt, true);
     currentPointerIt->widgetAcceptsPenEvent = handled;
     if (!handled) {

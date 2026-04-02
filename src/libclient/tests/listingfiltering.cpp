@@ -86,7 +86,6 @@ private:
 			protocol::ProtocolVersion("dp", 2, 1, 0),
 			title,
 			1,
-			QStringList(),
 			password,
 			nsfm,
 			QString(),
@@ -94,6 +93,7 @@ private:
 			254,
 			false,
 			-1,
+			false,
 			false,
 		};
 	}

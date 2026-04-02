@@ -1,11 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#ifndef TOOLS_SHAPETOOLS_H
-#define TOOLS_SHAPETOOLS_H
-
-#include "libclient/tools/tool.h"
+#ifndef LIBCLIENT_TOOLS_SHAPETOOLS_H
+#define LIBCLIENT_TOOLS_SHAPETOOLS_H
 #include "libclient/drawdance/brushengine.h"
-
+#include "libclient/tools/tool.h"
 #include <QRectF>
 
 namespace tools {
@@ -16,32 +13,37 @@ namespace tools {
 class ShapeTool : public Tool {
 public:
 	ShapeTool(ToolController &owner, Type type, QCursor cursor)
-		: Tool{owner, type, cursor, true, true, false}
-		, m_drawing{false}
-		, m_brushEngine{}
+		: Tool(
+			  owner, type, cursor,
+			  Capability::AllowColorPick | Capability::AllowToolAdjust |
+				  Capability::Fractional | Capability::IgnoresSelections)
 	{
 	}
 
-	void begin(
-		const canvas::Point &point, bool right, float zoom,
-		const QPointF &viewPos) override;
-	void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) override;
-	void end() override;
-	void cancelMultipart() override;
-	bool usesBrushColor() const override { return true; }
+	void begin(const BeginParams &params) final override;
+	void motion(const MotionParams &params) final override;
+	void modify(const ModifyParams &params) final override;
+	void end(const EndParams &params) final override;
+
+	void cancelMultipart() final override;
+	bool usesBrushColor() const final override { return true; }
 
 protected:
 	virtual canvas::PointVector pointVector() const = 0;
+	virtual QPointF getConstrainPoint() const;
 	void updatePreview();
 	QRectF rect() const { return QRectF(m_p1, m_p2).normalized(); }
 
-	QPointF m_start, m_p1, m_p2;
-	bool m_drawing;
+	QPointF m_start, m_current, m_p1, m_p2;
+	bool m_drawing = false;
 
 private:
-	float m_zoom;
+	void updateShape(bool constrain, bool center);
+
+	qreal m_zoom = 1.0;
+	qreal m_angle = 0.0;
+	bool m_mirror = false;
+	bool m_flip = false;
 	drawdance::BrushEngine m_brushEngine;
 };
 
@@ -54,12 +56,9 @@ class Line final : public ShapeTool {
 public:
 	Line(ToolController &owner);
 
-	void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) override;
-
 protected:
 	canvas::PointVector pointVector() const override;
+	QPointF getConstrainPoint() const override;
 };
 
 /**

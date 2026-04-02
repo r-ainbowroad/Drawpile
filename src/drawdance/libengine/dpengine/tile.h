@@ -136,6 +136,15 @@ bool DP_tile_opaque(DP_Tile *tile_or_null);
 
 bool DP_tile_same_pixel(DP_Tile *tile_or_null, DP_Pixel15 *out_pixel);
 
+bool DP_tile_pixels_equal(DP_Tile *t1, DP_Tile *t2);
+
+bool DP_tile_pixels_equal_pixel(DP_Tile *tile, DP_Pixel15 pixel);
+
+
+size_t DP_tile_compress_pixel(DP_Pixel15 pixel,
+                              unsigned char *(*get_output_buffer)(size_t,
+                                                                  void *),
+                              void *user);
 
 size_t DP_tile_compress(DP_Tile *tile, DP_Pixel8 *pixel_buffer,
                         unsigned char *(*get_output_buffer)(size_t, void *),
@@ -143,6 +152,9 @@ size_t DP_tile_compress(DP_Tile *tile, DP_Pixel8 *pixel_buffer,
 
 
 void DP_tile_copy_to_image(DP_Tile *tile_or_null, DP_Image *img, int x, int y);
+
+void DP_tile_copy_to_pixels8(DP_Tile *tile_or_null, DP_Pixel8 *pixels, int x,
+                             int y, int pixels_width, int pixels_height);
 
 void DP_tile_copy_to_upixels8(DP_Tile *tile_or_null, DP_UPixel8 *pixels, int x,
                               int y, int pixels_width, int pixels_height);
@@ -156,6 +168,9 @@ void DP_tile_sample(DP_Tile *tile_or_null, const uint16_t *mask, int x, int y,
 
 
 DP_TransientTile *DP_transient_tile_new(DP_Tile *tile, unsigned int context_id);
+
+DP_TransientTile *DP_transient_tile_new_transient(DP_TransientTile *tt,
+                                                  unsigned int context_id);
 
 DP_TransientTile *DP_transient_tile_new_blank(unsigned int context_id);
 
@@ -220,6 +235,8 @@ void DP_transient_tile_brush_apply_posterize(DP_TransientTile *tt,
                                              const uint16_t *mask,
                                              uint16_t opacity, int x, int y,
                                              int w, int h, int skip);
+
+void DP_transient_tile_tint(DP_TransientTile *tt, DP_UPixel8 tint);
 
 
 #endif

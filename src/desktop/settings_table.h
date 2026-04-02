@@ -1,8 +1,12 @@
 #include "libclient/settings_table_macros.h"
 
-#define CANVAS_VIEW_BACKGROUND_COLOR_DEFAULT QColor(100, 100, 100)
+#ifndef CANVAS_VIEW_BACKGROUND_COLOR_DEFAULT
+#	define CANVAS_VIEW_BACKGROUND_COLOR_DEFAULT QColor(100, 100, 100)
+#endif
 
-#define DEBOUNCE_DELAY_MS_DEFAULT 250
+#ifndef DEBOUNCE_DELAY_MS_DEFAULT
+#	define DEBOUNCE_DELAY_MS_DEFAULT 250
+#endif
 
 #ifndef GLOBAL_PRESSURE_CURVE_DEFAULT
 #	ifdef __EMSCRIPTEN__
@@ -21,12 +25,22 @@
 #endif
 
 #ifndef KINETIC_SCROLL_GESTURE_DEFAULT
-#	if defined(Q_OS_ANDROID)
+#	if defined(Q_OS_ANDROID) || defined(__EMSCRIPTEN__)
 #		define KINETIC_SCROLL_GESTURE_DEFAULT KineticScrollGesture::LeftClick
-# 	elif defined(__EMSCRIPTEN__)
-#		define KINETIC_SCROLL_GESTURE_DEFAULT KineticScrollGesture::Touch
 #	else
 #		define KINETIC_SCROLL_GESTURE_DEFAULT KineticScrollGesture::None
+#	endif
+#endif
+
+#ifndef LAYER_SKETCH_TINT_DEFAULT
+#	define LAYER_SKETCH_TINT_DEFAULT QColor(62, 140, 236)
+#endif
+
+#ifndef ONE_FINGER_TOUCH_DEFAULT
+#	if defined(Q_OS_ANDROID) || defined(__EMSCRIPTEN__)
+#		define ONE_FINGER_TOUCH_DEFAULT desktop::settings::OneFingerTouchAction::Guess
+#	else
+#		define ONE_FINGER_TOUCH_DEFAULT desktop::settings::OneFingerTouchAction::Pan
 #	endif
 #endif
 
@@ -38,41 +52,82 @@
 #	endif
 #endif
 
-#ifndef THEME_PALETTE_DEFAULT
-#	ifdef Q_OS_MACOS
-#		define THEME_PALETTE_DEFAULT ThemePalette::System
+#ifndef SCALING_OVERRIDE_DEFAULT
+#	if defined(Q_OS_ANDROID)
+#		define SCALING_OVERRIDE_DEFAULT true
 #	else
-#		define THEME_PALETTE_DEFAULT ThemePalette::KritaDark
+#		define SCALING_OVERRIDE_DEFAULT false
 #	endif
 #endif
 
+#ifndef SESSION_UNDO_LIMIT_DEFAULT
+#	define SESSION_UNDO_LIMIT_DEFAULT 60
+#endif
+
+#ifndef THEME_PALETTE_DEFAULT
+#	define THEME_PALETTE_DEFAULT ThemePalette::KritaDark
+#endif
+
 #ifndef THEME_STYLE_DEFAULT
-#	ifdef Q_OS_MACOS
-#		define THEME_STYLE_DEFAULT QString()
+#	define THEME_STYLE_DEFAULT QString("Fusion")
+#endif
+
+#ifndef UPDATE_CHECK_DEFAULT
+#	if DISABLE_UPDATE_CHECK_DEFAULT
+#		define UPDATE_CHECK_DEFAULT false
 #	else
-#		define THEME_STYLE_DEFAULT QString("Fusion")
+#		define UPDATE_CHECK_DEFAULT true
 #	endif
 #endif
+
+#define COLOR_SWATCH_NO_CIRCLE (1 << 0)
+#define COLOR_SWATCH_NO_PALETTE (1 << 1)
+#define COLOR_SWATCH_NO_SLIDERS (1 << 2)
+#define COLOR_SWATCH_NO_SPINNER (1 << 3)
+#define COLOR_SWATCH_NONE                                                      \
+	(COLOR_SWATCH_NO_CIRCLE | COLOR_SWATCH_NO_PALETTE |                        \
+	 COLOR_SWATCH_NO_SLIDERS | COLOR_SWATCH_NO_SPINNER)
 
 SETTING(_brushCursorDummy         , _BrushCursorDummy         , "_brushcursordummy"                     , widgets::CanvasView::BrushCursor::Dot)
 SETTING_GETSET_V(
 	V1, alphaLockCursor           , AlphaLockCursor           , "settings/alphalockcursor"              , int(view::Cursor::SameAsBrush),
 	&viewCursor::get, &viewCursor::set)
 #ifdef Q_OS_ANDROID
-SETTING(androidStylusChecked      , AndroidStylusChecked      , "settings/android/styluschecked"        , false)
+SETTING_GETSET_V(
+	V1, androidStylusChecked      , AndroidStylusChecked      , "settings/android/styluschecked"        , false,
+	any::getExactVersion, &any::set)
 #endif
+SETTING(animationExportFormat     , AnimationExportFormat     , "animationexport/format"                , int(-1))
 SETTING_GETSET_V(
 	V1, brushCursor               , BrushCursor               , "settings/brushcursor"                  , int(view::Cursor::TriangleRight),
 	&viewCursor::get, &viewCursor::set)
 SETTING(brushOutlineWidth         , BrushOutlineWidth         , "settings/brushoutlinewidth"            , 1.0)
+SETTING(brushPresetsAttach        , BrushPresetsAttach        , "settings/brushpresetsattach"           , true)
+SETTING(brushSlotCount            , BrushSlotCount            , "settings/brushslotcount"               , 5)
 SETTING(canvasViewBackgroundColor , CanvasViewBackgroundColor , "settings/canvasviewbackgroundcolor"    , CANVAS_VIEW_BACKGROUND_COLOR_DEFAULT)
 SETTING(canvasScrollBars          , CanvasScrollBars          , "settings/canvasscrollbars"             , true)
 SETTING(canvasShortcuts           , CanvasShortcuts           , "settings/canvasshortcuts2"             , QVariantMap())
 #ifdef Q_OS_ANDROID
 SETTING(captureVolumeRocker       , CaptureVolumeRocker       , "settings/android/capturevolumerocker"  , true)
 #endif
+SETTING(colorCircleGamutMaskAngle , ColorCircleGamutMaskAngle , "settings/colorcircle/gamutmaskangle"   , 0)
+SETTING(colorCircleGamutMaskPath  , ColorCircleGamutMaskPath  , "settings/colorcircle/gamutmaskpath"    , QString())
+SETTING(colorCircleGamutMaskOpacity,ColorCircleGamutMaskOpacity,"settings/colorcircle/gamutmaskopacity" , 0.75)
+SETTING(colorCircleHueAngle       , ColorCircleHueAngle       , "settings/colorcircle/hueangle"         , 0)
+SETTING(colorCircleHueCount       , ColorCircleHueCount       , "settings/colorcircle/huecount"         , 16)
+SETTING(colorCircleHueLimit       , ColorCircleHueLimit       , "settings/colorcircle/huelimit"         , false)
+SETTING(colorCircleSaturationCount, ColorCircleSaturationCount, "settings/colorcircle/saturationcount"  , 8)
+SETTING(colorCircleSaturationLimit, ColorCircleSaturationLimit, "settings/colorcircle/saturationlimit"  , false)
+SETTING(colorCircleValueCount     , ColorCircleValueCount     , "settings/colorcircle/valuecount"       , 10)
+SETTING(colorCircleValueLimit     , ColorCircleValueLimit     , "settings/colorcircle/valuelimit"       , false)
+SETTING(colorSlidersShowAll       , ColorSlidersShowAll       , "settings/colorsliders/showall"         , false)
+SETTING(colorSlidersShowInput     , ColorSlidersShowInput     , "settings/colorsliders/showinput"       , true)
+SETTING(colorSlidersMode          , ColorSlidersMode          , "settings/colorsliders/mode"            , 0)
+SETTING(colorSwatchFlags          , ColorSwatchFlags          , "settings/colorswatchflags"             , 0)
 SETTING(colorWheelAngle           , ColorWheelAngle           , "settings/colorwheel/rotate"            , color_widgets::ColorWheel::AngleEnum::AngleRotating)
+SETTING(colorWheelAlign           , ColorWheelAlign           , "settings/colorwheel/align"             , int(Qt::AlignVCenter))
 SETTING(colorWheelMirror          , ColorWheelMirror          , "settings/colorwheel/mirror"            , true)
+SETTING(colorWheelPreview         , ColorWheelPreview         , "settings/colorwheel/preview"           , 1)
 SETTING(colorWheelShape           , ColorWheelShape           , "settings/colorwheel/shape"             , color_widgets::ColorWheel::ShapeEnum::ShapeTriangle)
 SETTING(colorWheelSpace           , ColorWheelSpace           , "settings/colorwheel/space"             , color_widgets::ColorWheel::ColorSpaceEnum::ColorHSV)
 SETTING(compactChat               , CompactChat               , "history/compactchat"                   , false)
@@ -102,7 +157,6 @@ SETTING(insecurePasswordStorage   , InsecurePasswordStorage   , "settings/insecu
 SETTING_GETSET_V(
 	V1, interfaceMode             , InterfaceMode             , "settings/interfacemode"                , int(INTERFACE_MODE_DEFAULT),
 	&any::getExactVersion, &any::set)
-SETTING(inviteLinkType            , InviteLinkType            , "invites/linktype"                      , int(dialogs::InviteDialog::LinkType::Web))
 SETTING(inviteIncludePassword     , InviteIncludePassword     , "invites/includepassword"               , true)
 SETTING(kineticScrollGesture      , KineticScrollGesture      , "settings/kineticscroll/gesture"        , int(KINETIC_SCROLL_GESTURE_DEFAULT))
 SETTING(kineticScrollThreshold    , KineticScrollThreshold    , "settings/kineticscroll/threshold"      , 10)
@@ -114,18 +168,28 @@ SETTING(lastBrowseSortColumn      , LastBrowseSortColumn      , "history/browses
 SETTING(lastBrowseSortDirection   , LastBrowseSortDirection   , "history/browsesortdirection"           , 0)
 SETTING(lastFileOpenPath          , LastFileOpenPath          , "window/lastpath"                       , QString())
 SETTING(lastFileOpenPaths         , LastFileOpenPaths         , "window/lastpaths"                      , QVariantMap())
-SETTING(lastHostRemote            , LastHostRemote            , "history/hostremote"                    , true)
+SETTING_GETSET(lastHostServer     , LastHostServer            , "history/hostserver"                    , -1,
+	&lastHostServer::get, &any::set)
+SETTING(lastHostType             , LastHostType              , "history/hosttype"                      , 0)
 SETTING(lastIdAlias               , LastIdAlias               , "history/idalias"                       , QString())
 SETTING(lastJoinAddress           , LastJoinAddress           , "history/joinaddress"                   , QString())
-SETTING(lastListingServer         , LastListingServer         , "history/listingserver"                 , -1)
+SETTING(lastKeepChat              , LastKeepChat              , "history/keepchat"                      , false)
+SETTING(lastListingUrls           , LastListingUrls           , "history/listingurls"                   , QStringList())
 SETTING(lastNsfm                  , LastNsfm                  , "history/nsfm"                          , false)
 SETTING(lastPalette               , LastPalette               , "history/lastpalette"                   , 0)
-SETTING(lastSessionTitle          , LastSessionTitle          , "history/sessiontitle"                  , QString())
+SETTING(lastSessionAuthList       , LastSessionAuthList       , "history/sessionauthlist"               , QByteArray())
+SETTING(lastSessionAutomatic      , LastSessionAutomatic      , "history/sessionautomatic"              , true)
+SETTING(lastSessionBanList        , LastSessionBanList        , "history/sessionbanlist"                , QByteArray())
+SETTING(lastSessionOpPassword     , LastSessionOpPassword     , "history/sessionoppassword"             , QString())
 SETTING(lastSessionPassword       , LastSessionPassword       , "history/sessionpassword"               , QString())
+SETTING(lastSessionPermissions    , LastSessionPermissions    , "history/sessionpermissions"            , QVariantMap())
+SETTING(lastSessionTitle          , LastSessionTitle          , "history/sessiontitle"                  , QString())
+SETTING(lastSessionUndoDepth      , LastSessionUndoDepth      , "history/sessionundodepth"              , 60)
 SETTING(lastStartDialogPage       , LastStartDialogPage       , "history/laststartdialogpage"           , -1)
 SETTING(lastStartDialogSize       , LastStartDialogSize       , "history/laststartdialogsize"           , QSize())
 SETTING(lastStartDialogDateTime   , LastStartDialogDateTime   , "history/laststartdialogdatetime"       , QString())
 SETTING(lastTool                  , LastTool                  , "tools/tool"                            , tools::Tool::Type::FREEHAND)
+SETTING(lastToolBackgroundColor   , LastToolBackgroundColor   , "tools/backgroundcolor"                 , QColor(Qt::white))
 SETTING(lastToolColor             , LastToolColor             , "tools/color"                           , QColor(Qt::black))
 SETTING(lastUsername              , LastUsername              , "history/username"                      , QString())
 SETTING(lastWindowActions         , LastWindowActions         , "window/actions"                        , (QMap<QString, bool>()))
@@ -135,10 +199,11 @@ SETTING(lastWindowPosition        , LastWindowPosition        , "window/pos"    
 SETTING(lastWindowSize            , LastWindowSize            , "window/size"                           , (QSize(800, 600)))
 SETTING(lastWindowState           , LastWindowState           , "window/state"                          , QByteArray())
 SETTING(lastWindowViewState       , LastWindowViewState       , "window/viewstate"                      , QByteArray())
+SETTING(layerSketchOpacityPercent , LayerSketchOpacityPercent , "layers/sketchopacitypercent"           , 75)
+SETTING(layerSketchTint           , LayerSketchTint           , "layers/sketchtint"                     , LAYER_SKETCH_TINT_DEFAULT)
 SETTING(layouts                   , Layouts                   , "layouts"                               , QVector<QVariantMap>())
 SETTING(mentionEnabled            , MentionEnabled            , "settings/mentions/enabled"             , true)
 SETTING(mentionTriggerList        , MentionTriggerList        , "settings/mentions/triggerlist"         , QString())
-SETTING(mouseSmoothing            , MouseSmoothing            , "settings/input/mousesmoothing"         , false)
 SETTING(navigatorRealtime         , NavigatorRealtime         , "navigator/realtime"                    , false)
 SETTING(navigatorShowCursors      , NavigatorShowCursors      , "navigator/showcursors"                 , true)
 SETTING_GETSET(newCanvasBackColor , NewCanvasBackColor        , "history/newcolor"                      , (QColor(Qt::white)),
@@ -166,8 +231,18 @@ SETTING(notifSoundLogin           , NotifSoundLogin           , "notifications/l
 SETTING(notifSoundLogout          , NotifSoundLogout          , "notifications/logout"                  , true)
 SETTING(notifSoundPrivateChat     , NotifSoundPrivateChat     , "notifications/privatechat"             , true)
 SETTING(notifSoundUnlock          , NotifSoundUnlock          , "notifications/unlock"                  , true)
-SETTING(oneFingerDraw             , OneFingerDraw             , "settings/input/touchdraw"              , false)
-SETTING(oneFingerScroll           , OneFingerScroll           , "settings/input/touchscroll"            , true)
+SETTING_GETSET(oneFingerTouch     , OneFingerTouch            , "settings/input/onefingertouch"         , int(ONE_FINGER_TOUCH_DEFAULT)
+	, &oneFingerTouch::get, &any::set)
+SETTING_GETSET(twoFingerPinch     , TwoFingerPinch            , "settings/input/twofingerpinch"         , int(TwoFingerPinchAction::Zoom)
+	, &twoFingerPinch::get, &any::set)
+SETTING_GETSET(twoFingerTwist     , TwoFingerTwist            , "settings/input/twofingertwist"         , int(TwoFingerTwistAction::Rotate)
+	, &twoFingerTwist::get, &any::set)
+SETTING(oneFingerTap              , OneFingerTap              , "settings/input/onefingertap"           , int(TouchTapAction::Nothing))
+SETTING(twoFingerTap              , TwoFingerTap              , "settings/input/twofingertap"           , int(TouchTapAction::Undo))
+SETTING(threeFingerTap            , ThreeFingerTap            , "settings/input/threefingertap"         , int(TouchTapAction::Redo))
+SETTING(fourFingerTap             , FourFingerTap             , "settings/input/fourfingertap"          , int(TouchTapAction::HideDocks))
+SETTING(oneFingerTapAndHold       , OneFingerTapAndHold       , "settings/input/onefingertapandhold"    , int(TouchTapAndHoldAction::ColorPickMode))
+SETTING(tabletPressTimerDelay     , TabletPressTimerDelay     , "settings/input/tabletpresstimerdelay"  , 500)
 SETTING(touchGestures             , TouchGestures             , "settings/input/touchgestures"          , false)
 SETTING(onionSkinsFrameCount      , OnionSkinsFrameCount      , "onionskins/framecount"                 , 8)
 SETTING_GETSET_V(
@@ -183,6 +258,7 @@ SETTING(recentRemoteHosts         , RecentRemoteHosts         , "history/recentr
 SETTING(renderCanvas              , RenderCanvas              , "settings/render/canvas"                , int(libclient::settings::CanvasImplementation::Default))
 SETTING(renderSmooth              , RenderSmooth              , "settings/render/smooth"                , true)
 SETTING(renderUpdateFull          , RenderUpdateFull          , "settings/render/updatefull"            , false)
+SETTING(samplingRingVisibility    , SamplingRingVisibility    , "settings/colorpicker/samplingring"     , int(SamplingRingVisibility::Always))
 SETTING(serverHideIp              , ServerHideIp              , "settings/hideServerIp"                 , false)
 SETTING(shareBrushSlotColor       , ShareBrushSlotColor       , "settings/sharebrushslotcolor"          , false)
 SETTING(shortcuts                 , Shortcuts                 , "settings/shortcuts"                    , QVariantMap())
@@ -190,21 +266,22 @@ SETTING(showInviteDialogOnHost    , ShowInviteDialogOnHost    , "invites/showdia
 SETTING(showNsfmWarningOnJoin     , ShowNsfmWarningOnJoin     , "pc/shownsfmwarningonjoin"              , true)
 SETTING(showTransformNotices      , ShowTransformNotices      , "settings/showtransformnotices"         , true)
 SETTING(showTrayIcon              , ShowTrayIcon              , "ui/trayicon"                           , true)
-SETTING(soundVolume               , SoundVolume               , "notifications/volume"                  , 60)
+SETTING(soundVolume               , SoundVolume               , "notifications/volume"                  , SESSION_UNDO_LIMIT_DEFAULT)
 SETTING_GETSET(tabletDriver       , TabletDriver              , "settings/input/tabletdriver"           , tabletinput::Mode::KisTabletWinink
 	, &tabletDriver::get, &tabletDriver::set)
 SETTING_GETSET(tabletEraserAction , TabletEraserAction        , "settings/input/tableteraseraction"     , int(tabletinput::EraserAction::Default)
 	, &tabletEraserAction::get, &tabletEraserAction::set)
 SETTING(tabletEvents              , TabletEvents              , "settings/input/tabletevents"           , true)
-SETTING_GETSET_V(V2, themePalette , ThemePalette              , "settings/theme/palette"                , THEME_PALETTE_DEFAULT
-	, &any::get	      , &any::set)
+SETTING(temporaryToolSwitch       , TemporaryToolSwitch       , "settings/tools/temporaryswitch"        , true)
+SETTING(temporaryToolSwitchMs     , TemporaryToolSwitchMs     , "settings/tools/temporaryswitchms"      , 250)
+SETTING_GETSET_V(V3, themePalette , ThemePalette              , "settings/theme/palette"                , THEME_PALETTE_DEFAULT
+	, &any::get	      , &themePalette::set)
 SETTING_FULL(V2, themeStyle       , ThemeStyle                , "settings/theme/style"                  , THEME_STYLE_DEFAULT
 	, &any::get       , &any::set, &themeStyle::notify)
 SETTING(toolToggle                , ToolToggle                , "settings/tooltoggle"                   , true)
 SETTING(toolset                   , Toolset                   , "tools/toolset"                         , (QMap<QString, QVariantHash>()))
-SETTING(twoFingerRotate           , TwoFingerRotate           , "settings/input/touchtwist"             , true)
-SETTING(twoFingerZoom             , TwoFingerZoom             , "settings/input/touchpinch"             , true)
-SETTING(updateCheckEnabled        , UpdateCheckEnabled        , "settings/updatecheck"                  , true)
+SETTING(touchDrawPressure         , TouchDrawPressure         , "settings/input/touchdrawpressure"      , false)
+SETTING(updateCheckEnabled        , UpdateCheckEnabled        , "settings/updatecheck"                  , UPDATE_CHECK_DEFAULT)
 SETTING(userMarkerPersistence     , UserMarkerPersistence     , "settings/usermarkerpersistence"        , 1000)
 SETTING(videoExportCustomFfmpeg   , VideoExportCustomFfmpeg   , "videoexport/customffmpeg"              , QString())
 SETTING(videoExportFfmpegPath     , VideoExportFfmpegPath     , "videoexport/ffmpegpath"                , QString("ffmpeg"))

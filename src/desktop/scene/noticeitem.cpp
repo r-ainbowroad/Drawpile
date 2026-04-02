@@ -16,7 +16,7 @@ NoticeItem::NoticeItem(
 	, m_persist(persist)
 {
 	setFlag(ItemIgnoresTransformations);
-	setZValue(9999);
+	setZValue(Z_NOTICE);
 	setText(text);
 }
 
@@ -41,11 +41,22 @@ bool NoticeItem::setPersist(qreal seconds)
 	bool changed =
 		seconds != m_persist && (seconds < FADEOUT || m_persist < FADEOUT);
 	m_persist = seconds;
-	setOpacity(qBound(0.0, m_persist / FADEOUT, 1.0));
+	setOpacity(m_persist < 0.0 ? 1.0 : qBound(0.0, m_persist / FADEOUT, 1.0));
 	if(changed) {
 		refresh();
 	}
 	return changed;
+}
+
+bool NoticeItem::setOpacity(qreal opacity)
+{
+	if(opacity != m_opacity) {
+		m_opacity = opacity;
+		refresh();
+		return true;
+	} else {
+		return false;
+	}
 }
 
 bool NoticeItem::animationStep(qreal dt)
@@ -70,11 +81,17 @@ void NoticeItem::paint(
 	QPalette palette = qApp->palette();
 	painter->setPen(Qt::NoPen);
 	painter->setBrush(palette.base());
+	if(m_opacity < 1.0) {
+		painter->setOpacity(m_opacity);
+	}
 	painter->drawRect(m_bounds);
 
 	painter->setFont(qApp->font());
 	painter->setPen(palette.text().color());
 	painter->setBrush(Qt::NoBrush);
+	if(m_opacity < 1.0) {
+		painter->setOpacity(1.0);
+	}
 	painter->drawText(m_textBounds, Qt::AlignLeft | Qt::AlignVCenter, m_text);
 }
 

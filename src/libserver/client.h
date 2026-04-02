@@ -5,6 +5,7 @@
 #include "libshared/net/message.h"
 #include <QAbstractSocket>
 #include <QObject>
+#include <QSet>
 
 class QHostAddress;
 class QTcpSocket;
@@ -32,8 +33,16 @@ struct BanResult;
  */
 class Client : public QObject {
 	Q_OBJECT
-
 public:
+	enum class ResetFlag {
+		None = 0,
+		Awaiting = 1 << 0,
+		Queried = 1 << 1,
+		Responded = 1 << 2,
+		Streaming = 1 << 3,
+	};
+	Q_DECLARE_FLAGS(ResetFlags, ResetFlag)
+
 	~Client() override;
 
 	//! Get the user's IP address
@@ -72,8 +81,8 @@ public:
 	 * User flags come from the account system, either the built-in one or
 	 * ext-auth.
 	 */
-	QStringList authFlags() const;
-	void setAuthFlags(const QStringList &flags);
+	QSet<QString> authFlags() const;
+	void setAuthFlags(const QSet<QString> &flags);
 
 	/**
 	 * @brief Get the user name of this client
@@ -104,6 +113,11 @@ public:
 
 	const QString &sid() const;
 	void setSid(const QString &sid);
+	bool hasSid() const;
+
+	const QString &inviteSecret() const;
+	void setInviteSecret(const QString &inviteSecret);
+	bool hasInviteSecret() const;
 
 	/**
 	 * @brief Does this user have session operator privileges?
@@ -212,9 +226,9 @@ public:
 	 * @brief Send a message from the server directly to this user
 	 * @param message
 	 */
-	void sendSystemChat(const QString &message, bool alert = false);
+	bool sendSystemChat(const QString &message, bool alert = false);
 
-	bool isWebSocket() const;
+	bool isBrowser() const;
 
 	/**
 	 * @brief Does this client socket support SSL connections?
@@ -275,13 +289,9 @@ public:
 	void setHoldLocked(bool lock);
 	bool isHoldLocked() const;
 
-	/**
-	 * @brief Block all messages sent to this user
-	 *
-	 * This state is set when a fresh reset is imminent and we don't want to
-	 * send any messages to the client before that happens.
-	 */
-	void setAwaitingReset(bool awaiting);
+	void setResetFlags(ResetFlags resetFlags);
+	ResetFlags resetFlags() const;
+
 	bool isAwaitingReset() const;
 
 	/**
@@ -292,6 +302,7 @@ public:
 	 */
 	void log(Log entry) const;
 	Log log() const;
+	Log &setUserOnLog(Log &log) const;
 
 signals:
 	/**
@@ -323,8 +334,8 @@ protected:
 		QObject *parent);
 #ifdef HAVE_WEBSOCKETS
 	Client(
-		QWebSocket *webSocket, const QHostAddress &ip, ServerLog *logger,
-		bool decodeOpaque, QObject *parent);
+		QWebSocket *webSocket, const QHostAddress &ip, bool isBrowser,
+		ServerLog *logger, bool decodeOpaque, QObject *parent);
 #endif
 	net::MessageQueue *messageQueue();
 
@@ -340,6 +351,8 @@ private:
 	struct Private;
 	Private *d;
 };
+
+Q_DECLARE_OPERATORS_FOR_FLAGS(Client::ResetFlags)
 
 }
 

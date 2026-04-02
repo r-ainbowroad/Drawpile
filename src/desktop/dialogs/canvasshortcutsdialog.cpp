@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "desktop/dialogs/canvasshortcutsdialog.h"
-#include "ui_canvasshortcutsdialog.h"
 #include "libclient/utils/canvasshortcutsmodel.h"
+#include "ui_canvasshortcutsdialog.h"
 #include <QPushButton>
 
 namespace dialogs {
@@ -32,6 +32,9 @@ CanvasShortcutsDialog::CanvasShortcutsDialog(
 	d->ui.actionCombo->addItem(
 		tr("Rotate Canvas"), CanvasShortcuts::CANVAS_ROTATE);
 	d->ui.actionCombo->addItem(
+		//: This refers to rotating the canvas without snapping around 0°.
+		tr("Free Rotate Canvas"), CanvasShortcuts::CANVAS_ROTATE_NO_SNAP);
+	d->ui.actionCombo->addItem(
 		//: This refers to rotating the canvas in 15° steps.
 		tr("Ratchet Rotate Canvas"), CanvasShortcuts::CANVAS_ROTATE_DISCRETE);
 	d->ui.actionCombo->addItem(tr("Zoom Canvas"), CanvasShortcuts::CANVAS_ZOOM);
@@ -39,6 +42,12 @@ CanvasShortcutsDialog::CanvasShortcutsDialog(
 	d->ui.actionCombo->addItem(tr("Pick Layer"), CanvasShortcuts::LAYER_PICK);
 	d->ui.actionCombo->addItem(
 		tr("Change Brush Size"), CanvasShortcuts::TOOL_ADJUST);
+	d->ui.actionCombo->addItem(
+		tr("Change Color Hue"), CanvasShortcuts::COLOR_H_ADJUST);
+	d->ui.actionCombo->addItem(
+		tr("Change Color Saturation"), CanvasShortcuts::COLOR_S_ADJUST);
+	d->ui.actionCombo->addItem(
+		tr("Change Color Value"), CanvasShortcuts::COLOR_V_ADJUST);
 	d->ui.actionCombo->setCurrentIndex(0);
 
 	d->ui.constraintsCombo->addItem(
@@ -194,8 +203,12 @@ void CanvasShortcutsDialog::updateAction()
 	case CanvasShortcuts::CANVAS_PAN:
 	case CanvasShortcuts::CANVAS_ROTATE:
 	case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+	case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 	case CanvasShortcuts::CANVAS_ZOOM:
 	case CanvasShortcuts::TOOL_ADJUST:
+	case CanvasShortcuts::COLOR_H_ADJUST:
+	case CanvasShortcuts::COLOR_S_ADJUST:
+	case CanvasShortcuts::COLOR_V_ADJUST:
 		showModifiers = true;
 		break;
 	default:
@@ -223,6 +236,13 @@ void CanvasShortcutsDialog::updateResult()
 		conflictDescription =
 			tr("You can't assign a shortcut to a Left Click without any "
 			   "keys since that would interfere with drawing.");
+	} else if(
+		s.type == CanvasShortcuts::KEY_COMBINATION &&
+		(s.action == CanvasShortcuts::COLOR_PICK ||
+		 s.action == CanvasShortcuts::LAYER_PICK)) {
+		conflictDescription =
+			tr("You can't assign just a key combination to this action, change "
+			   "the type to mouse button instead.");
 	} else if(!valid) {
 		conflictDescription = tr("Assign a shortcut to proceed.");
 	} else {

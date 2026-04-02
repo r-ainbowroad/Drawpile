@@ -23,6 +23,7 @@
 #include <QStringList>
 #include <QUrlQuery>
 #include <QUuid>
+#include <dpcommon/platform_qt.h>
 #include <utility>
 #ifdef __EMSCRIPTEN__
 #	include "libclient/wasmsupport.h"
@@ -53,19 +54,6 @@ LoginHandler::LoginHandler(Mode mode, const QUrl &url, QObject *parent)
 	: QObject(parent)
 	, m_mode(mode)
 	, m_address(url)
-	, m_state(EXPECT_HELLO)
-	, m_passwordState(WAIT_FOR_LOGIN_PASSWORD)
-	, m_multisession(false)
-	, m_canPersist(false)
-	, m_canReport(false)
-	, m_needUserPassword(false)
-	, m_supportsCustomAvatars(false)
-	, m_supportsCryptBanImpEx(false)
-	, m_supportsModBanImpEx(false)
-	, m_supportsLookup(false)
-	, m_supportsExtAuthAvatars(false)
-	, m_compatibilityMode(false)
-	, m_isGuest(true)
 {
 	m_sessions = new LoginSessionModel(this);
 
@@ -78,7 +66,8 @@ LoginHandler::LoginHandler(Mode mode, const QUrl &url, QObject *parent)
 		path = m_address.path();
 	}
 	if(path.isEmpty()) {
-		path = QUrlQuery(url).queryItemValue(QStringLiteral("session"));
+		path = QUrlQuery(url).queryItemValue(
+			QStringLiteral("session"), QUrl::FullyDecoded);
 	}
 	m_autoJoinId = net::Server::extractAutoJoinId(path);
 }
@@ -100,12 +89,13 @@ bool LoginHandler::receiveMessage(const ServerReply &msg)
 	// Overall, the login process is:
 	// 1. wait for server greeting
 	// 2. Upgrade to secure connection (if available)
-	// 3. Lookup session (if joining directly)
-	// 4. Authenticate user (or do guest login)
-	// 5. wait for session list
-	// 6. wait for user to finish typing join password if needed
-	// 7. send host/join command
-	// 8. wait for OK
+	// 3. Send client info (if supported)
+	// 4. Look up session (if supported)
+	// 5. Authenticate user (or do guest login)
+	// 6. wait for session list
+	// 7. wait for user to finish typing join password if needed
+	// 8. send host/join command
+	// 9. wait for OK
 
 	if(msg.type == ServerReply::ReplyType::Error) {
 		// The server disconnects us right after sending the error message
@@ -128,6 +118,9 @@ bool LoginHandler::receiveMessage(const ServerReply &msg)
 		break;
 	case EXPECT_STARTTLS:
 		expectStartTls(msg);
+		break;
+	case EXPECT_CLIENT_INFO_OK:
+		expectClientInfoOk(msg);
 		break;
 	case EXPECT_LOOKUP_OK:
 		expectLookupOk(msg);
@@ -154,6 +147,12 @@ bool LoginHandler::receiveMessage(const ServerReply &msg)
 	}
 
 	return true;
+}
+
+bool LoginHandler::supportsPersistence() const
+{
+	return m_canAnyonePersist ||
+		   m_userFlags.contains(QStringLiteral("PERSIST"));
 }
 
 void LoginHandler::setState(State state)
@@ -189,33 +188,35 @@ void LoginHandler::expectHello(const ServerReply &msg)
 
 	m_mustAuth = false;
 	m_needUserPassword = false;
-	m_canPersist = false;
+	m_canAnyonePersist = false;
 	m_canReport = false;
 
 	bool startTls = false;
 
 	for(const QJsonValue &flag : flags) {
-		if(flag == "MULTI") {
+		if(flag == QStringLiteral("MULTI")) {
 			m_multisession = true;
-		} else if(flag == "TLS") {
+		} else if(flag == QStringLiteral("TLS")) {
 			startTls = true;
-		} else if(flag == "SECURE") {
+		} else if(flag == QStringLiteral("SECURE")) {
 			// Changed in 2.1.9 (although in practice we've always done this):
 			// this flag is implied by TLS
-		} else if(flag == "PERSIST") {
-			m_canPersist = true;
-		} else if(flag == "NOGUEST") {
+		} else if(flag == QStringLiteral("PERSIST")) {
+			m_canAnyonePersist = true;
+		} else if(flag == QStringLiteral("NOGUEST")) {
 			m_mustAuth = true;
-		} else if(flag == "REPORT") {
+		} else if(flag == QStringLiteral("REPORT")) {
 			m_canReport = true;
-		} else if(flag == "AVATAR") {
+		} else if(flag == QStringLiteral("AVATAR")) {
 			m_supportsCustomAvatars = true;
-		} else if(flag == "CBANIMPEX") {
+		} else if(flag == QStringLiteral("CBANIMPEX")) {
 			m_supportsCryptBanImpEx = true;
-		} else if(flag == "MBANIMPEX") {
+		} else if(flag == QStringLiteral("MBANIMPEX")) {
 			m_supportsModBanImpEx = true;
-		} else if(flag == "LOOKUP") {
+		} else if(flag == QStringLiteral("LOOKUP")) {
 			m_supportsLookup = true;
+		} else if(flag == QStringLiteral("CINFO")) {
+			m_supportsClientInfo = true;
 		} else {
 			qCWarning(lcDpLogin) << "Unknown server capability:" << flag;
 		}
@@ -290,7 +291,7 @@ void LoginHandler::expectHello(const ServerReply &msg)
 			return;
 		}
 
-		lookUpSession();
+		sendClientInfo();
 	}
 }
 
@@ -316,6 +317,35 @@ void LoginHandler::sendSessionPassword(const QString &password)
 		// shouldn't happen...
 		qCWarning(
 			lcDpLogin, "sendSessionPassword() in invalid state (%d)", m_state);
+	}
+}
+
+void LoginHandler::sendClientInfo()
+{
+	if(m_supportsClientInfo) {
+		setState(EXPECT_CLIENT_INFO_OK);
+		send(
+			QStringLiteral("cinfo"),
+			{m_address.host(QUrl::ComponentFormattingOption::FullyDecoded)
+				 .toCaseFolded(),
+			 makeClientInfo()});
+	} else {
+		lookUpSession();
+	}
+}
+
+void LoginHandler::expectClientInfoOk(const ServerReply &msg)
+{
+	if(msg.type == ServerReply::ReplyType::Result &&
+	   msg.reply.contains(QStringLiteral("cinfo"))) {
+		QJsonObject cinfo = msg.reply.value(QStringLiteral("cinfo")).toObject();
+		QJsonValue browserValue = cinfo.value(QStringLiteral("browser"));
+		if(browserValue.isBool()) {
+			m_server->setBrowser(browserValue.toBool());
+		}
+		lookUpSession();
+	} else {
+		failLogin(tr("Failed to retrieve server info"));
 	}
 }
 
@@ -688,7 +718,7 @@ void LoginHandler::expectSessionDescriptionHost(const ServerReply &msg)
 
 void LoginHandler::sendHostCommand()
 {
-	QJsonObject kwargs = makeClientInfoKwargs();
+	QJsonObject kwargs = makeClientInfo();
 
 	if(!m_sessionAlias.isEmpty())
 		kwargs["alias"] = m_sessionAlias;
@@ -702,6 +732,11 @@ void LoginHandler::sendHostCommand()
 
 	send("host", {}, kwargs);
 	setState(EXPECT_LOGIN_OK);
+}
+
+void LoginHandler::sendInitialState()
+{
+	m_server->sendMessages(m_initialState.count(), m_initialState.constData());
 }
 
 void LoginHandler::expectSessionDescriptionJoin(const ServerReply &msg)
@@ -825,7 +860,7 @@ LoginSession LoginHandler::updateSession(const QJsonObject &js)
 		js["persistent"].toBool(),
 		js["closed"].toBool(),
 		js["authOnly"].toBool() && m_isGuest,
-		!js["allowWeb"].toBool() && m_server->isWebSocket(),
+		!js["allowWeb"].toBool() && m_server->isBrowser(),
 		js["nsfm"].toBool(),
 	};
 	m_sessions->updateSession(session);
@@ -849,9 +884,9 @@ bool LoginHandler::expectLoginOk(const ServerReply &msg)
 	}
 
 	if(msg.reply["state"] == "join" || msg.reply["state"] == "host") {
-		m_address.setPath("/" + msg.reply["join"].toObject()["id"].toString());
-
-		QJsonValue join = msg.reply["join"];
+		QJsonObject join = msg.reply[QStringLiteral("join")].toObject();
+		QString sessionId = join[QStringLiteral("id")].toString();
+		m_address.setPath(QStringLiteral("/") + sessionId);
 		int userid = join["user"].toInt();
 
 		if(userid < 1 || userid > 254) {
@@ -876,23 +911,56 @@ bool LoginHandler::expectLoginOk(const ServerReply &msg)
 		if(m_mode != Mode::Join) {
 			QJsonObject kwargs;
 
-			if(!m_title.isEmpty())
-				kwargs["title"] = m_title;
+			if(m_title.isEmpty()) {
+				kwargs[QStringLiteral("title")] =
+					QStringLiteral("%1 Drawpile").arg(m_address.userName());
+				kwargs[QStringLiteral("autotitle")] = true;
+			} else {
+				kwargs[QStringLiteral("title")] = m_title;
+			}
 
-			if(m_nsfm)
-				kwargs["nsfm"] = true;
+			if(!m_operatorPassword.isEmpty()) {
+				kwargs[QStringLiteral("opword")] = m_operatorPassword;
+			}
+			if(m_nsfm) {
+				kwargs[QStringLiteral("nsfm")] = true;
+			}
+			if(m_keepChat) {
+				kwargs[QStringLiteral("preserveChat")] = true;
+			}
+			if(m_deputies) {
+				kwargs[QStringLiteral("deputies")] = true;
+			}
 
 			send("sessionconf", {}, kwargs);
 
-			if(!m_announceUrl.isEmpty())
-				m_server->sendMessage(
-					ServerCommand::makeAnnounce(m_announceUrl));
+			for(const QString &announceUrl : m_announceUrls) {
+				m_server->sendMessage(ServerCommand::makeAnnounce(announceUrl));
+			}
 
-			// Upload initial session content
+			int authImportCount = m_authToImport.size();
+			int authImportDone = 0;
+			while(authImportDone < authImportCount) {
+				QJsonArray auth;
+				while(auth.size() < 100 && authImportDone < authImportCount) {
+					auth.append(m_authToImport[authImportDone++]);
+				}
+				send(QStringLiteral("auth-list"), {QJsonValue(auth)});
+			}
+
+			for(const QString &bans : m_bansToImport) {
+				send(QStringLiteral("import-bans"), {bans});
+			}
+
+			// Upload initial session content. For builtin sessions, there
+			// should only be a feature access levels and an undo depth message
+			// to apply those from the host dialog.
 			if(m_mode == Mode::HostRemote) {
-				m_server->sendMessages(
-					m_initialState.count(), m_initialState.constData());
+				sendInitialState();
 				send("init-complete");
+			} else if(m_mode == Mode::HostBuiltin) {
+				Q_ASSERT(m_initialState.size() == 2);
+				sendInitialState();
 			}
 		}
 
@@ -941,7 +1009,7 @@ void LoginHandler::confirmJoinSelectedSession()
 
 void LoginHandler::sendJoinCommand()
 {
-	QJsonObject kwargs = makeClientInfoKwargs();
+	QJsonObject kwargs = makeClientInfo();
 	if(!m_joinPassword.isEmpty()) {
 		kwargs["password"] = m_joinPassword;
 	}
@@ -1033,7 +1101,7 @@ void saveCert(const QFileInfo &file, const QSslCertificate &cert)
 
 	QFile certOut(filename);
 
-	if(certOut.open(QFile::WriteOnly))
+	if(certOut.open(DP_QT_WRITE_FLAGS))
 		certOut.write(cert.toPem());
 	else
 		qCWarning(lcDpLogin) << "Couldn't open" << filename << "for writing!";
@@ -1114,7 +1182,7 @@ void LoginHandler::acceptServerCertificate()
 void LoginHandler::continueTls()
 {
 	// STARTTLS is the very first command that must be sent, if sent at all
-	lookUpSession();
+	sendClientInfo();
 }
 
 void LoginHandler::cancelLogin()
@@ -1133,9 +1201,9 @@ void LoginHandler::handleError(const QString &code, const QString &msg)
 	}
 
 	QString error;
-	if(code == "notFound")
+	if(code == QStringLiteral("notFound")) {
 		error = tr("Session not found!");
-	else if(code == "badPassword") {
+	} else if(code == QStringLiteral("badPassword")) {
 		if(m_passwordState == WAIT_FOR_LOGIN_PASSWORD &&
 		   m_loginIntent != LoginMethod::Guest) {
 			emit badLoginPassword(
@@ -1148,34 +1216,41 @@ void LoginHandler::handleError(const QString &code, const QString &msg)
 		} else {
 			error = msg;
 		}
-	} else if(code == "badUsername")
+	} else if(code == QStringLiteral("badUsername")) {
 		error = tr("Invalid username!");
-	else if(code == "bannedName")
+	} else if(code == QStringLiteral("bannedName")) {
 		error = tr("This username has been locked");
-	else if(code == "nameInUse")
+	} else if(code == QStringLiteral("nameInUse")) {
 		error = tr("Username already taken!");
-	else if(code == "closed")
+	} else if(code == QStringLiteral("closed")) {
 		error = m_mode == Mode::Join ? tr("Session is closed!")
 									 : tr("Server is full!");
-	else if(code == "unauthorizedHost")
+	} else if(code == QStringLiteral("unauthorizedHost")) {
 		error = tr("Hosting not authorized");
-	else if(code == "banned")
+	} else if(code == QStringLiteral("banned")) {
 		error = tr("You have been banned from this session!");
-	else if(code == "idInUse")
+	} else if(code == QStringLiteral("idInUse")) {
 		error = tr("Session alias is reserved!");
-	else if(code == "protoverold")
+	} else if(code == QStringLiteral("protoverold")) {
 		error = QStringLiteral("%1\n\n%2")
 					.arg(
 						msg, tr("This usually means that your Drawpile version "
 								"is too old. Do you need to update?"));
-	else if(code == "lookupFailed")
+	} else if(code == QStringLiteral("lookupFailed")) {
 		error = tr("Session not found, it may have ended or its invite link "
 				   "has changed");
-	else if(code == "lookupRequired")
+	} else if(code == QStringLiteral("lookupRequired")) {
 		error = tr(
 			"This server only allows joining sessions through a direct link.");
-	else
+	} else if(code == QStringLiteral("mismatchedHostName")) {
+		error = tr("Invalid host name.");
+	} else if(code == QStringLiteral("passwordedHost")) {
+		error = tr("You're not allowed to host public sessions here, only "
+				   "personal sessions are allowed. You can switch from public "
+				   "to personal in the Session tab.");
+	} else {
 		error = msg;
+	}
 
 	failLogin(error, code);
 }
@@ -1299,7 +1374,7 @@ bool LoginHandler::looksLikeSelfSignedCertificate(
 }
 #endif
 
-QJsonObject LoginHandler::makeClientInfoKwargs()
+QJsonObject LoginHandler::makeClientInfo()
 {
 	// Android reports "linux" as the kernel type, which is not helpful.
 #if defined(Q_OS_ANDROID)

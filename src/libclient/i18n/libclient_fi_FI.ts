@@ -4,7 +4,7 @@
 <context>
     <name>AvatarListModel</name>
     <message>
-        <location filename="../utils/avatarlistmodel.cpp" line="+113"/>
+        <location filename="../utils/avatarlistmodel.cpp" line="+114"/>
         <source>No avatar</source>
         <translation>Ei avatarta</translation>
     </message>
@@ -15,16 +15,41 @@
     </message>
 </context>
 <context>
+    <name>BrushShortcutModel</name>
+    <message>
+        <location filename="../utils/brushshortcutmodel.cpp" line="+65"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>Ristiriita</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+85"/>
+        <source>Brush</source>
+        <translation>Harja</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shortcut</source>
+        <translation>Pikanäppäin</translation>
+    </message>
+</context>
+<context>
     <name>CanvasSaverRunnable</name>
     <message>
-        <location filename="../export/canvassaverrunnable.cpp" line="+35"/>
+        <location filename="../export/canvassaverrunnable.cpp" line="+84"/>
         <source>Bad arguments, this is probably a bug in Drawpile.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Unsupported format.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ei tuettu muoto.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -49,20 +74,32 @@
     <message>
         <location line="+2"/>
         <source>Unknown error.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuntematon virhe.</translation>
     </message>
 </context>
 <context>
     <name>CanvasShortcutsModel</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="+94"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="+79"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation type="unfinished">Ristiriita</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+76"/>
         <source>Shortcut</source>
-        <translation type="unfinished">Pikanäppäin</translation>
+        <translation>Pikanäppäin</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Action</source>
-        <translation type="unfinished">Toiminto</translation>
+        <translation>Toiminto</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -70,7 +107,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+66"/>
         <source>%1</source>
         <extracomment>Example: &quot;Pan Canvas&quot;</extracomment>
         <translation type="unfinished"></translation>
@@ -85,7 +122,7 @@
         <location line="+6"/>
         <source>%1: %2</source>
         <extracomment>Example: &quot;Space: Pan Canvas&quot;</extracomment>
-        <translation type="unfinished">%1t %2m {1:?} {2?}</translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -105,7 +142,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+40"/>
         <source>Unset</source>
         <translation type="unfinished"></translation>
     </message>
@@ -191,6 +228,26 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Free Rotate Canvas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Unknown Action %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -213,7 +270,7 @@
 <context>
     <name>CertificateStoreModel</name>
     <message>
-        <location filename="../utils/certificatestoremodel.cpp" line="+24"/>
+        <location filename="../utils/certificatestoremodel.cpp" line="+25"/>
         <source>&apos;%1&apos; does not contain any valid host certificates.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -233,7 +290,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+140"/>
         <source>Could not read certificate from &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -261,27 +318,34 @@
 <context>
     <name>CustomShortcutModel</name>
     <message>
-        <location filename="../utils/customshortcutmodel.cpp" line="+52"/>
+        <location filename="../utils/customshortcutmodel.cpp" line="+57"/>
         <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation type="unfinished">Ristiriita</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+126"/>
         <source>Action</source>
         <translation>Toiminto</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Shortcut</source>
         <translation>Pikanäppäin</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Alternate</source>
         <translation>Vaihtoehtoinen</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Default</source>
         <translation>Oletus</translation>
     </message>
@@ -289,7 +353,7 @@
 <context>
     <name>Document</name>
     <message>
-        <location filename="../document.cpp" line="+715"/>
+        <location filename="../document.cpp" line="+1005"/>
         <source>Unknown format.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -311,6 +375,11 @@
     <message>
         <location line="+3"/>
         <source>Unknown error.</source>
+        <translation type="unfinished">Tuntematon virhe.</translation>
+    </message>
+    <message>
+        <location line="+664"/>
+        <source>Error saving image</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -349,6 +418,25 @@
     </message>
 </context>
 <context>
+    <name>FillSettings</name>
+    <message>
+        <location filename="../tools/floodfill.cpp" line="+322"/>
+        <source>Filling…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>No layer selected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Can&apos;t fill layer group %1.
+Select a regular layer instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>KeyFrameLayerModel</name>
     <message>
         <location filename="../utils/keyframelayermodel.cpp" line="+23"/>
@@ -363,6 +451,14 @@
     <message>
         <location line="+2"/>
         <source>Visibility: Parent</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MagicWandSettings</name>
+    <message>
+        <location filename="../tools/magicwand.cpp" line="+291"/>
+        <source>Selecting…</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -452,7 +548,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../drawdance/canvasstate.cpp" line="+45"/>
+        <location filename="../drawdance/canvasstate.cpp" line="+48"/>
         <source>Layer %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -460,7 +556,7 @@
 <context>
     <name>QShortcut</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="-103"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="-139"/>
         <source>Shift</source>
         <translation type="unfinished"></translation>
     </message>
@@ -483,12 +579,12 @@
 <context>
     <name>SessionListingModel</name>
     <message>
-        <location filename="../net/sessionlistingmodel.cpp" line="+451"/>
+        <location filename="../net/sessionlistingmodel.cpp" line="+522"/>
         <source>(untitled)</source>
         <translation>(nimetön)</translation>
     </message>
     <message>
-        <location line="-380"/>
+        <location line="-446"/>
         <source>%1d%2h%3m</source>
         <translation type="unfinished"></translation>
     </message>
@@ -498,12 +594,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>%1m</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
-        <location line="+94"/>
+        <location line="+106"/>
         <source>%1/%n users</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -511,7 +607,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+3"/>
         <source>%n users</source>
         <translation type="unfinished">
             <numerusform></numerusform>
@@ -532,7 +628,7 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Compatible</source>
         <translation type="unfinished"></translation>
     </message>
@@ -542,7 +638,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Requires newer client (%1)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -552,47 +648,57 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>unknown version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+113"/>
         <source>Compatibility</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Title</source>
         <translation>Otsikko</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Server</source>
         <translation>Palvelin</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>Käyttäjiä</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Owner</source>
         <translation>Omistaja</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Age</source>
         <translation>Ikä</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+169"/>
+        <source>incompatible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>joining from web not allowed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>closed</source>
         <translation type="unfinished"></translation>
     </message>
@@ -612,22 +718,22 @@
     <message>
         <location filename="../canvas/blendmodes.cpp" line="+40"/>
         <source>Normal</source>
-        <translation type="unfinished">Normaali</translation>
+        <translation>Normaali</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Recolor</source>
-        <translation type="unfinished">Väritä</translation>
+        <translation>Väritä uudelleen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Behind</source>
-        <translation type="unfinished">Taakse</translation>
+        <translation>Taakse</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Multiply</source>
-        <translation type="unfinished">Kerro</translation>
+        <translation>Kerro</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -642,42 +748,42 @@
     <message>
         <location line="+5"/>
         <source>Divide</source>
-        <translation type="unfinished">Jaa</translation>
+        <translation>Jaa</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Burn</source>
-        <translation type="unfinished">Varjosta</translation>
+        <translation>Varjosta</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Dodge</source>
-        <translation type="unfinished">Lisävalota</translation>
+        <translation>Väistää</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Darken</source>
-        <translation type="unfinished">Tummenna</translation>
+        <translation>Tummenna</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Lighten</source>
-        <translation type="unfinished">Vaalenna</translation>
+        <translation>Vaalenna</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Subtract</source>
-        <translation type="unfinished">Vähennä</translation>
+        <translation>Vähennä</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Add</source>
-        <translation type="unfinished">Lisää</translation>
+        <translation>Lisää</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Erase</source>
-        <translation type="unfinished">Pyyhi</translation>
+        <translation>Pyyhi</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -712,12 +818,12 @@
     <message>
         <location line="+5"/>
         <source>Hue</source>
-        <translation type="unfinished">Sävy</translation>
+        <translation>Sävy</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Saturation</source>
-        <translation type="unfinished">Kylläisyys</translation>
+        <translation>Kylläisyys</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -727,21 +833,26 @@
     <message>
         <location line="+5"/>
         <source>Color</source>
-        <translation type="unfinished">Väri</translation>
+        <translation>Väri</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Unknown</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>brushes::BrushPresetModel</name>
     <message>
-        <location filename="../brushes/brushpresetmodel.cpp" line="+600"/>
+        <location filename="../brushes/brushpresetmodel.cpp" line="+1367"/>
         <source>Default</source>
-        <translation type="unfinished">Oletus</translation>
+        <translation>Oletus</translation>
     </message>
 </context>
 <context>
     <name>brushes::BrushPresetTagModel</name>
     <message>
-        <location line="-103"/>
+        <location line="-128"/>
         <source>All</source>
         <translation type="unfinished"></translation>
     </message>
@@ -761,9 +872,9 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+198"/>
         <source>Default</source>
-        <translation type="unfinished">Oletus</translation>
+        <translation>Oletus</translation>
     </message>
     <message>
         <location line="+18"/>
@@ -771,18 +882,18 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Converted from %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+211"/>
+        <location line="+16"/>
+        <location line="+457"/>
         <source>Can&apos;t open &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-423"/>
         <source>Invalid brush pack: order.conf not found inside</source>
         <translation type="unfinished"></translation>
     </message>
@@ -792,12 +903,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Invalid brush pack: order.conf contains no brushes</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+53"/>
         <source>Could not create tag &apos;%1&apos;.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -812,22 +923,47 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Can&apos;t read brush file &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+15"/>
+        <source>Unknown brush format in file &apos;%1&apos;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>Brush file &apos;%1&apos; does not contain valid JSON: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-55"/>
         <source>Can&apos;t load brush from brush file &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+61"/>
+        <source>Brush file &apos;%1&apos; does not contain a JSON object</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Brush file &apos;%1&apos; has invalid version %d</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Brush file &apos;%1&apos; contains invalid &apos;color&apos; setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Brush file &apos;%1&apos; contains obsolete &apos;%2&apos; setting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+129"/>
         <source>No brushes exported</source>
         <translation type="unfinished"></translation>
     </message>
@@ -842,27 +978,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Can&apos;t export tag &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Missing preset %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Invalid preset %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+17"/>
         <source>Can&apos;t export preset &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+11"/>
         <source>Can&apos;t export preset thumbnail &apos;%1&apos;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -870,7 +1001,7 @@
 <context>
     <name>canvas::PaintEngine</name>
     <message>
-        <location filename="../canvas/paintengine.cpp" line="+169"/>
+        <location filename="../canvas/paintengine.cpp" line="+205"/>
         <source>Layer %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -880,12 +1011,12 @@
     <message>
         <location filename="../canvas/userlist.cpp" line="+64"/>
         <source>Moderator</source>
-        <translation type="unfinished">Moderaattori</translation>
+        <translation>Moderaattori</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Operator</source>
-        <translation type="unfinished">Operaattori</translation>
+        <translation>Operaattori</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -900,74 +1031,52 @@
     <message>
         <location line="+5"/>
         <source>Online</source>
-        <translation type="unfinished">Paikalla</translation>
+        <translation>Verkossa</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Offline</source>
-        <translation type="unfinished">Poissa</translation>
+        <translation>Ei-verkossa</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>User</source>
-        <translation type="unfinished">Käyttäjä</translation>
+        <translation>Käyttäjä</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type</source>
-        <translation type="unfinished">Tyyppi</translation>
+        <translation>Tyyppi</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Status</source>
-        <translation type="unfinished">Status</translation>
+        <translation>Tila</translation>
     </message>
     <message>
         <location line="+182"/>
         <source>Server</source>
-        <translation type="unfinished">Palvelin</translation>
+        <translation>Palvelin</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>User #%1</source>
-        <translation type="unfinished">Käyttäjä #%1</translation>
+        <translation>Käyttäjä #%1</translation>
     </message>
 </context>
 <context>
     <name>impex::AnimationImporter</name>
     <message>
-        <location filename="../import/animationimporter.cpp" line="+48"/>
+        <location filename="../import/animationimporter.cpp" line="+30"/>
+        <source>Frame %1</source>
+        <extracomment>Title for imported animation layers.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Frames %1</source>
         <extracomment>Title for imported animation tracks and layer groups.</extracomment>
         <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>net::AnnouncementListModel</name>
-    <message>
-        <location filename="../net/announcementlist.cpp" line="+31"/>
-        <source>Private</source>
-        <translation type="unfinished">Yksityinen</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Public</source>
-        <translation type="unfinished">Julkinen</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Server</source>
-        <translation type="unfinished">Palvelin</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Room code</source>
-        <translation type="unfinished">Huonekoodi</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Mode</source>
-        <translation type="unfinished">Moodi</translation>
     </message>
 </context>
 <context>
@@ -975,12 +1084,12 @@
     <message>
         <location filename="../net/authlistmodel.cpp" line="+37"/>
         <source>Moderator</source>
-        <translation type="unfinished">Moderaattori</translation>
+        <translation>Moderaattori</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Operator</source>
-        <translation type="unfinished">Operaattori</translation>
+        <translation>Operaattori</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -990,7 +1099,7 @@
     <message>
         <location line="+26"/>
         <source>User</source>
-        <translation type="unfinished">Käyttäjä</translation>
+        <translation>Käyttäjä</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1010,12 +1119,12 @@
         <location line="-13"/>
         <location line="+15"/>
         <source>User</source>
-        <translation type="unfinished">Käyttäjä</translation>
+        <translation>Käyttäjä</translation>
     </message>
     <message>
         <location line="-13"/>
         <source>IP address</source>
-        <translation type="unfinished">IP osoite</translation>
+        <translation>IP-osoite</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1026,13 +1135,13 @@
         <location line="+2"/>
         <location line="+11"/>
         <source>Banned by</source>
-        <translation type="unfinished">Porttikiellon antaja</translation>
+        <translation>Porttikiellon antaja</translation>
     </message>
 </context>
 <context>
     <name>net::Client</name>
     <message>
-        <location filename="../net/client.cpp" line="+440"/>
+        <location filename="../net/client.cpp" line="+541"/>
         <source>%1 banned by %2.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1042,7 +1151,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>%1 made operator by the server.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1053,11 +1162,21 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>%1 made operator via invite created by a server administrator.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 made operator via invite created by %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Operator status revoked from %1 by the server.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-511"/>
         <source>You have been kicked.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1097,7 +1216,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+324"/>
+        <location line="+420"/>
         <source>Only moderators can export plain bans.</source>
         <extracomment>&quot;Plain&quot; meaning &quot;not encrypted.&quot;</extracomment>
         <translation type="unfinished"></translation>
@@ -1143,8 +1262,28 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+14"/>
+        <source>Session password removed by a server administrator. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session password removed by %1. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>%1 trusted via invite created by a server administrator.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>Operator status revoked from %1 by %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session is out of space! To continue drawing, an operator must reset it to bring it down to a smaller size. This can be done via Session &gt; Reset.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1164,6 +1303,26 @@
     </message>
     <message>
         <location line="+4"/>
+        <source>Preparing for session reset by %1! Please wait, the session should be available again shortly…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is compressing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is replacing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is reverting the canvas to a previous state! Please wait, the session should be available again shortly…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Session terminated by moderator (%1).</source>
         <extracomment>%1 is the name of the moderator.</extracomment>
         <translation type="unfinished"></translation>
@@ -1191,7 +1350,12 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>%1 trusted via invite created by %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>%1 untrusted by the server.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1202,30 +1366,91 @@
     </message>
 </context>
 <context>
+    <name>net::InviteListModel</name>
+    <message>
+        <location filename="../net/invitelistmodel.cpp" line="+119"/>
+        <source>No invite codes, click Create to add one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Used %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Created %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Operator and Trusted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Operator</source>
+        <translation type="unfinished">Operaattori</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Trusted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1/%2</source>
+        <extracomment>This is the &quot;uses&quot; column in the invite code table. %1 is how often the invite has been used, %2 is how many there are total.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Creator</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Role</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uses</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>net::LoginHandler</name>
     <message>
-        <location filename="../net/login.cpp" line="+105"/>
-        <location line="+458"/>
+        <location filename="../net/login.cpp" line="+109"/>
+        <location line="+569"/>
         <source>Invalid state</source>
-        <translation type="unfinished">Epäkelpo tila</translation>
+        <translation>Epäkelpo tila</translation>
     </message>
     <message>
-        <location line="-416"/>
+        <location line="-512"/>
         <location line="+8"/>
-        <location line="+128"/>
-        <location line="+318"/>
-        <location line="+165"/>
-        <location line="+47"/>
+        <location line="+131"/>
+        <location line="+408"/>
+        <location line="+181"/>
+        <location line="+80"/>
         <source>Incompatible server</source>
-        <translation type="unfinished">Epäyhteensopiva palvelin</translation>
+        <translation>Epäyhteensopiva palvelin</translation>
     </message>
     <message>
-        <location line="-651"/>
+        <location line="-793"/>
         <source>Server is for a different Drawpile version!</source>
-        <translation type="unfinished">Palvelin on tarkoitettu eri Drawpile versiolle!</translation>
+        <translation>Palvelin on tarkoitettu eri Drawpile versiolle!</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+86"/>
         <source>This server doesn&apos;t provide a way to log in for joining a session!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1240,55 +1465,55 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Secure mode not enabled on a trusted host!</source>
-        <translation type="unfinished">Turvallinen moodi ei ole käytössä luotetulla palvelimella!</translation>
+        <location line="+64"/>
+        <source>Failed to retrieve server info</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+41"/>
         <source>Session lookup failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+38"/>
         <source>This server does not allow guest logins</source>
-        <translation type="unfinished">Tämä palvelin ei salli vieraskirjautumisia</translation>
+        <translation>Tämä palvelin ei salli vierassisäänkirjautumisia</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Password needed to log in as &quot;%1&quot;</source>
-        <translation type="unfinished">Salasana vaaditaan tunnukselle &quot;%1&quot;</translation>
+        <translation>Salasana tarvitaan sisäänkirjautumiseen &quot;%1&quot;:na</translation>
     </message>
     <message>
         <location line="+74"/>
         <location line="+7"/>
         <source>Auth server error: %1</source>
-        <translation type="unfinished">Kirjautumispalvelimen virhe: %1</translation>
+        <translation>Todennuspalvelinvirhe: %1</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Group membership needed</source>
-        <translation type="unfinished">Ryhmän jäsenyys vaadittu</translation>
+        <translation>Ryhmän jäsenyys vaadittu</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unexpected ext-auth response: %1</source>
-        <translation type="unfinished">Odottamaton vastaus tunnistautumispalvelimelta. %1</translation>
+        <translation>Odottamaton ext-auth:n vastaus: %1</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+86"/>
         <source>Invalid ident intent response.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Server misconfiguration: invalid ext-auth URL</source>
-        <translation type="unfinished">Virhe palvelimen asetuksissa: ext-auth URL on väärin</translation>
+        <translation>Palvelimen määritysvirhe: virheellinen ext-auth:n URL</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Unsupported ext-auth URL scheme</source>
-        <translation type="unfinished">Tätä ext-auth protokollaa ei tueta</translation>
+        <translation>Ei tueta ext-auth:n URL-mallia</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -1296,29 +1521,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+118"/>
         <source>Got multiple sessions when only one was expected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+66"/>
         <source>New version</source>
-        <translation type="unfinished">Uusi versio</translation>
+        <translation>Uusi versio</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Unknown version</source>
-        <translation type="unfinished">Tuntematon versio</translation>
-    </message>
-    <message>
-        <location line="-42"/>
+        <location line="-45"/>
         <source>Session not yet started!</source>
-        <translation type="unfinished">Istuntoa ei ole vielä aloitettu!</translation>
+        <translation>Istuntoa ei vielä aloitettu!</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Blocked by parental controls</source>
-        <translation type="unfinished">Estetty lapsilukon toimesta</translation>
+        <translation>Estetty lapsilukon toimesta</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -1326,75 +1546,86 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+214"/>
+        <location line="+8"/>
         <source>TLS is not supported via this kind of socket</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+55"/>
         <source>Unable to set TLS error ignore state</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <location line="+21"/>
         <source>Invalid SSL certificate for host %1</source>
-        <translation type="unfinished">Sopimaton SSL sertifikaatti palvelimelle %1</translation>
+        <translation>Virheellinen SSL-varmenne isännälle %1</translation>
     </message>
     <message>
-        <location line="-18"/>
-        <source>Certificate of a trusted server has changed!</source>
-        <translation type="unfinished">Luotetun palvelimen sertifikaatti on muuttunut!</translation>
+        <location line="-856"/>
+        <source>Secure mode not enabled on a host with pinned certificate!</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+558"/>
+        <source>Unknown version %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+280"/>
+        <source>Pinned certificate has changed!</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+64"/>
         <source>Cancelled</source>
-        <translation type="unfinished">Peruutettu</translation>
+        <translation>Peruttu</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Session not found!</source>
-        <translation type="unfinished">Istuntoa ei löytynyt!</translation>
+        <translation>Istuntoa ei löytynyt!</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Invalid username!</source>
-        <translation type="unfinished">Käyttäjätunnus ei kelpaa!</translation>
+        <translation>Virheellinen käyttäjänimi!</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This username has been locked</source>
-        <translation type="unfinished">Tämä käyttäjänimi on lukittu</translation>
+        <translation>Tämä käyttäjänimi on lukittu</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Username already taken!</source>
-        <translation type="unfinished">Käyttäjänimi on jo käytössä!</translation>
+        <translation>Käyttäjänimi jo käytössä!</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Session is closed!</source>
-        <translation type="unfinished">Istunto on suljettu!</translation>
+        <translation>Istunto on suljettu!</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Server is full!</source>
-        <translation type="unfinished">Palvelin on täynnä!</translation>
+        <translation>Palvelin on täynnä!</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hosting not authorized</source>
-        <translation type="unfinished">Ei isännöintioikeutta</translation>
+        <translation>Ei isännöintioikeutta</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>You have been banned from this session!</source>
-        <translation type="unfinished">Sinulla on porttikielto tähän istuntoon!</translation>
+        <translation>Sinulla on porttikielto tähän istuntoon!</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Session alias is reserved!</source>
-        <translation type="unfinished">Alias on varattu!</translation>
+        <translation>Istunnon alias on varattu!</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1412,7 +1643,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+3"/>
+        <source>Invalid host name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re not allowed to host public sessions here, only personal sessions are allowed. You can switch from public to personal in the Session tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Client failed to serialize command</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1422,7 +1663,7 @@
     <message>
         <location filename="../net/loginsessions.cpp" line="+48"/>
         <source>(untitled)</source>
-        <translation type="unfinished">(nimetön)</translation>
+        <translation>(nimetön)</translation>
     </message>
     <message>
         <location line="+53"/>
@@ -1445,7 +1686,17 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Closed (not allowed to join from the web browser)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Closed (not allowed to join via WebSocket)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Closed (guest logins blocked)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1465,7 +1716,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Unknown number of actively drawing users</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1478,30 +1729,77 @@
         </translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+68"/>
         <source>Title</source>
-        <translation type="unfinished">Otsikko</translation>
+        <translation>Otsikko</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Started by</source>
-        <translation type="unfinished">Aloittaja</translation>
+        <translation>Aloittanut</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
-        <translation type="unfinished">Käyttäjiä</translation>
+        <translation>Käyttäjiät</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>It is full or closed.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It requires an account.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>It does not allow joining via web browser.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>It does not allow joining via WebSockets.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>It is hosted with a newer version of Drawpile, you have to update. If there is no update available, it may be hosted with a development version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>It is hosted with an old, incompatible version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It is hosted with an incompatible protocol.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>net::Server</name>
     <message>
-        <location filename="../net/server.cpp" line="+99"/>
+        <location filename="../net/server.cpp" line="+214"/>
+        <source>If you don&apos;t intend to use a proxy, you can disable the network proxy in Drawpile&apos;s preferences under the Network tab.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Network read error</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1526,15 +1824,63 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+97"/>
         <source>Received invalid data</source>
-        <translation type="unfinished">Vastaanotettiin virheellistä dataa</translation>
+        <translation>Virheellisiä tietoja vastaanotettu</translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Socket error %1: %2</source>
+        <extracomment>This is a network socket error message. %1 is an error code number, %2 is the English name for the error code.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (error %2)</source>
+        <extracomment>This is a network socket error message. %1 is the error message, %2 is an error code number.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../tools/transform.cpp" line="+425"/>
+        <source>You don&apos;t have permission to transform selections.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>No canvas present.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-254"/>
+        <source>You don&apos;t have permission for that transformation.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+207"/>
+        <source>You don&apos;t have permission to stamp selections.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>Nothing selected that could be transformed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>utils::HostPresetModel</name>
+    <message>
+        <location filename="../utils/hostpresetmodel.cpp" line="+57"/>
+        <source>Defaults</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>utils::News</name>
     <message>
-        <location filename="../utils/news.cpp" line="+280"/>
+        <location filename="../utils/news.cpp" line="+286"/>
         <location line="+41"/>
         <source>Checking for updates…</source>
         <translation type="unfinished"></translation>
@@ -1582,6 +1928,29 @@
     <message>
         <location line="+8"/>
         <source>No news available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>wasmsupport</name>
+    <message>
+        <location filename="../wasmsupport.cpp" line="+109"/>
+        <source>You&apos;re not using the official client on web.drawpile.net. Most servers do not allow connections from elsewhere.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The session address does not look like a valid WebSocket URL.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re trying to connect to an IP address instead of a proper domain name. This usually doesn&apos;t work unless you&apos;ve configured your browser to allow this first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The server may not support joining via web browser.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

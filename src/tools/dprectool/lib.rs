@@ -3,15 +3,17 @@ use anyhow::Result;
 use drawdance::{
     dp_cmake_config_version,
     engine::{Player, Recorder},
-    msg::Message,
-    DP_MessageType, DP_PlayerType, DP_RecorderType, DP_PLAYER_BACKWARD_COMPATIBLE,
-    DP_PLAYER_COMPATIBLE, DP_PLAYER_MINOR_INCOMPATIBILITY, DP_PLAYER_TYPE_BINARY,
-    DP_PLAYER_TYPE_GUESS, DP_PLAYER_TYPE_TEXT, DP_PROTOCOL_VERSION, DP_RECORDER_TYPE_BINARY,
-    DP_RECORDER_TYPE_TEXT,
+    msg::{InternalMessage, Message},
+    DP_MessageType, DP_PlayerPass, DP_PlayerType, DP_RecorderType, DP_MSG_DRAW_DABS_CLASSIC,
+    DP_MSG_DRAW_DABS_MYPAINT, DP_MSG_DRAW_DABS_PIXEL, DP_MSG_DRAW_DABS_PIXEL_SQUARE,
+    DP_MSG_FILL_RECT, DP_MSG_PUT_IMAGE, DP_PLAYER_BACKWARD_COMPATIBLE, DP_PLAYER_COMPATIBLE,
+    DP_PLAYER_MINOR_INCOMPATIBILITY, DP_PLAYER_PASS_ALL, DP_PLAYER_PASS_CLIENT_PLAYBACK,
+    DP_PLAYER_PASS_FEATURE_ACCESS, DP_PLAYER_TYPE_BINARY, DP_PLAYER_TYPE_GUESS,
+    DP_PLAYER_TYPE_TEXT, DP_PROTOCOL_VERSION, DP_RECORDER_TYPE_BINARY, DP_RECORDER_TYPE_TEXT,
 };
 use std::{
-    collections::HashMap,
-    ffi::{c_int, CStr},
+    collections::{HashMap, HashSet},
+    ffi::{c_int, c_uint, CStr},
     str::FromStr,
 };
 
@@ -117,6 +119,39 @@ impl FromStr for OutputFormat {
     }
 }
 
+#[derive(Copy, Clone, Eq, PartialEq, Debug, Default)]
+pub enum Pass {
+    #[default]
+    All,
+    Template,
+    Client,
+}
+
+impl Pass {
+    fn to_player_type(self) -> DP_PlayerPass {
+        match self {
+            Self::All => DP_PLAYER_PASS_ALL,
+            Self::Template => DP_PLAYER_PASS_FEATURE_ACCESS,
+            Self::Client => DP_PLAYER_PASS_CLIENT_PLAYBACK,
+        }
+    }
+}
+
+impl std::str::FromStr for Pass {
+    type Err = String;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "all" => Ok(Self::All),
+            "template" => Ok(Self::Template),
+            "client" => Ok(Self::Client),
+            _ => Err(
+                "invalid pass option, should be one of 'all', 'template' or 'client'".to_owned(),
+            ),
+        }
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn dprectool_main() -> c_int {
     drawdance::init();
@@ -138,8 +173,19 @@ pub extern "C" fn dprectool_main() -> c_int {
         /// that they didn't have permission to draw on. The Drawpile client
         /// would also filter these out when playing back a recording.
         optional -A,--acl
+        /// Specifies which messages are passed through when converting. One of
+        /// 'all' (the default) to pass through all messages, 'template' to pass
+        /// through only messages that are relevant for session templates and
+        /// 'client' to pass through only messages that are relevant for
+        /// playback in the client.
+        optional -p,--pass pass: Pass
+        /// Include only visible messages from the given user ids,
+        /// comma-separated. Use -u/--users to find out which ids there are.
+        optional --include-user-ids include_user_ids: String
         /// Print message frequency table and exit.
         optional --msg-freq
+        /// Print information about which users were part of the recordings.
+        optional -u,--users
         /// Input recording file.
         optional input: String
     };
@@ -175,14 +221,38 @@ pub extern "C" fn dprectool_main() -> c_int {
     }
 
     let acl_override = !flags.acl;
-    if flags.msg_freq {
-        return match print_message_frequency(input_format, input_path, acl_override) {
+    if flags.users {
+        return match print_user_list(input_format, input_path, acl_override) {
             Ok(_) => 0,
             Err(e) => {
                 eprintln!("{}", e);
                 1
             }
         };
+    }
+
+    let pass = flags.pass.unwrap_or_default();
+    if flags.msg_freq {
+        return match print_message_frequency(input_format, input_path, acl_override, pass) {
+            Ok(_) => 0,
+            Err(e) => {
+                eprintln!("{}", e);
+                1
+            }
+        };
+    }
+
+    let mut include_context_ids: HashSet<c_uint> = HashSet::new();
+    if let Some(include_user_ids) = flags.include_user_ids {
+        for s in include_user_ids.split(',') {
+            match s.parse::<c_uint>() {
+                Ok(context_id) => include_context_ids.insert(context_id),
+                Err(e) => {
+                    eprintln!("Can't parse include-user-id '{}': {}", s, e);
+                    return 2;
+                }
+            };
+        }
     }
 
     let output_path_is_default = flags.out.is_none();
@@ -204,6 +274,8 @@ pub extern "C" fn dprectool_main() -> c_int {
         output_path,
         output_path_is_default,
         acl_override,
+        pass,
+        include_context_ids,
     ) {
         Ok(_) => 0,
         Err(e) => {
@@ -234,6 +306,96 @@ fn print_version(input_format: InputFormat, input_path: String) -> Result<()> {
     Ok(())
 }
 
+#[derive(Default, Clone)]
+struct UserStats {
+    context_id: c_uint,
+    name: String,
+    total_count: usize,
+    total_size: usize,
+    stroke_count: usize,
+    undo_count: usize,
+    redo_count: usize,
+}
+
+impl UserStats {
+    fn add(&mut self, msg: &Message) {
+        let size = msg.length();
+        self.total_count += 1;
+        self.total_size += size;
+        match msg.to_internal() {
+            InternalMessage::PenUp() => self.stroke_count += 1,
+            InternalMessage::Undo(undo) => {
+                if undo.is_redo() {
+                    self.redo_count += 1;
+                } else {
+                    self.undo_count += 1;
+                }
+            }
+            _ => (),
+        }
+    }
+}
+
+fn print_user_list(
+    input_format: InputFormat,
+    input_path: String,
+    acl_override: bool,
+) -> Result<()> {
+    let mut player = make_player(input_format, input_path).and_then(Player::check_compatible)?;
+    player.set_acl_override(acl_override);
+    player.set_pass(Pass::All.to_player_type());
+
+    let mut users: HashMap<String, UserStats> = HashMap::new();
+    let mut context_id_to_key: HashMap<c_uint, String> = HashMap::new();
+    let mut context_id_to_name: HashMap<c_uint, String> = HashMap::new();
+    while let Some(msg) = player.step()? {
+        let context_id = msg.context_id();
+        if let InternalMessage::Join(join) = msg.to_internal() {
+            let name = join.name();
+            context_id_to_key.insert(context_id, format!("{}:{}", context_id, name));
+            context_id_to_name.insert(context_id, name);
+        };
+
+        let key = context_id_to_key
+            .get(&context_id)
+            .map_or_else(|| context_id.to_string(), Clone::clone);
+
+        let entry = users.entry(key).or_insert_with(|| UserStats {
+            context_id,
+            name: context_id_to_name
+                .get(&context_id)
+                .map(Clone::clone)
+                .unwrap_or_default(),
+            ..Default::default()
+        });
+        entry.add(&msg);
+    }
+
+    println!(
+        "id  | bytes sent           | message count        \
+             | stroke count         | undo count           \
+             | redo count           | name"
+    );
+
+    let mut keys: Vec<String> = users.keys().cloned().collect();
+    keys.sort_unstable();
+    for key in keys {
+        let value = &users[&key];
+        println!(
+            "{:<3} | {:20} | {:20} | {:20} | {:20} | {:20} | {}",
+            value.context_id,
+            value.total_size,
+            value.total_count,
+            value.stroke_count,
+            value.undo_count,
+            value.redo_count,
+            value.name
+        );
+    }
+
+    Ok(())
+}
+
 #[derive(Default, Clone, Copy)]
 struct MessageCount {
     count: usize,
@@ -251,9 +413,11 @@ fn print_message_frequency(
     input_format: InputFormat,
     input_path: String,
     acl_override: bool,
+    pass: Pass,
 ) -> Result<()> {
     let mut player = make_player(input_format, input_path).and_then(Player::check_compatible)?;
     player.set_acl_override(acl_override);
+    player.set_pass(pass.to_player_type());
 
     let mut total = MessageCount::default();
     let mut types: HashMap<DP_MessageType, MessageCount> = HashMap::new();
@@ -293,6 +457,8 @@ fn convert_recording(
     output_path: String,
     output_path_is_default: bool,
     acl_override: bool,
+    pass: Pass,
+    include_context_ids: HashSet<c_uint>,
 ) -> Result<()> {
     let mut player = make_player(input_format, input_path).and_then(Player::check_compatible)?;
 
@@ -304,8 +470,9 @@ fn convert_recording(
     }?;
 
     player.set_acl_override(acl_override);
+    player.set_pass(pass.to_player_type());
     while let Some(msg) = player.step()? {
-        if !recorder.push_noinc(msg) {
+        if should_include(&msg, &include_context_ids) && !recorder.push_noinc(msg) {
             break;
         }
     }
@@ -321,4 +488,18 @@ fn make_player(input_format: InputFormat, input_path: String) -> Result<Player> 
     } else {
         Player::new_from_path(ptype, input_path)
     }
+}
+
+fn should_include(msg: &Message, include_context_ids: &HashSet<c_uint>) -> bool {
+    include_context_ids.is_empty()
+        || include_context_ids.contains(&msg.context_id())
+        || !matches!(
+            msg.message_type(),
+            DP_MSG_PUT_IMAGE
+                | DP_MSG_FILL_RECT
+                | DP_MSG_DRAW_DABS_CLASSIC
+                | DP_MSG_DRAW_DABS_PIXEL
+                | DP_MSG_DRAW_DABS_PIXEL_SQUARE
+                | DP_MSG_DRAW_DABS_MYPAINT
+        )
 }

@@ -2,7 +2,6 @@
 #ifndef DESKTOP_SETTINGS_H
 #define DESKTOP_SETTINGS_H
 
-#include "desktop/dialogs/invitedialog.h"
 #include "desktop/scene/canvasview.h"
 #include "desktop/tabletinput.h"
 #include "desktop/view/cursor.h"
@@ -51,6 +50,53 @@ enum class KineticScrollGesture : int {
 };
 Q_ENUM_NS(KineticScrollGesture)
 
+enum class OneFingerTouchAction : int {
+	Nothing,
+	Pan,
+	Draw,
+	Guess,
+};
+Q_ENUM_NS(OneFingerTouchAction)
+
+enum class TwoFingerPinchAction : int {
+	Nothing,
+	Zoom,
+};
+Q_ENUM_NS(TwoFingerPinchAction)
+
+enum class TwoFingerTwistAction : int {
+	Nothing,
+	Rotate,
+	RotateNoSnap,
+	RotateDiscrete,
+};
+Q_ENUM_NS(TwoFingerTwistAction)
+
+enum class TouchTapAction : int {
+	Nothing,
+	Undo,
+	Redo,
+	HideDocks,
+	ColorPicker,
+	Eraser,
+	EraseMode,
+	RecolorMode,
+};
+Q_ENUM_NS(TouchTapAction)
+
+enum class TouchTapAndHoldAction : int {
+	Nothing,
+	ColorPickMode,
+};
+Q_ENUM_NS(TouchTapAndHoldAction)
+
+enum class SamplingRingVisibility : int {
+	Never,
+	TouchOnly,
+	Always,
+};
+Q_ENUM_NS(SamplingRingVisibility)
+
 enum class ThemePalette : int {
 	System,
 	Light,
@@ -59,7 +105,14 @@ enum class ThemePalette : int {
 	KritaDark,
 	KritaDarker,
 	Fusion,
-	HotdogStand
+	HotdogStand,
+	Indigo,
+	PoolTable,
+	Rust,
+	BlueApatite,
+	OceanDeep,
+	RoseQuartz,
+	Watermelon,
 };
 Q_ENUM_NS(ThemePalette)
 

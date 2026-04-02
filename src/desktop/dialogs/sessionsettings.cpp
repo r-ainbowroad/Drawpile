@@ -5,14 +5,13 @@
 #include "desktop/utils/widgetutils.h"
 #include "libclient/canvas/canvasmodel.h"
 #include "libclient/document.h"
-#include "libclient/net/announcementlist.h"
 #include "libclient/net/banlistmodel.h"
 #include "libclient/parentalcontrols/parentalcontrols.h"
 #include "libclient/utils/listservermodel.h"
+#include "libshared/util/qtcompat.h"
 #include "ui_sessionsettings.h"
 #include <QDebug>
 #include <QFile>
-#include <QInputDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -22,8 +21,35 @@
 #include <QStringListModel>
 #include <QTemporaryFile>
 #include <QTimer>
+#include <dpcommon/platform_qt.h>
 
 namespace dialogs {
+
+class SessionSettingsDialog::AuthListImport {
+public:
+	AuthListImport(const QJsonArray &list)
+		: m_count(list.size())
+	{
+		constexpr compat::sizetype CHUNK_SIZE = 100;
+		if(m_count > 0) {
+			m_lists.resize(m_count / CHUNK_SIZE + 1);
+			for(compat::sizetype i = 0; i < m_count; ++i) {
+				m_lists[i / CHUNK_SIZE].append(list[i]);
+			}
+		}
+	}
+
+	bool isEmpty() const { return m_lists.isEmpty(); }
+	QJsonArray takeFirst() { return m_lists.takeFirst(); }
+	compat::sizetype count() const { return m_count; }
+	void markAsDone() { m_done = true; }
+	bool isDone() const { return m_done; }
+
+private:
+	QVector<QJsonArray> m_lists;
+	const compat::sizetype m_count;
+	bool m_done = false;
+};
 
 SessionSettingsDialog::SessionSettingsDialog(Document *doc, QWidget *parent)
 	: QDialog(parent)
@@ -109,7 +135,7 @@ SessionSettingsDialog::SessionSettingsDialog(Document *doc, QWidget *parent)
 		m_doc, &Document::sessionAllowWebChanged, this,
 		&SessionSettingsDialog::updateAllowWebCheckbox);
 	connect(
-		m_doc, &Document::sessionPasswordChanged, this,
+		m_doc, &Document::sessionHasPasswordChanged, this,
 		[this](bool hasPassword) {
 			m_ui->sessionPassword->setProperty("haspass", hasPassword);
 			updatePasswordLabel(m_ui->sessionPassword);
@@ -261,6 +287,13 @@ void SessionSettingsDialog::showEvent(QShowEvent *event)
 	reloadSettings();
 }
 
+void SessionSettingsDialog::closeEvent(QCloseEvent *event)
+{
+	if(!isEnabled()) {
+		event->ignore();
+	}
+}
+
 void SessionSettingsDialog::reloadSettings()
 {
 	const auto listservers = sessionlisting::ListServerModel::listServers(
@@ -327,7 +360,7 @@ void SessionSettingsDialog::bansImported(int total, int imported)
 					 "", total - imported)
 					  .arg(message);
 	}
-	QMessageBox::information(this, tr("Session Ban Import"), message);
+	utils::showInformation(this, tr("Session Ban Import"), message);
 }
 
 void SessionSettingsDialog::bansExported(const QByteArray &bans)
@@ -354,7 +387,7 @@ void SessionSettingsDialog::bansImpExError(const QString &message)
 	m_awaitingImportExportResponse = false;
 	updateBanImportExportState();
 
-	QMessageBox::critical(this, tr("Session Ban Error"), message);
+	utils::showCritical(this, tr("Session Ban Error"), message);
 }
 
 void SessionSettingsDialog::onCanvasChanged(canvas::CanvasModel *canvas)
@@ -407,6 +440,7 @@ void SessionSettingsDialog::onOperatorModeChanged(bool op)
 		op ? tr("This list shows only registered users.")
 		   : tr("Only operators can see this list."));
 	updateAuthListCheckboxes();
+	updateBanImportExportState();
 }
 
 QComboBox *SessionSettingsDialog::featureBox(DP_Feature f)
@@ -538,7 +572,7 @@ void SessionSettingsDialog::permissionPresetSaving(const QString &presetFile)
 
 	// Save
 	QFile f(presetFile);
-	if(!f.open(QFile::WriteOnly)) {
+	if(!f.open(DP_QT_WRITE_FLAGS)) {
 		qWarning("%s: could not open file", qPrintable(presetFile));
 		return;
 	}
@@ -748,14 +782,12 @@ void SessionSettingsDialog::changePassword()
 	else
 		prompt = tr("Set a password for the session.");
 
-	bool ok;
-	QString newpass = QInputDialog::getText(
-		this, tr("Session Password"), prompt, QLineEdit::Password, QString(),
-		&ok);
-	if(ok) {
-		emit joinPasswordChanged(newpass);
-		changeSessionConf("password", newpass, true);
-	}
+	utils::getInputPassword(
+		this, tr("Session Password"), prompt, QString(),
+		[this](const QString &newpass) {
+			emit joinPasswordChanged(newpass);
+			changeSessionConf("password", newpass, true);
+		});
 }
 
 void SessionSettingsDialog::changeOpword()
@@ -766,12 +798,11 @@ void SessionSettingsDialog::changeOpword()
 	else
 		prompt = tr("Set a password for gaining operator status.");
 
-	bool ok;
-	QString newpass = QInputDialog::getText(
-		this, tr("Operator Password"), prompt, QLineEdit::Password, QString(),
-		&ok);
-	if(ok)
-		changeSessionConf("opword", newpass, true);
+	utils::getInputPassword(
+		this, tr("Operator Password"), prompt, QString(),
+		[this](const QString &newpass) {
+			changeSessionConf("opword", newpass, true);
+		});
 }
 
 void SessionSettingsDialog::updateBanImportExportState()
@@ -857,34 +888,38 @@ void SessionSettingsDialog::exportBans()
 		return;
 	}
 
-	bool plain;
 	if(m_canModExportBans) {
 		if(m_canCryptImpExBans) {
-			QMessageBox messageBox(
-				QMessageBox::Question, tr("Choose Ban Export Type"),
+			QMessageBox *messageBox = utils::makeMessage(
+				this, tr("Choose Ban Export Type"),
 				tr("Since you are a moderator, you can export bans encrypted "
 				   "or plain. Encrypted bans can only be imported on this "
 				   "server. Which format do you want to export?"),
-				QMessageBox::Cancel, this);
+				QString(), QMessageBox::Question, QMessageBox::Cancel);
 			QPushButton *encryptedButton =
-				messageBox.addButton(tr("Encrypted"), QMessageBox::ActionRole);
+				messageBox->addButton(tr("Encrypted"), QMessageBox::ActionRole);
 			QPushButton *plainButton =
-				messageBox.addButton(tr("Plain"), QMessageBox::ActionRole);
-			messageBox.exec();
-			if(messageBox.clickedButton() == encryptedButton) {
-				plain = false;
-			} else if(messageBox.clickedButton() == plainButton) {
-				plain = true;
-			} else {
-				return;
-			}
+				messageBox->addButton(tr("Plain"), QMessageBox::ActionRole);
+			connect(
+				messageBox, &QMessageBox::finished, messageBox,
+				[this, messageBox, encryptedButton, plainButton] {
+					if(messageBox->clickedButton() == encryptedButton) {
+						startBanExport(false);
+					} else if(messageBox->clickedButton() == plainButton) {
+						startBanExport(true);
+					}
+				});
+			messageBox->show();
 		} else {
-			plain = true;
+			startBanExport(true);
 		}
 	} else {
-		plain = false;
+		startBanExport(false);
 	}
+}
 
+void SessionSettingsDialog::startBanExport(bool plain)
+{
 	m_awaitingImportExportResponse = true;
 	updateBanImportExportState();
 	emit requestBanExport(plain);
@@ -933,12 +968,7 @@ void SessionSettingsDialog::importAuthList()
 				return;
 			}
 
-			compat::sizetype count = list.size();
-			if(count != 0) {
-				emit requestUpdateAuthList(list);
-			}
-			utils::showInformation(
-				this, tr("Role Import"), tr("%n role(s) imported.", "", count));
+			importAuthListChunked(list);
 		});
 }
 
@@ -1014,6 +1044,36 @@ bool SessionSettingsDialog::readAuthListImport(
 	}
 
 	return true;
+}
+
+void SessionSettingsDialog::importAuthListChunked(const QJsonArray &list)
+{
+	setEnabled(false);
+	QApplication::setOverrideCursor(Qt::WaitCursor);
+	AuthListImport *import = new AuthListImport(list);
+	QTimer *timer = new QTimer(this);
+	timer->setInterval(2000);
+	timer->setSingleShot(false);
+	connect(timer, &QTimer::timeout, this, [this, import, timer]() {
+		if(!import->isDone()) {
+			if(import->isEmpty()) {
+				import->markAsDone();
+				timer->stop();
+				timer->deleteLater();
+				utils::showInformation(
+					this, tr("Role Import"),
+					tr("%n role(s) imported.", "", import->count()));
+			} else {
+				emit requestUpdateAuthList(import->takeFirst());
+			}
+		}
+	});
+	connect(timer, &QTimer::destroyed, this, [import, this]() {
+		delete import;
+		setEnabled(true);
+		QApplication::restoreOverrideCursor();
+	});
+	timer->start();
 }
 
 QModelIndex SessionSettingsDialog::getSelectedAuthListEntry()

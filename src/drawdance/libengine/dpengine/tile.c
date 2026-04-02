@@ -376,6 +376,51 @@ bool DP_tile_same_pixel(DP_Tile *tile_or_null, DP_Pixel15 *out_pixel)
     return true;
 }
 
+bool DP_tile_pixels_equal(DP_Tile *t1, DP_Tile *t2)
+{
+    if (t1 == t2) {
+        return true;
+    }
+    else if (t1 && t2) {
+        DP_ASSERT(DP_atomic_get(&t1->refcount) > 0);
+        DP_ASSERT(DP_atomic_get(&t2->refcount) > 0);
+        return memcmp(t1->pixels, t2->pixels, DP_TILE_BYTES) == 0;
+    }
+    else {
+        return false;
+    }
+}
+
+bool DP_tile_pixels_equal_pixel(DP_Tile *tile, DP_Pixel15 pixel)
+{
+    DP_ASSERT(tile);
+    DP_ASSERT(DP_atomic_get(&tile->refcount) > 0);
+    DP_Pixel15 *pixels = tile->pixels;
+    for (int i = 0; i < DP_TILE_LENGTH; ++i) {
+        if (!DP_pixel15_equal(pixels[i], pixel)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+
+size_t DP_tile_compress_pixel(DP_Pixel15 pixel,
+                              unsigned char *(*get_output_buffer)(size_t,
+                                                                  void *),
+                              void *user)
+{
+    unsigned char *buffer = get_output_buffer(4, user);
+    if (buffer) {
+        uint32_t color =
+            DP_upixel15_to_8(DP_pixel15_unpremultiply(pixel)).color;
+        DP_write_bigendian_uint32(color, buffer);
+        return 4;
+    }
+    else {
+        return 0; // The function should have already set the error message.
+    }
+}
 
 size_t DP_tile_compress(DP_Tile *tile, DP_Pixel8 *pixel_buffer,
                         unsigned char *(*get_output_buffer)(size_t, void *),
@@ -384,10 +429,16 @@ size_t DP_tile_compress(DP_Tile *tile, DP_Pixel8 *pixel_buffer,
     DP_ASSERT(tile);
     DP_ASSERT(DP_atomic_get(&tile->refcount) > 0);
     DP_ASSERT(pixel_buffer);
-    DP_pixels15_to_8(pixel_buffer, tile->pixels, DP_TILE_LENGTH);
-    return DP_compress_deflate((const unsigned char *)pixel_buffer,
-                               DP_TILE_COMPRESSED_BYTES, get_output_buffer,
-                               user);
+    DP_Pixel15 pixel;
+    if (DP_tile_same_pixel(tile, &pixel)) {
+        return DP_tile_compress_pixel(pixel, get_output_buffer, user);
+    }
+    else {
+        DP_pixels15_to_8(pixel_buffer, tile->pixels, DP_TILE_LENGTH);
+        return DP_compress_deflate((const unsigned char *)pixel_buffer,
+                                   DP_TILE_COMPRESSED_BYTES, get_output_buffer,
+                                   user);
+    }
 }
 
 
@@ -411,6 +462,30 @@ void DP_tile_copy_to_image(DP_Tile *tile_or_null, DP_Image *img, int x, int y)
     else {
         for (int i = 0; i < height; ++i) {
             memset(dst + i * img_width, 0, bytes);
+        }
+    }
+}
+
+void DP_tile_copy_to_pixels8(DP_Tile *tile_or_null, DP_Pixel8 *pixels, int x,
+                             int y, int pixels_width, int pixels_height)
+{
+    DP_ASSERT(pixels);
+    int width = DP_min_int(pixels_width - x, DP_TILE_SIZE);
+    int height = DP_min_int(pixels_height - y, DP_TILE_SIZE);
+    DP_Pixel8 *dst = pixels + y * pixels_width + x;
+    size_t bytes = DP_int_to_size(width) * sizeof(*dst);
+
+    if (tile_or_null) {
+        DP_ASSERT(DP_atomic_get(&tile_or_null->refcount) > 0);
+        DP_Pixel15 *src = tile_or_null->pixels;
+        for (int i = 0; i < height; ++i) {
+            DP_pixels15_to_8(dst + i * pixels_width, src + i * DP_TILE_SIZE,
+                             width);
+        }
+    }
+    else {
+        for (int i = 0; i < height; ++i) {
+            memset(dst + i * pixels_width, 0, bytes);
         }
     }
 }
@@ -518,6 +593,12 @@ DP_TransientTile *DP_transient_tile_new(DP_Tile *tile, unsigned int context_id)
     DP_TransientTile *tt = alloc_tile(true, tile->maybe_blank, context_id);
     memcpy(tt->pixels, tile->pixels, DP_TILE_BYTES);
     return tt;
+}
+
+DP_TransientTile *DP_transient_tile_new_transient(DP_TransientTile *tt,
+                                                  unsigned int context_id)
+{
+    return DP_transient_tile_new((DP_Tile *)tt, context_id);
 }
 
 DP_TransientTile *DP_transient_tile_new_blank(unsigned int context_id)
@@ -770,4 +851,12 @@ void DP_transient_tile_brush_apply_posterize(DP_TransientTile *tt,
     DP_ASSERT(y + h <= DP_TILE_SIZE);
     DP_posterize_mask(tt->pixels + y * DP_TILE_SIZE + x, posterize_num, mask,
                       opacity, w, h, skip, DP_TILE_SIZE - w);
+}
+
+void DP_transient_tile_tint(DP_TransientTile *tt, DP_UPixel8 tint)
+{
+    DP_ASSERT(tt);
+    DP_ASSERT(DP_atomic_get(&tt->refcount) > 0);
+    DP_ASSERT(tt->transient);
+    DP_tint_pixels(tt->pixels, DP_TILE_LENGTH, tint);
 }

@@ -219,7 +219,7 @@ bool DP_layer_list_transient(DP_LayerList *ll)
 
 static void diff_layers(DP_LayerList *ll, DP_LayerPropsList *lpl,
                         DP_LayerList *prev_ll, DP_LayerPropsList *prev_lpl,
-                        DP_CanvasDiff *diff, int count)
+                        DP_CanvasDiff *diff, int only_layer_id, int count)
 {
     for (int i = 0; i < count; ++i) {
         DP_LayerListEntry *lle = &ll->elements[i];
@@ -230,13 +230,13 @@ static void diff_layers(DP_LayerList *ll, DP_LayerPropsList *lpl,
             DP_layer_group_diff(
                 lle->group, DP_layer_props_list_at_noinc(lpl, i),
                 prev_lle->group, DP_layer_props_list_at_noinc(prev_lpl, i),
-                diff);
+                diff, only_layer_id);
         }
         else if (!is_group && !prev_is_group) {
             DP_layer_content_diff(
                 lle->content, DP_layer_props_list_at_noinc(lpl, i),
                 prev_lle->content, DP_layer_props_list_at_noinc(prev_lpl, i),
-                diff);
+                diff, only_layer_id);
         }
         else if (is_group) {
             DP_layer_group_diff_mark(lle->group, diff);
@@ -265,7 +265,7 @@ static void mark_layers(DP_LayerList *ll, DP_CanvasDiff *diff, int start,
 
 void DP_layer_list_diff(DP_LayerList *ll, DP_LayerPropsList *lpl,
                         DP_LayerList *prev_ll, DP_LayerPropsList *prev_lpl,
-                        DP_CanvasDiff *diff)
+                        DP_CanvasDiff *diff, int only_layer_id)
 {
     DP_ASSERT(ll);
     DP_ASSERT(lpl);
@@ -278,11 +278,13 @@ void DP_layer_list_diff(DP_LayerList *ll, DP_LayerPropsList *lpl,
         int new_count = ll->count;
         int old_count = prev_ll->count;
         if (new_count <= old_count) {
-            diff_layers(ll, lpl, prev_ll, prev_lpl, diff, new_count);
+            diff_layers(ll, lpl, prev_ll, prev_lpl, diff, only_layer_id,
+                        new_count);
             mark_layers(prev_ll, diff, new_count, old_count);
         }
         else {
-            diff_layers(ll, lpl, prev_ll, prev_lpl, diff, old_count);
+            diff_layers(ll, lpl, prev_ll, prev_lpl, diff, only_layer_id,
+                        old_count);
             mark_layers(ll, diff, old_count, new_count);
         }
     }
@@ -353,6 +355,7 @@ void DP_layer_list_merge_to_flat_image(DP_LayerList *ll, DP_LayerPropsList *lpl,
                                        DP_TransientLayerContent *tlc,
                                        uint16_t parent_opacity,
                                        bool include_sublayers,
+                                       bool reveal_censored,
                                        bool pass_through_censored)
 {
     DP_ASSERT(ll);
@@ -375,17 +378,19 @@ void DP_layer_list_merge_to_flat_image(DP_LayerList *ll, DP_LayerPropsList *lpl,
                 uint16_t opacity =
                     DP_fix15_mul(parent_opacity, DP_layer_props_opacity(lp));
                 int blend_mode = DP_layer_props_blend_mode(lp);
+                bool censored =
+                    pass_through_censored
+                    || (!reveal_censored && DP_layer_props_censored(lp));
                 if (include_sublayers) {
                     DP_LayerContent *sub_lc =
                         DP_layer_content_merge_sublayers(lc);
                     DP_transient_layer_content_merge(tlc, 0, sub_lc, opacity,
-                                                     blend_mode,
-                                                     pass_through_censored);
+                                                     blend_mode, censored);
                     DP_layer_content_decref(sub_lc);
                 }
                 else {
-                    DP_transient_layer_content_merge(
-                        tlc, 0, lc, opacity, blend_mode, pass_through_censored);
+                    DP_transient_layer_content_merge(tlc, 0, lc, opacity,
+                                                     blend_mode, censored);
                 }
             }
         }
@@ -394,34 +399,37 @@ void DP_layer_list_merge_to_flat_image(DP_LayerList *ll, DP_LayerPropsList *lpl,
 
 DP_TransientTile *DP_layer_list_entry_flatten_tile_to(
     DP_LayerListEntry *lle, DP_LayerProps *lp, int tile_index,
-    DP_TransientTile *tt, uint16_t parent_opacity, bool include_sublayers,
-    bool pass_through_censored, const DP_ViewModeContext *vmc)
+    DP_TransientTile *tt, uint16_t parent_opacity, DP_UPixel8 parent_tint,
+    bool include_sublayers, bool pass_through_censored,
+    const DP_ViewModeContext *vmc)
 {
     if (lle->is_group) {
-        return DP_layer_group_flatten_tile_to(lle->group, lp, tile_index, tt,
-                                              parent_opacity, include_sublayers,
-                                              pass_through_censored, vmc);
-    }
-    else if (DP_view_mode_context_should_flatten(vmc, lp, parent_opacity)) {
-        uint16_t opacity =
-            DP_fix15_mul(parent_opacity, DP_layer_props_opacity(lp));
-        int blend_mode = DP_layer_props_blend_mode(lp);
-        bool censored = pass_through_censored || DP_layer_props_censored(lp);
-        return DP_layer_content_flatten_tile_to(lle->content, tile_index, tt,
-                                                opacity, blend_mode, censored,
-                                                include_sublayers);
+        return DP_layer_group_flatten_tile_to(
+            lle->group, lp, tile_index, tt, parent_opacity, parent_tint,
+            include_sublayers, pass_through_censored, vmc);
     }
     else {
-        return tt;
+        DP_ViewModeResult vmr =
+            DP_view_mode_context_apply(vmc, lp, parent_opacity);
+        if (vmr.visible) {
+            bool censored =
+                pass_through_censored || DP_layer_props_censored(lp);
+            return DP_layer_content_flatten_tile_to(
+                lle->content, tile_index, tt, vmr.opacity, vmr.blend_mode,
+                vmr.tint.a == 0 ? parent_tint : vmr.tint, censored,
+                include_sublayers);
+        }
+        else {
+            return tt;
+        }
     }
 }
 
-DP_TransientTile *
-DP_layer_list_flatten_tile_to(DP_LayerList *ll, DP_LayerPropsList *lpl,
-                              int tile_index, DP_TransientTile *tt_or_null,
-                              uint16_t parent_opacity, bool include_sublayers,
-                              bool pass_through_censored,
-                              const DP_ViewModeContext *vmc)
+DP_TransientTile *DP_layer_list_flatten_tile_to(
+    DP_LayerList *ll, DP_LayerPropsList *lpl, int tile_index,
+    DP_TransientTile *tt_or_null, uint16_t parent_opacity,
+    DP_UPixel8 parent_tint, bool include_sublayers, bool pass_through_censored,
+    const DP_ViewModeContext *vmc)
 {
     DP_ASSERT(ll);
     DP_ASSERT(DP_atomic_get(&ll->refcount) > 0);
@@ -435,8 +443,8 @@ DP_layer_list_flatten_tile_to(DP_LayerList *ll, DP_LayerPropsList *lpl,
         DP_LayerListEntry *lle = &ll->elements[i];
         DP_LayerProps *lp = DP_layer_props_list_at_noinc(lpl, i);
         tt = DP_layer_list_entry_flatten_tile_to(
-            lle, lp, tile_index, tt, parent_opacity, include_sublayers,
-            pass_through_censored, vmc);
+            lle, lp, tile_index, tt, parent_opacity, parent_tint,
+            include_sublayers, pass_through_censored, vmc);
     }
     return tt;
 }
@@ -753,7 +761,7 @@ void DP_transient_layer_list_merge_at(DP_TransientLayerList *tll,
     DP_ASSERT(index < tll->count);
     DP_ASSERT(tll->elements[index].is_group);
     DP_LayerGroup *lg = tll->elements[index].group;
-    DP_TransientLayerContent *tlc = DP_layer_group_merge(lg, lp);
+    DP_TransientLayerContent *tlc = DP_layer_group_merge(lg, lp, true);
     DP_layer_group_decref(lg);
     tll->elements[index] =
         (DP_LayerListEntry){.is_group = false, .transient_content = tlc};

@@ -2,6 +2,7 @@
 
 #ifndef MYPAINTINPUT_H
 #define MYPAINTINPUT_H
+#include "desktop/utils/qtguicompat.h"
 #include "libclient/brushes/brush.h"
 #include <QWidget>
 #include <mypaint-brush-settings.h>
@@ -34,7 +35,7 @@ signals:
 	void controlPointsChanged();
 
 private slots:
-	void changeBoxState(int state);
+	void changeBoxState(compat::CheckBoxState state);
 
 private:
 	void constructCurveWidgets();
@@ -43,15 +44,6 @@ private:
 	static KisCubicCurve defaultCurve();
 
 	QPointF curveToControlPoint(const QPointF &point) const;
-
-	static QPointF controlPointToCurve(
-		const brushes::MyPaintCurve &curve, const QPointF &point);
-
-	static double translateCoordinate(
-		double srcValue, double srcMin, double srcMax, double dstMin,
-		double dstMax);
-
-	static bool isNullControlPoints(const DP_MyPaintControlPoints &cps);
 
 	void setCurveVisible(bool visible);
 	void updateRanges();

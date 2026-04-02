@@ -9,6 +9,10 @@ add_feature_info("Drawpile client (CLIENT)" CLIENT "")
 set(BUILD_LABEL "" CACHE STRING "A custom label to add to the version")
 set(BUILD_VERSION "" CACHE STRING "Version to use, instead of asking git")
 set(BUILD_PACKAGE_SUFFIX "" CACHE STRING "Suffix to append to cpack artifacts")
+if(ANDROID)
+    set(BUILD_ANDROID_VERSION_CODE "" CACHE STRING "Android version code")
+    add_feature_info("Android version code (BUILD_ANDROID_VERSION_CODE)" ON "${BUILD_ANDROID_VERSION_CODE}")
+endif()
 
 option(UPDATE_TRANSLATIONS "Update translation files from source")
 add_feature_info(".ts regeneration (slow!) (UPDATE_TRANSLATIONS)" UPDATE_TRANSLATIONS "")
@@ -81,6 +85,9 @@ endif()
 option(DIST_BUILD "Build for stand-alone distribution")
 add_feature_info("Distribution build (DIST_BUILD)" DIST_BUILD "")
 
+option(DISABLE_UPDATE_CHECK_DEFAULT "Don't enable update checks by default" OFF)
+add_feature_info("Update checking disabled by default (DISABLE_UPDATE_CHECK_DEFAULT)" DISABLE_UPDATE_CHECK_DEFAULT "")
+
 if(NOT CMAKE_CROSSCOMPILING)
 	if(DIST_BUILD)
 		set(source_assets_default OFF)
@@ -90,6 +97,11 @@ if(NOT CMAKE_CROSSCOMPILING)
 	option(SOURCE_ASSETS "Take assets from source directory so that you don't have to install them (turn off for distribution!)" "${source_assets_default}")
 	add_feature_info("Use assets from source directory (SOURCE_ASSETS)" SOURCE_ASSETS "")
 endif()
+
+cmake_dependent_option(PROXY_STYLE "" OFF "CLIENT" OFF)
+add_feature_info(
+	"Use proxy style to fix dark theme contrasts - only needed if not patching Qt, breaks on some non-English Windows versions (PROXY_STYLE)"
+	PROXY_STYLE "")
 
 # Feature info will be emitted later once it is clear whether or not these
 # features could actually be enabled

@@ -38,6 +38,7 @@ typedef struct DP_LayerRoutesEntry {
     UT_hash_handle hh;
     bool is_group;
     int layer_id;
+    DP_LayerRoutesEntry *parent_lre;
     int index_count;
     int indexes[];
 } DP_LayerRoutesEntry;
@@ -56,8 +57,9 @@ DP_LayerRoutes *DP_layer_routes_new(void)
     return lr;
 }
 
-static void insert(DP_LayerRoutes *lr, DP_DrawContext *dc, DP_LayerProps *lp,
-                   bool is_group)
+static DP_LayerRoutesEntry *insert(DP_LayerRoutes *lr, DP_DrawContext *dc,
+                                   DP_LayerProps *lp, bool is_group,
+                                   DP_LayerRoutesEntry *parent_lre)
 {
     int index_count;
     int *indexes = DP_draw_context_layer_indexes(dc, &index_count);
@@ -66,16 +68,19 @@ static void insert(DP_LayerRoutes *lr, DP_DrawContext *dc, DP_LayerProps *lp,
         DP_LayerRoutesEntry, indexes, DP_int_to_size(index_count)));
     lre->layer_id = DP_layer_props_id(lp);
     lre->is_group = is_group;
+    lre->parent_lre = parent_lre;
     lre->index_count = index_count;
     for (int i = 0; i < index_count; ++i) {
         lre->indexes[i] = indexes[i];
     }
 
     HASH_ADD_INT(lr->entries, layer_id, lre);
+    return lre;
 }
 
 static void index_layers(DP_LayerRoutes *lr, DP_DrawContext *dc,
-                         DP_LayerPropsList *lpl)
+                         DP_LayerPropsList *lpl,
+                         DP_LayerRoutesEntry *parent_lre)
 {
     int count = DP_layer_props_list_count(lpl);
     DP_draw_context_layer_indexes_push(dc);
@@ -83,9 +88,9 @@ static void index_layers(DP_LayerRoutes *lr, DP_DrawContext *dc,
         DP_draw_context_layer_indexes_set(dc, i);
         DP_LayerProps *lp = DP_layer_props_list_at_noinc(lpl, i);
         DP_LayerPropsList *child_lpl = DP_layer_props_children_noinc(lp);
-        insert(lr, dc, lp, child_lpl);
+        DP_LayerRoutesEntry *lre = insert(lr, dc, lp, child_lpl, parent_lre);
         if (child_lpl) {
-            index_layers(lr, dc, child_lpl);
+            index_layers(lr, dc, child_lpl, lre);
         }
     }
     DP_draw_context_layer_indexes_pop(dc);
@@ -98,7 +103,7 @@ DP_LayerRoutes *DP_layer_routes_new_index(DP_LayerPropsList *lpl,
     DP_ASSERT(dc);
     DP_LayerRoutes *lr = DP_layer_routes_new();
     DP_draw_context_layer_indexes_clear(dc);
-    index_layers(lr, dc, lpl);
+    index_layers(lr, dc, lpl, NULL);
     return lr;
 }
 
@@ -143,6 +148,19 @@ DP_LayerRoutesEntry *DP_layer_routes_search(DP_LayerRoutes *lr, int layer_id)
     DP_LayerRoutesEntry *lre;
     HASH_FIND_INT(lr->entries, &layer_id, lre);
     return lre;
+}
+
+int DP_layer_routes_search_parent_id(DP_LayerRoutes *lr, int layer_id)
+{
+    DP_ASSERT(lr);
+    DP_LayerRoutesEntry *child_lre = DP_layer_routes_search(lr, layer_id);
+    if (child_lre) {
+        DP_LayerRoutesEntry *lre = DP_layer_routes_entry_parent(child_lre);
+        if (lre) {
+            return lre->layer_id;
+        }
+    }
+    return 0;
 }
 
 
@@ -334,11 +352,28 @@ DP_Message *DP_layer_routes_layer_tree_move_make(DP_LayerRoutes *lr,
     }
     else {
         parent_id = get_layer_tree_move_parent_id(cs, target_lre);
+        if (source_id == parent_id) {
+            DP_error_set("Make layer tree move: source and parent are both %d",
+                         parent_id);
+            return NULL;
+        }
+
         if (below) {
             sibling_id = target_id;
         }
         else {
             sibling_id = get_layer_tree_move_sibling_id_above(cs, target_lre);
+        }
+
+        if (source_id == sibling_id) {
+            DP_error_set("Make layer tree move: source and sibling are both %d",
+                         sibling_id);
+            return NULL;
+        }
+        else if (parent_id == sibling_id && parent_id != 0) {
+            DP_error_set("Make layer tree move: parent and sibling are both %d",
+                         sibling_id);
+            return NULL;
         }
     }
 
@@ -457,26 +492,48 @@ void DP_layer_routes_entry_children(DP_LayerRoutesEntry *lre,
     get_children(lre->index_count, lre->indexes, cs, out_ll, out_lpl);
 }
 
-uint16_t DP_layer_routes_entry_parent_opacity(DP_LayerRoutesEntry *lre,
-                                              DP_CanvasState *cs)
+DP_LayerRoutesEntry *DP_layer_routes_entry_parent(DP_LayerRoutesEntry *lre)
+{
+    DP_ASSERT(lre);
+    return lre->parent_lre;
+}
+
+void DP_layer_routes_entry_parent_opacity_tint(DP_LayerRoutesEntry *lre,
+                                               DP_CanvasState *cs,
+                                               uint16_t *out_parent_opacity,
+                                               DP_UPixel8 *out_parent_tint)
 {
     DP_ASSERT(lre);
     DP_ASSERT(cs);
+    DP_ASSERT(out_parent_opacity);
+    DP_ASSERT(out_parent_tint);
 
     int *indexes = lre->indexes;
     int group_indexes_count = lre->index_count - 1;
     DP_LayerPropsList *lpl = DP_canvas_state_layer_props_noinc(cs);
     uint16_t parent_opacity = DP_BIT15;
+    DP_UPixel8 parent_tint = {0};
 
     for (int i = 0; i < group_indexes_count; ++i) {
         int group_index = indexes[i];
         DP_LayerProps *lp = DP_layer_props_list_at_noinc(lpl, group_index);
         lpl = DP_layer_props_children_noinc(lp);
-        parent_opacity =
-            DP_fix15_mul(parent_opacity, DP_layer_props_opacity(lp));
+        uint16_t sketch_opacity = DP_layer_props_sketch_opacity(lp);
+        if (sketch_opacity == 0) {
+            parent_opacity =
+                DP_fix15_mul(parent_opacity, DP_layer_props_opacity(lp));
+        }
+        else {
+            parent_opacity = DP_fix15_mul(parent_opacity, sketch_opacity);
+            uint32_t tint = DP_layer_props_sketch_tint(lp);
+            if (tint != 0) {
+                parent_tint.color = tint;
+            }
+        }
     }
 
-    return parent_opacity;
+    *out_parent_opacity = parent_opacity;
+    *out_parent_tint = parent_tint;
 }
 
 

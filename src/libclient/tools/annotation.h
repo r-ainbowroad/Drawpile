@@ -13,15 +13,9 @@ class Annotation final : public Tool {
 public:
 	Annotation(ToolController &owner);
 
-	void begin(
-		const canvas::Point &point, bool right, float zoom,
-		const QPointF &viewPos) override;
-
-	void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) override;
-
-	void end() override;
+	void begin(const BeginParams &params) override;
+	void motion(const MotionParams &params) override;
+	void end(const EndParams &params) override;
 
 private:
 	/// Where the annotation was grabbed
@@ -38,17 +32,19 @@ private:
 		Left
 	};
 
+	void deselectAnnotation();
+
 	/// ID of the currently selected annotation
-	uint16_t m_selectedId;
+	uint16_t m_selectedId = 0;
 
 	/// Are we currently creating a new annotation?
-	bool m_isNew;
+	bool m_isNew = true;
 
 	/// Drag start and last point
 	QPointF m_p1, m_p2;
 
 	/// Grabbed handle
-	Handle m_handle;
+	Handle m_handle = Handle::Outside;
 
 	/// The shape of the annotation being edited
 	QRect m_shape;

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "desktop/dialogs/brushsettingsdialog.h"
+#include "desktop/filewrangler.h"
+#include "desktop/utils/qtguicompat.h"
 #include "desktop/utils/widgetutils.h"
 #include "desktop/widgets/curvewidget.h"
+#include "desktop/widgets/keysequenceedit.h"
 #include "desktop/widgets/kis_slider_spin_box.h"
 #include "desktop/widgets/toolmessage.h"
 #include "libclient/canvas/blendmodes.h"
@@ -9,11 +12,18 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFormLayout>
+#include <QGraphicsItem>
+#include <QGraphicsPixmapItem>
+#include <QGraphicsScene>
+#include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QLineEdit>
 #include <QListWidget>
+#include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopedValueRollback>
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSpacerItem>
@@ -23,6 +33,227 @@
 
 namespace dialogs {
 
+namespace {
+
+class ShortcutLineEdit final : public QLineEdit {
+public:
+	ShortcutLineEdit(QPushButton *button)
+		: QLineEdit()
+		, m_button(button)
+	{
+		setReadOnly(true);
+		setEnabled(false);
+	}
+
+protected:
+	void mousePressEvent(QMouseEvent *event) override
+	{
+		QLineEdit::mousePressEvent(event);
+		if(event->button() == Qt::LeftButton) {
+			m_button->click();
+		}
+	}
+
+private:
+	QPushButton *m_button;
+};
+
+}
+
+
+BrushPresetForm::BrushPresetForm(QWidget *parent)
+	: QWidget(parent)
+{
+	QFormLayout *attachedLayout = new QFormLayout;
+	setLayout(attachedLayout);
+
+	m_presetShortcutButton = new QPushButton(tr("Change…"));
+	connect(
+		m_presetShortcutButton, &QPushButton::clicked, this,
+		&BrushPresetForm::requestShortcutChange);
+
+	m_presetShortcutEdit = new ShortcutLineEdit(m_presetShortcutButton);
+	m_presetShortcutEdit->setAlignment(Qt::AlignCenter);
+	m_presetShortcutEdit->setReadOnly(true);
+	m_presetShortcutEdit->setEnabled(false);
+
+	QHBoxLayout *shortcutLayout = new QHBoxLayout;
+	shortcutLayout->setContentsMargins(0, 0, 0, 0);
+	shortcutLayout->addWidget(m_presetShortcutEdit);
+	shortcutLayout->addWidget(m_presetShortcutButton);
+	attachedLayout->addRow(tr("Shortcut:"), shortcutLayout);
+
+	utils::addFormSpacer(attachedLayout);
+
+	QGridLayout *thumbnailLayout = new QGridLayout;
+
+	m_presetThumbnailView = new QGraphicsView;
+	m_presetThumbnailView->setFixedSize(64, 64);
+	m_presetThumbnailView->setFrameShape(QFrame::NoFrame);
+	m_presetThumbnailView->setFrameShadow(QFrame::Plain);
+	m_presetThumbnailView->setLineWidth(0);
+	thumbnailLayout->addWidget(m_presetThumbnailView, 0, 0, 2, 1);
+
+	QGraphicsScene *scene = new QGraphicsScene(m_presetThumbnailView);
+	m_presetThumbnailView->setScene(scene);
+
+	m_presetThumbnailButton =
+		new QPushButton(QIcon::fromTheme("document-open"), tr("Choose File…"));
+	thumbnailLayout->addWidget(m_presetThumbnailButton, 0, 1);
+	connect(
+		m_presetThumbnailButton, &QPushButton::clicked, this,
+		&BrushPresetForm::choosePresetThumbnailFile);
+
+	QLabel *presetThumbnailLabel =
+		new QLabel(tr("Will be resized to 64x64 pixels."));
+	presetThumbnailLabel->setAlignment(Qt::AlignCenter);
+	presetThumbnailLabel->setWordWrap(true);
+	thumbnailLayout->addWidget(presetThumbnailLabel, 1, 1);
+
+	attachedLayout->addRow(tr("Thumbnail:"), thumbnailLayout);
+
+	m_presetLabelEdit = new QLineEdit;
+	attachedLayout->addRow(tr("Add Label:"), m_presetLabelEdit);
+	connect(
+		m_presetLabelEdit, &QLineEdit::textChanged, this,
+		&BrushPresetForm::renderPresetThumbnail);
+
+	utils::addFormSpacer(attachedLayout);
+
+	m_presetNameEdit = new QLineEdit;
+	attachedLayout->addRow(tr("Name:"), m_presetNameEdit);
+	connect(
+		m_presetNameEdit, &QLineEdit::textChanged, this,
+		&BrushPresetForm::presetNameChanged);
+
+	m_presetDescriptionEdit = new QPlainTextEdit;
+	attachedLayout->addRow(tr("Description:"), m_presetDescriptionEdit);
+	connect(
+		m_presetDescriptionEdit, &QPlainTextEdit::textChanged, this,
+		&BrushPresetForm::emitPresetDescriptionChanged);
+}
+
+QString BrushPresetForm::presetName() const
+{
+	return m_presetNameEdit->text();
+}
+
+void BrushPresetForm::setPresetName(const QString &presetName)
+{
+	if(presetName != m_presetNameEdit->text()) {
+		QSignalBlocker blocker(m_presetNameEdit);
+		m_presetNameEdit->setText(presetName);
+		emit presetNameChanged(presetName);
+	}
+}
+
+QString BrushPresetForm::presetDescription() const
+{
+	return m_presetDescriptionEdit->toPlainText();
+}
+
+void BrushPresetForm::setPresetDescription(const QString &presetDescription)
+{
+	if(presetDescription != m_presetDescriptionEdit->toPlainText()) {
+		QSignalBlocker blocker(m_presetDescriptionEdit);
+		m_presetDescriptionEdit->setPlainText(presetDescription);
+		emit presetDescriptionChanged(presetDescription);
+	}
+}
+
+QPixmap BrushPresetForm::presetThumbnail() const
+{
+	QGraphicsScene *scene = m_presetThumbnailView->scene();
+	for(QGraphicsItem *item : scene->items()) {
+		QGraphicsPixmapItem *pixmapItem =
+			qgraphicsitem_cast<QGraphicsPixmapItem *>(item);
+		if(pixmapItem) {
+			return pixmapItem->pixmap();
+		}
+	}
+	return QPixmap();
+}
+
+void BrushPresetForm::setPresetThumbnail(const QPixmap &presetThumbnail)
+{
+	if(presetThumbnail.cacheKey() != m_presetThumbnail.cacheKey()) {
+		QSignalBlocker blocker(m_presetLabelEdit);
+		m_presetLabelEdit->clear();
+		showPresetThumbnail(presetThumbnail);
+	}
+}
+
+void BrushPresetForm::setPresetShortcut(const QKeySequence &presetShortcut)
+{
+	QString text = presetShortcut.toString(QKeySequence::NativeText);
+	m_presetShortcutEdit->setText(
+		text.isEmpty() ? tr("No shortcut assigned") : text);
+}
+
+void BrushPresetForm::setChangeShortcutEnabled(bool enabled)
+{
+	m_presetShortcutButton->setEnabled(enabled);
+}
+
+void BrushPresetForm::choosePresetThumbnailFile()
+{
+	FileWrangler::ImageOpenFn imageOpenCompleted =
+		[this](QImage &img, const QString &) {
+			QPixmap pixmap;
+			if(!img.isNull() && pixmap.convertFromImage(img)) {
+				showPresetThumbnail(pixmap);
+			}
+		};
+	FileWrangler(this).openBrushThumbnail(imageOpenCompleted);
+}
+
+void BrushPresetForm::showPresetThumbnail(const QPixmap &thumbnail)
+{
+	m_presetThumbnail = thumbnail;
+	m_scaledPresetThumbnail =
+		thumbnail.size() == QSize(64, 64)
+			? thumbnail
+			: thumbnail.scaled(
+				  64, 64, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+	renderPresetThumbnail();
+}
+
+void BrushPresetForm::renderPresetThumbnail()
+{
+	QGraphicsScene *scene = m_presetThumbnailView->scene();
+	scene->clear();
+	scene->setSceneRect(QRect(0, 0, 64, 64));
+	QString label = m_presetLabelEdit->text();
+	if(label.trimmed().isEmpty()) {
+		scene->addPixmap(m_scaledPresetThumbnail);
+		emit presetThumbnailChanged(m_scaledPresetThumbnail);
+	} else {
+		QPixmap thumbnail = applyPresetThumbnailLabel(label);
+		scene->addPixmap(thumbnail);
+		emit presetThumbnailChanged(thumbnail);
+	}
+}
+
+QPixmap BrushPresetForm::applyPresetThumbnailLabel(const QString &label)
+{
+	QPixmap thumbnail = m_scaledPresetThumbnail;
+	QPainter painter(&thumbnail);
+	qreal h = thumbnail.height();
+	qreal y = h * 3.0 / 4.0;
+	QRectF rect(0, y, thumbnail.width(), h - y);
+	painter.fillRect(rect, palette().window());
+	painter.setPen(palette().windowText().color());
+	painter.drawText(
+		rect, label, QTextOption(Qt::AlignHCenter | Qt::AlignBaseline));
+	return thumbnail;
+}
+
+void BrushPresetForm::emitPresetDescriptionChanged()
+{
+	emit presetDescriptionChanged(m_presetDescriptionEdit->toPlainText());
+}
+
+
 struct BrushSettingsDialog::Private {
 	struct MyPaintPage {
 		KisDoubleSliderSpinBox *baseValueSpinner;
@@ -31,8 +262,11 @@ struct BrushSettingsDialog::Private {
 		QLabel *indirectLabel;
 	};
 
+	QPushButton *newBrushButton;
+	QPushButton *overwriteBrushButton;
 	QListWidget *categoryWidget;
 	QStackedWidget *stackedWidget;
+	BrushPresetForm *brushPresetForm;
 	QComboBox *brushTypeCombo;
 	QLabel *brushModeLabel;
 	QComboBox *brushModeCombo;
@@ -66,6 +300,7 @@ struct BrushSettingsDialog::Private {
 	KisSliderSpinBox *classicSmudgingMinSpinner;
 	widgets::CurveWidget *classicSmudgingCurve;
 	MyPaintPage myPaintPages[MYPAINT_BRUSH_SETTINGS_COUNT];
+	int presetPageIndex;
 	int generalPageIndex;
 	int classicSizePageIndex;
 	int classicOpacityPageIndex;
@@ -74,8 +309,11 @@ struct BrushSettingsDialog::Private {
 	int mypaintPageIndexes[MYPAINT_BRUSH_SETTINGS_COUNT];
 	DP_BrushShape lastShape;
 	brushes::ActiveBrush brush;
-	bool useBrushSampleCount;
 	int globalSmoothing;
+	int presetId = 0;
+	bool useBrushSampleCount;
+	bool presetAttached = true;
+	bool updating = false;
 };
 
 BrushSettingsDialog::BrushSettingsDialog(QWidget *parent)
@@ -87,6 +325,7 @@ BrushSettingsDialog::BrushSettingsDialog(QWidget *parent)
 	buildDialogUi();
 	d->lastShape = DP_BRUSH_SHAPE_COUNT;
 	d->useBrushSampleCount = true;
+	setPresetAttached(false, 0);
 }
 
 BrushSettingsDialog::~BrushSettingsDialog()
@@ -94,6 +333,59 @@ BrushSettingsDialog::~BrushSettingsDialog()
 	delete d;
 }
 
+
+void BrushSettingsDialog::showPresetPage()
+{
+	d->categoryWidget->setCurrentRow(0);
+	d->stackedWidget->setCurrentIndex(d->presetPageIndex);
+}
+
+void BrushSettingsDialog::showGeneralPage()
+{
+	d->categoryWidget->setCurrentRow(1);
+	d->stackedWidget->setCurrentIndex(d->generalPageIndex);
+}
+
+
+bool BrushSettingsDialog::isPresetAttached() const
+{
+	return d->presetAttached;
+}
+
+int BrushSettingsDialog::presetId() const
+{
+	return d->presetId;
+}
+
+
+void BrushSettingsDialog::setPresetAttached(bool presetAttached, int presetId)
+{
+	utils::ScopedUpdateDisabler disabler(this);
+	d->presetId = presetId;
+	d->presetAttached = presetAttached;
+	d->overwriteBrushButton->setEnabled(presetId > 0);
+	d->brushPresetForm->setChangeShortcutEnabled(presetId > 0);
+}
+
+void BrushSettingsDialog::setPresetName(const QString &presetName)
+{
+	d->brushPresetForm->setPresetName(presetName);
+}
+
+void BrushSettingsDialog::setPresetDescription(const QString &presetDescription)
+{
+	d->brushPresetForm->setPresetDescription(presetDescription);
+}
+
+void BrushSettingsDialog::setPresetThumbnail(const QPixmap &presetThumbnail)
+{
+	d->brushPresetForm->setPresetThumbnail(presetThumbnail);
+}
+
+void BrushSettingsDialog::setPresetShortcut(const QKeySequence &presetShortcut)
+{
+	d->brushPresetForm->setPresetShortcut(presetShortcut);
+}
 
 void BrushSettingsDialog::setForceEraseMode(bool forceEraseMode)
 {
@@ -121,14 +413,19 @@ void BrushSettingsDialog::setGlobalSmoothing(int smoothing)
 void BrushSettingsDialog::updateUiFromActiveBrush(
 	const brushes::ActiveBrush &brush)
 {
+	utils::ScopedUpdateDisabler disabler(this);
+	QScopedValueRollback<bool> rollback(d->updating, true);
 	QSignalBlocker blocker{this};
 	d->brush = brush;
 
 	DP_BrushShape shape = brush.shape();
 	bool shapeChanged = shape != d->lastShape;
+	int prevStackIndex = d->stackedWidget->currentIndex();
 	if(shapeChanged) {
 		d->lastShape = shape;
 		d->categoryWidget->clear();
+		addCategory(
+			tr("Brush"), tr("Brush metadata settings."), d->presetPageIndex);
 		addCategory(
 			tr("General"), tr("Core brush settings."), d->generalPageIndex);
 		setComboBoxIndexByData(d->brushTypeCombo, int(shape));
@@ -154,8 +451,11 @@ void BrushSettingsDialog::updateUiFromActiveBrush(
 	}
 
 	if(shapeChanged) {
-		d->categoryWidget->setCurrentRow(0);
-		d->stackedWidget->setCurrentIndex(d->generalPageIndex);
+		if(prevStackIndex == d->presetPageIndex) {
+			showPresetPage();
+		} else {
+			showGeneralPage();
+		}
 	}
 
 	brushes::StabilizationMode stabilizationMode = brush.stabilizationMode();
@@ -185,9 +485,26 @@ void BrushSettingsDialog::buildDialogUi()
 	QHBoxLayout *splitLayout = new QHBoxLayout;
 	dialogLayout->addLayout(splitLayout);
 
+	QHBoxLayout *buttonLayout = new QHBoxLayout;
+	dialogLayout->addLayout(buttonLayout);
+
+	d->newBrushButton = new QPushButton(
+		QIcon::fromTheme("list-add"), tr("Save as New Brush"), this);
+	buttonLayout->addWidget(d->newBrushButton);
+	connect(
+		d->newBrushButton, &QPushButton::clicked, this,
+		&BrushSettingsDialog::newBrushRequested);
+
+	d->overwriteBrushButton = new QPushButton(
+		QIcon::fromTheme("document-save"), tr("Overwrite Brush"), this);
+	buttonLayout->addWidget(d->overwriteBrushButton);
+	connect(
+		d->overwriteBrushButton, &QPushButton::clicked, this,
+		&BrushSettingsDialog::overwriteBrushRequested);
+
 	QDialogButtonBox *buttonBox =
 		new QDialogButtonBox{QDialogButtonBox::Close, this};
-	dialogLayout->addWidget(buttonBox);
+	buttonLayout->addWidget(buttonBox);
 	connect(buttonBox, &QDialogButtonBox::accepted, this, &QDialog::accept);
 	connect(buttonBox, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
@@ -206,6 +523,7 @@ void BrushSettingsDialog::buildDialogUi()
 	d->stackedWidget->setSizePolicy(
 		QSizePolicy::Expanding, QSizePolicy::Expanding);
 
+	d->presetPageIndex = d->stackedWidget->addWidget(buildPresetPageUi());
 	d->generalPageIndex = d->stackedWidget->addWidget(buildGeneralPageUi());
 	d->classicSizePageIndex =
 		d->stackedWidget->addWidget(buildClassicSizePageUi());
@@ -221,6 +539,29 @@ void BrushSettingsDialog::buildDialogUi()
 				? d->stackedWidget->addWidget(buildMyPaintPageUi(setting))
 				: -1;
 	}
+}
+
+QWidget *BrushSettingsDialog::buildPresetPageUi()
+{
+	d->brushPresetForm = new BrushPresetForm;
+	connect(
+		d->brushPresetForm, &BrushPresetForm::requestShortcutChange, this,
+		&BrushSettingsDialog::requestShortcutChange);
+	connect(
+		d->brushPresetForm, &BrushPresetForm::presetNameChanged, this,
+		&BrushSettingsDialog::presetNameChanged);
+	connect(
+		d->brushPresetForm, &BrushPresetForm::presetDescriptionChanged, this,
+		&BrushSettingsDialog::presetDescriptionChanged);
+	connect(
+		d->brushPresetForm, &BrushPresetForm::presetThumbnailChanged, this,
+		&BrushSettingsDialog::presetThumbnailChanged);
+
+	QScrollArea *scroll = new QScrollArea(this);
+	scroll->setWidgetResizable(true);
+	scroll->setWidget(d->brushPresetForm);
+	utils::bindKineticScrolling(scroll);
+	return scroll;
 }
 
 QWidget *BrushSettingsDialog::buildGeneralPageUi()
@@ -246,11 +587,11 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 		QIcon::fromTheme("drawpile_round"), tr("Soft Round Brush"),
 		int(DP_BRUSH_SHAPE_CLASSIC_SOFT_ROUND));
 	d->brushTypeCombo->addItem(
-		QIcon::fromTheme("draw-brush"), tr("MyPaint Brush"),
+		QIcon::fromTheme("drawpile_mypaint"), tr("MyPaint Brush"),
 		int(DP_BRUSH_SHAPE_MYPAINT));
 	connect(
 		d->brushTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-		[this](int index) {
+		makeBrushChangeCallbackArg<int>([this](int index) {
 			int brushType = d->brushTypeCombo->itemData(index).toInt();
 			switch(brushType) {
 			case DP_BRUSH_SHAPE_CLASSIC_PIXEL_ROUND:
@@ -267,7 +608,7 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 				break;
 			}
 			emitChange();
-		});
+		}));
 
 	d->brushModeLabel = new QLabel{tr("Blend Mode:"), widget};
 	d->brushModeCombo = new QComboBox{widget};
@@ -277,11 +618,11 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	}
 	connect(
 		d->brushModeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-		[this](int index) {
+		makeBrushChangeCallbackArg<int>([this](int index) {
 			d->brush.classic().brush_mode =
 				DP_BlendMode(d->brushModeCombo->itemData(index).toInt());
 			emitChange();
-		});
+		}));
 
 	d->eraseModeLabel = new QLabel{tr("Blend Mode:"), widget};
 	d->eraseModeCombo = new QComboBox{widget};
@@ -291,11 +632,11 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	}
 	connect(
 		d->eraseModeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-		[this](int index) {
+		makeBrushChangeCallbackArg<int>([this](int index) {
 			d->brush.classic().erase_mode =
 				DP_BlendMode(d->eraseModeCombo->itemData(index).toInt());
 			emitChange();
-		});
+		}));
 
 	d->paintModeLabel = new QLabel{tr("Paint Mode:"), widget};
 	d->paintModeCombo = new QComboBox{widget};
@@ -304,7 +645,7 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	d->paintModeCombo->addItem(tr("Wash/Indirect"), false);
 	connect(
 		d->paintModeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-		[this](int index) {
+		makeBrushChangeCallbackArg<int>([this](int index) {
 			if(d->brush.activeType() == brushes::ActiveBrush::CLASSIC) {
 				d->brush.classic().incremental =
 					d->paintModeCombo->itemData(index).toBool();
@@ -313,30 +654,39 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 					d->paintModeCombo->itemData(index).toBool();
 			}
 			emitChange();
-		});
+		}));
 
 	d->eraseModeBox = new QCheckBox{tr("Eraser Mode"), widget};
 	layout->addRow(d->eraseModeBox);
-	connect(d->eraseModeBox, &QCheckBox::stateChanged, [this](int state) {
-		d->brush.classic().erase = state != Qt::Unchecked;
-		d->brush.myPaint().brush().erase = state != Qt::Unchecked;
-		emitChange();
-	});
+	connect(
+		d->eraseModeBox, COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(QCheckBox),
+		makeBrushChangeCallbackArg<compat::CheckBoxState>(
+			[this](compat::CheckBoxState state) {
+				d->brush.classic().erase = state != Qt::Unchecked;
+				d->brush.myPaint().brush().erase = state != Qt::Unchecked;
+				emitChange();
+			}));
 
 	d->colorPickBox =
 		new QCheckBox{tr("Pick Initial Color from Layer"), widget};
 	layout->addRow(d->colorPickBox);
-	connect(d->colorPickBox, &QCheckBox::stateChanged, [this](int state) {
-		d->brush.classic().colorpick = state != Qt::Unchecked;
-		emitChange();
-	});
+	connect(
+		d->colorPickBox, COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(QCheckBox),
+		makeBrushChangeCallbackArg<compat::CheckBoxState>(
+			[this](compat::CheckBoxState state) {
+				d->brush.classic().colorpick = state != Qt::Unchecked;
+				emitChange();
+			}));
 
 	d->lockAlphaBox = new QCheckBox{tr("Lock Alpha (Recolor Mode)"), widget};
 	layout->addRow(d->lockAlphaBox);
-	connect(d->lockAlphaBox, &QCheckBox::stateChanged, [this](int state) {
-		d->brush.myPaint().brush().lock_alpha = state != Qt::Unchecked;
-		emitChange();
-	});
+	connect(
+		d->lockAlphaBox, COMPAT_CHECKBOX_STATE_CHANGED_SIGNAL(QCheckBox),
+		makeBrushChangeCallbackArg<compat::CheckBoxState>(
+			[this](compat::CheckBoxState state) {
+				d->brush.myPaint().brush().lock_alpha = state != Qt::Unchecked;
+				emitChange();
+			}));
 
 	d->spacingSpinner = new KisSliderSpinBox{widget};
 	layout->addRow(d->spacingSpinner);
@@ -347,10 +697,10 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	d->spacingSpinner->setSuffix(tr("%"));
 	connect(
 		d->spacingSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().spacing = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->stabilizationModeCombo = new QComboBox{widget};
 	layout->addRow(tr("Stabilization Mode:"), d->stabilizationModeCombo);
@@ -360,11 +710,12 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 		tr("Average Smoothing"), int(brushes::Smoothing));
 	connect(
 		d->stabilizationModeCombo,
-		QOverload<int>::of(&QComboBox::currentIndexChanged), [this](int index) {
+		QOverload<int>::of(&QComboBox::currentIndexChanged),
+		makeBrushChangeCallbackArg<int>([this](int index) {
 			d->brush.setStabilizationMode(brushes::StabilizationMode(
 				d->stabilizationModeCombo->itemData(index).toInt()));
 			emitChange();
-		});
+		}));
 
 	d->stabilizerSpinner = new KisSliderSpinBox{widget};
 	layout->addRow(d->stabilizerSpinner);
@@ -374,10 +725,10 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	d->stabilizerSpinner->setExponentRatio(3.0);
 	connect(
 		d->stabilizerSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.setStabilizerSampleCount(value);
 			emitChange();
-		});
+		}));
 
 	d->smoothingSpinner = new KisSliderSpinBox{widget};
 	layout->addRow(d->smoothingSpinner);
@@ -386,10 +737,10 @@ QWidget *BrushSettingsDialog::buildGeneralPageUi()
 	d->smoothingSpinner->setSingleStep(1);
 	connect(
 		d->smoothingSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.setSmoothing(value - d->globalSmoothing);
 			emitChange();
-		});
+		}));
 
 	d->stabilizerExplanationLabel = new QLabel{widget};
 	layout->addRow(d->stabilizerExplanationLabel);
@@ -417,10 +768,10 @@ QWidget *BrushSettingsDialog::buildClassicSizePageUi()
 	d->classicSizeSpinner->setSuffix(tr("px"));
 	connect(
 		d->classicSizeSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().size.max = value;
 			emitChange();
-		});
+		}));
 
 	d->classicSizeDynamics = buildClassicDynamics(
 		layout, &brushes::ClassicBrush::setSizeDynamicType,
@@ -434,10 +785,10 @@ QWidget *BrushSettingsDialog::buildClassicSizePageUi()
 	d->classicSizeMinSpinner->setSuffix(tr("px"));
 	connect(
 		d->classicSizeMinSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().size.min = value;
 			emitChange();
-		});
+		}));
 
 	d->classicSizeCurve =
 		new widgets::CurveWidget{tr("Input"), tr("Size"), false, widget};
@@ -445,10 +796,11 @@ QWidget *BrushSettingsDialog::buildClassicSizePageUi()
 	buildClassicApplyToAllButton(d->classicSizeCurve);
 	connect(
 		d->classicSizeCurve, &widgets::CurveWidget::curveChanged,
-		[this](const KisCubicCurve &curve) {
-			d->brush.classic().setSizeCurve(curve);
-			emitChange();
-		});
+		makeBrushChangeCallbackArg<const KisCubicCurve &>(
+			[this](const KisCubicCurve &curve) {
+				d->brush.classic().setSizeCurve(curve);
+				emitChange();
+			}));
 
 	layout->addSpacerItem(
 		new QSpacerItem{0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding});
@@ -474,10 +826,10 @@ QWidget *BrushSettingsDialog::buildClassicOpacityPageUi()
 	d->classicOpacitySpinner->setSuffix(tr("%"));
 	connect(
 		d->classicOpacitySpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().opacity.max = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicOpacityDynamics = buildClassicDynamics(
 		layout, &brushes::ClassicBrush::setOpacityDynamicType,
@@ -491,10 +843,11 @@ QWidget *BrushSettingsDialog::buildClassicOpacityPageUi()
 	d->classicOpacityMinSpinner->setSuffix(tr("%"));
 	connect(
 		d->classicOpacityMinSpinner,
-		QOverload<int>::of(&QSpinBox::valueChanged), [this](int value) {
+		QOverload<int>::of(&QSpinBox::valueChanged),
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().opacity.min = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicOpacityCurve =
 		new widgets::CurveWidget{tr("Input"), tr("Opacity"), false, widget};
@@ -502,10 +855,11 @@ QWidget *BrushSettingsDialog::buildClassicOpacityPageUi()
 	buildClassicApplyToAllButton(d->classicOpacityCurve);
 	connect(
 		d->classicOpacityCurve, &widgets::CurveWidget::curveChanged,
-		[this](const KisCubicCurve &curve) {
-			d->brush.classic().setOpacityCurve(curve);
-			emitChange();
-		});
+		makeBrushChangeCallbackArg<const KisCubicCurve &>(
+			[this](const KisCubicCurve &curve) {
+				d->brush.classic().setOpacityCurve(curve);
+				emitChange();
+			}));
 
 	layout->addSpacerItem(
 		new QSpacerItem{0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding});
@@ -531,10 +885,10 @@ QWidget *BrushSettingsDialog::buildClassicHardnessPageUi()
 	d->classicHardnessSpinner->setSuffix(tr("%"));
 	connect(
 		d->classicHardnessSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().hardness.max = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicHardnessDynamics = buildClassicDynamics(
 		layout, &brushes::ClassicBrush::setHardnessDynamicType,
@@ -548,10 +902,11 @@ QWidget *BrushSettingsDialog::buildClassicHardnessPageUi()
 	d->classicHardnessMinSpinner->setSuffix(tr("%"));
 	connect(
 		d->classicHardnessMinSpinner,
-		QOverload<int>::of(&QSpinBox::valueChanged), [this](int value) {
+		QOverload<int>::of(&QSpinBox::valueChanged),
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().hardness.min = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicHardnessCurve =
 		new widgets::CurveWidget{tr("Input"), tr("Hardness"), false, widget};
@@ -559,10 +914,11 @@ QWidget *BrushSettingsDialog::buildClassicHardnessPageUi()
 	buildClassicApplyToAllButton(d->classicHardnessCurve);
 	connect(
 		d->classicHardnessCurve, &widgets::CurveWidget::curveChanged,
-		[this](const KisCubicCurve &curve) {
-			d->brush.classic().setHardnessCurve(curve);
-			emitChange();
-		});
+		makeBrushChangeCallbackArg<const KisCubicCurve &>(
+			[this](const KisCubicCurve &curve) {
+				d->brush.classic().setHardnessCurve(curve);
+				emitChange();
+			}));
 
 	layout->addSpacerItem(
 		new QSpacerItem{0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding});
@@ -588,10 +944,10 @@ QWidget *BrushSettingsDialog::buildClassicSmudgingPageUi()
 	d->classicSmudgingSpinner->setSuffix(tr("%"));
 	connect(
 		d->classicSmudgingSpinner, QOverload<int>::of(&QSpinBox::valueChanged),
-		[this](int value) {
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().smudge.max = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicColorPickupSpinner = new KisSliderSpinBox{widget};
 	layout->addWidget(d->classicColorPickupSpinner);
@@ -599,10 +955,11 @@ QWidget *BrushSettingsDialog::buildClassicSmudgingPageUi()
 	d->classicColorPickupSpinner->setPrefix(tr("Color Pickup: 1/"));
 	connect(
 		d->classicColorPickupSpinner,
-		QOverload<int>::of(&QSpinBox::valueChanged), [this](int value) {
+		QOverload<int>::of(&QSpinBox::valueChanged),
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().resmudge = value;
 			emitChange();
-		});
+		}));
 
 	d->classicSmudgeDynamics = buildClassicDynamics(
 		layout, &brushes::ClassicBrush::setSmudgeDynamicType,
@@ -616,10 +973,11 @@ QWidget *BrushSettingsDialog::buildClassicSmudgingPageUi()
 	d->classicSmudgingMinSpinner->setSuffix(tr("%"));
 	connect(
 		d->classicSmudgingMinSpinner,
-		QOverload<int>::of(&QSpinBox::valueChanged), [this](int value) {
+		QOverload<int>::of(&QSpinBox::valueChanged),
+		makeBrushChangeCallbackArg<int>([this](int value) {
 			d->brush.classic().smudge.min = value / 100.0;
 			emitChange();
-		});
+		}));
 
 	d->classicSmudgingCurve =
 		new widgets::CurveWidget{tr("Input"), tr("Smudging"), false, widget};
@@ -627,10 +985,11 @@ QWidget *BrushSettingsDialog::buildClassicSmudgingPageUi()
 	buildClassicApplyToAllButton(d->classicSmudgingCurve);
 	connect(
 		d->classicSmudgingCurve, &widgets::CurveWidget::curveChanged,
-		[this](const KisCubicCurve &curve) {
-			d->brush.classic().setSmudgeCurve(curve);
-			emitChange();
-		});
+		makeBrushChangeCallbackArg<const KisCubicCurve &>(
+			[this](const KisCubicCurve &curve) {
+				d->brush.classic().setSmudgeCurve(curve);
+				emitChange();
+			}));
 
 	layout->addSpacerItem(
 		new QSpacerItem{0, 0, QSizePolicy::Minimum, QSizePolicy::Expanding});
@@ -654,21 +1013,21 @@ BrushSettingsDialog::Dynamics BrushSettingsDialog ::buildClassicDynamics(
 		tr("Distance dynamics"), int(DP_CLASSIC_BRUSH_DYNAMIC_DISTANCE));
 	connect(
 		typeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-		[this, typeCombo, setType](int index) {
+		makeBrushChangeCallbackArg<int>([this, typeCombo, setType](int index) {
 			int type = typeCombo->itemData(index).toInt();
 			(d->brush.classic().*setType)(DP_ClassicBrushDynamicType(type));
 			emitChange();
-		});
+		}));
 
 	KisSliderSpinBox *velocitySlider = new KisSliderSpinBox;
 	velocitySlider->setRange(1, 1000);
 	velocitySlider->setPrefix(tr("Maximum Velocity: "));
 	connect(
 		velocitySlider, QOverload<int>::of(&QSpinBox::valueChanged),
-		[=](int value) {
+		makeBrushChangeCallbackArg<int>([=](int value) {
 			(d->brush.classic().*setVelocity)(float(value) / 100.0f);
 			emitChange();
-		});
+		}));
 
 	KisSliderSpinBox *distanceSlider = new KisSliderSpinBox;
 	distanceSlider->setRange(1, 10000);
@@ -676,44 +1035,48 @@ BrushSettingsDialog::Dynamics BrushSettingsDialog ::buildClassicDynamics(
 	distanceSlider->setPrefix(tr("Maximum Distance: "));
 	connect(
 		distanceSlider, QOverload<int>::of(&QSpinBox::valueChanged),
-		[=](int value) {
+		makeBrushChangeCallbackArg<int>([=](int value) {
 			(d->brush.classic().*setDistance)(float(value));
 			emitChange();
-		});
+		}));
 
 	QPushButton *applyVelocityToAllButton =
 		new QPushButton(QIcon::fromTheme("fill-color"), tr("Apply to All"));
 	applyVelocityToAllButton->setToolTip(
 		tr("Set the maximum velocity for Size, Opacity, Hardness and Smudging "
 		   "at once."));
-	connect(applyVelocityToAllButton, &QPushButton::clicked, [=]() {
-		brushes::ClassicBrush &b = d->brush.classic();
-		float maxVelocity = float(velocitySlider->value()) / 100.0f;
-		b.setSizeMaxVelocity(maxVelocity);
-		b.setOpacityMaxVelocity(maxVelocity);
-		b.setHardnessMaxVelocity(maxVelocity);
-		b.setSmudgeMaxVelocity(maxVelocity);
-		emitChange();
-		ToolMessage::showText(
-			tr("Maximum velocity set for all settings in this brush."));
-	});
+	connect(
+		applyVelocityToAllButton, &QPushButton::clicked,
+		makeBrushChangeCallback([=]() {
+			brushes::ClassicBrush &b = d->brush.classic();
+			float maxVelocity = float(velocitySlider->value()) / 100.0f;
+			b.setSizeMaxVelocity(maxVelocity);
+			b.setOpacityMaxVelocity(maxVelocity);
+			b.setHardnessMaxVelocity(maxVelocity);
+			b.setSmudgeMaxVelocity(maxVelocity);
+			emitChange();
+			ToolMessage::showText(
+				tr("Maximum velocity set for all settings in this brush."));
+		}));
 
 	QPushButton *applyDistanceToAllButton =
 		new QPushButton(QIcon::fromTheme("fill-color"), tr("Apply to All"));
 	applyDistanceToAllButton->setToolTip(
 		tr("Set the maximum distance for Size, Opacity, Hardness and Smudging "
 		   "at once."));
-	connect(applyDistanceToAllButton, &QPushButton::clicked, [=]() {
-		brushes::ClassicBrush &b = d->brush.classic();
-		float maxDistance = float(distanceSlider->value());
-		b.setSizeMaxDistance(maxDistance);
-		b.setOpacityMaxDistance(maxDistance);
-		b.setHardnessMaxDistance(maxDistance);
-		b.setSmudgeMaxDistance(maxDistance);
-		emitChange();
-		ToolMessage::showText(
-			tr("Maximum distance set for all settings in this brush."));
-	});
+	connect(
+		applyDistanceToAllButton, &QPushButton::clicked,
+		makeBrushChangeCallback([=]() {
+			brushes::ClassicBrush &b = d->brush.classic();
+			float maxDistance = float(distanceSlider->value());
+			b.setSizeMaxDistance(maxDistance);
+			b.setOpacityMaxDistance(maxDistance);
+			b.setHardnessMaxDistance(maxDistance);
+			b.setSmudgeMaxDistance(maxDistance);
+			emitChange();
+			ToolMessage::showText(
+				tr("Maximum distance set for all settings in this brush."));
+		}));
 
 	QGridLayout *grid = new QGridLayout;
 	grid->setColumnStretch(0, 1);
@@ -737,10 +1100,12 @@ void BrushSettingsDialog::buildClassicApplyToAllButton(
 	applyToAllButton->setToolTip(
 		tr("Set this curve for Size, Opacity, Hardness and Smudging at once."));
 	curve->addButton(applyToAllButton);
-	connect(applyToAllButton, &QPushButton::clicked, [=]() {
-		applyCurveToAllClassicSettings(curve->curve());
-		ToolMessage::showText(tr("Curve set for all settings in this brush."));
-	});
+	connect(
+		applyToAllButton, &QPushButton::clicked, makeBrushChangeCallback([=]() {
+			applyCurveToAllClassicSettings(curve->curve());
+			ToolMessage::showText(
+				tr("Curve set for all settings in this brush."));
+		}));
 }
 
 QWidget *BrushSettingsDialog::buildMyPaintPageUi(int setting)
@@ -765,10 +1130,10 @@ QWidget *BrushSettingsDialog::buildMyPaintPageUi(int setting)
 	connect(
 		page.baseValueSpinner,
 		QOverload<double>::of(&KisDoubleSliderSpinBox::valueChanged),
-		[=](double value) {
+		makeBrushChangeCallbackArg<double>([=](double value) {
 			d->brush.myPaint().settings().mappings[setting].base_value = value;
 			emitChange();
-		});
+		}));
 
 	if(settingInfo->constant) {
 		page.constantLabel = new QLabel{tr("No brush dynamics."), widget};
@@ -808,7 +1173,7 @@ widgets::MyPaintInput *BrushSettingsDialog::buildMyPaintInputUi(
 	d->myPaintPages[setting].inputs[input] = inputWidget;
 	connect(
 		inputWidget, &widgets::MyPaintInput::controlPointsChanged,
-		[this, setting, input]() {
+		makeBrushChangeCallback([this, setting, input]() {
 			widgets::MyPaintInput *otherWidget =
 				d->myPaintPages[setting].inputs[input];
 			brushes::MyPaintBrush &mypaint = d->brush.myPaint();
@@ -816,7 +1181,7 @@ widgets::MyPaintInput *BrushSettingsDialog::buildMyPaintInputUi(
 			mypaint.settings().mappings[setting].inputs[input] =
 				otherWidget->controlPoints();
 			emitChange();
-		});
+		}));
 	return inputWidget;
 }
 
@@ -964,10 +1329,13 @@ void BrushSettingsDialog::updateUiFromMyPaintBrush()
 
 	d->brushModeLabel->setVisible(false);
 	d->brushModeCombo->setVisible(false);
+	d->eraseModeLabel->setVisible(false);
+	d->eraseModeCombo->setVisible(false);
 	d->colorPickBox->setVisible(false);
 	d->spacingSpinner->setVisible(false);
 
 	d->paintModeCombo->setCurrentIndex(brush.incremental ? 0 : 1);
+	d->paintModeCombo->setEnabled(true);
 	d->eraseModeBox->setChecked(brush.erase);
 	d->lockAlphaBox->setChecked(brush.lock_alpha);
 	d->lockAlphaBox->setVisible(true);
@@ -1057,6 +1425,12 @@ void BrushSettingsDialog::emitChange()
 }
 
 
+bool BrushSettingsDialog::isUpdating() const
+{
+	return d->updating;
+}
+
+
 void BrushSettingsDialog::setComboBoxIndexByData(QComboBox *combo, int data)
 {
 	int count = combo->count();
@@ -1124,6 +1498,11 @@ bool BrushSettingsDialog::disableIndirectMyPaintInputs(int setting)
 	default:
 		return false;
 	}
+}
+
+void BrushSettingsDialog::requestShortcutChange()
+{
+	emit shortcutChangeRequested(d->presetId);
 }
 
 }

@@ -1,10 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#ifndef TOOLS_BEZIER_H
-#define TOOLS_BEZIER_H
-
-#include "libclient/tools/tool.h"
+#ifndef LIBCLIENT_TOOLS_BEZIERTOOL_H
+#define LIBCLIENT_TOOLS_BEZIERTOOL_H
 #include "libclient/drawdance/brushengine.h"
+#include "libclient/tools/tool.h"
 
 namespace tools {
 
@@ -15,14 +13,10 @@ class BezierTool final : public Tool {
 public:
 	BezierTool(ToolController &owner);
 
-	void begin(
-		const canvas::Point &point, bool right, float zoom,
-		const QPointF &viewPos) override;
-	void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) override;
-	void hover(const QPointF &point) override;
-	void end() override;
+	void begin(const BeginParams &params) override;
+	void motion(const MotionParams &params) override;
+	void hover(const HoverParams &params) override;
+	void end(const EndParams &params) override;
 	void finishMultipart() override;
 	void cancelMultipart() override;
 	void undoMultipart() override;
@@ -43,8 +37,11 @@ private:
 	drawdance::BrushEngine m_brushEngine;
 	QVector<ControlPoint> m_points;
 	QPointF m_beginPoint;
-	bool m_rightButton;
-	float m_zoom;
+	bool m_rightButton = false;
+	bool m_mirror = false;
+	bool m_flip = false;
+	qreal m_zoom = 1.0;
+	qreal m_angle = 0.0;
 };
 
 }

@@ -21,8 +21,7 @@
  */
 #include "image.h"
 #include "compress.h"
-#include "image_jpeg.h"
-#include "image_png.h"
+#include "draw_context.h"
 #include "image_transform.h"
 #include "paint.h"
 #include <dpcommon/binary.h>
@@ -32,6 +31,9 @@
 #include <dpcommon/input.h>
 #include <dpcommon/output.h>
 #include <dpmsg/messages.h>
+#ifdef DP_LIBSWSCALE
+#    include <libswscale/swscale.h>
+#endif
 
 
 struct DP_Image {
@@ -51,13 +53,6 @@ DP_Image *DP_image_new(int width, int height)
     return img;
 }
 
-static void assign_type(DP_ImageFileType *out_type, DP_ImageFileType type)
-{
-    if (out_type) {
-        *out_type = type;
-    }
-}
-
 static bool guess_png(const unsigned char *buf, size_t size)
 {
     unsigned char sig[] = {0x89, 0x50, 0x4e, 0x47, 0xd, 0xa, 0x1a, 0xa};
@@ -70,63 +65,27 @@ static bool guess_jpeg(const unsigned char *buf, size_t size)
         && ((buf[3] >= 0xe0 && buf[3] <= 0xef) || buf[3] == 0xdb);
 }
 
-DP_Image *DP_image_new_from_file_guess(DP_Input *input,
-                                       const unsigned char *buf, size_t size,
-                                       DP_ImageFileType *out_type)
+static bool guess_webp(const unsigned char *buf, size_t size)
 {
-    DP_Image *(*read_fn)(DP_Input *);
+    unsigned char riff_sig[] = {0x52, 0x49, 0x46, 0x46};
+    unsigned char webp_sig[] = {0x57, 0x45, 0x42, 0x50};
+    return size >= 12 && memcmp(buf, riff_sig, sizeof(riff_sig)) == 0
+        && memcmp(buf + 8, webp_sig, sizeof(webp_sig)) == 0;
+}
+
+DP_ImageFileType DP_image_guess(const unsigned char *buf, size_t size)
+{
     if (guess_png(buf, size)) {
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_PNG);
-        read_fn = DP_image_png_read;
+        return DP_IMAGE_FILE_TYPE_PNG;
     }
     else if (guess_jpeg(buf, size)) {
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_JPEG);
-        read_fn = DP_image_jpeg_read;
+        return DP_IMAGE_FILE_TYPE_JPEG;
+    }
+    else if (guess_webp(buf, size)) {
+        return DP_IMAGE_FILE_TYPE_WEBP;
     }
     else {
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_UNKNOWN);
-        DP_error_set("Could not guess image file format");
-        return NULL;
-    }
-
-    if (DP_input_rewind_by(input, size)) {
-        return read_fn(input);
-    }
-    else {
-        return NULL;
-    }
-}
-
-static DP_Image *read_image_guess(DP_Input *input, DP_ImageFileType *out_type)
-{
-    unsigned char buf[8];
-    bool error;
-    size_t read = DP_input_read(input, buf, sizeof(buf), &error);
-    if (error) {
-        return NULL;
-    }
-    else {
-        return DP_image_new_from_file_guess(input, buf, read, out_type);
-    }
-}
-
-DP_Image *DP_image_new_from_file(DP_Input *input, DP_ImageFileType type,
-                                 DP_ImageFileType *out_type)
-{
-    DP_ASSERT(input);
-    switch (type) {
-    case DP_IMAGE_FILE_TYPE_GUESS:
-        return read_image_guess(input, out_type);
-    case DP_IMAGE_FILE_TYPE_PNG:
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_PNG);
-        return DP_image_png_read(input);
-    case DP_IMAGE_FILE_TYPE_JPEG:
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_JPEG);
-        return DP_image_jpeg_read(input);
-    default:
-        assign_type(out_type, DP_IMAGE_FILE_TYPE_UNKNOWN);
-        DP_error_set("Unknown image file type %d", (int)type);
-        return NULL;
+        return DP_IMAGE_FILE_TYPE_UNKNOWN;
     }
 }
 
@@ -357,8 +316,8 @@ DP_Image *DP_image_new_subimage(DP_Image *img, int x, int y, int width,
 DP_Image *DP_image_transform_pixels(int src_width, int src_height,
                                     const DP_Pixel8 *src_pixels,
                                     DP_DrawContext *dc, const DP_Quad *dst_quad,
-                                    int interpolation, int *out_offset_x,
-                                    int *out_offset_y)
+                                    int interpolation, bool check_bounds,
+                                    int *out_offset_x, int *out_offset_y)
 {
     DP_ASSERT(src_pixels);
     DP_ASSERT(dst_quad);
@@ -382,8 +341,9 @@ DP_Image *DP_image_transform_pixels(int src_width, int src_height,
     int dst_height = DP_rect_height(dst_bounds);
     // Weird distortions can cause the transform to be way oversized. It's not
     // going to fit into a message anyway, so we refuse to work with it.
-    long long max_area = 35000000LL; // A bit larger than 8K, that's plenty.
-    if (DP_int_to_llong(dst_width) * DP_int_to_llong(dst_height) > max_area) {
+    if (check_bounds
+        && DP_int_to_llong(dst_width) * DP_int_to_llong(dst_height)
+               > DP_IMAGE_TRANSFORM_MAX_AREA) {
         DP_error_set("Image transform size out of bounds");
         return NULL;
     }
@@ -410,9 +370,9 @@ DP_Image *DP_image_transform(DP_Image *img, DP_DrawContext *dc,
 {
     DP_ASSERT(img);
     DP_ASSERT(dst_quad);
-    return DP_image_transform_pixels(DP_image_width(img), DP_image_height(img),
-                                     DP_image_pixels(img), dc, dst_quad,
-                                     interpolation, out_offset_x, out_offset_y);
+    return DP_image_transform_pixels(
+        DP_image_width(img), DP_image_height(img), DP_image_pixels(img), dc,
+        dst_quad, interpolation, true, out_offset_x, out_offset_y);
 }
 
 static void thumbnail_scale(int width, int height, int max_width,
@@ -466,6 +426,122 @@ bool DP_image_thumbnail(DP_Image *img, DP_DrawContext *dc, int max_width,
         *out_thumb = NULL;
         return true;
     }
+}
+
+#ifdef DP_LIBSWSCALE
+static int
+get_sws_flags_from_interpolation(DP_ImageScaleInterpolation interpolation)
+{
+    switch (interpolation) {
+    case DP_IMAGE_SCALE_INTERPOLATION_FAST_BILINEAR:
+        return SWS_FAST_BILINEAR;
+    case DP_IMAGE_SCALE_INTERPOLATION_BILINEAR:
+        return SWS_BILINEAR;
+    case DP_IMAGE_SCALE_INTERPOLATION_BICUBIC:
+        return SWS_BILINEAR;
+    case DP_IMAGE_SCALE_INTERPOLATION_EXPERIMENTAL:
+        return SWS_X;
+    case DP_IMAGE_SCALE_INTERPOLATION_NEAREST:
+        return SWS_POINT;
+    case DP_IMAGE_SCALE_INTERPOLATION_AREA:
+        return SWS_AREA;
+    case DP_IMAGE_SCALE_INTERPOLATION_BICUBLIN:
+        return SWS_BICUBLIN;
+    case DP_IMAGE_SCALE_INTERPOLATION_GAUSS:
+        return SWS_GAUSS;
+    case DP_IMAGE_SCALE_INTERPOLATION_SINC:
+        return SWS_SINC;
+    case DP_IMAGE_SCALE_INTERPOLATION_LANCZOS:
+        return SWS_LANCZOS;
+    case DP_IMAGE_SCALE_INTERPOLATION_SPLINE:
+        return SWS_SPLINE;
+    default:
+        DP_warn("Unknown interpolation %d", (int)interpolation);
+        return SWS_BILINEAR;
+    }
+}
+#endif
+
+DP_Image *DP_image_scale_pixels(int src_width, int src_height,
+                                const DP_Pixel8 *src_pixels, DP_DrawContext *dc,
+                                int width, int height, int interpolation)
+{
+    DP_ASSERT(src_pixels);
+    DP_ASSERT(dc);
+    if (width > 0 && height > 0) {
+        if (interpolation < 0) {
+#ifdef DP_LIBSWSCALE
+            struct SwsContext *sws_context = DP_draw_context_sws_context(
+                dc, src_width, src_height, width, height,
+                get_sws_flags_from_interpolation(interpolation));
+            if (sws_context) {
+                const uint8_t *src_data = (const uint8_t *)src_pixels;
+                const int src_stride = src_width * 4;
+
+                DP_Image *dst = DP_image_new(width, height);
+                uint8_t *dst_data = (uint8_t *)DP_image_pixels(dst);
+                const int dst_stride = width * 4;
+
+                sws_scale(sws_context, &src_data, &src_stride, 0, src_height,
+                          &dst_data, &dst_stride);
+
+                return dst;
+            }
+            else if (interpolation == DP_IMAGE_SCALE_INTERPOLATION_NEAREST) {
+                DP_warn("Failed to allocate sws scaling context, falling back "
+                        "to nearest-neighbor transform");
+                interpolation = DP_MSG_TRANSFORM_REGION_MODE_NEAREST;
+            }
+            else {
+                DP_warn("Failed to allocate sws scaling context, falling back "
+                        "to bilinear transform");
+                interpolation = DP_MSG_TRANSFORM_REGION_MODE_BILINEAR;
+            }
+#else
+            switch (interpolation) {
+            case DP_IMAGE_SCALE_INTERPOLATION_FAST_BILINEAR:
+            case DP_IMAGE_SCALE_INTERPOLATION_BILINEAR:
+                interpolation = DP_MSG_TRANSFORM_REGION_MODE_BILINEAR;
+                break;
+            case DP_IMAGE_SCALE_INTERPOLATION_NEAREST:
+                interpolation = DP_MSG_TRANSFORM_REGION_MODE_NEAREST;
+                break;
+            default:
+                DP_warn("Libswscale not compiled in, falling back to bilinear "
+                        "transform");
+                interpolation = DP_MSG_TRANSFORM_REGION_MODE_BILINEAR;
+                break;
+            }
+#endif
+        }
+        DP_Transform tf = DP_transform_scale(
+            DP_transform_identity(),
+            DP_int_to_double(width) / DP_int_to_double(src_width),
+            DP_int_to_double(height) / DP_int_to_double(src_height));
+        DP_Image *result = DP_image_new(width, height);
+        if (DP_image_transform_draw(src_width, src_height, src_pixels, dc,
+                                    result, tf, interpolation)) {
+            return result;
+        }
+        else {
+            DP_image_free(result);
+            return NULL;
+        }
+    }
+    else {
+        DP_error_set("Can't scale to zero dimensions");
+        return NULL;
+    }
+}
+
+DP_Image *DP_image_scale(DP_Image *img, DP_DrawContext *dc, int width,
+                         int height, int interpolation)
+{
+    DP_ASSERT(img);
+    DP_ASSERT(dc);
+    return DP_image_scale_pixels(DP_image_width(img), DP_image_height(img),
+                                 DP_image_pixels(img), dc, width, height,
+                                 interpolation);
 }
 
 bool DP_image_same_pixel(DP_Image *img, DP_Pixel8 *out_pixel)
@@ -561,33 +637,4 @@ DP_UPixelFloat DP_image_sample_color_at_with(int width, int height,
             stamp_buffer, diameter, x, y, last_diameter);
         return sample_dab_color(width, height, get_pixel, user, stamp, opaque);
     }
-}
-
-
-DP_Image *DP_image_read_png(DP_Input *input)
-{
-    DP_ASSERT(input);
-    return DP_image_png_read(input);
-}
-
-DP_Image *DP_image_read_jpeg(DP_Input *input)
-{
-    DP_ASSERT(input);
-    return DP_image_jpeg_read(input);
-}
-
-bool DP_image_write_png(DP_Image *img, DP_Output *output)
-{
-    DP_ASSERT(img);
-    DP_ASSERT(output);
-    return DP_image_png_write(output, DP_image_width(img), DP_image_height(img),
-                              DP_image_pixels(img));
-}
-
-bool DP_image_write_jpeg(DP_Image *img, DP_Output *output)
-{
-    DP_ASSERT(img);
-    DP_ASSERT(output);
-    return DP_image_jpeg_write(output, DP_image_width(img),
-                               DP_image_height(img), DP_image_pixels(img));
 }

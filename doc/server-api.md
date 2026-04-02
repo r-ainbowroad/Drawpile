@@ -32,6 +32,8 @@ Returns server status information:
 Returns a list of server settings:
 
     {
+        "_locked": boolean           (see Admin section locks - this not a setting)
+
         "clientTimeout": seconds     (connection timeout)
         "sessionSizeLimit": bytes    (maximum session size, or 0 for unlimited)
         "sessionCountLimit": integer (maximum number of active sessions)
@@ -41,7 +43,6 @@ Returns a list of server settings:
                                      (0 means no time limit)
         "serverTitle": "string"      (title to be shown in the login box)
         "welcomeMessage": "string")  (welcome chat message sent to new users)
-        "privateUserList": boolean   (if true, user list is never included in announcements)
         "allowGuests": boolean       (allow unauthenticated logins)
         "archive": boolean           (archive file backed sessions instead of deleting them)
         "extauth": boolean           (enable external authentication)
@@ -72,28 +73,31 @@ See also `src/srver/serverconfig.h` for the most up to date list of supported se
 
 ## Sessions
 
-Get a list of active sessions: `GET /api/sessions/`
+Get a list of active sessions: `GET /api/sessions/?v=2` (without the `?v=2` query parameter you just get the sessions array at top-level)
 
 Returns:
 
-    [
-        {
-            "id": "uuid"             (unique session ID)
-            "alias": "alias"         (ID alias, if set)
-            "protocol": "xx:1.2.3"   (protocol version)
-            "userCount": integer     (number of users)
-            "maxUserCount": integer  (maximum number of users)
-            "founder": "username"    (name of the user who created the session)
-            "title": "string"        (session title)
-            "persistent": boolean    (is persistence activated. Only included if feature is enabled serverwide)
-            "hasPassword": boolean   (is the session password protected)
-            "closed": boolean        (is the session closed to new users)
-            "authOnly": boolean      (are only registered users allowed)
-            "nsfm": boolean          (does this session contain age restricted content)
-            "startTime": "timestamp" ()
-            "size": bytes            (session history size)
-        }, ...
-    ]
+    {
+        "_locked": boolean (see Admin section locks)
+        "sessions": [
+            {
+                "id": "uuid"             (unique session ID)
+                "alias": "alias"         (ID alias, if set)
+                "protocol": "xx:1.2.3"   (protocol version)
+                "userCount": integer     (number of users)
+                "maxUserCount": integer  (maximum number of users)
+                "founder": "username"    (name of the user who created the session)
+                "title": "string"        (session title)
+                "persistent": boolean    (is persistence activated. Only included if feature is enabled serverwide)
+                "hasPassword": boolean   (is the session password protected)
+                "closed": boolean        (is the session closed to new users)
+                "authOnly": boolean      (are only registered users allowed)
+                "nsfm": boolean          (does this session contain age restricted content)
+                "startTime": "timestamp" ()
+                "size": bytes            (session history size)
+            }, ...
+        ]
+    }
 
 Implementation: `callSessionJsonApi @ src/libserver/sessionserver.cpp`
 
@@ -101,6 +105,7 @@ Get detailed information about a session: `GET /api/sessions/:id/`
 
     {
         *same fields as above
+        "_locked": boolean      (see Admin section locks)
         "maxSize": bytes        (maximum allowed size of the session)
         "resetThreshold": bytes (autoreset threshold)
         "deputies": boolean     (are trusted users allowed to kick non-trusted users)
@@ -153,6 +158,34 @@ To send a message to all session participants: `PUT /api/sessions/:id/`
 
 To shut down a session: `DELETE /api/sessions/:id/`
 
+To get all listings: `GET /api/sessions/:id/listing`
+
+To list a session: `POST /api/sessions/:id/listing`
+
+    {
+        "url": "http://example.com/listserver"
+    }
+
+To delist a session: `DELETE /api/sessions/:id/listing/id`
+
+To authenticate to a session: `POST /api/sessions/:id/auth`
+
+    {
+        "password": "the password of the session"
+    }
+
+To authenticate to a session (opword): `POST /api/sessions/:id/auth/op`
+
+    {
+        "password": "the opword of the session"
+    }
+
+Returns
+
+    {
+        "status": boolean (is valid)
+    }
+
 Implementation: `callJsonApi @ src/shared/server/session.cpp`
 
 ### Session users
@@ -173,42 +206,95 @@ To send a message to an individual user: `PUT /api/sessions/:sessionid/:userId/`
 
 Implementation: `callUserJsonApi @ src/shared/server/session.cpp`
 
+### Session chat
+
+To start chatting with a session, an initial message must be sent to it to make
+a connection. This connection must be refreshed regularly by hitting any of the
+endpoints below (they don't need to succeed), otherwise the chat connection will
+be terminated and must be reestablished with a message again. The maximum delay
+can be adjusted via the `timeout` parameter upon connection, minimum 30 seconds,
+maximum 15 minutes.
+
+Administrator messages will be sent to the chat as alerts. Connecting,
+disconnecting and messages during an admin chat also go into the server log.
+
+All of these endpoints return the same kind of response on success:
+
+    {
+        "offset": integer    (offset in the total list of messages)
+        "messages": string[] (messages since offset)
+    }
+
+The client is supposed to send `offset + messages.length` to every subsequent
+request to avoid resending the same stuff repeatedly.
+
+Connect to the chat of a session: `POST /api/sessions/:sessionid/chat/`
+
+    {
+        "timeout": integer (in milliseconds, default is 5 minutes)
+        "message": string  (required)
+    }
+
+Send a message to a connected chat: `PUT /api/sessions/:sessionid/chat/`
+
+    {
+        "offset": integer (defaults to 0)
+        "message": string (required)
+    }
+
+Retrieve chat messages: `GET /api/sessions/:sessionid/chat/`
+
+* `?offset=integer`: message offset. Defaults to 0.
+
+Disconnect a chat: `DELETE /api/sessions/:sessionid/chat/`
+
+* `?offset=integer`: message offset. Defaults to 0.
+* `?message=string`: message to send upon disconnect. Defaults to no message.
+
+Implementation: `callChatJsonApi @ src/libserver/session.cpp`
+
 ## Logged in users
 
-`GET /api/users/`
+`GET /api/users/?v=2`
 
-Returns a list of logged in users:
+Returns a list of logged in users (without the `?v=2` query parameter you just get the users array at top-level):
 
-    [
-        {
-            "session": "session ID" (if empty, this user hasn't joined any session yet)
-            "id": integer           (unique only within the session),
-            "name": "user name",
-            "ip": "IP address",
-            "auth": boolean         (is authenticated),
-            "op": boolean           (is session owner),
-            "muted": boolean        (is blocked from chat),
-            "mod": boolean          (is a moderator),
-            "tls": boolean          (is using a secure connection)
-        }
-    ]
+    {
+        "_locked": boolean (see Admin section locks)
+        "users": [
+            {
+                "session": "session ID" (if empty, this user hasn't joined any session yet)
+                "id": integer           (unique only within the session),
+                "name": "user name",
+                "ip": "IP address",
+                "auth": boolean         (is authenticated),
+                "op": boolean           (is session owner),
+                "muted": boolean        (is blocked from chat),
+                "mod": boolean          (is a moderator),
+                "tls": boolean          (is using a secure connection)
+            }
+        ]
+    }
 
 Implementation: `callUserJsonApi @ src/shared/server/sessionserver.cpp`
 
 ## User accounts
 
-`GET /api/accounts/`
+`GET /api/accounts/?v=2`
 
-Returns a list of registered user accounts:
+Returns a list of registered user accounts (without the `?v=2` query parameter you just get the accounts array at top-level):
 
-    [
-        {
-            "id": integer              (internal account ID number)
-            "username": "username"
-            "locked": boolean          (is this account locked)
-            "flags": "flag1,flag2"     (comma separated list of flags)
-        }, ...
-    ]
+    {
+        "_locked": boolean (see Admin section locks)
+        "accounts": [
+            {
+                "id": integer              (internal account ID number)
+                "username": "username"
+                "locked": boolean          (is this account locked)
+                "flags": "flag1,flag2"     (comma separated list of flags)
+            }, ...
+        ]
+    }
 
 Possible user flags are:
 
@@ -235,24 +321,46 @@ To edit an user: `PUT /api/accounts/:id/`
 
 To delete a user: `DELETE /api/accounts/:id/`
 
+To authenticate an user: `POST /api/accounts/auth`
+
+    {
+        "username": "username to authenticate",
+        "password": "user's password"
+    }
+
+Returns the status of the user:
+
+    {
+        "status": integer
+    }
+
+Possible values for status are:
+ * 0: NotFound, user with this name not found
+ * 1: BadPass, supplied password did not match
+ * 2: Banned, this username is banned
+ * 3: Ok, can log in
+
 Implementation: `accountsJsonApi @ src/server/multiserver.cpp`
 
 ## Banlist
 
-`GET /api/banlist/`
+`GET /api/banlist/?v=2`
 
-Returns a list of serverwide IP bans:
+Returns a list of serverwide IP bans (without the `?v=2` query parameter you just get the accounts array at top-level):
 
-    [
-        {
-            "id": ban entry ID number,
-            "ip": "banned IP address",
-            "subnet": "subnet mask (0 means no mask, just the individual address is banned)",
-            "expires": "ban expiration date",
-            "comment": "Freeform comment about the ban",
-            "added": "date when the ban was added"
-        }
-    ]
+    {
+        "_locked": boolean (see Admin section locks)
+        "bans": [
+            {
+                "id": ban entry ID number,
+                "ip": "banned IP address",
+                "subnet": "subnet mask (0 means no mask, just the individual address is banned)",
+                "expires": "ban expiration date",
+                "comment": "Freeform comment about the ban",
+                "added": "date when the ban was added"
+            }
+        ]
+    }
 
 To add a ban, make a `POST` request to `/api/banlist/`:
 
@@ -274,6 +382,7 @@ Implementation: `banlistJsonApi @ src/server/multiserver.cpp`
 Returns:
 
     {
+        "_locked": boolean (see Admin section locks)
         "enabled": boolean
         "whitelist": [
             "regexp",
@@ -334,3 +443,42 @@ Possible topics are:
  * Status: general status messages
 
 Implementation: `logJsonApi @ src/server/multiserver.cpp`
+
+
+## Admin section locks
+
+You can lock sections for editing. This will block all non-GET and non-HEAD requests from executing. This helps avoid accidentally changing settings you didn't mean to. You can also optionally set an unlock password, which can be used sorta as a user account substitute. Relevant endpoints return a `_locked` field in their response to indicate if that section is locked.
+
+`GET /api/locks/`
+
+Show the state of admin section locks.
+
+    {
+        "supported": boolean (if locks are supported, true when using a config database)
+        "password": boolean  (whether an unlock password is set)
+        "sections": {
+            "accounts": boolean             (accounts endpoints)
+            "bans": boolean                 (internal ban endpoints)
+            "extbans": boolean              (external ban endpoints)
+            "listserverwhitelist": boolean  (listing whitelist endpoints)
+            "server": boolean               (server settings endpoint)
+            "sessions": boolean             (session and users endpoints)
+        }
+    }
+
+`PUT /api/locks`
+
+Change admin section locks.
+
+    {
+        "password": string   (password to use or set)
+        "sections": []string (section names from above to lock)
+    }
+
+When sections is non-empty, this will lock the given sections and set the password, if any. If they are empty, it will clear the locked sections and password. If a password is set, it will be checked against the given password and return an error if they don't match.
+
+If you lock yourself out and forget the password, you can clear the password hash in the database file manually. You need write access to that file on the server machine, it's not something you can do via the HTTP interface. To do this, run the following:
+
+    sqlite3 PATH_TO_DATABASE "delete from settings where key = '_lock_admin_hash'"
+
+You need to have `sqlite3` installed, usually this is available in package managers under that name. `PATH_TO_DATABASE` is the path to your drawpile-srv settings database file, the one you specify via `-d` or `--database` on startup.

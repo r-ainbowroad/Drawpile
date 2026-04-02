@@ -2,7 +2,9 @@
 #ifndef LIBCLIENT_SERVER_BUILTINSESSION_H
 #define LIBCLIENT_SERVER_BUILTINSESSION_H
 #include "libclient/drawdance/aclstate.h"
+#include "libclient/server/builtinreset.h"
 #include "libserver/session.h"
+#include <QSharedPointer>
 
 namespace canvas {
 class PaintEngine;
@@ -29,25 +31,40 @@ public:
 	BuiltinSession &operator=(BuiltinSession &&) = delete;
 
 	bool supportsAutoReset() const override;
-	void readyToAutoReset(int ctxId) override;
+	void readyToAutoReset(
+		const AutoResetResponseParams &params, const QString &payload) override;
 
 	void doInternalReset(const drawdance::CanvasState &canvasState);
 
+	StreamResetStartResult
+	handleStreamResetStart(int ctxId, const QString &correlator) override;
+
+	StreamResetAbortResult handleStreamResetAbort(int ctxId) override;
+
+	StreamResetPrepareResult
+	handleStreamResetFinish(int ctxId, int expectedMessageCount) override;
+
 protected:
 	void addToHistory(const net::Message &msg) override;
+	void onSessionInitialized() override;
 	void onSessionReset() override;
 	void onClientJoin(Client *client, bool host) override;
+	void onClientDeop(Client *client) override;
+	void onResetStream(Client &client, const net::Message &msg) override;
+	void onStateChanged() override;
+	void chatMessageToAll(const net::Message &msg) override;
 
 private:
-    void internalReset(const drawdance::CanvasState &canvasState);
+	bool haveAnyClientAwaitingReset() const;
+	void startInternalReset(const drawdance::CanvasState &canvasState);
+	void finishInternalReset();
 
 	canvas::PaintEngine *m_paintEngine;
 	drawdance::AclState m_acls;
-	net::MessageList m_resetImage;
-	size_t m_resetImageSize = 0;
 	QString m_pinnedMessage;
 	int m_defaultLayer = 0;
-    bool m_softResetRequested = false;
+	bool m_softResetRequested = false;
+	QSharedPointer<BuiltinReset> m_reset;
 };
 }
 

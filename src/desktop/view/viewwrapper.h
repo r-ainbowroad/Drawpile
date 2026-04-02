@@ -24,6 +24,7 @@ public:
 	QString pressureCurveAsString() const override;
 
 	QPoint viewCenterPoint() const override;
+	QPointF viewTransformOffset() const override;
 	bool isPointVisible(const QPointF &point) const override;
 	QRectF screenRect() const override;
 
@@ -44,8 +45,10 @@ public:
 	void setShowOwnUserMarker(bool showOwnUserMarker) override;
 	void setPointerTracking(bool pointerTracking) override;
 	void setShowToggleItems(bool showToggleItems) override;
+	void setShowSelectionMask(bool showSelectionMask) override;
 
 	void setCatchupProgress(int percent, bool force) override;
+	void setStreamResetProgress(int percent) override;
 	void setSaveInProgress(bool saveInProgress) override;
 
 	void showDisconnectedWarning(
@@ -53,6 +56,8 @@ public:
 	void hideDisconnectedWarning() override;
 	void showResetNotice(bool compatibilityMode, bool saveInProgress) override;
 	void hideResetNotice() override;
+
+	void showPopupNotice(const QString &message) override;
 
 	void disposeScene() override;
 

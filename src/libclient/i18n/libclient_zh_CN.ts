@@ -4,7 +4,7 @@
 <context>
     <name>AvatarListModel</name>
     <message>
-        <location filename="../utils/avatarlistmodel.cpp" line="+113"/>
+        <location filename="../utils/avatarlistmodel.cpp" line="+114"/>
         <source>No avatar</source>
         <translation>无头像</translation>
     </message>
@@ -15,9 +15,34 @@
     </message>
 </context>
 <context>
+    <name>BrushShortcutModel</name>
+    <message>
+        <location filename="../utils/brushshortcutmodel.cpp" line="+65"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>冲突</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (冲突)</translation>
+    </message>
+    <message>
+        <location line="+85"/>
+        <source>Brush</source>
+        <translation>笔刷预设</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shortcut</source>
+        <translation>快捷键</translation>
+    </message>
+</context>
+<context>
     <name>CanvasSaverRunnable</name>
     <message>
-        <location filename="../export/canvassaverrunnable.cpp" line="+35"/>
+        <location filename="../export/canvassaverrunnable.cpp" line="+84"/>
         <source>Bad arguments, this is probably a bug in Drawpile.</source>
         <translation>糟糕的争论, 这可能是Drawpile的一个bug.</translation>
     </message>
@@ -55,7 +80,19 @@
 <context>
     <name>CanvasShortcutsModel</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="+94"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="+79"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>冲突</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (冲突)</translation>
+    </message>
+    <message>
+        <location line="+76"/>
         <source>Shortcut</source>
         <translation>快捷键</translation>
     </message>
@@ -70,7 +107,7 @@
         <translation>修饰键</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+66"/>
         <source>%1</source>
         <extracomment>Example: &quot;Pan Canvas&quot;</extracomment>
         <translation>%1</translation>
@@ -105,7 +142,7 @@
         <translation>+</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+40"/>
         <source>Unset</source>
         <translation>未设置</translation>
     </message>
@@ -191,13 +228,33 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Free Rotate Canvas</source>
+        <translation>自由旋转画布</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation>更改色相</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation>更改饱和度</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
+        <translation>更改明度</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Unknown Action %1</source>
         <translation>未知动作%1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Inverted, Swap Axes</source>
-        <translation>反转,切换轴向</translation>
+        <translation>反转, 切换轴向</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -213,7 +270,7 @@
 <context>
     <name>CertificateStoreModel</name>
     <message>
-        <location filename="../utils/certificatestoremodel.cpp" line="+24"/>
+        <location filename="../utils/certificatestoremodel.cpp" line="+25"/>
         <source>&apos;%1&apos; does not contain any valid host certificates.</source>
         <translation>&apos;%1&apos; 不包含任何有效的服务器证书.</translation>
     </message>
@@ -233,7 +290,7 @@
         <translation>&apos;%1&apos; 包含一个有多个服务器名的证书, 目前不支持.</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+140"/>
         <source>Could not read certificate from &apos;%1&apos;.</source>
         <translation>无法从&apos;%1&apos;读取证书.</translation>
     </message>
@@ -261,27 +318,34 @@
 <context>
     <name>CustomShortcutModel</name>
     <message>
-        <location filename="../utils/customshortcutmodel.cpp" line="+52"/>
+        <location filename="../utils/customshortcutmodel.cpp" line="+57"/>
         <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
         <translation>冲突</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (冲突)</translation>
+    </message>
+    <message>
+        <location line="+126"/>
         <source>Action</source>
         <translation>动作</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Shortcut</source>
         <translation>快捷键</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Alternate</source>
         <translation>备选</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Default</source>
         <translation>默认</translation>
     </message>
@@ -289,7 +353,7 @@
 <context>
     <name>Document</name>
     <message>
-        <location filename="../document.cpp" line="+715"/>
+        <location filename="../document.cpp" line="+1005"/>
         <source>Unknown format.</source>
         <translation>未知格式.</translation>
     </message>
@@ -313,13 +377,18 @@
         <source>Unknown error.</source>
         <translation>未知错误.</translation>
     </message>
+    <message>
+        <location line="+664"/>
+        <source>Error saving image</source>
+        <translation>保存图片时出现错误</translation>
+    </message>
 </context>
 <context>
     <name>FfmpegExporter</name>
     <message>
         <location filename="../export/ffmpegexporter.cpp" line="+62"/>
         <source>You can downlod a Windows version of ffmpeg from &lt;a href=&quot;https://ffmpeg.org/download.html&quot;&gt;ffmpeg.org&lt;/a&gt;. Choose ffmpeg.exe for the path to ffmpeg in Drawpile.</source>
-        <translation>你可以从 &lt;a href=&quot;https://ffmpeg.org/download.html&quot;&gt;ffmpeg.org&lt;/a&gt; 中下载Windows版本的 ffmpeg. 然后在 ffmpeg 路径方框里选择解压出来的 ffmpeg.exe .</translation>
+        <translation>你可以从&lt;a href=&quot;https://ffmpeg.org/download.html&quot;&gt;ffmpeg.org&lt;/a&gt;中下载Windows版本的ffmpeg. 然后在路径里选择解压出来的 ffmpeg.exe 程序.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -335,7 +404,7 @@
         <location line="+98"/>
         <source>Failed to start ffmpeg using &apos;%1&apos;. %2</source>
         <extracomment>%1 is the path to ffmpeg, %2 is the note on what to do to acquire ffmpeg, e.g. download it on Windows or install the package on Linux.</extracomment>
-        <translation>使用 &apos;%1&apos; 启动ffmpeg失败. %2</translation>
+        <translation>使用 &apos;%1&apos; 启动 ffmpeg 失败. %2</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -346,6 +415,26 @@
         <location line="+3"/>
         <source>Ffmpeg process error</source>
         <translation>ffmpeg进程错误</translation>
+    </message>
+</context>
+<context>
+    <name>FillSettings</name>
+    <message>
+        <location filename="../tools/floodfill.cpp" line="+322"/>
+        <source>Filling…</source>
+        <translation>填充…</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>No layer selected.</source>
+        <translation>未选择图层.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Can&apos;t fill layer group %1.
+Select a regular layer instead.</source>
+        <translation>无法填充图层组 %1.
+请选择一个常规图层.</translation>
     </message>
 </context>
 <context>
@@ -364,6 +453,14 @@
         <location line="+2"/>
         <source>Visibility: Parent</source>
         <translation>可见性: 限制</translation>
+    </message>
+</context>
+<context>
+    <name>MagicWandSettings</name>
+    <message>
+        <location filename="../tools/magicwand.cpp" line="+291"/>
+        <source>Selecting…</source>
+        <translation>选择…</translation>
     </message>
 </context>
 <context>
@@ -452,7 +549,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../drawdance/canvasstate.cpp" line="+45"/>
+        <location filename="../drawdance/canvasstate.cpp" line="+48"/>
         <source>Layer %1</source>
         <translation>图层 %1</translation>
     </message>
@@ -460,7 +557,7 @@
 <context>
     <name>QShortcut</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="-103"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="-139"/>
         <source>Shift</source>
         <translation>Shift键</translation>
     </message>
@@ -483,12 +580,12 @@
 <context>
     <name>SessionListingModel</name>
     <message>
-        <location filename="../net/sessionlistingmodel.cpp" line="+451"/>
+        <location filename="../net/sessionlistingmodel.cpp" line="+522"/>
         <source>(untitled)</source>
         <translation>(未命名)</translation>
     </message>
     <message>
-        <location line="-380"/>
+        <location line="-446"/>
         <source>%1d%2h%3m</source>
         <translation>%1d%2h%3m</translation>
     </message>
@@ -498,19 +595,19 @@
         <translation>%1h%2m</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>%1m</source>
         <translation>%1m</translation>
     </message>
     <message numerus="yes">
-        <location line="+94"/>
+        <location line="+106"/>
         <source>%1/%n users</source>
         <translation>
             <numerusform>%1/%n 用户</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+3"/>
         <source>%n users</source>
         <translation>
             <numerusform>%n 用户</numerusform>
@@ -529,7 +626,7 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Compatible</source>
         <translation>兼容的</translation>
     </message>
@@ -539,7 +636,7 @@
         <translation>需要兼容模式 (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Requires newer client (%1)</source>
         <translation>需要新的客户端版本 (%1)</translation>
     </message>
@@ -549,47 +646,57 @@
         <translation>不兼容 (%1)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>unknown version</source>
         <translation>未知版本</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+113"/>
         <source>Compatibility</source>
         <translation>兼容性</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Server</source>
         <translation>服务器</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>用户</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>活跃</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Owner</source>
         <translation>所有者</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Age</source>
         <translation>存在时长</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+169"/>
+        <source>incompatible</source>
+        <translation>不兼容的</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>joining from web not allowed</source>
+        <translation>不允许通过网页加入</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>closed</source>
         <translation>已关闭的</translation>
     </message>
@@ -609,12 +716,12 @@
     <message>
         <location filename="../canvas/blendmodes.cpp" line="+40"/>
         <source>Normal</source>
-        <translation>普通</translation>
+        <translation>正常</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Recolor</source>
-        <translation>Recolor</translation>
+        <translation>重新着色</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -726,11 +833,16 @@
         <source>Color</source>
         <translation>颜色</translation>
     </message>
+    <message>
+        <location line="+10"/>
+        <source>Unknown</source>
+        <translation>未知的</translation>
+    </message>
 </context>
 <context>
     <name>brushes::BrushPresetModel</name>
     <message>
-        <location filename="../brushes/brushpresetmodel.cpp" line="+600"/>
+        <location filename="../brushes/brushpresetmodel.cpp" line="+1367"/>
         <source>Default</source>
         <translation>Default</translation>
     </message>
@@ -738,7 +850,7 @@
 <context>
     <name>brushes::BrushPresetTagModel</name>
     <message>
-        <location line="-103"/>
+        <location line="-128"/>
         <source>All</source>
         <translation>全部</translation>
     </message>
@@ -750,7 +862,7 @@
     <message>
         <location line="+7"/>
         <source>Show all brushes, regardless of tagging.</source>
-        <translation>显示全部笔刷,不管是否添加标签.</translation>
+        <translation>显示全部笔刷, 不管是否添加标签.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -758,7 +870,7 @@
         <translation>显示未添加标签的笔刷.</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+198"/>
         <source>Default</source>
         <translation>Default</translation>
     </message>
@@ -768,18 +880,18 @@
         <translation>Classic Brush %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Converted from %1.</source>
         <translation>Converted from %1.</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+211"/>
+        <location line="+16"/>
+        <location line="+457"/>
         <source>Can&apos;t open &apos;%1&apos;.</source>
         <translation>无法打开 &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-423"/>
         <source>Invalid brush pack: order.conf not found inside</source>
         <translation>无效笔刷包: 里面未找到order.conf</translation>
     </message>
@@ -789,12 +901,12 @@
         <translation>未分类 %1</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Invalid brush pack: order.conf contains no brushes</source>
         <translation>无效笔刷包: order.conf 未包含笔刷</translation>
     </message>
     <message>
-        <location line="+73"/>
+        <location line="+71"/>
         <source>Could not create brush preset &apos;%1&apos;.</source>
         <translation>无法创建笔刷预设&apos;%1&apos;.</translation>
     </message>
@@ -804,7 +916,32 @@
         <translation>无法将笔刷&apos;%1&apos;分配给标签&apos;%2&apos;.</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+34"/>
+        <source>Unknown brush format in file &apos;%1&apos;</source>
+        <translation>文件 &apos;%1&apos; 中的未知笔刷格式</translation>
+    </message>
+    <message>
+        <location line="+72"/>
+        <source>Brush file &apos;%1&apos; does not contain a JSON object</source>
+        <translation>笔刷文件 &apos;%1&apos; 不包含 JSON 对象</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Brush file &apos;%1&apos; has invalid version %d</source>
+        <translation>笔刷文件 &apos;%1&apos; 中有无效版本 %d</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Brush file &apos;%1&apos; contains invalid &apos;color&apos; setting</source>
+        <translation>笔刷文件 &apos;%1&apos; 包含无效 &apos;颜色&apos; 设置</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Brush file &apos;%1&apos; contains obsolete &apos;%2&apos; setting</source>
+        <translation>笔刷文件 &apos;%1&apos; 包含旧的 &apos;%2&apos; 设置</translation>
+    </message>
+    <message>
+        <location line="+129"/>
         <source>No brushes exported</source>
         <translation>没有笔刷导出</translation>
     </message>
@@ -819,47 +956,42 @@
         <translation>错误写入 &apos;%1&apos;: %2</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Can&apos;t export tag &apos;%1&apos;</source>
         <translation>无法导出标签 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Missing preset %1</source>
         <translation>缺少预设 %1</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Invalid preset %1</source>
-        <translation>无效预设 %1</translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+17"/>
         <source>Can&apos;t export preset &apos;%1&apos;</source>
         <translation>无法导出预设 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+11"/>
         <source>Can&apos;t export preset thumbnail &apos;%1&apos;</source>
         <translation>无法导出预设图标 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="-180"/>
+        <location line="-425"/>
         <source>Could not create tag &apos;%1&apos;.</source>
         <translation>无法创建标签&apos;%1&apos;.</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+44"/>
         <source>Can&apos;t read brush file &apos;%1&apos;</source>
         <translation>无法读取笔刷文件 &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+81"/>
         <source>Brush file &apos;%1&apos; does not contain valid JSON: %1</source>
         <translation>笔刷文件 &apos;%1&apos; 不包含有效的 JSON: %1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-55"/>
         <source>Can&apos;t load brush from brush file &apos;%1&apos;</source>
         <translation>无法从笔刷文件&apos;%1&apos;中加载笔刷</translation>
     </message>
@@ -867,7 +999,7 @@
 <context>
     <name>canvas::PaintEngine</name>
     <message>
-        <location filename="../canvas/paintengine.cpp" line="+169"/>
+        <location filename="../canvas/paintengine.cpp" line="+205"/>
         <source>Layer %1</source>
         <translation>图层 %1</translation>
     </message>
@@ -933,38 +1065,16 @@
 <context>
     <name>impex::AnimationImporter</name>
     <message>
-        <location filename="../import/animationimporter.cpp" line="+48"/>
+        <location filename="../import/animationimporter.cpp" line="+30"/>
+        <source>Frame %1</source>
+        <extracomment>Title for imported animation layers.</extracomment>
+        <translation>帧 %1</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Frames %1</source>
         <extracomment>Title for imported animation tracks and layer groups.</extracomment>
         <translation>帧数 %1</translation>
-    </message>
-</context>
-<context>
-    <name>net::AnnouncementListModel</name>
-    <message>
-        <location filename="../net/announcementlist.cpp" line="+31"/>
-        <source>Private</source>
-        <translation>私密</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Public</source>
-        <translation>公开</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Server</source>
-        <translation>服务器</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Room code</source>
-        <translation>房间代码</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Mode</source>
-        <translation>模式</translation>
     </message>
 </context>
 <context>
@@ -1029,39 +1139,49 @@
 <context>
     <name>net::Client</name>
     <message>
-        <location filename="../net/client.cpp" line="+440"/>
+        <location filename="../net/client.cpp" line="+541"/>
         <source>%1 banned by %2.</source>
-        <translation>%1已被%2禁止IP.</translation>
+        <translation>%1 已被 %2 禁止IP.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 kicked by %2.</source>
-        <translation>%1已被%2踢除.</translation>
+        <translation>%1 已被 %2 踢除.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>%1 made operator by the server.</source>
-        <translation>%1被服务器赋予了房间管理员身份.</translation>
+        <translation>%1 被服务器赋予了房间管理员身份.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 made operator by %2.</source>
-        <translation>%1被%2赋予了房间管理员身份.</translation>
+        <translation>%1 被 %2 赋予了房间管理员身份.</translation>
     </message>
     <message>
         <location line="+6"/>
-        <source>Operator status revoked from %1 by the server.</source>
-        <translation>%1的房间管理员身份已被服务器移除.</translation>
+        <source>%1 made operator via invite created by a server administrator.</source>
+        <translation>%1 通过服务器管理员创建的邀请成为操作员。</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="+4"/>
+        <source>%1 made operator via invite created by %2.</source>
+        <translation>%1 通过 %2 创建的邀请成为操作员。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Operator status revoked from %1 by the server.</source>
+        <translation>%1 的房间管理员身份已被服务器移除.</translation>
+    </message>
+    <message>
+        <location line="-511"/>
         <source>You have been kicked.</source>
         <translation>你已被踢除.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>You have been kicked by %1.</source>
-        <translation>你已被%1踢除.</translation>
+        <translation>你已被 %1 踢除.</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -1094,7 +1214,7 @@
         <translation>断开连接: %1</translation>
     </message>
     <message>
-        <location line="+324"/>
+        <location line="+420"/>
         <source>Only moderators can export plain bans.</source>
         <extracomment>&quot;Plain&quot; meaning &quot;not encrypted.&quot;</extracomment>
         <translation>只有服务器管理员可以导出普通的被禁的用户.</translation>
@@ -1140,9 +1260,29 @@
         <translation>该服务器不支持导入加密的被禁的用户.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+14"/>
+        <source>Session password removed by a server administrator. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>房间密码已被服务器管理员移除. 此服务器不允许通过浏览器加入公共房间, 它们将被断开连接.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session password removed by %1. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>房间密码已被 %1 移除. 此服务器不允许通过浏览器加入公共房间, 它们将被断开连接.</translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>%1 trusted via invite created by a server administrator.</source>
+        <translation>%1 通过服务器管理员创建的邀请获得信任。</translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>Operator status revoked from %1 by %2.</source>
-        <translation>%1的房间管理员身份已被%2移除.</translation>
+        <translation>%1 的房间管理员身份已被 %2 移除.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session is out of space! To continue drawing, an operator must reset it to bring it down to a smaller size. This can be done via Session &gt; Reset.</source>
+        <translation>房间缓存空间不足! 要想继续绘制, 房间管理员必须将房间重置到一个较小的大小. 这可以通过菜单中的 房间&gt;重置... 来完成.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1157,10 +1297,30 @@
     <message>
         <location line="+3"/>
         <source>Preparing for session reset! Please wait, the session should be available again shortly…</source>
-        <translation>准备重置房间! 请稍等,房间应该很快可以重新使用…</translation>
+        <translation>准备重置房间! 请稍等, 房间应该很快可以重新使用…</translation>
     </message>
     <message>
         <location line="+4"/>
+        <source>Preparing for session reset by %1! Please wait, the session should be available again shortly…</source>
+        <translation>准备由 %1 重置房间! 请稍等, 房间应该很快可以重新使用…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is compressing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>%1 正在压缩画布! 请稍等, 房间应该很快可以重新使用…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is replacing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>%1 正在替换画布! 请稍等, 房间应该很快可以重新使用…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is reverting the canvas to a previous state! Please wait, the session should be available again shortly…</source>
+        <translation>%1 正在将画布还原到之前的状态! 请稍等, 房间应该很快可以重新使用…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Session terminated by moderator (%1).</source>
         <extracomment>%1 is the name of the moderator.</extracomment>
         <translation>房间已被服务器管理员 (%1) 终止.</translation>
@@ -1180,59 +1340,120 @@
     <message>
         <location line="+8"/>
         <source>%1 trusted by the server.</source>
-        <translation>%1被服务器赋予了信任用户身份.</translation>
+        <translation>%1 被服务器赋予了信任用户身份.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 trusted by %2.</source>
-        <translation>%1被%2赋予了信任用户身份.</translation>
+        <translation>%1 被 %2 赋予了信任用户身份.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>%1 trusted via invite created by %2.</source>
+        <translation>通过 %2 创建的邀请，%1 受到信任。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>%1 untrusted by the server.</source>
-        <translation>%1的信任用户身份已被服务器移除.</translation>
+        <translation>%1 的信任用户身份已被服务器移除.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 untrusted by %2.</source>
-        <translation>%1的信任用户身份已被%2移除.</translation>
+        <translation>%1 的信任用户身份已被 %2 移除.</translation>
+    </message>
+</context>
+<context>
+    <name>net::InviteListModel</name>
+    <message>
+        <location filename="../net/invitelistmodel.cpp" line="+119"/>
+        <source>No invite codes, click Create to add one.</source>
+        <translation>没有邀请代码, 请点击创建来添加一个.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Used %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username.</extracomment>
+        <translation>%1 由 %2 使用</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Created %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username</extracomment>
+        <translation>%1 由 %2 创建</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Operator and Trusted</source>
+        <translation>房间管理员和信任用户</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Operator</source>
+        <translation>房间管理员</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Trusted</source>
+        <translation>信任用户</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1/%2</source>
+        <extracomment>This is the &quot;uses&quot; column in the invite code table. %1 is how often the invite has been used, %2 is how many there are total.</extracomment>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Code</source>
+        <translation>代码</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Creator</source>
+        <translation>创建者</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Role</source>
+        <translation>角色</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uses</source>
+        <translation>使用</translation>
     </message>
 </context>
 <context>
     <name>net::LoginHandler</name>
     <message>
-        <location filename="../net/login.cpp" line="+105"/>
-        <location line="+458"/>
+        <location filename="../net/login.cpp" line="+109"/>
+        <location line="+569"/>
         <source>Invalid state</source>
         <translation>无效状态</translation>
     </message>
     <message>
-        <location line="-416"/>
+        <location line="-512"/>
         <location line="+8"/>
-        <location line="+128"/>
-        <location line="+318"/>
-        <location line="+165"/>
-        <location line="+47"/>
+        <location line="+131"/>
+        <location line="+408"/>
+        <location line="+181"/>
+        <location line="+80"/>
         <source>Incompatible server</source>
         <translation>服务器不兼容</translation>
     </message>
     <message>
-        <location line="-651"/>
+        <location line="-793"/>
         <source>Server is for a different Drawpile version!</source>
         <translation>服务器不支持当前的Drawpile版本！</translation>
     </message>
     <message>
-        <location line="+105"/>
-        <source>Secure mode not enabled on a trusted host!</source>
-        <translation>安全模式没有在信任的主机上启动!</translation>
-    </message>
-    <message>
-        <location line="+781"/>
+        <location line="+1042"/>
         <source>Username already taken!</source>
         <translation>用户名已被使用!</translation>
     </message>
     <message>
-        <location line="-673"/>
+        <location line="-797"/>
         <source>This server does not allow guest logins</source>
         <translation>此服务器不支持非注册用户登录</translation>
     </message>
@@ -1248,7 +1469,7 @@
         <translation>认证服务器错误: %1</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+130"/>
         <source>Server misconfiguration: invalid ext-auth URL</source>
         <translation>服务器配置错误：ext-auth URL无效</translation>
     </message>
@@ -1258,17 +1479,12 @@
         <translation>不支持ext-auth的URL方案</translation>
     </message>
     <message>
-        <location line="+173"/>
+        <location line="+193"/>
         <source>New version</source>
         <translation>新版本</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Unknown version</source>
-        <translation>未知版本</translation>
-    </message>
-    <message>
-        <location line="-42"/>
+        <location line="-45"/>
         <source>Session not yet started!</source>
         <translation>房间还未创建!</translation>
     </message>
@@ -1278,18 +1494,13 @@
         <translation>已被控制面板屏蔽</translation>
     </message>
     <message>
-        <location line="+267"/>
+        <location line="+318"/>
         <location line="+21"/>
         <source>Invalid SSL certificate for host %1</source>
         <translation>服务器 %1 证书无效</translation>
     </message>
     <message>
-        <location line="-18"/>
-        <source>Certificate of a trusted server has changed!</source>
-        <translation>信任的服务器证书已更改!</translation>
-    </message>
-    <message>
-        <location line="+94"/>
+        <location line="+82"/>
         <source>Server is full!</source>
         <translation>服务器已满!</translation>
     </message>
@@ -1324,24 +1535,34 @@
         <translation>此服务器只允许通过直接链接加入房间.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+3"/>
+        <source>Invalid host name.</source>
+        <translation>无效服务器名.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re not allowed to host public sessions here, only personal sessions are allowed. You can switch from public to personal in the Session tab.</source>
+        <translation>你不能在这里创建公共房间, 只有私人房间允许被创建. 你可以在房间栏中切换到私人房间来重新创建.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Client failed to serialize command</source>
         <translation>客户端序列化命令失败</translation>
     </message>
     <message>
-        <location line="-80"/>
+        <location line="-90"/>
         <source>Cancelled</source>
         <translation>已取消</translation>
     </message>
     <message>
-        <location line="-769"/>
+        <location line="-923"/>
         <source>This server doesn&apos;t provide a way to log in for joining a session!</source>
-        <translation>此服务器不提供登录方式来加入房间!</translation>
+        <translation>此服务器没有提供登录方式来加入房间!</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This server doesn&apos;t provide a way to log in for hosting a session!</source>
-        <translation>此服务器不提供登录方式来创建房间!</translation>
+        <translation>此服务器没有提供登录方式来创建房间!</translation>
     </message>
     <message>
         <location line="+13"/>
@@ -1349,7 +1570,17 @@
         <translation>服务器期望在不支持的socket上使用 STARTTLS.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="+5"/>
+        <source>Secure mode not enabled on a host with pinned certificate!</source>
+        <translation>未在有固定证书的服务器上启用安全模式!</translation>
+    </message>
+    <message>
+        <location line="+59"/>
+        <source>Failed to retrieve server info</source>
+        <translation>读取服务器信息失败</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Session lookup failed</source>
         <translation>房间查找失败</translation>
     </message>
@@ -1364,7 +1595,7 @@
         <translation>意外的ext-auth响应: %1</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+86"/>
         <source>Invalid ident intent response.</source>
         <translation>无效标识意图响应.</translation>
     </message>
@@ -1374,27 +1605,38 @@
         <translation>服务器报告了两个不同的外部认证 URLs</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+118"/>
         <source>Got multiple sessions when only one was expected</source>
         <translation>在预期只有一个房间的情况下出现了多个房间</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+40"/>
         <source>Session for a different Drawpile version (%1) in progress!</source>
         <translation>不同Drawpile版本（%1）的房间正在进行中!</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+32"/>
+        <source>Unknown version %1</source>
+        <translation>未知版本 %1</translation>
+    </message>
+    <message>
+        <location line="+182"/>
+        <location line="+8"/>
         <source>TLS is not supported via this kind of socket</source>
         <translation>此类socket不支持 TLS</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+55"/>
         <source>Unable to set TLS error ignore state</source>
         <translation>无法设置 TLS 错误忽略状态</translation>
     </message>
     <message>
-        <location line="+106"/>
+        <location line="+35"/>
+        <source>Pinned certificate has changed!</source>
+        <translation>固定证书已更改!</translation>
+    </message>
+    <message>
+        <location line="+78"/>
         <source>Session not found!</source>
         <translation>未找到房间!</translation>
     </message>
@@ -1442,7 +1684,17 @@
         <translation>不兼容的版本</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Closed (not allowed to join from the web browser)</source>
+        <translation>已关闭 (不允许通过网页浏览器加入)</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Closed (not allowed to join via WebSocket)</source>
+        <translation>已关闭 (不允许通过 WebSocket 加入)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Closed (guest logins blocked)</source>
         <translation>已关闭 (禁止非注册用户加入)</translation>
     </message>
@@ -1459,10 +1711,10 @@
     <message>
         <location line="+5"/>
         <source>Not suitable for minors (NSFM)</source>
-        <translation>未成年人勿入</translation>
+        <translation>不适于未成年人的</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Unknown number of actively drawing users</source>
         <translation>未知活跃用户数量</translation>
     </message>
@@ -1474,30 +1726,77 @@
         </translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+68"/>
         <source>Title</source>
         <translation>标题</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Started by</source>
         <translation>所有者</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>用户</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>活跃</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>It is full or closed.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间已满人或者已关闭.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It requires an account.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间需要账号加入.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>It does not allow joining via web browser.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间不允许通过网页浏览器加入.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>It does not allow joining via WebSockets.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间不允许通过 WebSockets 加入.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>It is hosted with a newer version of Drawpile, you have to update. If there is no update available, it may be hosted with a development version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间是由一个较新的 Drawpile 版本创建的, 因此你必须更新. 如果没有可用的更新, 则可能是由一个开发中的 Drawpile 版本创建的.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>It is hosted with an old, incompatible version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间是由一个旧的不兼容的 Drawpile 版本创建的.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It is hosted with an incompatible protocol.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>房间是由一个不兼容的协议创建的.</translation>
     </message>
 </context>
 <context>
     <name>net::Server</name>
     <message>
-        <location filename="../net/server.cpp" line="+99"/>
+        <location filename="../net/server.cpp" line="+214"/>
+        <source>If you don&apos;t intend to use a proxy, you can disable the network proxy in Drawpile&apos;s preferences under the Network tab.</source>
+        <translation>如果你不打算使用代理, 你可以在首选项的网络页面中禁用网络代理.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Network read error</source>
         <translation>网络读取错误</translation>
     </message>
@@ -1522,15 +1821,63 @@
         <translation>网络连接超时</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+97"/>
         <source>Received invalid data</source>
         <translation>接收数据无效</translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Socket error %1: %2</source>
+        <extracomment>This is a network socket error message. %1 is an error code number, %2 is the English name for the error code.</extracomment>
+        <translation>Socket 错误 %1: %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (error %2)</source>
+        <extracomment>This is a network socket error message. %1 is the error message, %2 is an error code number.</extracomment>
+        <translation>%1 (错误 %2)</translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../tools/transform.cpp" line="+425"/>
+        <source>You don&apos;t have permission to transform selections.</source>
+        <translation>你没有权限变换选区.</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>No canvas present.</source>
+        <translation>无画布.</translation>
+    </message>
+    <message>
+        <location line="-254"/>
+        <source>You don&apos;t have permission for that transformation.</source>
+        <translation>你没有权限进行这种变换.</translation>
+    </message>
+    <message>
+        <location line="+207"/>
+        <source>You don&apos;t have permission to stamp selections.</source>
+        <translation>你没有权限进行图章变换.</translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>Nothing selected that could be transformed.</source>
+        <translation>未选中有东西可以被变换.</translation>
+    </message>
+</context>
+<context>
+    <name>utils::HostPresetModel</name>
+    <message>
+        <location filename="../utils/hostpresetmodel.cpp" line="+57"/>
+        <source>Defaults</source>
+        <translation>默认</translation>
     </message>
 </context>
 <context>
     <name>utils::News</name>
     <message>
-        <location filename="../utils/news.cpp" line="+280"/>
+        <location filename="../utils/news.cpp" line="+286"/>
         <location line="+41"/>
         <source>Checking for updates…</source>
         <translation>检查更新…</translation>
@@ -1579,6 +1926,29 @@
         <location line="+8"/>
         <source>No news available.</source>
         <translation>暂无新闻.</translation>
+    </message>
+</context>
+<context>
+    <name>wasmsupport</name>
+    <message>
+        <location filename="../wasmsupport.cpp" line="+109"/>
+        <source>You&apos;re not using the official client on web.drawpile.net. Most servers do not allow connections from elsewhere.</source>
+        <translation>你使用的不是 web.drawpile.net 上的官方客户端. 大多数服务器不允许从其他地方连接.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The session address does not look like a valid WebSocket URL.</source>
+        <translation>房间地址看起来不像一个有效的 WebSocket URL.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re trying to connect to an IP address instead of a proper domain name. This usually doesn&apos;t work unless you&apos;ve configured your browser to allow this first.</source>
+        <translation>你正在尝试连接一个IP地址, 而不是一个正确的域名. 这通常是行不通的, 除非你先将浏览器配置为允许这样做.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The server may not support joining via web browser.</source>
+        <translation>服务器可能不支持通过网页浏览器加入.</translation>
     </message>
 </context>
 </TS>

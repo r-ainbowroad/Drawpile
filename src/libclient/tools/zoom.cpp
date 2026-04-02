@@ -1,66 +1,69 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#include "libclient/canvas/canvasmodel.h"
-#include "libclient/canvas/selection.h"
-
 #include "libclient/tools/zoom.h"
 #include "libclient/tools/toolcontroller.h"
-
-#include <QCursor>
-#include <QPixmap>
+#include "libclient/utils/cursors.h"
+#include <QPainterPath>
 
 namespace tools {
 
 ZoomTool::ZoomTool(ToolController &owner)
-	: Tool(owner, ZOOM, QCursor(QPixmap(":cursors/zoom.png"), 8, 8), true, false, true)
-{ }
-
-void ZoomTool::begin(
-	const canvas::Point &point, bool right, float zoom, const QPointF &viewPos)
+	: Tool(
+		  owner, ZOOM, utils::Cursors::zoom(),
+		  Capability::AllowColorPick | Capability::HandlesRightClick |
+			  Capability::SendsNoMessages)
 {
-	Q_UNUSED(zoom);
-	Q_UNUSED(viewPos);
-	m_start = point.toPoint();
+}
+
+void ZoomTool::begin(const BeginParams &params)
+{
+	m_start = params.point.toPoint();
 	m_end = m_start;
-	m_reverse = right;
-
-	// We use the selection item to preview the zoom rectangle
-	// This is OK, since the zoom rectangle is visible only when
-	// the zoom tool is active, and both tools can't be active at the same time
-	auto sel = new canvas::Selection;
-	sel->setShapeRect(QRect(m_start, m_start));
-	m_owner.model()->setSelection(sel);
+	m_reverse = params.right;
+	m_zooming = true;
 }
 
-void ZoomTool::motion(
-	const canvas::Point &point, bool constrain, bool center,
-	const QPointF &viewPos)
+void ZoomTool::motion(const MotionParams &params)
 {
-	Q_UNUSED(constrain);
-	Q_UNUSED(center);
-	Q_UNUSED(viewPos);
+	m_end = params.point.toPoint();
+	updatePreview();
+}
 
-	auto sel = m_owner.model()->selection();
-	if(!sel) {
-		qWarning("ZoomTool::motion(): no selection!");
-		return;
+void ZoomTool::end(const EndParams &)
+{
+	removePreview();
+	if(m_zooming) {
+		constexpr int STEPS = 3;
+		emit m_owner.zoomRequested(getRect(), m_reverse ? -STEPS : STEPS);
+		m_zooming = false;
 	}
-
-	m_end = point.toPoint();
-	sel->setShapeRect(QRect(m_start, m_end).normalized());
 }
 
-void ZoomTool::end()
+void ZoomTool::updatePreview() const
 {
-	auto sel = m_owner.model()->selection();
-	if(!sel)
-		return;
+	QRect rect = getRect();
+	if(rect.isEmpty()) {
+		removePreview();
+	} else {
+		QPainterPath path;
+		path.addRect(rect);
+		emit m_owner.pathPreviewRequested(path);
+	}
+}
 
-	const int steps = 3;
+void ZoomTool::removePreview() const
+{
+	emit m_owner.pathPreviewRequested(QPainterPath());
+}
 
-	emit m_owner.zoomRequested(sel->boundingRect(), m_reverse ? -steps : steps);
-
-	m_owner.model()->setSelection(nullptr);
+QRect ZoomTool::getRect() const
+{
+	if(m_start == m_end) {
+		return QRect(m_start, m_end);
+	} else {
+		return QRect(
+			QPoint(qMin(m_start.x(), m_end.x()), qMin(m_start.y(), m_end.y())),
+			QPoint(qMax(m_start.x(), m_end.x()), qMax(m_start.y(), m_end.y())));
+	}
 }
 
 }

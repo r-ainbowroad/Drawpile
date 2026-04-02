@@ -21,7 +21,7 @@ set(SUPPORTED_LANGS
     # mn_MN # Mongolian
     # ms_MY # Malay
     # nb_NO # Norwegian Bokmal
-    # pl_PL # Polish
+    pl_PL # Polish
     pt_BR # Brazilian Portuguese
     pt_PT # Portuguese Portuguese
     ru_RU # Russian
@@ -97,7 +97,9 @@ function(target_add_translations target prefix)
 
 	if(UPDATE_TRANSLATIONS)
 		_create_translation(qm_files "${CMAKE_CURRENT_SOURCE_DIR}/.." ${ts_files}
-			OPTIONS -no-obsolete -locations relative
+			OPTIONS -no-obsolete -locations relative -extensions
+			# Default extensions without .js, those are not Qt-related files.
+			java,jui,ui,c,c++,cc,cpp,cxx,ch,h,h++,hh,hpp,hxx,qs,qml,qrc
 		)
 	else()
 		_add_translation(qm_files ${ts_files})
@@ -128,7 +130,11 @@ Combines a set of translation files into bundles.
 function(bundle_translations out_files)
 	cmake_parse_arguments(PARSE_ARGV 1 ARG "" "NAME;OUTPUT_LOCATION" "QT;TARGETS")
 
-	find_program(lconvert NAMES "lconvert-qt${QT_VERSION_MAJOR}" "lconvert" REQUIRED)
+	find_program(
+		lconvert
+		NAMES "lconvert-qt${QT_VERSION_MAJOR}" "lconvert"
+		PATHS "/usr/lib/qt${QT_VERSION_MAJOR}/bin"
+		REQUIRED)
 
 	if(NOT ARG_NAME)
 		message(FATAL_ERROR "Missing required NAME for translation bundle")

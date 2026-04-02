@@ -1,20 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 extern "C" {
 #include <dpcommon/common.h>
 #include <dpcommon/cpu.h>
+#include <dpcommon/threading.h>
 #include <dpengine/draw_context.h>
+#include <dpimpex/image_impex.h>
 }
-
 #include "libclient/drawdance/global.h"
 #include <QLoggingCategory>
 
 namespace drawdance {
 
 #ifdef __GNUC__
-#define PRINTF_LIKE [[gnu::format(printf, 5, 0)]]
+#	define PRINTF_LIKE [[gnu::format(printf, 5, 0)]]
 #else
-#define PRINTF_LIKE
+#	define PRINTF_LIKE
 #endif
 
 PRINTF_LIKE static void logMessage(
@@ -61,10 +61,14 @@ void initLogging()
 	DP_log_fn_set(logMessage, &category);
 }
 
-
 void initCpuSupport()
 {
-    DP_cpu_support_init();
+	DP_cpu_support_init();
+}
+
+void initImageImportExport()
+{
+	DP_image_impex_init();
 }
 
 
@@ -123,31 +127,34 @@ DrawContextPool::~DrawContextPool()
 	for(DP_DrawContext *dc : m_available) {
 		DP_draw_context_free(dc);
 	}
+	DP_mutex_free(m_mutex);
 }
 
 DrawContext DrawContextPool::acquireContext()
 {
-	QMutexLocker locker{&m_mutex};
 	DP_DrawContext *dc;
+	DP_MUTEX_MUST_LOCK(m_mutex);
 	if(m_available.isEmpty()) {
 		dc = DP_draw_context_new();
 		m_contexts.append(dc);
 	} else {
 		dc = m_available.pop();
 	}
+	DP_MUTEX_MUST_UNLOCK(m_mutex);
 	return DrawContext{dc, this};
 }
 
 void DrawContextPool::releaseContext(DP_DrawContext *dc)
 {
 	Q_ASSERT(dc);
-	QMutexLocker locker{&m_mutex};
+	DP_MUTEX_MUST_LOCK(m_mutex);
 	m_available.push(dc);
+	DP_MUTEX_MUST_UNLOCK(m_mutex);
 }
 
 DrawContextPoolStatistics DrawContextPool::instanceStatistics()
 {
-	QMutexLocker locker{&m_mutex};
+	DP_MUTEX_MUST_LOCK(m_mutex);
 	int contextsTotal = m_contexts.size();
 	int contextsUsed = contextsTotal - m_available.size();
 
@@ -163,14 +170,13 @@ DrawContextPoolStatistics DrawContextPool::instanceStatistics()
 		bytesAvailable += dcs.static_bytes + dcs.pool_bytes;
 	}
 
+	DP_MUTEX_MUST_UNLOCK(m_mutex);
 	return DrawContextPoolStatistics{
 		contextsUsed, contextsTotal, bytesTotal - bytesAvailable, bytesTotal};
 }
 
 DrawContextPool::DrawContextPool()
-	: m_mutex{}
-	, m_available{}
-	, m_contexts{}
+	: m_mutex(DP_mutex_new())
 {
 }
 

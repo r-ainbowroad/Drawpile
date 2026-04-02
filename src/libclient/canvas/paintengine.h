@@ -9,6 +9,7 @@ extern "C" {
 #include "libclient/drawdance/canvashistory.h"
 #include "libclient/drawdance/canvasstate.h"
 #include "libclient/drawdance/paintengine.h"
+#include "libclient/drawdance/selectionset.h"
 #include "libclient/drawdance/snapshotqueue.h"
 #include <QObject>
 #include <QPainter>
@@ -78,6 +79,10 @@ public:
 	//! Get the number of frames in an animated canvas
 	int frameCount() const;
 
+	DP_ViewModeFilter viewModeFilter(
+		drawdance::ViewModeBuffer &vmb,
+		const drawdance::CanvasState &canvasState) const;
+
 	//! Get a flat image of the given canvas state using the current view mode.
 	QImage getFlatImage(
 		drawdance::ViewModeBuffer &vmb,
@@ -127,6 +132,9 @@ public:
 	uint16_t findAvailableAnnotationId(uint8_t forUser) const;
 
 	//! Get the annotation at the given point
+	drawdance::Annotation getAnnotationById(int annotationId) const;
+
+	//! Get the annotation at the given point
 	drawdance::Annotation getAnnotationAt(int x, int y, int expand) const;
 
 	//! Is OpenRaster file format needed to save the canvas losslessly?
@@ -145,6 +153,7 @@ public:
 	void setLocalDrawingInProgress(bool localDrawingInProgress);
 
 	void setLayerVisibility(int layerId, bool hidden);
+	void setLayerSketch(int layerId, uint16_t opacity, const QColor &tint);
 	void setTrackVisibility(int trackId, bool hidden);
 	void setTrackOnionSkin(int trackId, bool onionSkin);
 
@@ -233,14 +242,20 @@ public:
 	bool flushPlayback();
 	bool closePlayback();
 
-	void previewCut(int layerId, const QRect &bounds, const QImage &mask);
+	void previewCut(
+		const QSet<int> &layerIds, const QRect &bounds, const QImage &mask);
 	void clearCutPreview();
 	void previewTransform(
-		int layerId, int x, int y, const QImage &img,
-		const QPolygon &dstPolygon, int interpolation);
-	void clearTransformPreview();
+		int id, int layerId, int blendMode, qreal opacity, int x, int y,
+		const QImage &img, const QPolygon &dstPolygon, int interpolation);
+	void clearTransformPreview(int id);
+	void clearAllTransformPreviews();
 	void previewDabs(int layerId, const net::MessageList &msgs);
 	void clearDabsPreview();
+	void previewFill(
+		int layerId, int blendMode, qreal opacity, int x, int y,
+		const QImage &img);
+	void clearFillPreview();
 
 signals:
 	// Only emitted in tile cache mode.
@@ -261,13 +276,16 @@ signals:
 	void playbackAt(long long pos);
 	void
 	dumpPlaybackAt(long long pos, const drawdance::CanvasHistorySnapshot &chs);
+	void streamResetStarted(
+		const drawdance::CanvasState &cs, const QString &correlator);
 	void canvasStateSynced(const drawdance::CanvasState &cs);
 	void caughtUpTo(int progress);
 	void resetLockSet(bool locked);
 	void recorderStateChanged(bool started);
 	void documentMetadataChanged(const drawdance::DocumentMetadata &dm);
 	void timelineChanged(const drawdance::Timeline &tl);
-	void frameVisibilityChanged(const QSet<int> layers, bool frameMode);
+	void selectionsChanged(const drawdance::SelectionSet &ss);
+	void frameVisibilityChanged(const QSet<int> layers, int viewMode);
 	void aclsChanged(
 		const drawdance::AclState &acls, int aclChangeFlags, bool reset);
 	void laserTrail(int userId, int persistence, uint32_t color);
@@ -290,6 +308,9 @@ private:
 	static void onPlayback(void *user, long long position);
 	static void onDumpPlayback(
 		void *user, long long position, DP_CanvasHistorySnapshot *chs);
+	static void onStreamResetStart(
+		void *user, DP_CanvasState *cs, size_t correlatorLength,
+		const char *correlator);
 	static void onSyncCanvasState(void *user, DP_CanvasState *cs);
 	static void onAclsChanged(void *user, int aclChangeFlags);
 	static void onLaserTrail(
@@ -305,6 +326,7 @@ private:
 	static void onAnnotationsChanged(void *user, DP_AnnotationList *al);
 	static void onDocumentMetadataChanged(void *user, DP_DocumentMetadata *dm);
 	static void onTimelineChanged(void *user, DP_Timeline *tl);
+	static void onSelectionsChanged(void *user, DP_SelectionSet *ssOrNull);
 	static void onCursorMoved(
 		void *user, unsigned int flags, unsigned int contextId, int layerId,
 		int x, int y);

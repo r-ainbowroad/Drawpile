@@ -8,8 +8,7 @@
 #include "desktop/toolwidgets/annotationsettings.h"
 #include "desktop/toolwidgets/brushsettings.h"
 #include "desktop/toolwidgets/lasersettings.h"
-#include "desktop/toolwidgets/pansettings.h"
-#include "desktop/toolwidgets/selectionsettings.h"
+#include "desktop/toolwidgets/transformsettings.h"
 #include "desktop/toolwidgets/zoomsettings.h"
 #include "desktop/view/canvascontroller.h"
 #include "desktop/view/canvasscene.h"
@@ -21,6 +20,9 @@
 #include "desktop/widgets/viewstatusbar.h"
 #include "libclient/document.h"
 #include "libclient/tools/toolcontroller.h"
+#include <functional>
+
+using std::placeholders::_6;
 
 namespace view {
 
@@ -31,8 +33,11 @@ ViewWrapper::ViewWrapper(bool useOpenGl, QWidget *parent)
 	, m_canvasWidget(instantiateView(useOpenGl, m_controller, parent))
 	, m_view(new CanvasView(m_controller, m_canvasWidget, parent))
 {
-	dpApp().settings().bindUserMarkerPersistence(
+	desktop::settings::Settings &settings = dpApp().settings();
+	settings.bindUserMarkerPersistence(
 		m_scene, &CanvasScene::setUserMarkerPersistence);
+	settings.bindSamplingRingVisibility(
+		m_scene, &CanvasScene::setColorPickVisibility);
 }
 
 QAbstractScrollArea *ViewWrapper::viewWidget() const
@@ -47,7 +52,7 @@ bool ViewWrapper::isTabletEnabled() const
 
 bool ViewWrapper::isTouchScrollEnabled() const
 {
-	return m_controller->isTouchScrollEnabled();
+	return m_controller->isTouchPanEnabled();
 }
 
 bool ViewWrapper::isTouchDrawEnabled() const
@@ -63,6 +68,11 @@ QString ViewWrapper::pressureCurveAsString() const
 QPoint ViewWrapper::viewCenterPoint() const
 {
 	return m_controller->viewCenterPoint();
+}
+
+QPointF ViewWrapper::viewTransformOffset() const
+{
+	return m_canvasWidget->viewTransformOffset();
 }
 
 bool ViewWrapper::isPointVisible(const QPointF &point) const
@@ -128,6 +138,11 @@ void ViewWrapper::setPointerTracking(bool pointerTracking)
 	m_controller->setPointerTracking(pointerTracking);
 }
 
+void ViewWrapper::setShowSelectionMask(bool showSelectionMask)
+{
+	m_scene->setShowSelectionMask(showSelectionMask);
+}
+
 void ViewWrapper::setShowToggleItems(bool showToggleItems)
 {
 	m_scene->setShowToggleItems(showToggleItems);
@@ -138,6 +153,11 @@ void ViewWrapper::setCatchupProgress(int percent, bool force)
 	if(force || m_scene->hasCatchup()) {
 		m_scene->setCatchupProgress(percent);
 	}
+}
+
+void ViewWrapper::setStreamResetProgress(int percent)
+{
+	m_scene->setStreamResetProgress(percent);
 }
 
 void ViewWrapper::setSaveInProgress(bool saveInProgress)
@@ -166,6 +186,11 @@ void ViewWrapper::hideResetNotice()
 	m_view->hideResetNotice();
 }
 
+void ViewWrapper::showPopupNotice(const QString &message)
+{
+	m_scene->showPopupNotice(message);
+}
+
 void ViewWrapper::disposeScene()
 {
 	// Nothing, not needed for this implementation.
@@ -186,13 +211,22 @@ void ViewWrapper::connectActions(const Actions &actions)
 		&CanvasView::scrollStepDown);
 	connect(
 		actions.zoomin, &QAction::triggered, m_controller,
-		&CanvasController::zoomIn);
+		&CanvasController::zoomInCursor);
+	connect(
+		actions.zoomincenter, &QAction::triggered, m_controller,
+		&CanvasController::zoomInCenter);
 	connect(
 		actions.zoomout, &QAction::triggered, m_controller,
-		&CanvasController::zoomOut);
+		&CanvasController::zoomOutCursor);
+	connect(
+		actions.zoomoutcenter, &QAction::triggered, m_controller,
+		&CanvasController::zoomOutCenter);
 	connect(
 		actions.zoomorig, &QAction::triggered, m_controller,
-		&CanvasController::resetZoom);
+		&CanvasController::resetZoomCursor);
+	connect(
+		actions.zoomorigcenter, &QAction::triggered, m_controller,
+		&CanvasController::resetZoomCenter);
 	connect(
 		actions.zoomfit, &QAction::triggered, m_controller,
 		&CanvasController::zoomToFit);
@@ -258,14 +292,38 @@ void ViewWrapper::connectDocument(Document *doc)
 		toolCtrl, &tools::ToolController::activeAnnotationChanged, m_scene,
 		&CanvasScene::setActiveAnnotation);
 	connect(
-		toolCtrl, &tools::ToolController::busyStateChanged, m_controller,
-		&CanvasController::setBusy);
+		toolCtrl, &tools::ToolController::transformToolStateChanged, m_scene,
+		&CanvasScene::setTransformToolState);
+	connect(
+		toolCtrl, &tools::ToolController::toolStateChanged, m_controller,
+		&CanvasController::setToolState, Qt::QueuedConnection);
 	connect(
 		toolCtrl, &tools::ToolController::panRequested, m_controller,
 		&CanvasController::scrollBy);
 	connect(
 		toolCtrl, &tools::ToolController::zoomRequested, m_controller,
 		&CanvasController::zoomTo);
+	connect(
+		toolCtrl, &tools::ToolController::foregroundColorChanged, m_scene,
+		&CanvasScene::setForegroundColor);
+	connect(
+		toolCtrl, &tools::ToolController::colorUsed, m_scene,
+		&CanvasScene::setComparisonColor);
+	connect(
+		toolCtrl, &tools::ToolController::showColorPickRequested, m_scene,
+		&CanvasScene::showColorPick);
+	connect(
+		toolCtrl, &tools::ToolController::hideColorPickRequested, m_scene,
+		&CanvasScene::hideColorPick);
+	connect(
+		toolCtrl, &tools::ToolController::maskPreviewRequested, m_scene,
+		&CanvasScene::setMaskPreview);
+	connect(
+		toolCtrl, &tools::ToolController::pathPreviewRequested, m_scene,
+		&CanvasScene::setPathPreview);
+	connect(
+		toolCtrl, &tools::ToolController::toolNoticeRequested, m_scene,
+		&CanvasScene::setToolNotice, Qt::QueuedConnection);
 
 	connect(
 		m_scene, &CanvasScene::annotationDeleted, toolCtrl,
@@ -273,6 +331,15 @@ void ViewWrapper::connectDocument(Document *doc)
 	connect(
 		m_controller, &CanvasController::canvasOffset, toolCtrl,
 		&tools::ToolController::offsetActiveTool);
+	connect(
+		toolCtrl, &tools::ToolController::toolCapabilitiesChanged, m_scene,
+		[this](unsigned int capabilities) {
+			m_scene->setSelectionIgnored(
+				tools::Capabilities(capabilities)
+					.testFlag(tools::Capability::IgnoresSelections));
+		});
+	m_scene->setSelectionIgnored(toolCtrl->activeToolCapabilities().testFlag(
+		tools::Capability::IgnoresSelections));
 
 	connect(
 		toolCtrl, &tools::ToolController::toolCursorChanged, m_controller,
@@ -282,10 +349,7 @@ void ViewWrapper::connectDocument(Document *doc)
 	connect(
 		toolCtrl, &tools::ToolController::toolCapabilitiesChanged, m_controller,
 		&CanvasController::setToolCapabilities);
-	m_controller->setToolCapabilities(
-		toolCtrl->activeToolAllowColorPick(),
-		toolCtrl->activeToolAllowToolAdjust(),
-		toolCtrl->activeToolHandlesRightClick());
+	m_controller->setToolCapabilities(toolCtrl->activeToolCapabilities());
 
 	connect(
 		m_controller, &CanvasController::penDown, toolCtrl,
@@ -294,11 +358,16 @@ void ViewWrapper::connectDocument(Document *doc)
 		m_controller, &CanvasController::penMove, toolCtrl,
 		&tools::ToolController::continueDrawing);
 	connect(
+		m_controller, &CanvasController::penModify, toolCtrl,
+		&tools::ToolController::modifyDrawing);
+	connect(
 		m_controller, &CanvasController::penHover, toolCtrl,
 		&tools::ToolController::hoverDrawing);
 	connect(
 		m_controller, &CanvasController::penUp, toolCtrl,
 		&tools::ToolController::endDrawing);
+
+	m_scene->setComparisonColor(toolCtrl->foregroundColor());
 }
 
 void ViewWrapper::connectLock(view::Lock *lock)
@@ -331,6 +400,9 @@ void ViewWrapper::connectMainWindow(MainWindow *mainWindow)
 	connect(
 		m_controller, &CanvasController::toggleActionActivated, mainWindow,
 		&MainWindow::handleToggleAction);
+	connect(
+		m_controller, &CanvasController::touchTapActionActivated, mainWindow,
+		&MainWindow::handleTouchTapAction);
 	connect(
 		m_view, &CanvasView::reconnectRequested, mainWindow,
 		&MainWindow::reconnect);
@@ -377,7 +449,7 @@ void ViewWrapper::connectToolSettings(docks::ToolSettings *toolSettings)
 		&docks::ToolSettings::setForegroundColor);
 	connect(
 		m_controller, &CanvasController::quickAdjust, toolSettings,
-		&docks::ToolSettings::quickAdjustCurrent1);
+		&docks::ToolSettings::quickAdjust);
 
 	tools::BrushSettings *brushSettings = toolSettings->brushSettings();
 	connect(
@@ -394,13 +466,13 @@ void ViewWrapper::connectToolSettings(docks::ToolSettings *toolSettings)
 	tools::ZoomSettings *zoomSettings = toolSettings->zoomSettings();
 	connect(
 		zoomSettings, &tools::ZoomSettings::resetZoom, m_controller,
-		&CanvasController::resetZoom);
+		&CanvasController::resetZoomCenter);
 	connect(
 		zoomSettings, &tools::ZoomSettings::fitToWindow, m_controller,
 		&CanvasController::zoomToFit);
 
 	toolSettings->annotationSettings()->setCanvasView(this);
-	toolSettings->selectionSettings()->setCanvasView(this);
+	toolSettings->transformSettings()->setCanvasView(this);
 }
 
 void ViewWrapper::connectViewStatus(widgets::ViewStatus *viewStatus)

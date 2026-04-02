@@ -15,6 +15,9 @@ foreach(path IN LISTS CMAKE_PREFIX_PATH)
 		list(APPEND NEW_CMAKE_PREFIX_PATH "${CMAKE_BINARY_DIR}/${path}")
 	endif()
 endforeach()
+if(NOT NEW_CMAKE_PREFIX_PATH)
+	set(NEW_CMAKE_PREFIX_PATH "${CMAKE_INSTALL_PREFIX}")
+endif()
 set(CMAKE_PREFIX_PATH ${NEW_CMAKE_PREFIX_PATH})
 unset(NEW_CMAKE_PREFIX_PATH)
 
@@ -45,7 +48,7 @@ function(build_dependency name version build_type)
 	set(multiValueArgs VERSIONS PATCHES ALL_PLATFORMS UNIX WIN32)
 	cmake_parse_arguments(PARSE_ARGV 3 ARG "" "${oneValueArgs}" "${multiValueArgs}")
 
-	if(ARG_TARGET_ARCH STREQUAL "x86" OR ARG_TARGET_ARCH STREQUAL "arm32")
+	if(ARG_TARGET_ARCH STREQUAL "x86" OR ARG_TARGET_ARCH STREQUAL "arm32" OR ARG_TARGET_ARCH STREQUAL "wasm")
 		set(BUILD_TARGET_BITS 32)
 	elseif(ARG_TARGET_ARCH STREQUAL "x86_64" OR ARG_TARGET_ARCH STREQUAL "arm64")
 		set(BUILD_TARGET_BITS 64)
@@ -139,7 +142,9 @@ endfunction()
 
 function(_build_automake build_type target_bits source_dir)
 	set(configure "${source_dir}/configure")
-	cmake_parse_arguments(PARSE_ARGV 2 ARG "ASSIGN_PREFIX;BROKEN_INSTALL;NEEDS_VC_WIN_TARGET" "INSTALL_TARGET" "MAKE_FLAGS")
+	cmake_parse_arguments(
+		PARSE_ARGV 2 ARG "ASSIGN_HOST;ASSIGN_PREFIX;BROKEN_INSTALL;NEEDS_VC_WIN_TARGET;WIN32_CC_CL"
+		"INSTALL_TARGET;PKG_CONFIG_PATH;QUIRKS;WIN32_CONFIGURE_COMMAND;WIN32_MAKE_COMMAND" "MAKE_FLAGS")
 	_parse_flags("${build_type}" "${source_dir}" configure configure_flags env ${ARG_UNPARSED_ARGUMENTS})
 
 	if(NPROCS EQUAL 0 OR WIN32)
@@ -156,18 +161,48 @@ function(_build_automake build_type target_bits source_dir)
 
 	# https://developer.android.com/ndk/guides/other_build_systems#autoconf
 	if(CMAKE_ANDROID_NDK)
-		get_android_env(android_env abi "${CMAKE_ANDROID_NDK}" "${CMAKE_ANDROID_ARCH_ABI}" "${ANDROID_PLATFORM}")
+		get_android_env(
+			android_env android_ffmpeg_flags abi "${CMAKE_ANDROID_NDK}"
+			"${CMAKE_ANDROID_ARCH_ABI}" "${ANDROID_PLATFORM}")
 		list(APPEND env ${android_env})
-		list(APPEND configure_flags --host "${abi}")
+		if(ARG_QUIRKS)
+			if(ARG_QUIRKS STREQUAL ffmpeg)
+				# ffmpeg's build system looks like autoconf, but isn't actually
+				list(APPEND configure_flags ${android_ffmpeg_flags})
+				list(APPEND env "AS_FLAGS=--target=${abi}")
+			elseif(ARG_QUIRKS STREQUAL libvpx)
+				# Dito for libvpx, but a different kind of weird. We don't need
+				# to pass anything extra, it's alread taken care of by
+				# specifying a target platform in the caller.
+			else()
+				message(FATAL_ERROR "Unknown QUIRKS: '${ARG_QUIRKS}'")
+			endif()
+		else()
+			if(ARG_ASSIGN_HOST)
+				list(APPEND configure_flags "--host=${abi}")
+			else()
+				list(APPEND configure_flags --host "${abi}")
+			endif()
+		endif()
 	endif()
+
+	if(ARG_PKG_CONFIG_PATH)
+		# pkg-config chokes on backslashes in PKG_CONFIG_PATH, so convert those
+		# to forward slashes. TO_CMAKE_PATH does that, despite its odd name.
+		file(TO_CMAKE_PATH "${ARG_PKG_CONFIG_PATH}" pkg_config_path)
+		list(APPEND env "PKG_CONFIG_PATH=${pkg_config_path}")
+	endif()
+
+	# pkg-config also chokes on backslashes in the prefix.
+	file(TO_CMAKE_PATH "${CMAKE_INSTALL_PREFIX}" prefix)
 
 	# OpenSSL has a terrible configurator that only accepts `--prefix=foo` and
 	# does not bail out when it receives a bogus argument, so if you send
 	# `--prefix foo` it will just install to its default prefix!
 	if(ARG_ASSIGN_PREFIX)
-		set(prefix "--prefix=${CMAKE_INSTALL_PREFIX}")
+		set(prefix "--prefix=${prefix}")
 	else()
-		set(prefix "--prefix" "${CMAKE_INSTALL_PREFIX}")
+		set(prefix "--prefix" "${prefix}")
 	endif()
 
 	# OpenSSL somehow manages to find the 64bit compiler even when everything is
@@ -189,13 +224,35 @@ function(_build_automake build_type target_bits source_dir)
 		set(install install)
 	endif()
 
-	# On Windows, the only usable thing here is OpenSSL's pseudo-automake Perl
-	# script. Shebangs don't work on Windows, so we have to run it explicitly.
-	if(WIN32)
-		set(make "nmake")
+	if(EMSCRIPTEN)
+		set(make "emmake" "make")
 		execute_process(
 			COMMAND "${CMAKE_COMMAND}" -E env ${env}
-				perl "${configure}" ${prefix} ${configure_flags}
+				emconfigure "${configure}" ${prefix} ${configure_flags}
+			COMMAND_ECHO STDOUT
+			WORKING_DIRECTORY "${source_dir}"
+			COMMAND_ERROR_IS_FATAL ANY
+		)
+	elseif(WIN32)
+		# Windows needs special care because shebangs don't work there and it
+		# has both GNU Make, which regular autoconf uses, and Microsoft's nmake,
+		# which OpenSSL uses. They are mutually incompatible of course.
+		if(ARG_WIN32_CC_CL)
+			list(APPEND env "CC=cl")
+		endif()
+		if(ARG_WIN32_CONFIGURE_COMMAND)
+			set(winconfigure "${ARG_WIN32_CONFIGURE_COMMAND}")
+		else()
+			set(winconfigure "bash")
+		endif()
+		if(ARG_WIN32_MAKE_COMMAND)
+			set(make "${ARG_WIN32_MAKE_COMMAND}")
+		else()
+			set(make "make")
+		endif()
+		execute_process(
+			COMMAND "${CMAKE_COMMAND}" -E env ${env}
+				"${winconfigure}" "${configure}" ${prefix} ${configure_flags}
 			COMMAND_ECHO STDOUT
 			WORKING_DIRECTORY "${source_dir}"
 			COMMAND_ERROR_IS_FATAL ANY
@@ -232,7 +289,13 @@ function(_build_automake build_type target_bits source_dir)
 endfunction()
 
 function(_build_cmake build_type target_bits source_dir)
-	set(configure "${CMAKE_COMMAND}" -S "${source_dir}" -B .)
+	if(OVERRIDE_CMAKE_COMMAND)
+		set(configure "${OVERRIDE_CMAKE_COMMAND}")
+	else()
+		set(configure "${CMAKE_COMMAND}")
+	endif()
+	list(APPEND configure -S "${source_dir}" -B .)
+
 	cmake_parse_arguments(PARSE_ARGV 2 "CMAKE_ARG" "NO_DEFAULT_FLAGS;NO_DEFAULT_BUILD_TYPE" "" "")
 	_parse_flags("${build_type}" "${source_dir}" configure configure_flags env ${CMAKE_ARG_UNPARSED_ARGUMENTS})
 
@@ -270,23 +333,27 @@ function(_build_cmake build_type target_bits source_dir)
 				"-DCMAKE_OBJCXX_FLAGS_INIT=-fno-omit-frame-pointer -fsanitize=address"
 			)
 		endif()
-	endif()
 
-	if(CMAKE_TOOLCHAIN_FILE)
-		list(APPEND default_flags
-			"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
-			"-DANDROID_ABI=${ANDROID_ABI}"
-			"-DANDROID_PLATFORM=${ANDROID_PLATFORM}"
-			"-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on"
-		)
-	elseif(CMAKE_ANDROID_NDK)
-		list(APPEND default_flags
-			"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_ANDROID_NDK}/build/cmake/android.toolchain.cmake"
-			"-DCMAKE_ANDROID_NDK=${CMAKE_ANDROID_NDK}"
-			"-DCMAKE_ANDROID_ARCH_ABI=${CMAKE_ANDROID_ARCH_ABI}"
-			"-DANDROID_PLATFORM=${ANDROID_PLATFORM}"
-			"-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on"
-		)
+		if(CMAKE_TOOLCHAIN_FILE)
+			list(APPEND default_flags
+				"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_TOOLCHAIN_FILE}"
+				"-DANDROID_ABI=${ANDROID_ABI}"
+				"-DANDROID_PLATFORM=${ANDROID_PLATFORM}"
+				"-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on"
+			)
+		elseif(CMAKE_ANDROID_NDK)
+			list(APPEND default_flags
+				"-DCMAKE_TOOLCHAIN_FILE=${CMAKE_ANDROID_NDK}/build/cmake/android.toolchain.cmake"
+				"-DCMAKE_ANDROID_NDK=${CMAKE_ANDROID_NDK}"
+				"-DCMAKE_ANDROID_ARCH_ABI=${CMAKE_ANDROID_ARCH_ABI}"
+				"-DANDROID_PLATFORM=${ANDROID_PLATFORM}"
+				"-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=on"
+			)
+		endif()
+
+		if(ANDROID_SDK_ROOT)
+			list(APPEND default_flags "-DANDROID_SDK=${ANDROID_SDK_ROOT}")
+		endif()
 	endif()
 
 	if(CMAKE_ARG_NO_DEFAULT_FLAGS OR CMAKE_ARG_NO_DEFAULT_BUILD_TYPE)
@@ -329,7 +396,7 @@ function(_build_cmake build_type target_bits source_dir)
 	endif()
 endfunction()
 
-function(get_android_env _out_env _out_triplet ndk abi platform)
+function(get_android_env _out_env _out_ffmpeg_flags _out_triplet ndk abi platform)
 	if(abi STREQUAL "armeabi-v7a")
 		set(triplet armv7a-linux-androideabi)
 	elseif(abi STREQUAL "arm64-v8a")
@@ -362,6 +429,18 @@ function(get_android_env _out_env _out_triplet ndk abi platform)
 		"LD=${toolchain}/bin/ld"
 		"RANLIB=${toolchain}/bin/llvm-ranlib"
 		"STRIP=${toolchain}/bin/llvm-strip"
+		PARENT_SCOPE
+	)
+	set(${_out_ffmpeg_flags}
+		"--ar=${toolchain}/bin/llvm-ar"
+		"--cc=${cc}"
+		"--cxx=${cc}++"
+		"--nm=${toolchain}/bin/llvm-nm"
+		"--ranlib=${toolchain}/bin/llvm-ranlib"
+		"--strip=${toolchain}/bin/llvm-strip"
+		"--extra-cflags=-DANDROID_NDK -fPIC -DANDROID -D__ANDROID__"
+		"--extra-ldflags=-lc -lm -ldl -llog -landroid -Wl,--hash-style=both -Wl,--exclude-libs,libgcc.a -Wl,--exclude-libs,libunwind.a"
+		"--sysroot=${CMAKE_SYSROOT}"
 		PARENT_SCOPE
 	)
 	set(${_out_triplet} ${triplet} PARENT_SCOPE)
@@ -507,13 +586,15 @@ function(_download url hash)
 			file(${algo} "${filename}" actual)
 			if(expected STREQUAL "" OR actual STREQUAL "")
 				message(FATAL_ERROR "Hash computation failed!")
-			elseif(NOT expected STREQUAL actual)
+			elseif(expected STREQUAL actual)
+				message(STATUS "Hash check succeeded for ${algo}=${actual}")
+			else()
 				message(FATAL_ERROR "Hash check failed! ${expected} != ${actual}")
 			endif()
 		else()
 			set(algo SHA384)
 			file(${algo} "${filename}" actual)
-			message(WARNING "No hash available (${algo}=${actual})")
+			message(FATAL_ERROR "No hash available (${algo}=${actual})")
 		endif()
 	else()
 		list(GET result 1 result)

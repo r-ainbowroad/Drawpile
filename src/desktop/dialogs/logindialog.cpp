@@ -22,6 +22,7 @@
 #include <QMessageBox>
 #include <QPointer>
 #include <QPushButton>
+#include <QScreen>
 #include <QStyle>
 #include <QTimer>
 
@@ -725,16 +726,16 @@ void LoginDialog::onRecentEditClicked()
 
 void LoginDialog::onRecentForgetClicked()
 {
-	QMessageBox::StandardButton result = QMessageBox::question(
+	QMessageBox *box = utils::showQuestion(
 		this, tr("Remove Account"),
 		tr("Really forget this account? This will only remove it from your "
 		   "recent account list, it won't delete the account."));
-	if(result == QMessageBox::Yes) {
+	connect(box, &QMessageBox::accepted, this, [this] {
 		d->accounts->deleteAccountAt(d->ui->recentAccountCombo->currentIndex());
 		if(!d->haveRecentAccounts()) {
 			onRecentBreakClicked();
 		}
-	}
+	});
 }
 
 void LoginDialog::onRecentBreakClicked()
@@ -1145,7 +1146,7 @@ void LoginDialog::onBadLoginPassword(
 
 void LoginDialog::onSessionChoiceNeeded(net::LoginSessionModel *sessions)
 {
-	adjustSize(600, 400, false);
+	adjustSize(800, 400, false);
 
 	d->sessions->setSourceModel(sessions);
 	d->ui->sessionList->resizeColumnsToContents();
@@ -1472,7 +1473,13 @@ void LoginDialog::adjustSize(int width, int height, bool allowShrink)
 	int newHeight = allowShrink ? height : qMax(geom.height(), height);
 	int newX = geom.x() + (geom.width() - newWidth) / 2;
 	int newY = geom.y() + (geom.height() - newHeight) / 2;
-	setGeometry(newX, newY, newWidth, newHeight);
+	QRect newGeom(newX, newY, newWidth, newHeight);
+	QScreen *screen = compat::widgetScreen(*this);
+	if(screen && !screen->availableGeometry().contains(newGeom)) {
+		utils::maximizeExistingWindow(this);
+	} else {
+		setGeometry(newGeom);
+	}
 }
 
 void LoginDialog::selectCurrentAvatar()

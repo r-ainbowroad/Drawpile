@@ -1,3 +1,8 @@
+add_compile_definitions(
+    WIN32_LEAN_AND_MEAN
+    NOMINMAX
+)
+
 add_library(dpserver)
 
 target_sources(dpserver PRIVATE
@@ -30,6 +35,7 @@ target_sources(dpserver PRIVATE
 	sessionban.h
 	sessionhistory.cpp
 	sessionhistory.h
+	sessions.cpp
 	sessions.h
 	sessionserver.cpp
 	sessionserver.h

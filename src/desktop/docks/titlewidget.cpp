@@ -20,7 +20,7 @@ TitleWidget::TitleWidget(QDockWidget *parent) : QWidget(parent)
 
 	m_layout = new QHBoxLayout;
 	m_layout->setSpacing(0);
-	m_layout->setContentsMargins(6, 2, 1, 2);
+	m_layout->setContentsMargins(2, 2, 1, 2);
 	setLayout(m_layout);
 
 	m_button = new widgets::GroupedToolButton{
@@ -55,11 +55,12 @@ TitleWidget::TitleWidget(QDockWidget *parent) : QWidget(parent)
 	}
 }
 
-void TitleWidget::addCustomWidget(QWidget *widget, bool stretch)
+void TitleWidget::addCustomWidget(QWidget *widget, int stretch)
 {
 	m_layout->insertWidget(m_layout->count() - 1, widget);
-	if(stretch)
-		m_layout->setStretchFactor(widget, 1);
+	if(stretch > 0) {
+		m_layout->setStretchFactor(widget, stretch);
+	}
 }
 
 void TitleWidget::addSpace(int space)
@@ -82,7 +83,13 @@ void TitleWidget::addCenteringSpacer()
 void TitleWidget::addGlobalDockActions(const QList<QAction *> &actions)
 {
 	m_menu->addSeparator();
-	m_menu->addActions(actions);
+	for(QAction *action : actions) {
+		if(action) {
+			m_menu->addAction(action);
+		} else {
+			m_menu->addSeparator();
+		}
+	}
 }
 
 void TitleWidget::setKeepButtonSpace(bool keepButtonSpace)

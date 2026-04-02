@@ -1,5 +1,10 @@
 find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS Sql)
 
+add_compile_definitions(
+    WIN32_LEAN_AND_MEAN
+    NOMINMAX
+)
+
 add_library(dpshared)
 
 target_sources(dpshared PRIVATE
@@ -13,6 +18,8 @@ target_sources(dpshared PRIVATE
 	net/messagequeue.h
 	net/protover.cpp
 	net/protover.h
+	net/proxy.cpp
+	net/proxy.h
 	net/servercmd.cpp
 	net/servercmd.h
 	util/database.cpp
@@ -51,7 +58,7 @@ target_link_libraries(dpshared
 	PRIVATE
 		cmake-config
 	PUBLIC
-		drawdance
+		drawdance_server
 		${QT_PACKAGE_NAME}::Core
 		${QT_PACKAGE_NAME}::Network
 		${QT_PACKAGE_NAME}::Sql
@@ -82,16 +89,6 @@ if(TARGET ${QT_PACKAGE_NAME}::WebSockets)
 		net/websocketmessagequeue.h
 	)
 	target_link_libraries(dpshared PUBLIC ${QT_PACKAGE_NAME}::WebSockets)
-endif()
-
-if(TARGET KF5::DNSSD)
-	target_sources(dpshared PRIVATE
-		listings/zeroconfannouncement.cpp
-		listings/zeroconfannouncement.h
-		listings/zeroconfdiscovery.cpp
-		listings/zeroconfdiscovery.h
-	)
-	target_link_libraries(dpshared PUBLIC KF5::DNSSD)
 endif()
 
 if(TESTS)

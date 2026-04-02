@@ -16,7 +16,7 @@
 namespace docks {
 
 Timeline::Timeline(QWidget *parent)
-	: DockBase{tr("Timeline"), parent}
+	: DockBase(tr("Timeline"), QString(), QIcon::fromTheme("keyframe"), parent)
 	, m_widget{new widgets::TimelineWidget{this}}
 	, m_frameSpinner{nullptr}
 	, m_framerateSpinner{nullptr}
@@ -148,7 +148,7 @@ void Timeline::setUpTitleWidget(
 {
 	using widgets::GroupedToolButton;
 	docks::TitleWidget *titlebar =
-		qobject_cast<docks::TitleWidget *>(titleBarWidget());
+		qobject_cast<docks::TitleWidget *>(actualTitleBarWidget());
 
 	m_frameSpinner = new QSpinBox{titlebar};
 	m_frameSpinner->setWrapping(true);

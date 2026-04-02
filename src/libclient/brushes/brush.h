@@ -35,6 +35,8 @@ class ClassicBrush final : public DP_ClassicBrush {
 public:
 	ClassicBrush();
 
+	bool equalPreset(const ClassicBrush &other, bool inEraserSlot) const;
+
 	const KisCubicCurve &sizeCurve() const { return m_sizeCurve; }
 	void setSizeCurve(const KisCubicCurve &sizeCurve);
 
@@ -185,6 +187,21 @@ struct MyPaintCurve final {
 	KisCubicCurve curve;
 
 	bool isValid() const { return xMin <= xMax && yMin <= yMax; }
+
+	static MyPaintCurve fromControlPoints(
+		const DP_MyPaintControlPoints &cps,
+		double xMax = std::numeric_limits<double>::lowest(),
+		double xMin = std::numeric_limits<double>::max(),
+		double yMax = std::numeric_limits<double>::lowest(),
+		double yMin = std::numeric_limits<double>::max());
+
+	static bool isNullControlPoints(const DP_MyPaintControlPoints &cps);
+
+	QPointF controlPointToCurve(const QPointF &point);
+
+	static double translateCoordinate(
+		double srcValue, double srcMin, double srcMax, double dstMin,
+		double dstMax);
 };
 
 class MyPaintBrush final {
@@ -197,6 +214,8 @@ public:
 
 	MyPaintBrush &operator=(MyPaintBrush &&other);
 	MyPaintBrush &operator=(const MyPaintBrush &other);
+
+	bool equalPreset(const MyPaintBrush &other, bool inEraserSlot) const;
 
 	DP_MyPaintBrush &brush() { return m_brush; }
 	const DP_MyPaintBrush &constBrush() const { return m_brush; }
@@ -249,7 +268,11 @@ private:
 	bool loadJsonMapping(
 		const QString &mappingKey, int settingId, float min, float max,
 		const QJsonObject &o);
-	bool loadJsonInputs(int settingId, const QJsonObject &o);
+	bool loadJsonInputs(
+		int settingId, const QJsonObject &o, const QJsonObject &ranges);
+	void loadJsonRanges(
+		int settingId, int inputId, const QString &inputKey,
+		const DP_MyPaintControlPoints &cps, const QJsonObject &ranges);
 };
 
 class ActiveBrush final {
@@ -262,6 +285,8 @@ public:
 	ActiveBrush(const ActiveBrush &other) = default;
 	ActiveBrush(ActiveBrush &&other) = default;
 	ActiveBrush &operator=(const ActiveBrush &other) = default;
+
+	bool equalPreset(const ActiveBrush &other, bool inEraserSlot) const;
 
 	ActiveType activeType() const { return m_activeType; }
 	void setActiveType(ActiveType activeType) { m_activeType = activeType; }
@@ -277,6 +302,8 @@ public:
 	void setMyPaint(const MyPaintBrush &myPaint) { m_myPaint = myPaint; }
 
 	bool isEraser() const;
+	void setEraser(bool erase);
+
 	bool isEraserOverride() const { return m_eraserOverride; }
 	void setEraserOverride(bool eraserOverride)
 	{

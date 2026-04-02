@@ -3,12 +3,16 @@
 #define DRAWDANCE_CANVASSTATE_H
 extern "C" {
 #include <dpengine/flood_fill.h>
-#include <dpengine/load.h>
+#include <dpengine/load_enums.h>
+#include <dpengine/save_enums.h>
 }
 #include "libclient/drawdance/annotationlist.h"
 #include "libclient/drawdance/documentmetadata.h"
 #include "libclient/drawdance/layercontent.h"
+#include "libclient/drawdance/layergroup.h"
 #include "libclient/drawdance/layerlist.h"
+#include "libclient/drawdance/layerprops.h"
+#include "libclient/drawdance/selectionset.h"
 #include "libclient/drawdance/tile.h"
 #include "libclient/drawdance/timeline.h"
 #include "libclient/net/message.h"
@@ -17,11 +21,17 @@ extern "C" {
 #include <QPoint>
 #include <QSet>
 #include <QSize>
+#include <variant>
 
 struct DP_CanvasState;
 struct DP_ViewModeFilter;
 
 namespace drawdance {
+
+struct LayerSearchResult {
+	LayerProps props;
+	std::variant<std::monostate, LayerContent, LayerGroup> data;
+};
 
 class CanvasState final {
 public:
@@ -60,6 +70,7 @@ public:
 	LayerList layers() const;
 	AnnotationList annotations() const;
 	Timeline timeline() const;
+	SelectionSet selections() const;
 
 	int frameCount() const;
 	int framerate() const;
@@ -75,6 +86,10 @@ public:
 
 	QImage layerToFlatImage(int layerId, const QRect &rect) const;
 
+	QRect layerBounds(int layerId) const;
+
+	bool isBlankIn(int layerId, const QRect &rect, const QImage &mask) const;
+
 	void toResetImage(net::MessageList &msgs, uint8_t contextId) const;
 
 	net::Message makeLayerOrder(
@@ -84,12 +99,21 @@ public:
 		uint8_t contextId, int sourceId, int targetId, bool intoGroup,
 		bool below) const;
 
-	LayerContent searchLayerContent(int layerId, bool showCensored) const;
+	LayerSearchResult searchLayer(int layerId, bool showCensored) const;
+
+	bool selectionExists(unsigned int contextId, int selectionId) const;
 
 	DP_FloodFillResult floodFill(
-		int x, int y, const QColor &fillColor, double tolerance, int layerId,
-		int sizeLimit, int gap, int expand, int featherRadius, bool continuous,
+		unsigned int contextId, int selectionId, int x, int y,
+		const QColor &fillColor, double tolerance, int layerId, int sizeLimit,
+		int gap, int expand, DP_FloodFillKernel kernel, int featherRadius,
+		bool fromEdge, bool continuous, bool includeSublayers,
 		DP_ViewMode viewMode, int activeLayerId, int activeFrameIndex,
+		const QAtomicInt &cancel, QImage &outImg, int &outX, int &outY) const;
+
+	DP_FloodFillResult selectionFill(
+		unsigned int contextId, int selectionId, const QColor &fillColor,
+		int expand, DP_FloodFillKernel kernel, int featherRadius, bool fromEdge,
 		const QAtomicInt &cancel, QImage &outImg, int &outX, int &outY) const;
 
 	drawdance::CanvasState makeBackwardCompatible() const;

@@ -3,11 +3,11 @@ extern "C" {
 #include <dpengine/brush.h>
 #include <dpmsg/blend_mode.h>
 }
-#include "desktop/main.h"
 #include "desktop/toolwidgets/brushsettings.h"
 #include "desktop/utils/widgetutils.h"
 #include "libclient/brushes/brush.h"
 #include "libclient/canvas/blendmodes.h"
+#include "libclient/settings.h"
 #include "libclient/tools/toolcontroller.h"
 #include "libclient/tools/toolproperties.h"
 #include "ui_brushdock.h"
@@ -22,22 +22,137 @@ extern "C" {
 #include <QPointer>
 #include <QStandardItemModel>
 #include <mypaint-brush-settings.h>
-#include <optional>
 
 namespace tools {
 
-static const int BRUSH_COUNT = 6; // Last is the dedicated eraser slot
-static const int ERASER_SLOT = 5; // Index of the dedicated erser slot
+namespace {
+
+struct Preset : brushes::Preset {
+	bool valid = false;
+	bool attached = false;
+	bool reattach = false;
+	bool overwrite = false;
+
+	static Preset makeDetached(
+		const brushes::ActiveBrush &originalBrush, bool reattach = false,
+		int id = 0)
+	{
+		Preset preset = {{}, true, false, reattach, false};
+		preset.id = id;
+		preset.originalBrush = originalBrush;
+		return preset;
+	}
+
+	static Preset makeReattachable(const brushes::Preset &p)
+	{
+		Preset preset = {p, true, false, true, false};
+		return preset;
+	}
+
+	static Preset makeAttached(const brushes::Preset &p)
+	{
+		Preset preset = {p, true, true, false, false};
+		preset.changedBrush = {};
+		return preset;
+	}
+
+	bool isAttached() const { return valid && attached; }
+
+	bool changeName(const QString &name)
+	{
+		if(name == originalName) {
+			if(changedName.has_value()) {
+				changedName = {};
+				return true;
+			}
+		} else {
+			if(!changedName.has_value() || name != changedName.value()) {
+				changedName = name;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool changeDescription(const QString &description)
+	{
+		if(description == originalDescription) {
+			if(changedDescription.has_value()) {
+				changedDescription = {};
+				return true;
+			}
+		} else {
+			if(!changedDescription.has_value() ||
+			   description != changedDescription.value()) {
+				changedDescription = description;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool changeThumbnail(const QPixmap &thumbnail)
+	{
+		qint64 cacheKey = thumbnail.cacheKey();
+		if(cacheKey == originalThumbnail.cacheKey()) {
+			if(changedThumbnail.has_value()) {
+				changedThumbnail = {};
+				return true;
+			}
+		} else {
+			if(!changedThumbnail.has_value() ||
+			   cacheKey != changedThumbnail->cacheKey()) {
+				changedThumbnail = thumbnail;
+				return true;
+			}
+		}
+		return false;
+	}
+
+	void changeBrush(const brushes::ActiveBrush &brush, bool inEraserSlot)
+	{
+		if(originalBrush.equalPreset(brush, inEraserSlot)) {
+			changedBrush = {};
+		} else {
+			changedBrush = brush;
+		}
+	}
+};
+
+struct Slot {
+	brushes::ActiveBrush brush;
+	QColor backgroundColor;
+	Preset preset;
+	widgets::GroupedToolButton *button;
+};
+
+}
 
 struct BrushSettings::Private {
 	Ui_BrushDock ui;
+	brushes::BrushPresetModel *brushPresets = nullptr;
 
 	QStandardItemModel *blendModes, *eraseModes;
 
-	brushes::ActiveBrush brushSlots[BRUSH_COUNT];
-	std::optional<brushes::ActiveBrush> lastPresets[BRUSH_COUNT];
-	widgets::GroupedToolButton *brushSlotButton[BRUSH_COUNT];
+	Slot brushSlots[BRUSH_SLOT_COUNT];
+	Slot eraserSlot;
 	QWidget *brushSlotWidget = nullptr;
+
+	QAction *editBrushAction;
+	QAction *resetBrushAction;
+	QAction *resetSlotPresetsAction;
+	QAction *resetAllPresetsAction;
+	QAction *newBrushAction;
+	QAction *overwriteBrushAction;
+	QAction *deleteBrushAction;
+	QAction *detachBrushAction;
+
+	BrushType brushType = BrushType::PixelRound;
+	QActionGroup *brushTypeGroup;
+	QAction *brushTypePixelRoundAction;
+	QAction *brushTypePixelSquareAction;
+	QAction *brushTypeSoftRoundAction;
+	QAction *brushTypeMyPaintAction;
 
 	QActionGroup *stabilizationModeGroup;
 	QAction *stabilizerAction;
@@ -45,6 +160,7 @@ struct BrushSettings::Private {
 	QAction *finishStrokesAction;
 	QAction *useBrushSampleCountAction;
 
+	int brushSlotCount = BRUSH_SLOT_COUNT;
 	int current = 0;
 	int previousNonEraser = 0;
 	BrushMode previousBrushMode = UnknownMode;
@@ -57,22 +173,40 @@ struct BrushSettings::Private {
 	int globalSmoothing;
 
 	bool shareBrushSlotColor = false;
+	bool presetsAttach = true;
 	bool updateInProgress = false;
 	bool myPaintAllowed = true;
 	bool compatibilityMode = false;
 
-	inline brushes::ActiveBrush &currentBrush()
+	Slot &slotAt(int i)
 	{
-		Q_ASSERT(current >= 0 && current < BRUSH_COUNT);
-		return brushSlots[current];
+		Q_ASSERT(i >= 0);
+		Q_ASSERT(i < TOTAL_SLOT_COUNT);
+		return i == ERASER_SLOT_INDEX ? eraserSlot : brushSlots[i];
 	}
 
-	inline bool currentIsMyPaint()
+	brushes::ActiveBrush &brushAt(int i) { return slotAt(i).brush; }
+
+	QColor &backgroundColorAt(int i) { return slotAt(i).backgroundColor; }
+
+	Preset &presetAt(int i) { return slotAt(i).preset; }
+
+	widgets::GroupedToolButton *buttonAt(int i) { return slotAt(i).button; }
+
+	Slot &currentSlot() { return slotAt(current); }
+
+	brushes::ActiveBrush &currentBrush() { return currentSlot().brush; }
+
+	QColor &currentBackgroundColor() { return currentSlot().backgroundColor; }
+
+	Preset &currentPreset() { return currentSlot().preset; }
+
+	bool currentIsMyPaint()
 	{
 		return currentBrush().activeType() == brushes::ActiveBrush::MYPAINT;
 	}
 
-	inline brushes::StabilizationMode stabilizationMode()
+	brushes::StabilizationMode stabilizationMode()
 	{
 		if(smoothingAction->isChecked()) {
 			return brushes::Smoothing;
@@ -113,6 +247,68 @@ BrushSettings::~BrushSettings()
 	delete d;
 }
 
+void BrushSettings::setActions(
+	QAction *reloadPreset, QAction *reloadPresetSlots,
+	QAction *reloadAllPresets, QAction *nextSlot, QAction *previousSlot)
+{
+	d->ui.reloadButton->setDefaultAction(reloadPreset);
+	connect(
+		d->resetBrushAction, &QAction::triggered, reloadPreset,
+		&QAction::trigger);
+	connect(
+		d->resetSlotPresetsAction, &QAction::triggered, reloadPresetSlots,
+		&QAction::trigger);
+	connect(
+		d->resetAllPresetsAction, &QAction::triggered, reloadAllPresets,
+		&QAction::trigger);
+	connect(
+		nextSlot, &QAction::triggered, this, &BrushSettings::selectNextSlot);
+	connect(
+		previousSlot, &QAction::triggered, this,
+		&BrushSettings::selectPreviousSlot);
+}
+
+void BrushSettings::connectBrushPresets(brushes::BrushPresetModel *brushPresets)
+{
+	d->brushPresets = brushPresets;
+
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		Preset &preset = d->presetAt(i);
+		if(preset.valid && preset.id != 0) {
+			std::optional<brushes::Preset> opt =
+				brushPresets->searchPresetBrushData(preset.id);
+			preset.attached = opt.has_value();
+			if(preset.attached) {
+				preset.originalName = opt->originalName;
+				preset.originalDescription = opt->originalDescription;
+				preset.originalThumbnail = opt->originalThumbnail;
+				preset.originalBrush = opt->originalBrush;
+				preset.changedName = opt->changedName;
+				preset.changedDescription = opt->changedDescription;
+				preset.changedThumbnail = opt->changedThumbnail;
+			}
+			if(preset.overwrite) {
+				changeBrushInSlot(preset.originalBrush, i);
+				preset.overwrite = false;
+			}
+			if(preset.attached) {
+				preset.changeBrush(d->brushAt(i), i == ERASER_SLOT_INDEX);
+			}
+		}
+	}
+	updateMenuActions();
+
+	connect(
+		brushPresets, &brushes::BrushPresetModel::presetChanged, this,
+		&BrushSettings::handlePresetChanged);
+	connect(
+		brushPresets, &brushes::BrushPresetModel::presetRemoved, this,
+		&BrushSettings::handlePresetRemoved);
+
+	const Preset &preset = d->currentPreset();
+	emit presetIdChanged(preset.id, preset.attached);
+}
+
 QWidget *BrushSettings::createUiWidget(QWidget *parent)
 {
 	d->brushSlotWidget = new QWidget(parent);
@@ -122,39 +318,89 @@ QWidget *BrushSettings::createUiWidget(QWidget *parent)
 
 	d->brushSlotWidget->setLayout(brushSlotWidgetLayout);
 
-	widgets::GroupedToolButton *brushSettingsDialogButton =
-		new widgets::GroupedToolButton(
-			widgets::GroupedToolButton::NotGrouped, d->brushSlotWidget);
-	brushSlotWidgetLayout->addWidget(brushSettingsDialogButton);
-	brushSettingsDialogButton->setIcon(QIcon::fromTheme("configure"));
-	brushSettingsDialogButton->setToolTip(tr("Brush Settings"));
+	widgets::GroupedToolButton *menuButton = new widgets::GroupedToolButton(
+		widgets::GroupedToolButton::NotGrouped, d->brushSlotWidget);
+	brushSlotWidgetLayout->addWidget(menuButton);
+	menuButton->setIcon(QIcon::fromTheme("application-menu"));
+	menuButton->setPopupMode(QToolButton::InstantPopup);
+
+	QMenu *menu = new QMenu(menuButton);
+	menuButton->setMenu(menu);
+
+	d->editBrushAction =
+		menu->addAction(QIcon::fromTheme("configure"), tr("&Edit Brush…"));
 	connect(
-		brushSettingsDialogButton, &widgets::GroupedToolButton::clicked, this,
-		&BrushSettings::brushSettingsDialogRequested);
+		d->editBrushAction, &QAction::triggered, this,
+		&BrushSettings::editBrushRequested);
 
-	brushSlotWidgetLayout->addStretch();
+	d->resetBrushAction =
+		menu->addAction(QIcon::fromTheme("view-refresh"), tr("&Reset Brush"));
+	d->resetSlotPresetsAction = menu->addAction(tr("Reset All Brush &Slots"));
+	d->resetAllPresetsAction = menu->addAction(tr("Reset All &Brushes"));
 
-	for(int i = 0; i < BRUSH_COUNT; ++i) {
-		d->brushSlotButton[i] = new widgets::GroupedToolButton(
-			widgets::GroupedToolButton::GroupCenter, d->brushSlotWidget);
-		d->brushSlotButton[i]->setCheckable(true);
-		d->brushSlotButton[i]->setAutoExclusive(true);
-		d->brushSlotButton[i]->setText(QString::number(i + 1));
-		brushSlotWidgetLayout->addWidget(d->brushSlotButton[i]);
+	menu->addSeparator();
 
-		connect(
-			d->brushSlotButton[i], &QToolButton::clicked, this, [this, i]() {
-				selectBrushSlot(i);
-			});
+	d->newBrushAction =
+		menu->addAction(QIcon::fromTheme("list-add"), tr("&New Brush…"));
+	connect(
+		d->newBrushAction, &QAction::triggered, this,
+		&BrushSettings::newBrushRequested);
+
+	d->overwriteBrushAction = menu->addAction(
+		QIcon::fromTheme("document-save"), tr("&Overwrite Brush"));
+	connect(
+		d->overwriteBrushAction, &QAction::triggered, this,
+		&BrushSettings::overwriteBrushRequested);
+
+	d->deleteBrushAction =
+		menu->addAction(QIcon::fromTheme("trash-empty"), tr("&Delete Brush"));
+	connect(
+		d->deleteBrushAction, &QAction::triggered, this,
+		&BrushSettings::deleteBrushRequested);
+
+	menu->addSeparator();
+
+	d->detachBrushAction = menu->addAction(
+		QIcon::fromTheme("network-disconnect"), tr("De&tach Brush"));
+	connect(
+		d->detachBrushAction, &QAction::triggered, this,
+		&BrushSettings::detachCurrentSlot);
+
+	brushSlotWidgetLayout->addStretch(1);
+
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		widgets::GroupedToolButton *button =
+			new widgets::GroupedToolButton(d->brushSlotWidget);
+		button->setCheckable(true);
+		button->setAutoExclusive(true);
+		button->setText(QString::number(i + 1));
+		button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+		brushSlotWidgetLayout->addWidget(button, 1);
+
+		switch(i) {
+		case 0:
+			button->setGroupPosition(widgets::GroupedToolButton::GroupLeft);
+			break;
+		case ERASER_SLOT_INDEX:
+			button->setGroupPosition(widgets::GroupedToolButton::GroupRight);
+			button->setIcon(QIcon::fromTheme("draw-eraser"));
+			break;
+		default:
+			button->setGroupPosition(widgets::GroupedToolButton::GroupCenter);
+			// Hide for now so that this doesn't blow the widget width out of
+			// proportion. If appropriate, it'll be reenabled by the first call
+			// to setBrushSlotCount when that setting is loaded.
+			button->setVisible(false);
+			break;
+		}
+
+		connect(button, &QToolButton::clicked, this, [this, i]() {
+			selectBrushSlot(i);
+		});
+		d->slotAt(i).button = button;
 	}
 
-	brushSlotWidgetLayout->addStretch();
-
-	d->brushSlotButton[0]->setGroupPosition(
-		widgets::GroupedToolButton::GroupLeft);
-	d->brushSlotButton[BRUSH_COUNT - 1]->setGroupPosition(
-		widgets::GroupedToolButton::GroupRight);
-	d->brushSlotButton[ERASER_SLOT]->setIcon(QIcon::fromTheme("draw-eraser"));
+	brushSlotWidgetLayout->addStretch(1);
 
 	QWidget *widget = new QWidget(parent);
 	d->ui.setupUi(widget);
@@ -171,6 +417,30 @@ QWidget *BrushSettings::createUiWidget(QWidget *parent)
 	d->ui.brushsizeBox->setExponentRatio(2.0);
 	d->ui.brushspacingBox->setExponentRatio(3.0);
 	d->ui.stabilizerBox->setExponentRatio(3.0);
+
+	QMenu *brushTypeMenu = new QMenu(d->ui.brushTypeButton);
+	d->brushTypeGroup = new QActionGroup(brushTypeMenu);
+	d->brushTypePixelRoundAction = brushTypeMenu->addAction(
+		QIcon::fromTheme("drawpile_pixelround"),
+		QCoreApplication::translate(
+			"dialogs::BrushSettingsDialog", "Round Pixel Brush"));
+	d->brushTypePixelSquareAction = brushTypeMenu->addAction(
+		QIcon::fromTheme("drawpile_square"),
+		QCoreApplication::translate(
+			"dialogs::BrushSettingsDialog", "Square Pixel Brush"));
+	d->brushTypeSoftRoundAction = brushTypeMenu->addAction(
+		QIcon::fromTheme("drawpile_round"),
+		QCoreApplication::translate(
+			"dialogs::BrushSettingsDialog", "Soft Round Brush"));
+	d->brushTypeMyPaintAction = brushTypeMenu->addAction(
+		QIcon::fromTheme("drawpile_mypaint"),
+		QCoreApplication::translate(
+			"dialogs::BrushSettingsDialog", "MyPaint Brush"));
+	d->brushTypeGroup->addAction(d->brushTypePixelRoundAction);
+	d->brushTypeGroup->addAction(d->brushTypePixelSquareAction);
+	d->brushTypeGroup->addAction(d->brushTypeSoftRoundAction);
+	d->brushTypeGroup->addAction(d->brushTypeMyPaintAction);
+	d->ui.brushTypeButton->setMenu(brushTypeMenu);
 
 	QMenu *stabilizerMenu = new QMenu{d->ui.stabilizerButton};
 	d->stabilizationModeGroup = new QActionGroup{stabilizerMenu};
@@ -200,12 +470,10 @@ QWidget *BrushSettings::createUiWidget(QWidget *parent)
 	d->useBrushSampleCountAction->setCheckable(true);
 	d->ui.stabilizerButton->setMenu(stabilizerMenu);
 
-	// Outside communication
 	connect(
-		d->ui.preview, SIGNAL(requestColorChange()), parent,
-		SLOT(changeForegroundColor()));
+		d->ui.preview, &widgets::BrushPreview::requestEditor, this,
+		&BrushSettings::editBrushRequested);
 
-	// Internal updates
 	connect(
 		d->ui.brushsizeBox, QOverload<int>::of(&QSpinBox::valueChanged), this,
 		&BrushSettings::changeSizeSetting);
@@ -221,16 +489,7 @@ QWidget *BrushSettings::createUiWidget(QWidget *parent)
 		&BrushSettings::setEraserMode);
 
 	connect(
-		d->ui.hardedgeMode, &QToolButton::clicked, this,
-		&BrushSettings::changeBrushType);
-	connect(
-		d->ui.squareMode, &QToolButton::clicked, this,
-		&BrushSettings::changeBrushType);
-	connect(
-		d->ui.softedgeMode, &QToolButton::clicked, this,
-		&BrushSettings::changeBrushType);
-	connect(
-		d->ui.mypaintMode, &QToolButton::clicked, this,
+		brushTypeMenu, &QMenu::triggered, this,
 		&BrushSettings::changeBrushType);
 
 	connect(
@@ -392,47 +651,213 @@ void BrushSettings::setCompatibilityMode(bool compatibilityMode)
 	updateUi();
 }
 
-void BrushSettings::setShareBrushSlotColor(bool sameColor)
+int BrushSettings::brushSlotCount() const
 {
-	d->shareBrushSlotColor = sameColor;
-	for(int i = 0; i < BRUSH_COUNT; ++i) {
-		d->brushSlotButton[i]->setColorSwatch(
-			sameColor ? QColor() : d->brushSlots[i].qColor());
+	return d->brushSlotCount;
+}
+
+void BrushSettings::setBrushSlotCount(int count)
+{
+	bool wasInEraserSlot = isCurrentEraserSlot();
+	d->brushSlotCount = qBound(1, count, BRUSH_SLOT_COUNT);
+	d->buttonAt(0)->setIcon(
+		d->brushSlotCount == 1 ? QIcon::fromTheme("draw-brush") : QIcon());
+
+	for(int i = 0; i < BRUSH_SLOT_COUNT; ++i) {
+		widgets::GroupedToolButton *button = d->buttonAt(i);
+		bool active = i < d->brushSlotCount;
+		button->setEnabled(active);
+		button->setVisible(active);
+	}
+
+	if(!wasInEraserSlot && d->current >= d->brushSlotCount) {
+		selectBrushSlot(d->brushSlotCount - 1);
 	}
 }
 
-void BrushSettings::setCurrentBrush(brushes::ActiveBrush brush)
+void BrushSettings::setShareBrushSlotColor(bool sameColor)
 {
-	brush.setQColor(d->currentBrush().qColor());
+	d->shareBrushSlotColor = sameColor;
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		Slot &slot = d->slotAt(i);
+		slot.button->setColorSwatch(sameColor ? QColor() : slot.brush.qColor());
+		slot.button->setBackgroundSwatch(
+			sameColor ? QColor() : slot.backgroundColor);
+	}
+}
 
-	brushes::ActiveBrush &currentBrush = d->currentBrush();
+bool BrushSettings::brushPresetsAttach() const
+{
+	return d->presetsAttach;
+}
+
+void BrushSettings::setBrushPresetsAttach(bool brushPresetsAttach)
+{
+	if(brushPresetsAttach && !d->presetsAttach) {
+		d->presetsAttach = true;
+		for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+			Preset &preset = d->presetAt(i);
+			if(preset.valid && preset.reattach && preset.id != 0) {
+				std::optional<brushes::Preset> opt =
+					d->brushPresets->searchPresetBrushData(preset.id);
+				preset.attached = opt.has_value();
+				if(preset.attached) {
+					preset.originalName = opt->originalName;
+					preset.originalDescription = opt->originalDescription;
+					preset.originalThumbnail = opt->originalThumbnail;
+					preset.originalBrush = opt->originalBrush;
+				}
+				preset.changeBrush(d->brushAt(i), i == ERASER_SLOT_INDEX);
+				if(d->current == i) {
+					emit presetIdChanged(preset.id, preset.attached);
+					if(preset.attached) {
+						d->ui.preview->setPreset(
+							preset.effectiveThumbnail(), preset.hasChanges());
+						updateChangesInCurrentBrushPreset();
+					}
+				}
+			} else if(d->current == i) {
+				emit presetIdChanged(0, false);
+			}
+			preset.reattach = false;
+		}
+		updateMenuActions();
+	} else if(!brushPresetsAttach && d->presetsAttach) {
+		d->presetsAttach = false;
+		for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+			Preset &preset = d->presetAt(i);
+			if(preset.isAttached()) {
+				preset.attached = false;
+				preset.reattach = true;
+				if(d->current == i) {
+					d->ui.preview->clearPreset();
+				}
+			} else {
+				preset.reattach = false;
+			}
+		}
+		updateMenuActions();
+	}
+}
+
+void BrushSettings::setCurrentBrushDetached(const brushes::ActiveBrush &brush)
+{
+	setBrushDetachedInSlot(brush, d->current);
+}
+
+void BrushSettings::setCurrentBrushPreset(const brushes::Preset &p)
+{
+	setBrushPresetInSlot(p, d->current);
+}
+
+void BrushSettings::setBrushDetachedInSlot(
+	const brushes::ActiveBrush &brush, int i)
+{
+	brushes::Preset p;
+	p.originalBrush = brush;
+	setBrushPresetInSlot(p, i);
+}
+
+void BrushSettings::changeCurrentBrush(const brushes::ActiveBrush &brush)
+{
+	changePresetBrush(changeBrushInSlot(brush, d->current));
+	updateUi();
+}
+
+void BrushSettings::setBrushPresetInSlot(const brushes::Preset &p, int i)
+{
+	brushes::ActiveBrush brush = changeBrushInSlot(p.effectiveBrush(), i);
+	Preset &preset = d->presetAt(i);
+	bool isCurrent = i == d->current;
+	if(p.id <= 0) {
+		preset = Preset::makeDetached(brush);
+		if(isCurrent) {
+			emit presetIdChanged(0, false);
+		}
+	} else if(d->presetsAttach) {
+		preset = Preset::makeAttached(p);
+		preset.changeBrush(brush, i == ERASER_SLOT_INDEX);
+		if(isCurrent) {
+			emit presetIdChanged(p.id, true);
+		}
+	} else {
+		preset = Preset::makeReattachable(p);
+		emit presetIdChanged(p.id, false);
+	}
+	if(isCurrent) {
+		updateMenuActions();
+		updateUi();
+	}
+	updateChangesInBrushPresetInSlot(i);
+}
+
+brushes::ActiveBrush
+BrushSettings::changeBrushInSlot(brushes::ActiveBrush brush, int i)
+{
+	brushes::ActiveBrush &slot = d->brushAt(i);
+	brush.setQColor(slot.qColor());
+
 	brushes::ActiveBrush::ActiveType activeType = brush.activeType();
 	switch(activeType) {
 	case brushes::ActiveBrush::CLASSIC:
-		if(d->current == ERASER_SLOT) {
+		if(i == ERASER_SLOT_INDEX) {
 			brush.classic().erase = true;
 		}
-		currentBrush.setClassic(brush.classic());
+		slot.setClassic(brush.classic());
 		break;
 	case brushes::ActiveBrush::MYPAINT:
-		if(d->current == ERASER_SLOT) {
+		if(i == ERASER_SLOT_INDEX) {
 			brush.myPaint().brush().erase = true;
 		}
-		currentBrush.setMyPaint(brush.myPaint());
+		slot.setMyPaint(brush.myPaint());
 		break;
 	default:
-		qWarning("Invalid brush type %d", static_cast<int>(brush.activeType()));
-		return;
+		qWarning("Invalid brush type %d", int(brush.activeType()));
+		return brush;
 	}
 
-	currentBrush.setActiveType(activeType);
-	d->lastPresets[d->current] = brush;
-	updateUi();
+	slot.setActiveType(activeType);
+	return brush;
 }
 
 brushes::ActiveBrush BrushSettings::currentBrush() const
 {
 	return d->currentBrush();
+}
+
+int BrushSettings::currentPresetId() const
+{
+	return d->currentPreset().id;
+}
+
+const QString &BrushSettings::currentPresetName() const
+{
+	return d->currentPreset().effectiveName();
+}
+
+const QString &BrushSettings::currentPresetDescription() const
+{
+	return d->currentPreset().effectiveDescription();
+}
+
+const QPixmap &BrushSettings::currentPresetThumbnail() const
+{
+	return d->currentPreset().effectiveThumbnail();
+}
+
+bool BrushSettings::isCurrentPresetAttached() const
+{
+	return d->currentPreset().attached;
+}
+
+void BrushSettings::clearCurrentDetachedPresetChanges() const
+{
+	Preset &preset = d->currentPreset();
+	if(preset.valid && !preset.attached) {
+		preset.changedName = {};
+		preset.changedDescription = {};
+		preset.changedThumbnail = {};
+	}
 }
 
 int BrushSettings::currentBrushSlot() const
@@ -442,22 +867,38 @@ int BrushSettings::currentBrushSlot() const
 
 void BrushSettings::selectBrushSlot(int i)
 {
-	if(i < 0 || i >= BRUSH_COUNT) {
-		qWarning("selectBrushSlot(%d): invalid slot index!", i);
+	if(i < 0 || i >= TOTAL_SLOT_COUNT) {
+		qWarning("Slot index %d out of bounds", i);
 		return;
 	}
-	const int previousSlot = d->current;
 
-	d->brushSlotButton[i]->setChecked(true);
+	if(i == d->brushSlotCount) {
+		i = ERASER_SLOT_INDEX;
+	} else if(i > d->brushSlotCount && i != ERASER_SLOT_INDEX) {
+		qWarning("Slot index %d is not active (max %d)", i, d->brushSlotCount);
+		return;
+	}
+
+	int previousSlot = d->current;
+	d->buttonAt(i)->setChecked(true);
 	d->current = i;
 
-	if(!d->shareBrushSlotColor)
+	if(!d->shareBrushSlotColor) {
 		emit colorChanged(d->currentBrush().qColor());
+		emit backgroundColorChanged(d->currentBackgroundColor());
+	}
 
 	updateUi();
 
-	if((previousSlot == ERASER_SLOT) != (i == ERASER_SLOT))
-		emit eraseModeChanged(i == ERASER_SLOT);
+	bool inEraserSlot = i == ERASER_SLOT_INDEX;
+	if((previousSlot == ERASER_SLOT_INDEX) != inEraserSlot) {
+		emit eraseModeChanged(inEraserSlot);
+	}
+
+	const Preset &preset = d->currentPreset();
+	updateMenuActions();
+	emit presetIdChanged(preset.id, preset.attached);
+	updateChangesInCurrentBrushPreset();
 }
 
 void BrushSettings::toggleEraserMode()
@@ -494,11 +935,59 @@ void BrushSettings::toggleRecolorMode()
 	}
 }
 
-void BrushSettings::reloadPreset()
+void BrushSettings::resetPreset()
 {
-	const std::optional<brushes::ActiveBrush> &opt = d->lastPresets[d->current];
-	if(opt.has_value()) {
-		setCurrentBrush(opt.value());
+	resetBrushInSlot(d->current);
+}
+
+void BrushSettings::resetPresetsInAllSlots()
+{
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		resetBrushInSlot(i);
+	}
+}
+
+void BrushSettings::resetBrushInSlot(int i)
+{
+	Preset &preset = d->presetAt(i);
+	if(preset.valid) {
+		if(preset.attached) {
+			preset.changedName = {};
+			preset.changedDescription = {};
+			preset.changedThumbnail = {};
+			preset.changedBrush = {};
+			setBrushPresetInSlot(preset, i);
+		} else {
+			setBrushDetachedInSlot(preset.originalBrush, i);
+		}
+	}
+}
+
+void BrushSettings::changeCurrentPresetName(const QString &name)
+{
+	Preset &preset = d->currentPreset();
+	if(preset.changeName(name)) {
+		d->ui.preview->setPresetChanged(preset.hasChanges());
+		updateChangesInCurrentBrushPreset();
+	}
+}
+
+void BrushSettings::changeCurrentPresetDescription(const QString &description)
+{
+	Preset &preset = d->currentPreset();
+	if(preset.changeDescription(description)) {
+		d->ui.preview->setPresetChanged(preset.hasChanges());
+		updateChangesInCurrentBrushPreset();
+	}
+}
+
+void BrushSettings::changeCurrentPresetThumbnail(const QPixmap &thumbnail)
+{
+	Preset &preset = d->currentPreset();
+	if(preset.changeThumbnail(thumbnail)) {
+		d->ui.preview->setPresetThumbnail(thumbnail);
+		d->ui.preview->setPresetChanged(preset.hasChanges());
+		updateChangesInCurrentBrushPreset();
 	}
 }
 
@@ -532,23 +1021,54 @@ void BrushSettings::selectEraserSlot(bool eraser)
 	if(eraser) {
 		if(!isCurrentEraserSlot()) {
 			d->previousNonEraser = d->current;
-			selectBrushSlot(ERASER_SLOT);
+			selectBrushSlot(ERASER_SLOT_INDEX);
 		}
 	} else {
 		if(isCurrentEraserSlot()) {
-			selectBrushSlot(d->previousNonEraser);
+			selectBrushSlot(
+				d->previousNonEraser < d->brushSlotCount ? d->previousNonEraser
+														 : 0);
 		}
 	}
+}
+
+void BrushSettings::selectNextSlot()
+{
+	int i;
+	if(d->current == ERASER_SLOT_INDEX) {
+		i = 0;
+	} else {
+		i = d->current + 1;
+	}
+	selectBrushSlot(i);
+}
+
+void BrushSettings::selectPreviousSlot()
+{
+	int i;
+	if(d->current == 0) {
+		i = d->brushSlotCount;
+	} else if(d->current == ERASER_SLOT_INDEX) {
+		i = d->brushSlotCount - 1;
+	} else {
+		i = d->current - 1;
+	}
+	selectBrushSlot(i);
 }
 
 void BrushSettings::swapWithSlot(int i)
 {
 	Q_ASSERT(i >= 0);
-	Q_ASSERT(i < ERASER_SLOT);
+	Q_ASSERT(i < ERASER_SLOT_INDEX);
 	if(i != d->current && !isCurrentEraserSlot()) {
-		std::swap(d->brushSlots[d->current], d->brushSlots[i]);
-		std::swap(d->lastPresets[d->current], d->lastPresets[i]);
+		std::swap(d->brushAt(d->current), d->brushAt(i));
+		std::swap(d->presetAt(d->current), d->presetAt(i));
 		updateUi();
+
+		const Preset &preset = d->currentPreset();
+		changePresetBrush(d->currentBrush());
+		updateMenuActions();
+		emit presetIdChanged(preset.id, preset.attached);
 	}
 }
 
@@ -562,11 +1082,22 @@ void BrushSettings::setGlobalSmoothing(int smoothing)
 
 bool BrushSettings::isCurrentEraserSlot() const
 {
-	return d->current == ERASER_SLOT;
+	return d->current == ERASER_SLOT_INDEX;
 }
 
-void BrushSettings::changeBrushType()
+void BrushSettings::changeBrushType(const QAction *action)
 {
+	if(action == d->brushTypePixelRoundAction) {
+		d->brushType = BrushType::PixelRound;
+	} else if(action == d->brushTypePixelSquareAction) {
+		d->brushType = BrushType::PixelSquare;
+	} else if(action == d->brushTypeSoftRoundAction) {
+		d->brushType = BrushType::SoftRound;
+	} else if(action == d->brushTypeMyPaintAction) {
+		d->brushType = BrushType::MyPaint;
+	} else {
+		qWarning("Unknown brush type selected");
+	}
 	updateFromUiWith(false);
 	updateUi();
 }
@@ -598,6 +1129,15 @@ void BrushSettings::selectBlendMode(int modeIndex)
 		classic.brush_mode = mode;
 	}
 	updateUi();
+}
+
+void BrushSettings::updateMenuActions()
+{
+	const Preset &preset = d->currentPreset();
+	bool attached = preset.isAttached();
+	d->resetBrushAction->setEnabled(preset.valid);
+	d->deleteBrushAction->setEnabled(attached);
+	d->detachBrushAction->setEnabled(attached);
 }
 
 static void setSliderFromMyPaintSetting(
@@ -645,17 +1185,23 @@ void BrushSettings::updateUi()
 		mypaintmode || classic.shape == DP_BRUSH_SHAPE_CLASSIC_SOFT_ROUND;
 
 	if(mypaintmode) {
-		d->ui.mypaintMode->setChecked(true);
+		d->brushType = BrushType::MyPaint;
+		d->ui.brushTypeButton->setIcon(d->brushTypeMyPaintAction->icon());
 	} else {
 		switch(classic.shape) {
 		case DP_BRUSH_SHAPE_CLASSIC_PIXEL_ROUND:
-			d->ui.hardedgeMode->setChecked(true);
+			d->brushType = BrushType::PixelRound;
+			d->ui.brushTypeButton->setIcon(
+				d->brushTypePixelRoundAction->icon());
 			break;
 		case DP_BRUSH_SHAPE_CLASSIC_PIXEL_SQUARE:
-			d->ui.squareMode->setChecked(true);
+			d->brushType = BrushType::PixelSquare;
+			d->ui.brushTypeButton->setIcon(
+				d->brushTypePixelSquareAction->icon());
 			break;
 		default:
-			d->ui.softedgeMode->setChecked(true);
+			d->brushType = BrushType::SoftRound;
+			d->ui.brushTypeButton->setIcon(d->brushTypeSoftRoundAction->icon());
 			break;
 		}
 	}
@@ -666,7 +1212,7 @@ void BrushSettings::updateUi()
 	// Show correct blending mode
 	d->ui.blendmode->setModel(classic.erase ? d->eraseModes : d->blendModes);
 	d->ui.modeEraser->setChecked(brush.isEraser());
-	d->ui.modeEraser->setEnabled(d->current != ERASER_SLOT);
+	d->ui.modeEraser->setEnabled(!isCurrentEraserSlot());
 
 	int mode = DP_classic_brush_blend_mode(&classic);
 	d->ui.modeColorpick->setEnabled(mode != DP_BLEND_MODE_ERASE);
@@ -752,6 +1298,15 @@ void BrushSettings::updateUi()
 
 	d->updateInProgress = false;
 	d->ui.preview->setBrush(d->currentBrush());
+
+	const Preset &preset = d->currentPreset();
+	if(preset.isAttached()) {
+		d->ui.preview->setPreset(
+			preset.effectiveThumbnail(), preset.hasChanges());
+	} else {
+		d->ui.preview->clearPreset();
+	}
+
 	pushSettings();
 }
 
@@ -768,7 +1323,7 @@ void BrushSettings::updateFromUiWith(bool updateShared)
 	d->finishStrokes = d->finishStrokesAction->isChecked();
 	d->useBrushSampleCount = d->useBrushSampleCountAction->isChecked();
 
-	bool mypaintmode = d->ui.mypaintMode->isChecked();
+	bool mypaintmode = d->brushType == BrushType::MyPaint;
 	d->currentBrush().setActiveType(
 		mypaintmode ? brushes::ActiveBrush::MYPAINT
 					: brushes::ActiveBrush::CLASSIC);
@@ -779,12 +1334,17 @@ void BrushSettings::updateFromUiWith(bool updateShared)
 	brushes::ClassicBrush &classic = brush.classic();
 	brushes::MyPaintBrush &myPaint = brush.myPaint();
 
-	if(d->ui.hardedgeMode->isChecked())
+	switch(d->brushType) {
+	case BrushType::PixelRound:
 		classic.shape = DP_BRUSH_SHAPE_CLASSIC_PIXEL_ROUND;
-	else if(d->ui.squareMode->isChecked())
+		break;
+	case BrushType::PixelSquare:
 		classic.shape = DP_BRUSH_SHAPE_CLASSIC_PIXEL_SQUARE;
-	else
+		break;
+	default:
 		classic.shape = DP_BRUSH_SHAPE_CLASSIC_SOFT_ROUND;
+		break;
+	}
 
 	classic.size.max = d->ui.brushsizeBox->value();
 	classic.size_dynamic.type = d->ui.pressureSize->isChecked()
@@ -868,6 +1428,7 @@ void BrushSettings::updateFromUiWith(bool updateShared)
 
 	d->ui.preview->setBrush(brush);
 
+	changePresetBrush(brush);
 	pushSettings();
 
 	adjustSettingVisibilities(
@@ -875,6 +1436,33 @@ void BrushSettings::updateFromUiWith(bool updateShared)
 		mypaintmode);
 	emitBlendModeChanged();
 	emitBrushModeChanged();
+}
+
+void BrushSettings::changePresetBrush(const brushes::ActiveBrush &brush)
+{
+	Preset &preset = d->currentPreset();
+	bool inEraserSlot = isCurrentEraserSlot();
+	preset.changeBrush(brush, inEraserSlot);
+	if(preset.isAttached()) {
+		d->ui.preview->setPresetChanged(preset.hasChanges());
+	}
+	updateChangesInCurrentBrushPreset();
+}
+
+void BrushSettings::updateChangesInCurrentBrushPreset()
+{
+	updateChangesInBrushPresetInSlot(d->current);
+}
+
+void BrushSettings::updateChangesInBrushPresetInSlot(int i)
+{
+	const Preset &preset = d->presetAt(i);
+	if(d->brushPresets && preset.isAttached()) {
+		d->brushPresets->changePreset(
+			preset.id, preset.changedName, preset.changedDescription,
+			preset.changedThumbnail, preset.changedBrush,
+			i == ERASER_SLOT_INDEX);
+	}
 }
 
 void BrushSettings::updateStabilizationSettingVisibility()
@@ -969,7 +1557,8 @@ void BrushSettings::pushSettings()
 
 namespace toolprop {
 static const ToolProperties::RangedValue<int>
-	activeSlot = {QStringLiteral("active"), 0, 0, BRUSH_COUNT - 1},
+	activeSlot =
+		{QStringLiteral("active"), 0, 0, BrushSettings::TOTAL_SLOT_COUNT - 1},
 	stabilizationMode{
 		QString("stabilizationmode"), 0, 0,
 		int(brushes::LastStabilizationMode)},
@@ -979,7 +1568,7 @@ static const ToolProperties::RangedValue<int>
 static const ToolProperties::Value<bool>
 	finishStrokes = {QStringLiteral("finishstrokes"), true},
 	useBrushSampleCount = {QStringLiteral("usebrushsamplecount"), true};
-// dynamic toolprops: brush[0-5] (serialized JSON)
+// Plus some dynamic tool properties for the brush slots.
 }
 
 ToolProperties BrushSettings::saveToolSettings()
@@ -994,19 +1583,28 @@ ToolProperties BrushSettings::saveToolSettings()
 	cfg.setValue(
 		toolprop::smoothing, d->ui.smoothingBox->value() - d->globalSmoothing);
 
-	for(int i = 0; i < BRUSH_COUNT; ++i) {
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		int cfgIndex = translateBrushSlotConfigIndex(i);
 		cfg.setValue(
 			ToolProperties::Value<QByteArray>{
-				QStringLiteral("brush%1").arg(i), QByteArray()},
-			d->brushSlots[i].toJson(true));
+				QStringLiteral("brush%1").arg(cfgIndex), QByteArray()},
+			d->brushAt(i).toJson(true));
 
-		const std::optional<brushes::ActiveBrush> &opt = d->lastPresets[i];
-		if(opt.has_value()) {
-			cfg.setValue(
-				ToolProperties::Value<QByteArray>{
-					QStringLiteral("last%1").arg(i), QByteArray()},
-				opt.value().toJson());
-		}
+		const Preset &preset = d->presetAt(i);
+		cfg.setValue(
+			ToolProperties::Value<QByteArray>{
+				QStringLiteral("last%1").arg(cfgIndex), QByteArray()},
+			preset.valid ? preset.originalBrush.toJson() : QByteArray());
+		cfg.setValue(
+			ToolProperties::Value<int>{
+				QStringLiteral("preset%1").arg(cfgIndex), 0},
+			preset.valid && (preset.attached || preset.reattach) ? preset.id
+																 : 0);
+
+		cfg.setValue(
+			ToolProperties::Value<QColor>{
+				QStringLiteral("bg%1").arg(cfgIndex), QColor(Qt::white)},
+			d->backgroundColorAt(i));
 	}
 
 	return cfg;
@@ -1014,36 +1612,52 @@ ToolProperties BrushSettings::saveToolSettings()
 
 void BrushSettings::restoreToolSettings(const ToolProperties &cfg)
 {
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		brushes::ActiveBrush &brush = d->brushAt(i);
+		Preset &preset = d->presetAt(i);
+		QColor &backgroundColor = d->backgroundColorAt(i);
 
-	for(int i = 0; i < BRUSH_COUNT; ++i) {
-		brushes::ActiveBrush &brush = d->brushSlots[i];
+		int cfgIndex = translateBrushSlotConfigIndex(i);
+		QByteArray brushData = cfg.value(ToolProperties::Value<QByteArray>{
+			QStringLiteral("brush%1").arg(cfgIndex), QByteArray()});
 
 		const QJsonObject o =
-			QJsonDocument::fromJson(cfg.value(ToolProperties::Value<QByteArray>{
-										QStringLiteral("brush%1").arg(i),
-										getDefaultBrushForSlot(i)}))
+			QJsonDocument::fromJson(
+				brushData.isEmpty() ? getDefaultBrushForSlot(i) : brushData)
 				.object();
 		brush = brushes::ActiveBrush::fromJson(o, true);
 
 		const QJsonObject lo =
 			QJsonDocument::fromJson(cfg.value(ToolProperties::Value<QByteArray>{
-										QStringLiteral("last%1").arg(i),
+										QStringLiteral("last%1").arg(cfgIndex),
 										getDefaultBrushForSlot(i)}))
 				.object();
 		if(!lo.isEmpty()) {
-			d->lastPresets[i] = brushes::ActiveBrush::fromJson(lo);
+			preset = Preset::makeDetached(brushes::ActiveBrush::fromJson(lo));
 		}
 
-		if(!d->shareBrushSlotColor)
-			d->brushSlotButton[i]->setColorSwatch(brush.qColor());
+		preset.id = cfg.value(ToolProperties::Value<int>{
+			QStringLiteral("preset%1").arg(cfgIndex), 0});
+		if(brushData.isEmpty() && preset.id == 0) {
+			preset.id = getDefaultPresetIdForSlot(i);
+			preset.overwrite = true;
+		}
+
+		backgroundColor = cfg.value(ToolProperties::Value<QColor>{
+			QStringLiteral("bg%1").arg(cfgIndex), QColor(Qt::white)});
+
+		if(!d->shareBrushSlotColor) {
+			d->buttonAt(i)->setColorSwatch(brush.qColor());
+			d->buttonAt(i)->setBackgroundSwatch(backgroundColor);
+		}
 	}
 
-	brushes::ActiveBrush &eraser = d->brushSlots[ERASER_SLOT];
+	brushes::ActiveBrush &eraser = d->eraserSlot.brush;
 	eraser.classic().erase = true;
 	eraser.myPaint().brush().erase = true;
 
 	selectBrushSlot(cfg.value(toolprop::activeSlot));
-	d->previousNonEraser = d->current != ERASER_SLOT ? d->current : 0;
+	d->previousNonEraser = isCurrentEraserSlot() ? 0 : d->current;
 	d->finishStrokes = cfg.value(toolprop::finishStrokes);
 	d->useBrushSampleCount = cfg.value(toolprop::useBrushSampleCount);
 	if(!d->useBrushSampleCount) {
@@ -1086,16 +1700,33 @@ void BrushSettings::setForeground(const QColor &color)
 {
 	if(color != d->currentBrush().qColor()) {
 		if(d->shareBrushSlotColor) {
-			for(int i = 0; i < BRUSH_COUNT; ++i)
-				d->brushSlots[i].setQColor(color);
-
+			for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+				d->brushAt(i).setQColor(color);
+			}
 		} else {
-			Q_ASSERT(d->current >= 0 && d->current < BRUSH_COUNT);
-			d->currentBrush().setQColor(color);
-			d->brushSlotButton[d->current]->setColorSwatch(color);
+			Q_ASSERT(d->current >= 0 && d->current < TOTAL_SLOT_COUNT);
+			Slot &slot = d->currentSlot();
+			slot.brush.setQColor(color);
+			slot.button->setColorSwatch(color);
 		}
-
 		d->ui.preview->setBrush(d->currentBrush());
+		pushSettings();
+	}
+}
+
+void BrushSettings::setBackground(const QColor &color)
+{
+	if(color != d->currentBackgroundColor()) {
+		if(d->shareBrushSlotColor) {
+			for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+				d->backgroundColorAt(i) = color;
+			}
+		} else {
+			Q_ASSERT(d->current >= 0 && d->current < TOTAL_SLOT_COUNT);
+			Slot &slot = d->currentSlot();
+			slot.backgroundColor = color;
+			slot.button->setBackgroundSwatch(color);
+		}
 		pushSettings();
 	}
 }
@@ -1134,6 +1765,61 @@ void BrushSettings::quickAdjustOn(QSpinBox *box, qreal adjustment)
 	if(int(i)) {
 		d->quickAdjust1 = f;
 		box->setValue(box->value() + int(i));
+	}
+}
+
+void BrushSettings::handlePresetChanged(
+	int presetId, const QString &name, const QString &description,
+	const QPixmap &thumbnail, const brushes::ActiveBrush &brush)
+{
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		Preset &preset = d->presetAt(i);
+		if(preset.isAttached() && preset.id == presetId) {
+			preset.originalName = name;
+			preset.originalDescription = description;
+			preset.originalThumbnail = thumbnail;
+			preset.originalBrush = brush;
+			if(preset.changedName.has_value()) {
+				preset.changeName(preset.changedName.value());
+			}
+			if(preset.changedDescription.has_value()) {
+				preset.changeDescription(preset.changedDescription.value());
+			}
+			if(preset.changedThumbnail.has_value()) {
+				preset.changeThumbnail(preset.changedThumbnail.value());
+			}
+			preset.changeBrush(d->brushAt(i), i == ERASER_SLOT_INDEX);
+			if(i == d->current) {
+				d->ui.preview->setPreset(thumbnail, preset.hasChanges());
+			}
+		}
+	}
+}
+
+void BrushSettings::handlePresetRemoved(int presetId)
+{
+	for(int i = 0; i < TOTAL_SLOT_COUNT; ++i) {
+		Preset &preset = d->presetAt(i);
+		if(preset.valid && preset.id == presetId) {
+			preset.id = 0;
+			preset.attached = false;
+			preset.reattach = false;
+			if(i == d->current) {
+				d->ui.preview->clearPreset();
+				updateMenuActions();
+			}
+		}
+	}
+}
+
+void BrushSettings::detachCurrentSlot()
+{
+	Preset &preset = d->currentPreset();
+	if(preset.isAttached()) {
+		preset.attached = false;
+		d->ui.preview->clearPreset();
+		updateMenuActions();
+		emit presetIdChanged(preset.id, false);
 	}
 }
 
@@ -1221,10 +1907,55 @@ double BrushSettings::radiusLogarithmicToPixelSize(int radiusLogarithmic)
 	return std::exp(radiusLogarithmic / 100.0 - 2.0) * 2.0;
 }
 
+int BrushSettings::translateBrushSlotConfigIndex(int i)
+{
+	// There used to be a limit of 5 brush slots, with the eraser at
+	// index 6. To avoid doing settings migrations and retain backward
+	// compatibility, we swap the eraser and slot 6.
+	switch(i) {
+	case 6:
+		return ERASER_SLOT_INDEX;
+	case ERASER_SLOT_INDEX:
+		return 6;
+	default:
+		return i;
+	}
+}
+
+int BrushSettings::getDefaultPresetIdForSlot(int i)
+{
+	switch(i) {
+	case 0:
+		return 198; // Drawpile Sketch
+	case 1:
+		return 201; // Drawpile Pixel 1
+	case 2:
+		return 137; // MyPaint Ramon Sketch 1
+	case 3:
+		return 5; // MyPaint Classic Knife
+	case 4:
+		return 51; // MyPaint Deevad Thin Glazing
+	case 5:
+		return 142; // MyPaint Ramon PenBrush
+	case 6:
+		return 172; // MyPaint Tanda Charcoal 03
+	case 7:
+		return 34; // MyPaint Classic Smudge
+	case 8:
+		return 126; // MyPaint Kaerhorn Classic SK
+	case ERASER_SLOT_INDEX:
+		return 200; // Drawpile Paint 2
+	default:
+		qWarning("Unknown slot for default preset %d", i);
+		return 0;
+	}
+}
+
 QByteArray BrushSettings::getDefaultBrushForSlot(int i)
 {
 	switch(i) {
 	case 0:
+	case 5:
 		return "{\"settings\":{\"blend\":\"svg:src-over\",\"blenderase\":\"svg:"
 			   "dst-out\",\"erase\":false,\"hard\":0.800000011920929,"
 			   "\"hardcurve\":\"0,0;1,1;\",\"opacity\":1,\"opacitycurve\":\"0,"
@@ -1235,6 +1966,7 @@ QByteArray BrushSettings::getDefaultBrushForSlot(int i)
 			   "\"stabilizationmode\":0,\"stabilizer\":0},\"type\":\"dp-"
 			   "classic\",\"version\":1}";
 	case 1:
+	case 6:
 		return "{\"settings\":{\"blend\":\"svg:src-over\",\"blenderase\":\"svg:"
 			   "dst-out\",\"erase\":false,\"hard\":1,\"hardcurve\":\"0,0;1,1;"
 			   "\",\"hardp\":true,\"opacity\":1,\"opacitycurve\":\"0,0;1,1;\","
@@ -1244,6 +1976,7 @@ QByteArray BrushSettings::getDefaultBrushForSlot(int i)
 			   "\"stabilizationmode\":0,\"stabilizer\":100},\"type\":\"dp-"
 			   "classic\",\"version\":1}";
 	case 2:
+	case 7:
 		return "{\"settings\":{\"blend\":\"svg:src-over\",\"blenderase\":\"svg:"
 			   "dst-out\",\"erase\":false,\"hard\":0.699999988079071,"
 			   "\"hardcurve\":\"0,0;1,1;\",\"opacity\":1,\"opacitycurve\":\"0,"
@@ -1253,6 +1986,7 @@ QByteArray BrushSettings::getDefaultBrushForSlot(int i)
 			   "\"stabilizationmode\":0,\"stabilizer\":0},\"type\":\"dp-"
 			   "classic\",\"version\":1}";
 	case 3:
+	case 8:
 		return "{\"settings\":{\"blend\":\"svg:src-over\",\"blenderase\":\"svg:"
 			   "dst-out\",\"erase\":false,\"hard\":0.8999999761581421,"
 			   "\"hardcurve\":\"0,0;1,1;\",\"indirect\":true,\"opacity\":1,"
@@ -1271,7 +2005,7 @@ QByteArray BrushSettings::getDefaultBrushForSlot(int i)
 			   "\"0,0;1,1;\",\"spacing\":0.05000000074505806,"
 			   "\"stabilizationmode\":0,\"stabilizer\":0},\"type\":\"dp-"
 			   "classic\",\"version\":1}";
-	case ERASER_SLOT:
+	case ERASER_SLOT_INDEX:
 		return "{\"settings\":{\"blend\":\"svg:src-over\",\"blenderase\":\"svg:"
 			   "dst-out\",\"erase\":true,\"hard\":0.800000011920929,"
 			   "\"hardcurve\":\"0,0;1,1;\",\"opacity\":1,\"opacitycurve\":\"0,"

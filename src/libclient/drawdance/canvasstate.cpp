@@ -4,12 +4,15 @@ extern "C" {
 #include <dpengine/canvas_state.h>
 #include <dpengine/flood_fill.h>
 #include <dpengine/image.h>
+#include <dpengine/layer_content.h>
+#include <dpengine/layer_group.h>
 #include <dpengine/layer_list.h>
 #include <dpengine/layer_props.h>
 #include <dpengine/layer_props_list.h>
 #include <dpengine/layer_routes.h>
 #include <dpengine/snapshots.h>
 #include <dpengine/view_mode.h>
+#include <dpimpex/load.h>
 }
 #include "libclient/canvas/blendmodes.h"
 #include "libclient/drawdance/canvasstate.h"
@@ -157,6 +160,11 @@ Timeline CanvasState::timeline() const
 	return Timeline::inc(DP_canvas_state_timeline_noinc(m_data));
 }
 
+SelectionSet CanvasState::selections() const
+{
+	return SelectionSet::inc(DP_canvas_state_selections_noinc_nullable(m_data));
+}
+
 int CanvasState::frameCount() const
 {
 	return DP_canvas_state_frame_count(m_data);
@@ -217,6 +225,53 @@ QImage CanvasState::layerToFlatImage(int layerId, const QRect &rect) const
 	}
 }
 
+QRect CanvasState::layerBounds(int layerId) const
+{
+	DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(m_data);
+	DP_LayerRoutesEntry *lre = DP_layer_routes_search(lr, layerId);
+	bool haveBounds = false;
+	DP_Rect bounds = {0, 0, 0, 0}; // MSVC emits bogus uninitialized warnings.
+	if(lre) {
+		if(DP_layer_routes_entry_is_group(lre)) {
+			DP_LayerGroup *lg = DP_layer_routes_entry_group(lre, m_data);
+			haveBounds = DP_layer_group_bounds(lg, &bounds);
+		} else {
+			DP_LayerContent *lc = DP_layer_routes_entry_content(lre, m_data);
+			haveBounds = DP_layer_content_bounds(lc, &bounds);
+		}
+	}
+	return haveBounds ? QRect(
+							DP_rect_x(bounds), DP_rect_y(bounds),
+							DP_rect_width(bounds), DP_rect_height(bounds))
+					  : QRect();
+}
+
+bool CanvasState::isBlankIn(
+	int layerId, const QRect &rect, const QImage &mask) const
+{
+	Q_ASSERT(
+		mask.isNull() || mask.format() == QImage::Format_ARGB32_Premultiplied);
+	QRect bounds = QRect(QPoint(0, 0), size()).intersected(rect);
+	if(bounds.isEmpty()) {
+		return true;
+	}
+
+	DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(m_data);
+	DP_LayerRoutesEntry *lre = DP_layer_routes_search(lr, layerId);
+	if(!lre || DP_layer_routes_entry_is_group(lre)) {
+		return true;
+	}
+
+	DP_LayerContent *lc = DP_layer_routes_entry_content(lre, m_data);
+	DP_Rect area =
+		DP_rect_make(rect.x(), rect.y(), rect.width(), rect.height());
+	return mask.isNull()
+			   ? DP_layer_content_is_blank_in_bounds(lc, &area)
+			   : DP_layer_content_is_blank_in_mask(
+					 lc, &area,
+					 reinterpret_cast<const DP_Pixel8 *>(mask.constBits()));
+}
+
 void CanvasState::toResetImage(net::MessageList &msgs, uint8_t contextId) const
 {
 	DP_reset_image_build(m_data, contextId, &CanvasState::pushMessage, &msgs);
@@ -238,33 +293,65 @@ net::Message CanvasState::makeLayerTreeMove(
 		lr, m_data, contextId, sourceId, targetId, intoGroup, below));
 }
 
-LayerContent
-CanvasState::searchLayerContent(int layerId, bool showCensored) const
+LayerSearchResult CanvasState::searchLayer(int layerId, bool showCensored) const
 {
 	DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(m_data);
 	DP_LayerRoutesEntry *lre = DP_layer_routes_search(lr, layerId);
-	if(lre && !DP_layer_routes_entry_is_group(lre) &&
-	   (showCensored ||
-		!DP_layer_props_censored(DP_layer_routes_entry_props(lre, m_data)))) {
-		return LayerContent::inc(DP_layer_routes_entry_content(lre, m_data));
+	DP_LayerProps *lp =
+		lre ? DP_layer_routes_entry_props(lre, m_data) : nullptr;
+	if(lp && (showCensored || !DP_layer_props_censored(lp))) {
+		if(DP_layer_routes_entry_is_group(lre)) {
+			return {
+				LayerProps::inc(lp),
+				LayerGroup::inc(DP_layer_routes_entry_group(lre, m_data))};
+		} else {
+			return {
+				LayerProps::inc(lp),
+				LayerContent::inc(DP_layer_routes_entry_content(lre, m_data))};
+		}
 	} else {
-		return LayerContent::null();
+		return {LayerProps::null(), std::monostate()};
 	}
 }
 
+bool CanvasState::selectionExists(unsigned int contextId, int selectionId) const
+{
+	return DP_canvas_state_selection_search_noinc(
+		m_data, contextId, selectionId);
+}
+
 DP_FloodFillResult CanvasState::floodFill(
-	int x, int y, const QColor &fillColor, double tolerance, int layerId,
-	int sizeLimit, int gap, int expand, int featherRadius, bool continuous,
-	DP_ViewMode viewMode, int activeLayerId, int activeFrameIndex,
-	const QAtomicInt &cancel, QImage &outImg, int &outX, int &outY) const
+	unsigned int contextId, int selectionId, int x, int y,
+	const QColor &fillColor, double tolerance, int layerId, int sizeLimit,
+	int gap, int expand, DP_FloodFillKernel kernel, int featherRadius,
+	bool fromEdge, bool continuous, bool includeSublayers, DP_ViewMode viewMode,
+	int activeLayerId, int activeFrameIndex, const QAtomicInt &cancel,
+	QImage &outImg, int &outX, int &outY) const
 {
 	DP_UPixelFloat fillPixel = DP_upixel_float_from_color(fillColor.rgba());
 	DP_Image *img;
 	DP_FloodFillResult result = DP_flood_fill(
-		m_data, x, y, fillPixel, tolerance, layerId, sizeLimit, gap, expand,
-		featherRadius, continuous, viewMode, activeLayerId, activeFrameIndex,
-		&img, &outX, &outY, shouldCancelFloodFill,
-		const_cast<QAtomicInt *>(&cancel));
+		m_data, contextId, selectionId, x, y, fillPixel, tolerance, layerId,
+		sizeLimit, gap, expand, kernel, featherRadius, fromEdge, continuous,
+		includeSublayers, viewMode, activeLayerId, activeFrameIndex, &img,
+		&outX, &outY, shouldCancelFloodFill, const_cast<QAtomicInt *>(&cancel));
+	if(result == DP_FLOOD_FILL_SUCCESS) {
+		outImg = wrapImage(img);
+	}
+	return result;
+}
+
+DP_FloodFillResult CanvasState::selectionFill(
+	unsigned int contextId, int selectionId, const QColor &fillColor,
+	int expand, DP_FloodFillKernel kernel, int featherRadius, bool fromEdge,
+	const QAtomicInt &cancel, QImage &outImg, int &outX, int &outY) const
+{
+	DP_UPixelFloat fillPixel = DP_upixel_float_from_color(fillColor.rgba());
+	DP_Image *img;
+	DP_FloodFillResult result = DP_selection_fill(
+		m_data, contextId, selectionId, fillPixel, expand,
+		DP_FloodFillKernel(kernel), featherRadius, fromEdge, &img, &outX, &outY,
+		shouldCancelFloodFill, const_cast<QAtomicInt *>(&cancel));
 	if(result == DP_FLOOD_FILL_SUCCESS) {
 		outImg = wrapImage(img);
 	}

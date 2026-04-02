@@ -44,6 +44,8 @@ public:
     QColor (*rainbow_from_hue)(qreal);
     int max_size = 128;
     bool mirrored_selector = false;
+    bool align_top = false;
+    qreal wheel_ratio = WHEEL_RATIO_DEFAULT;
     qreal device_pixel_ratio = 1.0;
 
     Private(ColorWheel *widget)
@@ -70,7 +72,9 @@ public:
     /// Calculate inner wheel radius from idget center
     qreal inner_radius() const
     {
-        return outer_radius()-wheel_width;
+        qreal outer = outer_radius();
+        qreal ww = wheel_width;
+        return outer-(wheel_ratio > 0.0 ? ww * qSqrt(outer) * wheel_ratio : ww);
     }
 
     /// Calculate the edge length of the inner square
@@ -94,7 +98,11 @@ public:
     /// return line from center to given point
     QLineF line_to_point(const QPoint &p) const
     {
-        return QLineF (w->geometry().width()/2, w->geometry().height()/2, p.x(), p.y());
+        int width = w->geometry().width();
+        int height = w->geometry().height();
+        int x1 = width / 2;
+        int y1 = height > width && align_top ? x1 : height / 2;
+        return QLineF (x1, y1, p.x(), p.y());
     }
 
     /**

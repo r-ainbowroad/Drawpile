@@ -1,27 +1,53 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#ifndef DESKTOP_DOCKBASE_H
-#define DESKTOP_DOCKBASE_H
-
+#ifndef DESKTOP_DOCKS_DOCKBASE_H
+#define DESKTOP_DOCKS_DOCKBASE_H
 #include <QDockWidget>
+#include <QIcon>
+
+class QTabBar;
 
 namespace docks {
 
-// Base class for all of our docks because on macOS you can't resize floating
-// docks unless you turn them into regular windows when they start floating.
 class DockBase : public QDockWidget {
 	Q_OBJECT
 public:
-	explicit DockBase(QWidget *parent = nullptr);
-	explicit DockBase(const QString title, QWidget *parent = nullptr);
+	explicit DockBase(
+		const QString &fullTitle, const QString &shortTitle,
+		const QIcon &tabIcon, QWidget *parent = nullptr);
 
-#ifdef Q_OS_MACOS
-private slots:
-	void addWindowDecorations(bool topLevel);
+	const QString &fullTitle() const { return m_fullTitle; }
+	const QIcon &tabIcon() const { return m_tabIcon; }
+
+	void setShowIcons(bool showIcons);
+
+	void makeTabCurrent(bool toggled);
+
+	QWidget *actualTitleBarWidget() const;
+	void setArrangeMode(bool arrangeMode);
+
+signals:
+	void arrangingFinished();
+	void tabUpdateRequested();
+
+protected:
+	void showEvent(QShowEvent *event) override;
+	void hideEvent(QHideEvent *event) override;
 
 private:
+#ifdef Q_OS_MACOS
 	void initConnection();
+	void addWindowDecorations(bool topLevel);
 #endif
+	void handleTopLevelChanged(bool floating);
+	void adjustTitle(bool floating);
+	void fixViewToggleActionTitle(const QString &title);
+	QTabBar *searchTab(int &outIndex);
+
+	QString m_fullTitle;
+	QString m_shortTitle;
+	QIcon m_tabIcon;
+	QWidget *m_originalTitleBarWidget = nullptr;
+	bool m_showIcons = false;
 };
 
 }

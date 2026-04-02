@@ -62,6 +62,18 @@ bool hasLowPressurePen()
 	return lowPressurePen != 0;
 }
 
+QString getLocale()
+{
+	char *message = static_cast<char *>(
+		EM_ASM_PTR(return stringToNewUTF8(window.drawpileLocale || "");));
+	QString s;
+	if(message) {
+		s = QString::fromUtf8(message).trimmed();
+		free(message);
+	}
+	return s.isEmpty() ? QStringLiteral("en_US") : s;
+}
+
 QString getWelcomeMessage()
 {
 	char *message = static_cast<char *>(EM_ASM_PTR(
@@ -103,7 +115,7 @@ static QString guessFailedConnectionReason(const QUrl &url)
 {
 	// clang-format off
 	bool isOnWebDrawpileNet =
-		EM_ASM_INT(window.location.host === "web.drawpile.net" ? 1 : 0);
+		EM_ASM_INT({ return window.location.host === "web.drawpile.net"; });
 	// clang-format on
 	if(!isOnWebDrawpileNet) {
 		return QCoreApplication::translate(
@@ -152,6 +164,25 @@ bool syncPersistentFileSystem()
 		persistentFileSystemSyncInProgress = true;
 		drawpileSyncPersistentFileSystem();
 		return true;
+	}
+}
+
+bool isFullscreenSupported()
+{
+	return EM_ASM_INT(return window.document.fullscreenEnabled ? 1 : 0;);
+}
+
+bool isFullscreen()
+{
+	return EM_ASM_INT(return window.document.fullscreenElement ? 1 : 0;);
+}
+
+void toggleFullscreen()
+{
+	if(isFullscreen()) {
+		EM_ASM(window.document.exitFullscreen(););
+	} else {
+		EM_ASM(window.document.body.requestFullscreen(););
 	}
 }
 

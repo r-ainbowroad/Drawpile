@@ -3,7 +3,10 @@
 #define DESKTOP_TOOLWIDGETS_FILL_H
 #include "desktop/toolwidgets/toolsettings.h"
 
+class QAction;
 class QButtonGroup;
+class QLabel;
+class QStackedWidget;
 class Ui_FillSettings;
 
 namespace canvas {
@@ -24,21 +27,26 @@ public:
 
 	QString toolType() const override { return QStringLiteral("fill"); }
 
+	bool affectsCanvas() override { return true; }
+	bool affectsLayer() override { return true; }
+	bool isLocked() override;
+
 	void quickAdjust1(qreal adjustment) override;
 	void stepAdjust1(bool increase) override;
 	void setForeground(const QColor &color) override;
 
 	int getSize() const override;
-	bool getSubpixelMode() const override { return false; }
 	bool isSquare() const override { return true; }
 	bool requiresOutline() const override { return true; }
 
 	ToolProperties saveToolSettings() override;
 	void restoreToolSettings(const ToolProperties &cfg) override;
 
-	void setLayerList(canvas::LayerListModel *layerlist);
+	void setCompatibilityMode(bool compatibilityMode);
 
-	static int modeIndexToBlendMode(int mode);
+	QWidget *getHeaderWidget() override { return m_headerWidget; }
+
+	void setFeatureAccess(bool featureAccess);
 
 signals:
 	void pixelSizeChanged(int size);
@@ -46,27 +54,44 @@ signals:
 public slots:
 	void pushSettings() override;
 	void toggleEraserMode() override;
-	void setActiveLayer(int layerId);
-	void setSourceLayerId(int layerId);
-	void setLayers(const QVector<canvas::LayerListItem> &items);
+	void toggleRecolorMode() override;
+	void updateSelection();
+	void updateFillSourceLayerId(int layerId);
 
 protected:
 	QWidget *createUiWidget(QWidget *parent) override;
 
 private:
-	class FillLayerModel;
-	enum class Source { Merged, MergedWithoutBackground, Layer };
-	enum Mode { Normal, Behind, Erase };
-	enum Area { Continuous, Similar };
+	void updateTolerance();
+	void updateSettings();
 
-	void updateLayerCombo(int source);
+	void updateSize();
+	static bool isSizeUnlimited(int size);
+	int calculatePixelSize(int size) const;
 
+	void initBlendModeOptions();
+	void selectBlendMode(int blendMode);
+
+	void setButtonState(bool running, bool pending);
+	void setDragState(bool dragging, int tolerance);
+	void updateWidgets();
+
+	QWidget *m_headerWidget = nullptr;
+	QStackedWidget *m_stack;
 	Ui_FillSettings *m_ui = nullptr;
+	QLabel *m_permissionDeniedLabel = nullptr;
+	QAction *m_editableAction = nullptr;
+	QAction *m_confirmAction = nullptr;
 	QButtonGroup *m_sourceGroup = nullptr;
 	QButtonGroup *m_areaGroup = nullptr;
-	FillLayerModel *m_fillLayerModel;
-	Mode m_previousMode = Normal;
+	int m_previousMode;
+	int m_previousEraseMode;
+	int m_toleranceBeforeDrag = -1;
 	qreal m_quickAdjust1 = 0.0;
+	bool m_featureAccess = true;
+	bool m_haveSelection = false;
+	bool m_compatibilityMode = false;
+	bool m_updating = false;
 };
 
 }

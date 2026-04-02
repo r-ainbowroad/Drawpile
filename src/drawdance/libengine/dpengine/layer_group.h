@@ -21,9 +21,11 @@
  */
 #ifndef DPENGINE_LAYER_GROUP_H
 #define DPENGINE_LAYER_GROUP_H
+#include "pixels.h"
 #include <dpcommon/common.h>
 
 typedef struct DP_CanvasDiff DP_CanvasDiff;
+typedef struct DP_Rect DP_Rect;
 typedef struct DP_ViewModeContext DP_ViewModeContext;
 typedef union DP_Pixel8 DP_Pixel8;
 
@@ -60,7 +62,7 @@ bool DP_layer_group_transient(DP_LayerGroup *lg);
 
 void DP_layer_group_diff(DP_LayerGroup *lg, DP_LayerProps *lp,
                          DP_LayerGroup *prev_lg, DP_LayerProps *prev_lp,
-                         DP_CanvasDiff *diff);
+                         DP_CanvasDiff *diff, int only_layer_id);
 
 void DP_layer_group_diff_mark(DP_LayerGroup *lg, DP_CanvasDiff *diff);
 
@@ -69,6 +71,8 @@ int DP_layer_group_width(DP_LayerGroup *lg);
 int DP_layer_group_height(DP_LayerGroup *lg);
 
 DP_LayerList *DP_layer_group_children_noinc(DP_LayerGroup *lg);
+
+bool DP_layer_group_bounds(DP_LayerGroup *lg, DP_Rect *out_bounds);
 
 int DP_layer_group_search_change_bounds(DP_LayerGroup *lg, DP_LayerProps *lp,
                                         unsigned int context_id, int *out_x,
@@ -80,10 +84,12 @@ DP_TransientLayerGroup *DP_layer_group_resize(DP_LayerGroup *lg,
                                               int right, int bottom, int left);
 
 DP_Pixel8 *DP_layer_group_to_pixels8(DP_LayerGroup *lg, DP_LayerProps *lp,
-                                     int x, int y, int width, int height);
+                                     int x, int y, int width, int height,
+                                     bool reveal_censored);
 
 DP_TransientLayerContent *DP_layer_group_merge(DP_LayerGroup *lg,
-                                               DP_LayerProps *lp);
+                                               DP_LayerProps *lp,
+                                               bool include_sublayers);
 
 void DP_layer_group_merge_to_flat_image(DP_LayerGroup *lg, DP_LayerProps *lp,
                                         DP_TransientLayerContent *tlc,
@@ -91,13 +97,15 @@ void DP_layer_group_merge_to_flat_image(DP_LayerGroup *lg, DP_LayerProps *lp,
                                         bool include_sublayers,
                                         bool pass_through_censored);
 
-DP_TransientTile *
-DP_layer_group_flatten_tile_to(DP_LayerGroup *lg, DP_LayerProps *lp,
-                               int tile_index, DP_TransientTile *tt_or_null,
-                               uint16_t parent_opacity, bool include_sublayers,
-                               bool pass_through_censored,
-                               const DP_ViewModeContext *vmc);
+DP_TransientTile *DP_layer_group_flatten_tile(DP_LayerGroup *lg,
+                                              DP_LayerProps *lp, int tile_index,
+                                              bool include_sublayers);
 
+DP_TransientTile *DP_layer_group_flatten_tile_to(
+    DP_LayerGroup *lg, DP_LayerProps *lp, int tile_index,
+    DP_TransientTile *tt_or_null, uint16_t parent_opacity,
+    DP_UPixel8 parent_tint, bool include_sublayers, bool pass_through_censored,
+    const DP_ViewModeContext *vmc);
 
 DP_TransientLayerGroup *DP_transient_layer_group_new(DP_LayerGroup *lg);
 

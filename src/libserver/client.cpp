@@ -13,6 +13,7 @@
 #include <QSslSocket>
 #include <QStringList>
 #include <QTcpSocket>
+#include <QTimeZone>
 #include <QTimer>
 #ifdef HAVE_WEBSOCKETS
 #	include <QWebSocket>
@@ -22,10 +23,10 @@
 namespace {
 #ifdef HAVE_WEBSOCKETS
 #	if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0)
-const auto WebSocketError = &QWebSocket::errorOccurred;
+#		define COMPAT_WEBSOCKET_ERROR_SIGNAL(CLS) &CLS::errorOccurred
 #	else
-const auto WebSocketError =
-	QOverload<QAbstractSocket::SocketError>::of(&QWebSocket::error);
+#		define COMPAT_WEBSOCKET_ERROR_SIGNAL(CLS)                             \
+			QOverload<QAbstractSocket::SocketError>::of(&CLS::error)
 #	endif
 #endif
 }
@@ -42,7 +43,7 @@ public:
 	virtual QString errorString() const = 0;
 	virtual void abort() = 0;
 
-	virtual bool isWebSocket() const = 0;
+	virtual bool isBrowser() const = 0;
 	virtual bool hasSslSupport() const = 0;
 	virtual bool isSecure() const = 0;
 	virtual void startTls() = 0;
@@ -71,7 +72,7 @@ public:
 
 	virtual void abort() override { m_tcpSocket->abort(); }
 
-	virtual bool isWebSocket() const override { return false; }
+	virtual bool isBrowser() const override { return false; }
 
 	virtual bool hasSslSupport() const override
 	{
@@ -99,9 +100,10 @@ private:
 class ClientWebSocket final : public ClientSocket {
 	COMPAT_DISABLE_COPY_MOVE(ClientWebSocket)
 public:
-	ClientWebSocket(QWebSocket *webSocket, const QHostAddress &ip)
+	ClientWebSocket(QWebSocket *webSocket, const QHostAddress &ip, bool browser)
 		: m_webSocket(webSocket)
 		, m_ip(ip)
+		, m_browser(browser)
 	{
 		Q_ASSERT(webSocket);
 	}
@@ -117,7 +119,7 @@ public:
 
 	virtual void abort() override { m_webSocket->abort(); }
 
-	virtual bool isWebSocket() const override { return true; }
+	virtual bool isBrowser() const override { return m_browser; }
 
 	virtual bool hasSslSupport() const override { return false; }
 
@@ -128,6 +130,7 @@ public:
 private:
 	QWebSocket *m_webSocket;
 	QHostAddress m_ip;
+	bool m_browser;
 };
 #endif
 
@@ -142,8 +145,9 @@ struct Client::Private {
 	QString username;
 	QString authId;
 	QString sid;
+	QString inviteSecret;
 	QByteArray avatar;
-	QStringList flags;
+	QSet<QString> flags;
 
 	qint64 lastActive = 0;
 	qint64 lastActiveDrawing = 0;
@@ -155,9 +159,9 @@ struct Client::Private {
 	bool isAuthenticated = false;
 	bool isMuted = false;
 	bool isHoldLocked = false;
-	bool isAwaitingReset = false;
 	bool isBanTriggered = false;
 	bool isGhost = false;
+	ResetFlags resetFlags = ResetFlag::None;
 	BanResult ban = BanResult::notBanned();
 
 	Private(ClientSocket *socket_, ServerLog *logger_)
@@ -182,7 +186,9 @@ Client::Client(
 	connect(
 		tcpSocket, &QAbstractSocket::disconnected, this,
 		&Client::socketDisconnect);
-	connect(tcpSocket, compat::SocketError, this, &Client::socketError);
+	connect(
+		tcpSocket, COMPAT_SOCKET_ERROR_SIGNAL(QTcpSocket), this,
+		&Client::socketError);
 	connect(
 		d->msgqueue, &net::MessageQueue::messageAvailable, this,
 		&Client::receiveMessages);
@@ -197,16 +203,18 @@ Client::Client(
 
 #ifdef HAVE_WEBSOCKETS
 Client::Client(
-	QWebSocket *webSocket, const QHostAddress &ip, ServerLog *logger,
-	bool decodeOpaque, QObject *parent)
+	QWebSocket *webSocket, const QHostAddress &ip, bool browser,
+	ServerLog *logger, bool decodeOpaque, QObject *parent)
 	: QObject(parent)
-	, d(new Private(new ClientWebSocket(webSocket, ip), logger))
+	, d(new Private(new ClientWebSocket(webSocket, ip, browser), logger))
 {
 	d->msgqueue = new net::WebSocketMessageQueue(webSocket, decodeOpaque, this);
 	webSocket->setParent(this);
 	connect(
 		webSocket, &QWebSocket::disconnected, this, &Client::socketDisconnect);
-	connect(webSocket, WebSocketError, this, &Client::socketError);
+	connect(
+		webSocket, COMPAT_WEBSOCKET_ERROR_SIGNAL(QWebSocket), this,
+		&Client::socketError);
 	connect(
 		d->msgqueue, &net::MessageQueue::messageAvailable, this,
 		&Client::receiveMessages);
@@ -240,10 +248,15 @@ QJsonObject Client::description(bool includeSession) const
 	u["name"] = username();
 	u["ip"] = peerAddress().toString();
 	u["s"] = sid();
-	u["lastActive"] = QDateTime::fromMSecsSinceEpoch(d->lastActive, Qt::UTC)
+#if QT_CONFIG(timezone)
+	QTimeZone utc = QTimeZone::utc();
+#else
+	QTimeZone utc = QTimeZone(QTimeZone::UTC);
+#endif
+	u["lastActive"] = QDateTime::fromMSecsSinceEpoch(d->lastActive, utc)
 						  .toString(Qt::ISODate);
 	u["lastActiveDrawing"] =
-		QDateTime::fromMSecsSinceEpoch(d->lastActiveDrawing, Qt::UTC)
+		QDateTime::fromMSecsSinceEpoch(d->lastActiveDrawing, utc)
 			.toString(Qt::ISODate);
 	u["auth"] = isAuthenticated();
 	u["op"] = isOperator();
@@ -348,12 +361,12 @@ uint8_t Client::id() const
 	return d->id;
 }
 
-void Client::setAuthFlags(const QStringList &flags)
+void Client::setAuthFlags(const QSet<QString> &flags)
 {
 	d->flags = flags;
 }
 
-QStringList Client::authFlags() const
+QSet<QString> Client::authFlags() const
 {
 	return d->flags;
 }
@@ -396,6 +409,26 @@ const QString &Client::sid() const
 void Client::setSid(const QString &sid)
 {
 	d->sid = sid;
+}
+
+bool Client::hasSid() const
+{
+	return !d->sid.isEmpty();
+}
+
+const QString &Client::inviteSecret() const
+{
+	return d->inviteSecret;
+}
+
+void Client::setInviteSecret(const QString &inviteSecret)
+{
+	d->inviteSecret = inviteSecret;
+}
+
+bool Client::hasInviteSecret() const
+{
+	return !d->inviteSecret.isEmpty();
 }
 
 void Client::setOperator(bool op)
@@ -661,16 +694,16 @@ QHostAddress Client::peerAddress() const
 
 void Client::sendDirectMessage(const net::Message &msg)
 {
-	if(!d->isAwaitingReset || msg.isControl()) {
+	if(!msg.isNull() && (!isAwaitingReset() || msg.isControl())) {
 		d->msgqueue->send(msg);
 	}
 }
 
 void Client::sendDirectMessages(const net::MessageList &msgs)
 {
-	if(d->isAwaitingReset) {
+	if(isAwaitingReset()) {
 		for(const net::Message &msg : msgs) {
-			if(msg.isControl()) {
+			if(!msg.isNull() && msg.isControl()) {
 				d->msgqueue->send(msg);
 			}
 		}
@@ -679,17 +712,26 @@ void Client::sendDirectMessages(const net::MessageList &msgs)
 	}
 }
 
-void Client::sendSystemChat(const QString &message, bool alert)
+bool Client::sendSystemChat(const QString &message, bool alert)
 {
-	d->msgqueue->send(
-		alert ? net::ServerReply::makeAlert(message)
-			  : net::ServerReply::makeMessage(message));
+	net::Message msg = alert ? net::ServerReply::makeAlert(message)
+							 : net::ServerReply::makeMessage(message);
+	if(msg.isNull()) {
+		return false;
+	} else {
+		d->msgqueue->send(msg);
+		return true;
+	}
 }
 
 void Client::receiveMessages()
 {
 	while(d->msgqueue->isPending()) {
 		net::Message msg = d->msgqueue->shiftPending();
+		if(msg.isNull()) {
+			continue;
+		}
+
 		d->lastActive = QDateTime::currentMSecsSinceEpoch();
 		if(msg.type() >= DP_MESSAGE_TYPE_RANGE_START_COMMAND) {
 			d->lastActiveDrawing = d->lastActive;
@@ -792,12 +834,24 @@ void Client::disconnectClient(
 		pr = net::MessageQueue::GracefulDisconnect::Shutdown;
 		break;
 	}
-	log(Log()
-			.about(Log::Level::Info, topic)
-			.message(
-				details.isEmpty()
-					? message
-					: QStringLiteral("%1 (%2)").arg(message, details)));
+
+	QString logMessage;
+	if(reason == DisconnectionReason::Kick) {
+		if(details.isEmpty()) {
+			logMessage = QStringLiteral("Kicked by %1").arg(message);
+		} else {
+			logMessage =
+				QStringLiteral("Kicked by %1 (%2)").arg(message, details);
+		}
+	} else {
+		if(details.isEmpty()) {
+			logMessage = message;
+		} else {
+			logMessage = QStringLiteral("%1 (%2)").arg(message, details);
+		}
+	}
+
+	log(Log().about(Log::Level::Info, topic).message(logMessage));
 
 	emit loggedOff(this);
 	d->msgqueue->sendDisconnect(pr, message);
@@ -819,19 +873,25 @@ bool Client::isHoldLocked() const
 	return d->isHoldLocked;
 }
 
-void Client::setAwaitingReset(bool awaiting)
+void Client::setResetFlags(ResetFlags resetFlags)
 {
-	d->isAwaitingReset = awaiting;
+	d->resetFlags = resetFlags;
+}
+
+Client::ResetFlags Client::resetFlags() const
+{
+	return d->resetFlags;
 }
 
 bool Client::isAwaitingReset() const
 {
-	return d->isAwaitingReset;
+	return d->resetFlags.testFlag(ResetFlag::Awaiting) &&
+		   !d->resetFlags.testFlag(ResetFlag::Streaming);
 }
 
-bool Client::isWebSocket() const
+bool Client::isBrowser() const
 {
-	return d->socket->isWebSocket();
+	return d->socket->isBrowser();
 }
 
 bool Client::hasSslSupport() const
@@ -860,8 +920,14 @@ void Client::log(Log entry) const
 
 Log Client::log() const
 {
-	return Log().user(d->id, d->socket->peerAddress(), d->username);
+	Log l = Log();
+	setUserOnLog(l);
+	return l;
 }
 
+Log &Client::setUserOnLog(Log &log) const
+{
+	return log.user(d->id, d->socket->peerAddress(), d->username);
+}
 
 }

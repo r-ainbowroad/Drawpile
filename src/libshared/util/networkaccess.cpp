@@ -2,7 +2,7 @@
 
 #include "libshared/util/networkaccess.h"
 #include "libshared/util/qtcompat.h"
-
+#include <dpcommon/platform_qt.h>
 #include <QNetworkReply>
 #include <QMutexLocker>
 #include <QHash>
@@ -11,6 +11,7 @@
 #include <QSaveFile>
 #include <QTemporaryFile>
 #include <QBuffer>
+#include <QCoreApplication>
 
 namespace networkaccess {
 
@@ -32,12 +33,18 @@ QNetworkAccessManager *getInstance()
 		qDebug() << "Creating new NetworkAccessManager for thread" << t;
 		nam = new QNetworkAccessManager;
 		nam->setRedirectPolicy(QNetworkRequest::NoLessSafeRedirectPolicy);
-		t->connect(t, &QThread::finished, [nam, t]() {
+		QMetaObject::Connection conn = t->connect(t, &QThread::finished, [nam, t]() {
 			qDebug() << "thread" << t << "ended. Removing NetworkAccessManager";
 			nam->deleteLater();
 			QMutexLocker guard(&MANAGERS.mutex);
 			MANAGERS.perThreadManagers.remove(t);
 		});
+		// Don't fiddle with statics during global destruction.
+		nam->connect(
+			QCoreApplication::instance(), &QCoreApplication::aboutToQuit, nam,
+			[conn] {
+				QObject::disconnect(conn);
+			});
 		MANAGERS.perThreadManagers[t] = nam;
 	}
 	return nam;
@@ -127,7 +134,7 @@ void FileDownload::onReadyRead()
 	Q_ASSERT(m_file);
 
 	if(!m_file->isOpen()) {
-		if(!m_file->open(m_file->inherits("QSaveFile") ? QIODevice::WriteOnly : QIODevice::ReadWrite)) {
+		if(!m_file->open(m_file->inherits("QSaveFile") ? DP_QT_WRITE_FLAGS : QIODevice::ReadWrite)) {
 			m_errorMessage = m_file->errorString();
 			m_reply->abort();
 			return;

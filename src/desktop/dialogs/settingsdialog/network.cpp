@@ -9,6 +9,7 @@
 #include "desktop/widgets/kis_slider_spin_box.h"
 #include "libclient/utils/avatarlistmodel.h"
 #include "libclient/utils/avatarlistmodeldelegate.h"
+#include "libshared/net/proxy.h"
 #include <QCheckBox>
 #include <QFormLayout>
 #include <QHBoxLayout>
@@ -67,11 +68,11 @@ void Network::initAvatars(QVBoxLayout *layout)
 
 	layout->addWidget(avatars);
 	layout->addLayout(listActions(
-		avatars, tr("Add avatar…"),
+		avatars, tr("Add"), tr("Add avatar…"),
 		[=] {
 			AvatarImport::importAvatar(avatarsModel, this);
 		},
-		tr("Delete selected avatars…"),
+		tr("Remove"), tr("Delete selected avatars…"),
 		makeDefaultDeleter(
 			this, avatars, tr("Delete avatars"),
 			QT_TR_N_NOOP("Really delete %n avatar(s)?"))));
@@ -80,23 +81,13 @@ void Network::initAvatars(QVBoxLayout *layout)
 void Network::initBuiltinServer(
 	desktop::settings::Settings &settings, QFormLayout *form)
 {
-	auto *privateUserList =
-		new QCheckBox(tr("Hide user list in announcements"));
-	settings.bindServerPrivateUserList(privateUserList);
-	form->addRow(tr("Builtin server:"), privateUserList);
-
-#ifdef HAVE_DNSSD
-	auto *dnssd = new QCheckBox(tr("Announce with Zeroconf"));
-	settings.bindServerDnssd(dnssd);
-	form->addRow(nullptr, dnssd);
-#endif
-
 	auto *port = new QSpinBox;
 	port->setAlignment(Qt::AlignLeft);
 	port->setRange(1, UINT16_MAX);
 	settings.bindServerPort(port);
 	form->addRow(
-		nullptr, utils::encapsulate(tr("Host on port %1 if available"), port));
+		tr("Builtin server:"),
+		utils::encapsulate(tr("Host on port %1 if available"), port));
 }
 
 void Network::initNetwork(
@@ -129,13 +120,6 @@ void Network::initNetwork(
 		form, tr("Connection quality:"), true,
 		{{tr("Good"), 1}, {tr("Poor"), 0}});
 	settings.bindServerAutoReset(autoReset);
-	auto *autoResetNote = utils::formNote(
-		tr("If all operators in a session set connection quality to Poor, "
-		   "auto-reset will not work and the server will stop processing "
-		   "updates until the session is manually reset."),
-		QSizePolicy::Label, QIcon::fromTheme("dialog-warning"));
-	form->addRow(nullptr, autoResetNote);
-	settings.bindServerAutoReset(autoResetNote, &QWidget::setHidden);
 
 	auto *timeout = new QSpinBox(this);
 	timeout->setAlignment(Qt::AlignLeft);
@@ -143,6 +127,14 @@ void Network::initNetwork(
 	settings.bindServerTimeout(timeout);
 	form->addRow(
 		tr("Network timeout:"), utils::encapsulate(tr("%1 seconds"), timeout));
+
+#ifndef __EMSCRIPTEN__
+	auto *proxy = utils::addRadioGroup(
+		form, tr("Network proxy:"), true,
+		{{tr("System"), int(net::ProxyMode::Default)},
+		 {tr("Disabled"), int(net::ProxyMode::Disabled)}});
+	settings.bindNetworkProxyMode(proxy);
+#endif
 
 	auto *messageQueueDrainRate = new KisSliderSpinBox;
 	messageQueueDrainRate->setRange(

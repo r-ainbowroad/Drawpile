@@ -13,15 +13,9 @@ public:
 	Freehand(ToolController &owner, bool isEraser);
 	~Freehand() override;
 
-	void begin(
-		const canvas::Point &point, bool right, float zoom,
-		const QPointF &viewPos) override;
-
-	void motion(
-		const canvas::Point &point, bool constrain, bool center,
-		const QPointF &viewPos) override;
-
-	void end() override;
+	void begin(const BeginParams &params) override;
+	void motion(const MotionParams &params) override;
+	void end(const EndParams &params) override;
 
 	bool usesBrushColor() const override { return true; }
 
@@ -33,10 +27,13 @@ private:
 
 	QTimer m_pollTimer;
 	drawdance::BrushEngine m_brushEngine;
-	bool m_drawing;
-	bool m_firstPoint;
+	bool m_drawing = false;
+	bool m_firstPoint = false;
+	bool m_mirror = false;
+	bool m_flip = false;
 	canvas::Point m_start;
-	float m_zoom;
+	qreal m_zoom = 1.0;
+	qreal m_angle = 0.0;
 };
 
 }

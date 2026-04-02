@@ -293,6 +293,14 @@ static BGRA15 to_bgra(DP_Pixel15 pixel)
     };
 }
 
+static BGRA15 to_ubgra(DP_UPixel15 pixel)
+{
+    return (BGRA15){
+        .bgr = to_ubgr(pixel),
+        .a = to_fix(pixel.a),
+    };
+}
+
 static DP_Pixel15 from_bgra(BGRA15 bgra)
 {
     return (DP_Pixel15){
@@ -337,6 +345,11 @@ float DP_channel8_to_float(uint8_t c)
 float DP_channel15_to_float(uint16_t c)
 {
     return DP_uint16_to_float(c) / BIT15_FLOAT;
+}
+
+float DP_channel15_to_float_round8(uint16_t c)
+{
+    return floorf(DP_uint16_to_float(c) / BIT15_FLOAT * 255.0f + 0.5f) / 255.0f;
 }
 
 uint8_t DP_channel_float_to_8(float c)
@@ -406,6 +419,16 @@ DP_UPixelFloat DP_upixel15_to_float(DP_UPixel15 pixel)
         .g = DP_channel15_to_float(pixel.g),
         .r = DP_channel15_to_float(pixel.r),
         .a = DP_channel15_to_float(pixel.a),
+    };
+}
+
+DP_UPixelFloat DP_upixel15_to_float_round8(DP_UPixel15 pixel)
+{
+    return (DP_UPixelFloat){
+        .b = DP_channel15_to_float_round8(pixel.b),
+        .g = DP_channel15_to_float_round8(pixel.g),
+        .r = DP_channel15_to_float_round8(pixel.r),
+        .a = DP_channel15_to_float_round8(pixel.a),
     };
 }
 
@@ -869,7 +892,7 @@ static void blend_tile_behind_sse42(DP_Pixel15 *DP_RESTRICT dst,
         load_aligned_sse42(&dst[i], &dstB, &dstG, &dstR, &dstA);
 
         // Behind blend
-        __m128i a1 = mul_sse42(_mm_sub_epi32(_mm_set1_epi32(DP_BIT15), dstA), mul_sse42(srcA, o));
+        __m128i a1 = mul_sse42(_mm_sub_epi32(_mm_set1_epi32(DP_BIT15), dstA), o);
 
         dstB = _mm_add_epi32(dstB, mul_sse42(srcB, a1));
         dstG = _mm_add_epi32(dstG, mul_sse42(srcG, a1));
@@ -1150,7 +1173,7 @@ static void blend_tile_behind_avx2(DP_Pixel15 *DP_RESTRICT dst,
         load_aligned_avx2(&dst[i], &dstB, &dstG, &dstR, &dstA);
 
         // Behind blend
-        __m256i a1 = mul_avx2(_mm256_sub_epi32(_mm256_set1_epi32(DP_BIT15), dstA), mul_avx2(srcA, o));
+        __m256i a1 = mul_avx2(_mm256_sub_epi32(_mm256_set1_epi32(DP_BIT15), dstA), o);
 
         dstB = _mm256_add_epi32(dstB, mul_avx2(srcB, a1));
         dstG = _mm256_add_epi32(dstG, mul_avx2(srcG, a1));
@@ -1306,7 +1329,7 @@ static BGRA15 blend_normal(BGR15 cb, BGR15 cs, Fix15 ab, Fix15 as, Fix15 o)
 
 static BGRA15 blend_behind(BGR15 cb, BGR15 cs, Fix15 ab, Fix15 as, Fix15 o)
 {
-    Fix15 a1 = fix15_mul(BIT15_FIX - ab, fix15_mul(as, o));
+    Fix15 a1 = fix15_mul(BIT15_FIX - ab, o);
     return (BGRA15){
         .b = cb.b + fix15_mul(cs.b, a1),
         .g = cb.g + fix15_mul(cs.g, a1),
@@ -1552,18 +1575,28 @@ static BGR15 comp_color(BGR15 a, BGR15 b)
 }
 
 
+#define FOR_MASK_PIXEL_WITH(CALC_A, DST, MASK, OPACITY, W, H, MASK_SKIP, \
+                            DST_SKIP, X, Y, A, BLOCK)                    \
+    do {                                                                 \
+        for (int Y = 0; Y < H; ++Y) {                                    \
+            for (int X = 0; X < W; ++X, ++DST, ++MASK) {                 \
+                Fix15 A = CALC_A;                                        \
+                BLOCK                                                    \
+            }                                                            \
+            DST += DST_SKIP;                                             \
+            MASK += MASK_SKIP;                                           \
+        }                                                                \
+    } while (0)
+
 #define FOR_MASK_PIXEL(DST, MASK, OPACITY, W, H, MASK_SKIP, DST_SKIP, X, Y, A, \
                        BLOCK)                                                  \
-    do {                                                                       \
-        for (int Y = 0; Y < H; ++Y) {                                          \
-            for (int X = 0; X < W; ++X, ++DST, ++MASK) {                       \
-                Fix15 A = fix15_mul(*MASK, OPACITY);                           \
-                BLOCK                                                          \
-            }                                                                  \
-            DST += DST_SKIP;                                                   \
-            MASK += MASK_SKIP;                                                 \
-        }                                                                      \
-    } while (0)
+    FOR_MASK_PIXEL_WITH(fix15_mul(*MASK, OPACITY), DST, MASK, OPACITY, W, H,   \
+                        MASK_SKIP, DST_SKIP, X, Y, A, BLOCK)
+
+#define FOR_MASK_PIXEL_M(DST, MASK, OPACITY, W, H, MASK_SKIP, DST_SKIP, X, Y, \
+                         A, BLOCK)                                            \
+    FOR_MASK_PIXEL_WITH(*MASK, DST, MASK, OPACITY, W, H, MASK_SKIP, DST_SKIP, \
+                        X, Y, A, BLOCK)
 
 static void blend_mask_alpha_op(DP_Pixel15 *dst, DP_UPixel15 src,
                                 const uint16_t *mask, Fix15 opacity, int w,
@@ -1837,6 +1870,25 @@ static void blend_mask_alpha_darken(DP_Pixel15 *dst, DP_UPixel15 src,
     });
 }
 
+static void blend_mask_alpha_darken_lerp(DP_Pixel15 *dst, DP_UPixel15 src,
+                                         const uint16_t *mask, Fix15 opacity,
+                                         int w, int h, int mask_skip,
+                                         int base_skip)
+{
+    FOR_MASK_PIXEL_M(dst, mask, opacity, w, h, mask_skip, base_skip, x, y, m, {
+        Fix15 da = dst->a;
+        if (m != 0 && da < opacity) {
+            Fix15 a = da + fix15_mul(m, opacity - da);
+            *dst = DP_pixel15_premultiply((DP_UPixel15){
+                src.b,
+                src.g,
+                src.r,
+                from_fix(a),
+            });
+        }
+    });
+}
+
 static void blend_mask_recolor(DP_Pixel15 *dst, DP_UPixel15 src,
                                const uint16_t *mask, Fix15 opacity, int w,
                                int h, int mask_skip, int base_skip)
@@ -1909,6 +1961,10 @@ void DP_blend_mask(DP_Pixel15 *dst, DP_UPixel15 src, int blend_mode,
     case DP_BLEND_MODE_ALPHA_DARKEN:
         blend_mask_alpha_darken(dst, src, mask, to_fix(opacity), w, h,
                                 mask_skip, base_skip);
+        break;
+    case DP_BLEND_MODE_ALPHA_DARKEN_LERP:
+        blend_mask_alpha_darken_lerp(dst, src, mask, to_fix(opacity), w, h,
+                                     mask_skip, base_skip);
         break;
     case DP_BLEND_MODE_REPLACE:
         blend_mask_alpha_op(dst, src, mask, to_fix(opacity), w, h, mask_skip,
@@ -2222,6 +2278,37 @@ void DP_blend_pixels(DP_Pixel15 *DP_RESTRICT dst,
     }
 }
 
+void DP_tint_pixels(DP_Pixel15 *dst, int pixel_count, DP_UPixel8 tint)
+{
+    if (tint.a == 255) {
+        DP_UPixel15 t = DP_upixel8_to_15(tint);
+        for (int i = 0; i < pixel_count; ++i) {
+            BGRA15 bgra = to_ubgra(DP_pixel15_unpremultiply(dst[i]));
+            dst[i] = from_ubgra((BGRA15){
+                .b = t.b,
+                .g = t.g,
+                .r = t.r,
+                .a = fix15_mul(bgra.a, BIT15_FIX - lum(bgra.bgr)),
+            });
+        }
+    }
+    else if (tint.a > 0) {
+        DP_UPixel15 t = DP_upixel8_to_15(tint);
+        Fix15 ta1 = BIT15_FIX - t.a;
+        for (int i = 0; i < pixel_count; ++i) {
+            BGRA15 bgra = to_ubgra(DP_pixel15_unpremultiply(dst[i]));
+            Fix15 l = lum(bgra.bgr);
+            Fix15 l1 = BIT15_FIX - l;
+            dst[i] = from_ubgra((BGRA15){
+                .b = fix15_sumprods(bgra.b, l, t.b, l1),
+                .g = fix15_sumprods(bgra.g, l, t.g, l1),
+                .r = fix15_sumprods(bgra.r, l, t.r, l1),
+                .a = fix15_sumprods(bgra.a, ta1, fix15_mul(bgra.a, l1), t.a),
+            });
+        }
+    }
+}
+
 void DP_blend_tile(DP_Pixel15 *DP_RESTRICT dst,
                    const DP_Pixel15 *DP_RESTRICT src, uint16_t opacity,
                    int blend_mode)
@@ -2298,7 +2385,7 @@ void DP_posterize_mask(DP_Pixel15 *dst, int posterize_num, const uint16_t *mask,
 // SPDX-SnippetBegin
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SDPX—SnippetName: 8 bit multiplication adapted from Krita
-static uint8_t mul(unsigned int a, unsigned int b)
+uint8_t DP_pixel8_mul(unsigned int a, unsigned int b)
 {
     unsigned int c = a * b + 0x80u;
     return DP_uint_to_uint8(((c >> 8u) + c) >> 8u);
@@ -2310,19 +2397,19 @@ void DP_blend_color8_to(DP_Pixel8 *DP_RESTRICT out,
                         int pixel_count, uint8_t opacity)
 {
     DP_Pixel8 src = DP_pixel8_premultiply(color);
-    unsigned int sa1 = 255u - mul(src.a, opacity);
+    unsigned int sa1 = 255u - DP_pixel8_mul(src.a, opacity);
     if (sa1 != 255u) {
-        unsigned int sb = mul(src.b, opacity);
-        unsigned int sg = mul(src.g, opacity);
-        unsigned int sr = mul(src.r, opacity);
-        unsigned int sa = mul(src.a, opacity);
+        unsigned int sb = DP_pixel8_mul(src.b, opacity);
+        unsigned int sg = DP_pixel8_mul(src.g, opacity);
+        unsigned int sr = DP_pixel8_mul(src.r, opacity);
+        unsigned int sa = DP_pixel8_mul(src.a, opacity);
         for (int i = 0; i < pixel_count; ++i) {
             DP_Pixel8 d = dst[i];
             out[i] = (DP_Pixel8){
-                .b = (uint8_t)(sb + mul(d.b, sa1)),
-                .g = (uint8_t)(sg + mul(d.g, sa1)),
-                .r = (uint8_t)(sr + mul(d.r, sa1)),
-                .a = (uint8_t)(sa + mul(d.a, sa1)),
+                .b = (uint8_t)(sb + DP_pixel8_mul(d.b, sa1)),
+                .g = (uint8_t)(sg + DP_pixel8_mul(d.g, sa1)),
+                .r = (uint8_t)(sr + DP_pixel8_mul(d.r, sa1)),
+                .a = (uint8_t)(sa + DP_pixel8_mul(d.a, sa1)),
             };
         }
     }
@@ -2335,13 +2422,17 @@ void DP_blend_pixels8(DP_Pixel8 *DP_RESTRICT dst,
     for (int i = 0; i < pixel_count; ++i) {
         DP_Pixel8 s = src[i];
         DP_Pixel8 d = dst[i];
-        unsigned int sa1 = 255u - mul(s.a, opacity);
+        unsigned int sa1 = 255u - DP_pixel8_mul(s.a, opacity);
         if (sa1 != 255u) {
             dst[i] = (DP_Pixel8){
-                .b = (uint8_t)(mul(s.b, opacity) + mul(d.b, sa1)),
-                .g = (uint8_t)(mul(s.g, opacity) + mul(d.g, sa1)),
-                .r = (uint8_t)(mul(s.r, opacity) + mul(d.r, sa1)),
-                .a = (uint8_t)(mul(s.a, opacity) + mul(d.a, sa1)),
+                .b = (uint8_t)(DP_pixel8_mul(s.b, opacity)
+                               + DP_pixel8_mul(d.b, sa1)),
+                .g = (uint8_t)(DP_pixel8_mul(s.g, opacity)
+                               + DP_pixel8_mul(d.g, sa1)),
+                .r = (uint8_t)(DP_pixel8_mul(s.r, opacity)
+                               + DP_pixel8_mul(d.r, sa1)),
+                .a = (uint8_t)(DP_pixel8_mul(s.a, opacity)
+                               + DP_pixel8_mul(d.a, sa1)),
             };
         }
     }

@@ -1,152 +1,148 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#include <QApplication>
-#include <QActionGroup>
-#include <QIcon>
-#include <QMenuBar>
-#include <QToolBar>
-#include <QStatusBar>
-#include <QSettings>
-#include <QDesktopServices>
-#include <QScreen>
-#include <QUrl>
-#include <QLabel>
-#include <QMessageBox>
-#include <QInputDialog>
-#include <QProgressDialog>
-#include <QCloseEvent>
-#include <QPushButton>
-#include <QToolButton>
-#include <QImageReader>
-#include <QImageWriter>
-#include <QShortcutEvent>
-#include <QSplitter>
-#include <QMimeData>
-#include <QFile>
-#include <QWindow>
-#include <QVBoxLayout>
-#include <QTimer>
-#include <QTextEdit>
-#include <QThreadPool>
-#include <QKeySequence>
-#include <QJsonDocument>
-#include <QScopedValueRollback>
-#include <QSignalBlocker>
-#include <QTemporaryFile>
-
-#ifdef Q_OS_MACOS
-static constexpr auto CTRL_KEY = Qt::META;
-#include "desktop/widgets/macmenu.h"
-#else
-static constexpr auto CTRL_KEY = Qt::CTRL;
-#endif
-
 #include "desktop/mainwindow.h"
-#include "libclient/document.h"
-#include "desktop/main.h"
-#include "desktop/tabletinput.h"
-
-#include "libclient/canvas/canvasmodel.h"
-#include "desktop/view/canvaswrapper.h"
-#include "desktop/view/lock.h"
-#include "desktop/widgets/canvasframe.h"
-#include "desktop/scene/selectionitem.h"
-#include "desktop/scene/toggleitem.h"
-#include "libclient/canvas/userlist.h"
-#include "libclient/canvas/paintengine.h"
-#include "libclient/canvas/documentmetadata.h"
-
-#include "libshared/util/whatismyip.h"
 #include "cmake-config/config.h"
-#include "libclient/utils/images.h"
-#include "libshared/util/networkaccess.h"
-#include "libshared/util/paths.h"
-#include "libshared/util/qtcompat.h"
-#include "libclient/utils/shortcutdetector.h"
-#include "libclient/utils/customshortcutmodel.h"
-#include "libclient/utils/logging.h"
-#include "desktop/utils/actionbuilder.h"
-#include "desktop/utils/widgetutils.h"
-
-#include "desktop/widgets/dualcolorbutton.h"
-#include "desktop/widgets/viewstatus.h"
-#include "desktop/widgets/viewstatusbar.h"
-#include "desktop/widgets/netstatus.h"
 #include "desktop/chat/chatbox.h"
-
-#include "desktop/docks/toolsettingsdock.h"
-#include "desktop/docks/brushpalettedock.h"
-#include "desktop/docks/navigator.h"
-#include "desktop/docks/colorpalette.h"
-#include "desktop/docks/colorspinner.h"
-#include "desktop/docks/colorsliders.h"
-#include "desktop/docks/layerlistdock.h"
-#include "desktop/docks/onionskins.h"
-#include "desktop/docks/timeline.h"
-#include "desktop/docks/titlewidget.h"
-
-#include "libclient/net/client.h"
-#include "libclient/net/login.h"
-#include "libclient/canvas/layerlist.h"
-#include "libclient/import/canvasloaderrunnable.h"
-#include "libclient/parentalcontrols/parentalcontrols.h"
-
-#include "libclient/tools/toolcontroller.h"
-#include "desktop/toolwidgets/brushsettings.h"
-#include "desktop/toolwidgets/colorpickersettings.h"
-#include "desktop/toolwidgets/fillsettings.h"
-#include "desktop/toolwidgets/selectionsettings.h"
-#include "desktop/toolwidgets/annotationsettings.h"
-#include "desktop/toolwidgets/lasersettings.h"
-#include "desktop/toolwidgets/inspectorsettings.h"
-
-#include "desktop/filewrangler.h"
-#include "libclient/export/animationsaverrunnable.h"
-#include "libclient/drawdance/eventlog.h"
-#include "libclient/drawdance/perf.h"
-
+#include "desktop/dialogs/abusereport.h"
+#include "desktop/dialogs/animationexportdialog.h"
+#include "desktop/dialogs/animationimportdialog.h"
+#include "desktop/dialogs/brushsettingsdialog.h"
 #include "desktop/dialogs/colordialog.h"
+#include "desktop/dialogs/dumpplaybackdialog.h"
 #include "desktop/dialogs/invitedialog.h"
 #include "desktop/dialogs/layoutsdialog.h"
 #include "desktop/dialogs/logindialog.h"
-#include "desktop/dialogs/settingsdialog.h"
-#include "desktop/dialogs/resizedialog.h"
 #include "desktop/dialogs/playbackdialog.h"
-#include "desktop/dialogs/dumpplaybackdialog.h"
 #include "desktop/dialogs/resetdialog.h"
-#include "desktop/dialogs/sessionsettings.h"
+#include "desktop/dialogs/resizedialog.h"
+#include "desktop/dialogs/selectionalterdialog.h"
 #include "desktop/dialogs/serverlogdialog.h"
+#include "desktop/dialogs/sessionsettings.h"
+#include "desktop/dialogs/sessionundodepthlimitdialog.h"
+#include "desktop/dialogs/settingsdialog.h"
+#include "desktop/dialogs/startdialog.h"
+#include "desktop/dialogs/systeminfodialog.h"
 #include "desktop/dialogs/tablettester.h"
 #include "desktop/dialogs/touchtestdialog.h"
-#include "desktop/dialogs/abusereport.h"
-#include "desktop/dialogs/brushsettingsdialog.h"
-#include "desktop/dialogs/sessionundodepthlimitdialog.h"
 #include "desktop/dialogs/userinfodialog.h"
-#include "desktop/dialogs/startdialog.h"
-#include "desktop/dialogs/animationimportdialog.h"
-#include "desktop/dialogs/systeminfodialog.h"
+#include "desktop/docks/brushpalettedock.h"
+#include "desktop/docks/colorcircle.h"
+#include "desktop/docks/colorpalette.h"
+#include "desktop/docks/colorsliders.h"
+#include "desktop/docks/colorspinner.h"
+#include "desktop/docks/layerlistdock.h"
+#include "desktop/docks/navigator.h"
+#include "desktop/docks/onionskins.h"
+#include "desktop/docks/reference.h"
+#include "desktop/docks/timeline.h"
+#include "desktop/docks/titlewidget.h"
+#include "desktop/docks/toolsettingsdock.h"
+#include "desktop/filewrangler.h"
+#include "desktop/main.h"
+#include "desktop/scene/toggleitem.h"
+#include "desktop/tabletinput.h"
+#include "desktop/toolwidgets/annotationsettings.h"
+#include "desktop/toolwidgets/brushsettings.h"
+#include "desktop/toolwidgets/colorpickersettings.h"
+#include "desktop/toolwidgets/fillsettings.h"
+#include "desktop/toolwidgets/inspectorsettings.h"
+#include "desktop/toolwidgets/lasersettings.h"
+#include "desktop/toolwidgets/selectionsettings.h"
+#include "desktop/toolwidgets/transformsettings.h"
+#include "desktop/utils/actionbuilder.h"
+#include "desktop/utils/connections.h"
+#include "desktop/utils/widgetutils.h"
+#include "desktop/view/canvaswrapper.h"
+#include "desktop/view/lock.h"
+#include "desktop/widgets/canvasframe.h"
+#include "desktop/widgets/dualcolorbutton.h"
+#include "desktop/widgets/netstatus.h"
+#include "desktop/widgets/viewstatus.h"
+#include "desktop/widgets/viewstatusbar.h"
+#include "libclient/canvas/canvasmodel.h"
+#include "libclient/canvas/documentmetadata.h"
+#include "libclient/canvas/layerlist.h"
+#include "libclient/canvas/paintengine.h"
+#include "libclient/canvas/selectionmodel.h"
+#include "libclient/canvas/transformmodel.h"
+#include "libclient/canvas/userlist.h"
+#include "libclient/document.h"
+#include "libclient/drawdance/eventlog.h"
+#include "libclient/drawdance/perf.h"
+#include "libclient/export/animationsaverrunnable.h"
+#include "libclient/import/canvasloaderrunnable.h"
 #include "libclient/import/loadresult.h"
+#include "libclient/net/client.h"
+#include "libclient/net/login.h"
+#include "libclient/parentalcontrols/parentalcontrols.h"
+#include "libclient/tools/toolcontroller.h"
+#include "libclient/utils/customshortcutmodel.h"
+#include "libclient/utils/images.h"
+#include "libclient/utils/logging.h"
+#include "libclient/utils/scopedoverridecursor.h"
+#include "libclient/utils/selectionalteration.h"
+#include "libclient/utils/shortcutdetector.h"
+#include "libshared/util/networkaccess.h"
+#include "libshared/util/paths.h"
+#include "libshared/util/whatismyip.h"
+#include <QActionGroup>
+#include <QApplication>
+#include <QCloseEvent>
+#include <QDesktopServices>
+#include <QFile>
+#include <QIcon>
+#include <QImageReader>
+#include <QImageWriter>
+#include <QInputDialog>
+#include <QJsonDocument>
+#include <QKeySequence>
+#include <QLabel>
+#include <QMenuBar>
+#include <QMessageBox>
+#include <QMimeData>
+#include <QProgressDialog>
+#include <QPushButton>
+#include <QScopedValueRollback>
+#include <QScreen>
+#include <QSettings>
+#include <QShortcutEvent>
+#include <QSignalBlocker>
+#include <QSplitter>
+#include <QStatusBar>
+#include <QTemporaryFile>
+#include <QTextEdit>
+#include <QThreadPool>
+#include <QTimer>
+#include <QToolBar>
+#include <QToolButton>
+#include <QUrl>
+#include <QVBoxLayout>
+#include <QWindow>
 #include <functional>
-
 #ifdef Q_OS_WIN
-#include "desktop/bundled/kis_tablet/kis_tablet_support_win.h"
+#	include "desktop/bundled/kis_tablet/kis_tablet_support_win.h"
 #endif
-
 #ifdef __EMSCRIPTEN__
 #	include "libclient/wasmsupport.h"
 #else
 #	include "desktop/utils/recents.h"
 #endif
-
 #ifdef DP_HAVE_BUILTIN_SERVER
 #	include "libclient/server/builtinserver.h"
 #endif
+#ifdef Q_OS_MACOS
+static constexpr auto CTRL_KEY = Qt::META;
+#	include "desktop/widgets/macmenu.h"
+#else
+static constexpr auto CTRL_KEY = Qt::CTRL;
+#endif
 
+using desktop::settings::Settings;
 using std::placeholders::_1;
 using std::placeholders::_2;
-using desktop::settings::Settings;
-// Totally arbitrary nonsense
-constexpr auto DEBOUNCE_MS = 250;
+using std::placeholders::_3;
+static constexpr int DEBOUNCE_MS = 250;
+
+// clang-format off
 
 MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	: QMainWindow(),
@@ -159,9 +155,11 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	  m_dockInput(nullptr),
 	  m_dockLayers(nullptr),
 	  m_dockColorPalette(nullptr),
+	  m_dockColorCircle(nullptr),
 	  m_dockNavigator(nullptr),
 	  m_dockOnionSkins(nullptr),
 	  m_dockTimeline(nullptr),
+	  m_dockReference(nullptr),
 	  m_chatbox(nullptr),
 	  m_viewLock(nullptr),
 	  m_canvasView(nullptr),
@@ -187,15 +185,14 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	  m_drawingtools(nullptr),
 	  m_brushSlots(nullptr),
 	  m_dockToggles(nullptr),
-	  m_lastToolBeforePaste(-1),
 #ifndef SINGLE_MAIN_WINDOW
 	  m_fullscreenOldMaximized(false),
 #endif
 	  m_tempToolSwitchShortcut(nullptr),
-	  m_titleBarsHidden(false),
 	  m_wasSessionLocked(false),
 	  m_notificationsMuted(false),
 	  m_initialCatchup(false),
+	  m_toolStateNormal(true),
 	  m_doc(nullptr)
 #ifndef __EMSCRIPTEN__
 	  , m_exitAction(RUNNING)
@@ -206,8 +203,16 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 
 	m_saveSplitterDebounce.setSingleShot(true);
 	m_saveWindowDebounce.setSingleShot(true);
+	m_updateIntendedDockStateDebounce.setSingleShot(true);
+	m_restoreIntendedDockStateDebounce.setSingleShot(true);
 	m_saveSplitterDebounce.setInterval(DEBOUNCE_MS);
 	m_saveWindowDebounce.setInterval(DEBOUNCE_MS);
+	m_updateIntendedDockStateDebounce.setInterval(DEBOUNCE_MS);
+	m_restoreIntendedDockStateDebounce.setInterval(50);
+#ifdef SINGLE_MAIN_WINDOW
+	m_refitWindowDebounce.setSingleShot(true);
+	m_refitWindowDebounce.setInterval(DEBOUNCE_MS);
+#endif
 
 	// The document (initially empty)
 	desktop::settings::Settings &settings = dpApp().settings();
@@ -256,7 +261,7 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 
 	m_viewStatusBar->addPermanentWidget(m_lockstatus);
 
-	m_viewLock = new view::Lock();
+	m_viewLock = new view::Lock(this);
 
 	int SPLITTER_WIDGET_IDX = 0;
 
@@ -307,8 +312,16 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	connect(m_doc, &Document::dirtyCanvas, this, &MainWindow::setWindowModified);
 	connect(m_doc, &Document::sessionTitleChanged, this, &MainWindow::updateTitle);
 	connect(m_doc, &Document::currentPathChanged, this, &MainWindow::updateTitle);
+#if !defined(Q_OS_ANDROID) && !defined(__EMSCRIPTEN__)
+	connect(
+		m_doc, &Document::exportPathChanged, this,
+		&MainWindow::updateExportPath);
+#endif
 	connect(m_doc, &Document::recorderStateChanged, this, &MainWindow::setRecorderStatus);
 	connect(m_doc, &Document::sessionResetState, this, &MainWindow::showResetNoticeDialog, Qt::QueuedConnection);
+	connect(
+		m_doc, &Document::permissionDenied, this,
+		&MainWindow::showPermissionDeniedMessage);
 
 	connect(m_doc, &Document::autoResetTooLarge, this, [this](int maxSize) {
 		m_doc->sendLockSession(true);
@@ -335,25 +348,34 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	m_canvasView->connectViewStatusBar(m_viewStatusBar);
 	m_canvasView->connectToolSettings(m_dockToolSettings);
 
-	connect(m_dockToolSettings->brushSettings(), &tools::BrushSettings::brushSettingsDialogRequested,
-		this, &MainWindow::showBrushSettingsDialog);
-
 	connect(m_dockLayers, &docks::LayerList::layerSelected, this, &MainWindow::updateLockWidget);
 	connect(m_dockLayers, &docks::LayerList::activeLayerVisibilityChanged, this, &MainWindow::updateLockWidget);
 
 	connect(m_dockToolSettings, &docks::ToolSettings::toolChanged, this, &MainWindow::toolChanged);
 	connect(m_dockToolSettings, &docks::ToolSettings::activeBrushChanged, this, &MainWindow::updateLockWidget);
+	connect(
+		m_dockToolSettings, &docks::ToolSettings::showMessageRequested, this,
+		[this](const QString &message) {
+			m_canvasView->showPopupNotice(message);
+		});
 
 	// Color docks
 	connect(m_dockToolSettings, &docks::ToolSettings::foregroundColorChanged, m_dockColorPalette, &docks::ColorPaletteDock::setColor);
 	connect(m_dockToolSettings, &docks::ToolSettings::foregroundColorChanged, m_dockColorSpinner, &docks::ColorSpinnerDock::setColor);
 	connect(m_dockToolSettings, &docks::ToolSettings::foregroundColorChanged, m_dockColorSliders, &docks::ColorSliderDock::setColor);
+	connect(m_dockToolSettings, &docks::ToolSettings::foregroundColorChanged, m_dockColorCircle, &docks::ColorCircleDock::setColor);
 	connect(m_dockToolSettings, &docks::ToolSettings::lastUsedColorsChanged, m_dockColorPalette, &docks::ColorPaletteDock::setLastUsedColors);
 	connect(m_dockToolSettings, &docks::ToolSettings::lastUsedColorsChanged, m_dockColorSpinner, &docks::ColorSpinnerDock::setLastUsedColors);
 	connect(m_dockToolSettings, &docks::ToolSettings::lastUsedColorsChanged, m_dockColorSliders, &docks::ColorSliderDock::setLastUsedColors);
+	connect(m_dockToolSettings, &docks::ToolSettings::lastUsedColorsChanged, m_dockColorCircle, &docks::ColorCircleDock::setLastUsedColors);
 	connect(m_dockColorPalette, &docks::ColorPaletteDock::colorSelected, m_dockToolSettings, &docks::ToolSettings::setForegroundColor);
 	connect(m_dockColorSpinner, &docks::ColorSpinnerDock::colorSelected, m_dockToolSettings, &docks::ToolSettings::setForegroundColor);
 	connect(m_dockColorSliders, &docks::ColorSliderDock::colorSelected, m_dockToolSettings, &docks::ToolSettings::setForegroundColor);
+	connect(m_dockColorCircle, &docks::ColorCircleDock::colorSelected, m_dockToolSettings, &docks::ToolSettings::setForegroundColor);
+	connect(m_dockReference, &docks::ReferenceDock::colorPicked, m_dockToolSettings, &docks::ToolSettings::setForegroundColor);
+	connect(
+		m_dockToolSettings, &docks::ToolSettings::colorAdjustRequested,
+		m_dockColorSliders, &docks::ColorSliderDock::adjustColor);
 
 	// Dual color button
 	connect(
@@ -376,8 +398,15 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 		m_dockToolSettings, &docks::ToolSettings::resetColors);
 
 	// Network client <-> UI connections
-	connect(m_doc, &Document::catchupProgress, this, &MainWindow::updateCatchupProgress);
-	connect(m_doc, &Document::catchupProgress, m_netstatus, &widgets::NetStatus::setCatchupProgress);
+	connect(
+		m_doc, &Document::catchupProgress, this,
+		&MainWindow::updateCatchupProgress);
+	connect(
+		m_doc, &Document::catchupProgress, m_netstatus,
+		&widgets::NetStatus::setCatchupProgress);
+	connect(
+		m_doc, &Document::streamResetProgress, this,
+		&MainWindow::updateStreamResetProgress);
 
 	connect(
 		m_doc->client(), &net::Client::serverStatusUpdate, m_viewStatusBar,
@@ -387,10 +416,10 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 		&widgets::ViewStatusBar::setLatency);
 
 	connect(m_chatbox, &widgets::ChatBox::message, m_doc->client(), &net::Client::sendMessage);
-	connect(m_dockTimeline, &docks::Timeline::timelineEditCommands, m_doc->client(), &net::Client::sendMessages);
+	connect(m_dockTimeline, &docks::Timeline::timelineEditCommands, m_doc->client(), &net::Client::sendCommands);
 
 	connect(m_serverLogDialog, &dialogs::ServerLogDialog::opCommand, m_doc->client(), &net::Client::sendMessage);
-	connect(m_dockLayers, &docks::LayerList::layerCommands, m_doc->client(), &net::Client::sendMessages);
+	connect(m_dockLayers, &docks::LayerList::layerCommands, m_doc->client(), &net::Client::sendCommands);
 
 	connect(m_doc->client(), &net::Client::userInfoRequested, this, &MainWindow::sendUserInfo);
 	connect(m_doc->client(), &net::Client::currentBrushRequested, this, &MainWindow::sendCurrentBrush);
@@ -404,17 +433,17 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	connect(m_sessionSettings, &dialogs::SessionSettingsDialog::requestUpdateAuthList, m_doc->client(), &net::Client::requestUpdateAuthList);
 
 	// Tool controller <-> UI connections
-	connect(m_doc->toolCtrl(), &tools::ToolController::activeAnnotationChanged, this, &MainWindow::activeAnnotationChanged);
 	connect(m_doc->toolCtrl(), &tools::ToolController::colorUsed, m_dockToolSettings, &docks::ToolSettings::addLastUsedColor);
 	connect(m_doc->toolCtrl(), &tools::ToolController::actionCancelled, m_dockToolSettings->colorPickerSettings(), &tools::ColorPickerSettings::cancelPickFromScreen);
 	connect(
-		m_doc->toolCtrl(), &tools::ToolController::busyStateChanged, this,
-		&MainWindow::setBusy);
+		m_doc->toolCtrl(), &tools::ToolController::toolStateChanged, this,
+		&MainWindow::setToolState, Qt::QueuedConnection);
 
 	connect(m_dockLayers, &docks::LayerList::layerSelected, m_doc->toolCtrl(), &tools::ToolController::setActiveLayer);
+	connect(
+		m_dockLayers, &docks::LayerList::layerSelectionChanged,
+		m_doc->toolCtrl(), &tools::ToolController::setSelectedLayers);
 	connect(m_dockLayers, &docks::LayerList::layerSelected, m_dockTimeline, &docks::Timeline::setCurrentLayer);
-	connect(m_dockLayers, &docks::LayerList::fillSourceSet,
-		m_dockToolSettings->fillSettings(), &tools::FillSettings::setSourceLayerId);
 	connect(m_dockTimeline, &docks::Timeline::layerSelected, m_dockLayers, &docks::LayerList::selectLayer);
 	connect(m_dockTimeline, &docks::Timeline::trackSelected, m_dockLayers, &docks::LayerList::setTrackId);
 	m_dockLayers->setTrackId(m_dockTimeline->currentTrackId());
@@ -423,8 +452,35 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	connect(m_doc->toolCtrl(), &tools::ToolController::activeAnnotationChanged,
 			m_dockToolSettings->annotationSettings(), &tools::AnnotationSettings::setSelectionId);
 	connect(
+		m_dockToolSettings->annotationSettings(),
+		&tools::AnnotationSettings::selectionIdChanged, this,
+		&MainWindow::updateSelectTransformActions);
+	connect(
+		m_dockToolSettings->annotationSettings(),
+		&tools::AnnotationSettings::showAnnotationsRequested, [this] {
+			QAction *showannotations = getAction("showannotations");
+			if(!showannotations->isChecked()) {
+				showannotations->toggle();
+			}
+		});
+	connect(
 		m_dockLayers, &docks::LayerList::layerSelected, m_chatbox,
 		&widgets::ChatBox::setCurrentLayer);
+	connect(
+		m_dockToolSettings->brushSettings(),
+		&tools::BrushSettings::editBrushRequested, this,
+		&MainWindow::showBrushSettingsDialogBrush);
+	connect(
+		m_dockBrushPalette, &docks::BrushPalette::editBrushRequested, this,
+		&MainWindow::showBrushSettingsDialogPreset);
+	connect(
+		m_dockToolSettings->laserPointerSettings(),
+		&tools::LaserPointerSettings::showLaserTrailsRequested, [this] {
+			QAction *showlasers = getAction("showlasers");
+			if(!showlasers->isChecked()) {
+				showlasers->toggle();
+			}
+		});
 
 	// Network status changes
 	connect(m_doc, &Document::serverConnected, this, &MainWindow::onServerConnected);
@@ -441,16 +497,26 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	connect(m_doc->client(), &net::Client::serverDisconnecting, m_netstatus, &widgets::NetStatus::hostDisconnecting);
 	connect(m_doc, &Document::serverDisconnected, m_netstatus, &widgets::NetStatus::hostDisconnected);
 	connect(m_sessionSettings, &dialogs::SessionSettingsDialog::joinPasswordChanged, m_netstatus, &widgets::NetStatus::setJoinPassword);
-	connect(m_doc, &Document::sessionPasswordChanged, m_netstatus, &widgets::NetStatus::setHaveJoinPassword);
+	// clang-format on
+	connect(
+		m_doc, &Document::sessionHasPasswordChanged, m_netstatus,
+		&widgets::NetStatus::setHaveJoinPassword);
+	connect(
+		m_doc, &Document::sessionPasswordChanged, m_netstatus,
+		&widgets::NetStatus::setJoinPassword);
 	connect(
 		m_doc, &Document::sessionOutOfSpaceChanged, this,
 		&MainWindow::updateLockWidget);
+	connect(
+		m_doc, &Document::preparingResetChanged, this,
+		&MainWindow::updateLockWidget);
+	// clang-format off
 
 	connect(m_doc->client(), SIGNAL(bytesReceived(int)), m_netstatus, SLOT(bytesReceived(int)));
 	connect(m_doc->client(), &net::Client::bytesSent, m_netstatus, &widgets::NetStatus::bytesSent);
 	connect(m_doc->client(), &net::Client::lagMeasured, m_netstatus, &widgets::NetStatus::lagMeasured);
 
-	connect(&dpApp(), &DrawpileApp::setDockTitleBarsHidden, this, &MainWindow::setDockTitleBarsHidden);
+	// clang-format on
 	connect(&dpApp(), &DrawpileApp::focusCanvas, this, [this] {
 		if(dpApp().settings().doubleTapAltToFocusCanvas()) {
 			m_canvasView->viewWidget()->setFocus();
@@ -460,11 +526,15 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	// Create actions and menus
 	setupActions();
 	setDrawingToolsEnabled(false);
+#if !defined(Q_OS_ANDROID) && !defined(__EMSCRIPTEN__)
+	updateExportPath(m_doc->exportPath());
+#endif
 	m_dockToolSettings->triggerUpdate();
 
 	// Restore settings and show the window
 	updateTitle();
 	readSettings(restoreWindowPosition);
+	setupBrushShortcuts();
 
 	// Set status indicators
 	updateLockWidget();
@@ -489,10 +559,40 @@ MainWindow::MainWindow(bool restoreWindowPosition, bool singleSession)
 	settings.bindInterfaceMode(this, [this](bool) {
 		updateInterfaceMode();
 	});
+	settings.bindTemporaryToolSwitch(
+		this, &MainWindow::updateTemporaryToolSwitch);
+	settings.bindTemporaryToolSwitchMs(
+		this, &MainWindow::updateTemporaryToolSwitch);
 	settings.trySubmit();
 
 	m_updatingInterfaceMode = false;
 	updateInterfaceMode();
+
+#ifdef SINGLE_MAIN_WINDOW
+	connect(
+		compat::widgetScreen(*this), &QScreen::availableGeometryChanged, this,
+		&MainWindow::startRefitWindowDebounce);
+#endif
+	startRefitWindowDebounce();
+
+	connect(
+		this, &MainWindow::dockTabUpdateRequested, this,
+		&MainWindow::updateDockTabs, Qt::QueuedConnection);
+	emit dockTabUpdateRequested();
+
+	connect(
+		&m_updateIntendedDockStateDebounce, &QTimer::timeout, this,
+		&MainWindow::updateIntendedDockState);
+	connect(
+		&m_restoreIntendedDockStateDebounce, &QTimer::timeout, this,
+		&MainWindow::restoreIntendedDockState);
+	connect(
+		this, &MainWindow::resizeReactionRequested, this,
+		&MainWindow::reactToResize, Qt::QueuedConnection);
+	m_resizeReactionPending = false;
+	m_updateIntendedDockStateDebounce.stop();
+	m_restoreIntendedDockStateDebounce.stop();
+	QTimer::singleShot(DEBOUNCE_MS, this, &MainWindow::updateIntendedDockState);
 }
 
 MainWindow::~MainWindow()
@@ -501,13 +601,10 @@ MainWindow::~MainWindow()
 	MacMenu::instance()->removeWindow(this);
 #endif
 
-	// Get rid of the selection here, otherwise it calls back into an
-	// already-destroyed MainWindow and causes a crash.
-	m_doc->cancelSelection();
-
 	// Clear this out first so there will be no weird signals emitted
 	// while the document is being torn down.
 	m_canvasView->disposeScene();
+	// clang-format off
 
 	// Make sure all child dialogs are closed
 	for(auto *child : findChildren<QDialog *>(QString(), Qt::FindDirectChildrenOnly)) {
@@ -521,7 +618,7 @@ void MainWindow::autoJoin(const QUrl &url, const QString &autoRecordPath)
 {
 	if(m_singleSession) {
 		m_doc->client()->setSessionUrl(url);
-		joinSession(url, autoRecordPath);
+		connectToSession(url, autoRecordPath);
 	} else {
 		dialogs::StartDialog *dlg = showStartDialog();
 		dlg->autoJoin(url, autoRecordPath);
@@ -551,8 +648,28 @@ void MainWindow::onCanvasChanged(canvas::CanvasModel *canvas)
 	connect(canvas, &canvas::CanvasModel::canvasInspected, m_dockToolSettings->inspectorSettings(), &tools::InspectorSettings::onCanvasInspected);
 	connect(canvas, &canvas::CanvasModel::previewAnnotationRequested, m_doc->toolCtrl(), &tools::ToolController::setActiveAnnotation);
 
-	connect(canvas, &canvas::CanvasModel::selectionChanged, this, &MainWindow::selectionChanged);
-	connect(canvas, &canvas::CanvasModel::selectionRemoved, this, &MainWindow::selectionRemoved);
+	// clang-format on
+	connect(
+		m_dockLayers, &docks::LayerList::fillSourceSet, canvas->layerlist(),
+		&canvas::LayerListModel::setFillSourceLayerId);
+	connect(
+		canvas->layerlist(), &canvas::LayerListModel::fillSourceSet,
+		m_dockLayers, &docks::LayerList::updateFillSourceLayerId);
+	connect(
+		canvas->layerlist(), &canvas::LayerListModel::fillSourceSet,
+		m_dockToolSettings->fillSettings(),
+		&tools::FillSettings::updateFillSourceLayerId);
+	connect(
+		canvas->selection(), &canvas::SelectionModel::selectionChanged, this,
+		&MainWindow::updateSelectTransformActions);
+	connect(
+		canvas->transform(), &canvas::TransformModel::transformChanged, this,
+		&MainWindow::updateSelectTransformActions);
+	connect(
+		canvas->selection(), &canvas::SelectionModel::selectionChanged,
+		m_dockToolSettings->fillSettings(),
+		&tools::FillSettings::updateSelection);
+	// clang-format off
 
 	connect(canvas, &canvas::CanvasModel::userJoined, this, [this](int, const QString &name) {
 		m_viewStatusBar->showMessage(tr("🙋 %1 joined!").arg(name), 2000);
@@ -577,7 +694,6 @@ void MainWindow::onCanvasChanged(canvas::CanvasModel *canvas)
 	connect(m_dockOnionSkins, &docks::OnionSkinsDock::onionSkinsChanged, canvas->paintEngine(), &canvas::PaintEngine::setOnionSkins);
 	m_dockOnionSkins->triggerUpdate();
 
-	m_dockToolSettings->fillSettings()->setLayerList(canvas->layerlist());
 	m_dockToolSettings->inspectorSettings()->setUserList(canvas->userlist());
 
 	// Make sure the UI matches the default feature access level
@@ -590,26 +706,14 @@ void MainWindow::onCanvasChanged(canvas::CanvasModel *canvas)
 	onUndoDepthLimitSet(canvas->paintEngine()->undoDepthLimit());
 	getAction("resetsession")->setEnabled(true);
 
-	selectionChanged(canvas->selection());
+	updateSelectTransformActions();
 }
 
-/**
- * This function is used to check if the current board can be replaced
- * or if a new window is needed to open other content.
- *
- * The window cannot be replaced if any of the following conditions are true:
- * - there are unsaved changes
- * - there is a network connection
- * - session recording is in progress
- * - recording playback is in progress
- * - debug dump playback is in progress
- *
- * @retval false if a new window needs to be created
- */
 bool MainWindow::canReplace() const {
-	return !(m_doc->isDirty() || m_doc->client()->isConnected() || m_doc->isRecording() || m_playbackDialog || m_dumpPlaybackDialog);
+	return !getReplacementCriteria();
 }
 
+// clang-format on
 #ifdef __EMSCRIPTEN__
 bool MainWindow::shouldPreventUnload() const
 {
@@ -623,6 +727,104 @@ void MainWindow::handleMouseLeave()
 }
 #endif
 
+MainWindow::ReplacementCriteria MainWindow::getReplacementCriteria() const
+{
+	ReplacementCriteria rc;
+	if(m_doc->isDirty()) {
+		rc.setFlag(ReplacementCriterion::Dirty);
+	}
+	if(m_doc->client()->isConnected()) {
+		rc.setFlag(ReplacementCriterion::Connected);
+	}
+	if(m_doc->isRecording()) {
+		rc.setFlag(ReplacementCriterion::Recording);
+	}
+	if(m_playbackDialog || m_dumpPlaybackDialog) {
+		rc.setFlag(ReplacementCriterion::Playback);
+	}
+	return rc;
+}
+
+void MainWindow::questionOpenFileWindowReplacement(
+	const std::function<void(bool)> &block)
+{
+	questionWindowReplacement(
+		tr("Open"),
+		tr("You're about to open a new file and close this window."), block);
+}
+
+void MainWindow::questionWindowReplacement(
+	const QString &title, const QString &action,
+	const std::function<void(bool)> &block)
+{
+#ifdef SINGLE_MAIN_WINDOW
+	ReplacementCriteria rc = getReplacementCriteria();
+	if(rc) {
+		QStringList effects;
+		if(rc.testFlag(ReplacementCriterion::Connected)) {
+			//: This is an effect of what will happen when closing the window.
+			//: It will potentially be put into a list with other effects.
+			effects.append(tr("disconnect you from the session"));
+		}
+		if(rc.testFlag(ReplacementCriterion::Dirty)) {
+			//: This is an effect of what will happen when closing the window.
+			//: It will potentially be put into a list with other effects.
+			effects.append(tr("lose any unsaved changes"));
+		}
+		if(rc.testFlag(ReplacementCriterion::Recording)) {
+			//: This is an effect of what will happen when closing the window.
+			//: It will potentially be put into a list with other effects.
+			effects.append(tr("stop your recording"));
+		}
+		if(rc.testFlag(ReplacementCriterion::Playback)) {
+			//: This is an effect of what will happen when closing the window.
+			//: It will potentially be put into a list with other effects.
+			effects.append(tr("discard your playback"));
+		}
+		QString message;
+		switch(effects.size()) {
+		case 1:
+			message = tr("Doing so will %1.").arg(effects[0]);
+			break;
+		case 2:
+			message =
+				tr("Doing so will %1 and %2.").arg(effects[0], effects[1]);
+			break;
+		case 3:
+			message = tr("Doing so will %1, %2 and %3.")
+						  .arg(effects[0], effects[1], effects[2]);
+			break;
+		case 4:
+			message = tr("Doing so will %1, %2, %3 and %4.")
+						  .arg(effects[0], effects[1], effects[2], effects[3]);
+			break;
+		default:
+			message = tr("Doing so will %1.")
+						  .arg(QLocale().createSeparatedList(effects));
+			break;
+		}
+		QWidget *parent = getStartDialogOrThis();
+		QMessageBox *box = utils::makeQuestion(
+			parent, title,
+			QStringLiteral("<p>%1 %2</p><p>%3</p>")
+				.arg(
+					action.toHtmlEscaped(), message.toHtmlEscaped(),
+					tr("Are you sure you want to continue?").toHtmlEscaped()));
+		box->button(QMessageBox::Yes)->setText(tr("Yes, continue"));
+		box->button(QMessageBox::No)->setText(tr("No, cancel"));
+		connect(box, &QMessageBox::accepted, parent, std::bind(block, true));
+		connect(box, &QMessageBox::rejected, parent, std::bind(block, false));
+		box->show();
+	} else {
+		block(true);
+	}
+#else
+	Q_UNUSED(title);
+	Q_UNUSED(action);
+	block(true);
+#endif
+}
+
 void MainWindow::prepareWindowReplacement()
 {
 	if(windowState().testFlag(Qt::WindowFullScreen)) {
@@ -633,18 +835,31 @@ void MainWindow::prepareWindowReplacement()
 	dpApp().settings().trySubmit();
 }
 
+void MainWindow::createNewWindow(const std::function<void(MainWindow *)> &block)
+{
+	// Create the new window at top-level in the event loop, otherwise we can
+	// end up deleting ourselves from under us.
+	QTimer::singleShot(0, this, [this, block] {
+		MainWindow *win = new MainWindow(false);
+		emit windowReplacementFailed(win);
+		block(win);
+	});
+}
+
 /**
  * The file is added to the list of recent files and the menus on all open
  * mainwindows are updated.
  * @param file filename to add
  */
-void MainWindow::addRecentFile(const QString& file)
+void MainWindow::addRecentFile(const QString &file)
 {
 #ifdef __EMSCRIPTEN__
 	Q_UNUSED(file);
 #else
-	utils::Recents &recents = dpApp().recents();
-	recents.addFile(file);
+	if(!file.isEmpty()) {
+		utils::Recents &recents = dpApp().recents();
+		recents.addFile(file);
+	}
 #endif
 }
 
@@ -654,18 +869,19 @@ void MainWindow::addRecentFile(const QString& file)
 void MainWindow::updateTitle()
 {
 	QString name;
-	if(m_doc->currentPath().isEmpty()) {
-		name = tr("Untitled");
-
-	} else {
-		const QFileInfo info(m_doc->currentPath());
+	if(m_doc->haveCurrentPath()) {
+		QFileInfo info(m_doc->currentPath());
 		name = info.completeBaseName();
+	} else {
+		name = tr("Untitled");
 	}
 
-	if(m_doc->sessionTitle().isEmpty())
+	if(m_doc->sessionTitle().isEmpty()) {
 		setWindowTitle(QStringLiteral("%1[*]").arg(name));
-	else
-		setWindowTitle(QStringLiteral("%1[*] - %2").arg(name, m_doc->sessionTitle()));
+	} else {
+		setWindowTitle(
+			QStringLiteral("%1[*] - %2").arg(name, m_doc->sessionTitle()));
+	}
 
 #ifdef Q_OS_MACOS
 	MacMenu::instance()->updateWindow(this);
@@ -679,13 +895,49 @@ void MainWindow::setDrawingToolsEnabled(bool enable)
 	m_freehandButton->setEnabled(actuallyEnabled);
 }
 
+void MainWindow::aboutToShowMenu()
+{
+	canvas::CanvasModel *canvas = m_doc->canvas();
+	canvas::AclState *aclState = canvas ? canvas->aclState() : nullptr;
+	m_canvasbgtools->setEnabled(
+		aclState && aclState->canUseFeature(DP_FEATURE_BACKGROUND));
+	m_putimagetools->setEnabled(
+		aclState && aclState->canUseFeature(DP_FEATURE_PUT_IMAGE));
+	m_resizetools->setEnabled(
+		aclState && aclState->canUseFeature(DP_FEATURE_RESIZE));
+	m_undotools->setEnabled(
+		aclState && aclState->canUseFeature(DP_FEATURE_UNDO));
+}
+
+void MainWindow::aboutToHideMenu()
+{
+	m_canvasbgtools->setEnabled(true);
+	m_putimagetools->setEnabled(true);
+	m_resizetools->setEnabled(true);
+	m_undotools->setEnabled(true);
+}
+
+#if !defined(Q_OS_ANDROID) && !defined(__EMSCRIPTEN__)
+void MainWindow::updateExportPath(const QString &path)
+{
+	QAction *action = getAction(QStringLiteral("exportdocumentagain"));
+	if(path.isEmpty()) {
+		action->setText(tr("Export Again"));
+		action->setEnabled(false);
+	} else {
+		QFileInfo info(path);
+		action->setText(tr("Export Again to %1").arg(info.fileName()));
+		action->setEnabled(!path.isEmpty() && !m_doc->isSaveInProgress());
+	}
+}
+#endif
+// clang-format off
+
 /**
  * Load customized shortcuts
  */
 void MainWindow::loadShortcuts(const QVariantMap &cfg)
 {
-	static const QRegularExpression shortcutAmpersand { "&([^&])" };
-
 	disconnect(m_textCopyConnection);
 	const QKeySequence standardCopyShortcut { QKeySequence::Copy };
 
@@ -723,23 +975,10 @@ void MainWindow::loadShortcuts(const QVariantMap &cfg)
 			}
 
 			// If an action has a shortcut, show it in the tooltip
-			if(a->shortcut().isEmpty()) {
-				a->setToolTip(QString());
-
-			} else {
-				QString text = a->text();
-				text.replace(shortcutAmpersand, QStringLiteral("\\1"));
-
-				// In languages with non-latin alphabets, it's a common
-				// convention to add a keyboard shortcut like this:
-				// English: &File
-				// Japanese: ファイル(&F)
-				const int i = text.lastIndexOf('(');
-				if(i>0)
-					text.truncate(i);
-
-				a->setToolTip(QStringLiteral("%1 (%2)").arg(text, a->shortcut().toString()));
-			}
+			a->setToolTip(
+				a->shortcut().isEmpty()
+					? QString()
+					: utils::makeActionShortcutText(a->text(), a->shortcut()));
 
 			a->setAutoRepeat(a->property("shortcutAutoRepeats").toBool());
 		}
@@ -766,6 +1005,55 @@ void MainWindow::loadShortcuts(const QVariantMap &cfg)
 		int(m_dockToolSettings->brushSettings()->getBrushMode()));
 }
 
+// clang-format on
+void MainWindow::setBrushSlotCount(int count)
+{
+	tools::BrushSettings *brushSettings = m_dockToolSettings->brushSettings();
+	brushSettings->setBrushSlotCount(count);
+	int brushSlotCount = brushSettings->brushSlotCount();
+
+	QVector<QPair<QString, bool>> nameDisabledPairs;
+	nameDisabledPairs.reserve(19);
+
+	for(int i = 0; i < 10; ++i) {
+		QString name = QStringLiteral("quicktoolslot-%1").arg(i);
+		bool enabled = i <= brushSlotCount;
+		nameDisabledPairs.append({name, !enabled});
+
+		QAction *q = findChild<QAction *>(name);
+		if(q) {
+			if(enabled) {
+				addAction(q);
+			} else {
+				removeAction(q);
+			}
+		} else {
+			qWarning("Tool slot action %d not found", i);
+		}
+	}
+
+	for(int i = 0; i < 9; ++i) {
+		QString name = QStringLiteral("swapslot%1").arg(i);
+		bool enabled = i < brushSlotCount;
+		nameDisabledPairs.append({name, !enabled});
+
+		QAction *s = findChild<QAction *>(name);
+		if(s) {
+			if(enabled) {
+				addAction(s);
+			} else {
+				removeAction(s);
+			}
+		} else {
+			qWarning("Swap slot action %d not found", i);
+		}
+	}
+
+	CustomShortcutModel::changeDisabledActionNames(nameDisabledPairs);
+	emit dpApp().shortcutsChanged();
+}
+// clang-format off
+
 void MainWindow::toggleLayerViewMode()
 {
 	if(!m_doc->canvas())
@@ -776,6 +1064,7 @@ void MainWindow::toggleLayerViewMode()
 	// pressing the shortcut again would have no useful effect anyway.
 	QAction *actions[] = {
 		getAction("layerviewcurrentlayer"),
+		getAction("layerviewcurrentgroup"),
 		getAction("layerviewcurrentframe"),
 	};
 	for (QAction *action : actions) {
@@ -798,6 +1087,8 @@ void MainWindow::updateLayerViewMode()
 	QAction *action;
 	if((action = getAction("layerviewcurrentlayer"))->isChecked()) {
 		mode = DP_VIEW_MODE_LAYER;
+	} else if((action = getAction("layerviewcurrentgroup"))->isChecked()) {
+		mode = DP_VIEW_MODE_GROUP;
 	} else if((action = getAction("layerviewcurrentframe"))->isChecked()) {
 		mode = DP_VIEW_MODE_FRAME;
 	} else {
@@ -843,7 +1134,12 @@ void MainWindow::readSettings(bool windowpos)
 #endif
 	});
 
-	settings.bindShareBrushSlotColor(m_dockToolSettings->brushSettings(), &tools::BrushSettings::setShareBrushSlotColor);
+	// clang-format on
+	tools::BrushSettings *brushSettings = m_dockToolSettings->brushSettings();
+	settings.bindShareBrushSlotColor(
+		brushSettings, &tools::BrushSettings::setShareBrushSlotColor);
+	settings.bindBrushPresetsAttach(
+		brushSettings, &tools::BrushSettings::setBrushPresetsAttach);
 
 	// Restore previously used window size and position
 	resize(settings.lastWindowSize());
@@ -868,6 +1164,7 @@ void MainWindow::readSettings(bool windowpos)
 	connect(m_splitter, &QSplitter::splitterMoved, this, [=] {
 		m_saveSplitterDebounce.start();
 	});
+	// clang-format off
 
 	// Restore remembered actions
 	m_actionsConfig = settings.lastWindowActions();
@@ -888,6 +1185,7 @@ void MainWindow::readSettings(bool windowpos)
 
 	// Customize shortcuts
 	settings.bindShortcuts(this, &MainWindow::loadShortcuts);
+	settings.bindBrushSlotCount(this, &MainWindow::setBrushSlotCount);
 
 #ifndef __EMSCRIPTEN__
 	// Restore recent files
@@ -898,6 +1196,11 @@ void MainWindow::readSettings(bool windowpos)
 
 	connect(&m_saveWindowDebounce, &QTimer::timeout, this, &MainWindow::saveWindowState);
 	connect(&m_saveSplitterDebounce, &QTimer::timeout, this, &MainWindow::saveSplitterState);
+#ifdef SINGLE_MAIN_WINDOW
+	connect(
+		&m_refitWindowDebounce, &QTimer::timeout, this,
+		&MainWindow::refitWindow);
+#endif
 
 	// QMainWindow produces no event when there is a change that would cause the
 	// serialised state to be different, so we will just have to make some
@@ -908,16 +1211,15 @@ void MainWindow::readSettings(bool windowpos)
 		}
 	}
 
-#ifdef SINGLE_MAIN_WINDOW
-	dpApp().processEvents();
-	resize(compat::widgetScreen(*this)->availableSize());
-#endif
+	refitWindow();
+	startRefitWindowDebounce();
 }
 
 void MainWindow::restoreSettings(const desktop::settings::Settings &settings)
 {
 	// Restore dock, toolbar and view states
 	if(const auto lastWindowState = settings.lastWindowState(); !lastWindowState.isEmpty()) {
+		deactivateAllDocks();
 		restoreState(settings.lastWindowState());
 	} else {
 		initDefaultDocks();
@@ -966,24 +1268,28 @@ void MainWindow::initDefaultDocks()
 	dpApp().processEvents();
 }
 
+// clang-format on
 void MainWindow::setDefaultDockSizes()
 {
 	int leftWidth = 320, leftHeight = 220;
-	int rightWidth = 260, rightHeight = 200;
+	int rightWidth = 260, rightHeight = 220;
 	int topHeight = 300;
 	resizeDocks(
 		{m_dockToolSettings, m_dockBrushPalette, m_dockColorSpinner,
-			m_dockColorSliders, m_dockColorPalette, m_dockLayers},
-		{leftWidth, leftWidth, rightWidth, rightWidth, rightWidth,
-			rightWidth},
+		 m_dockColorSliders, m_dockColorPalette, m_dockColorCircle,
+		 m_dockReference, m_dockLayers},
+		{leftWidth, leftWidth, rightWidth, rightWidth, rightWidth, rightWidth,
+		 rightWidth, rightWidth},
 		Qt::Horizontal);
 	resizeDocks(
 		{m_dockToolSettings, m_dockColorSpinner, m_dockColorSliders,
-			m_dockColorPalette, m_dockTimeline, m_dockOnionSkins},
-		{leftHeight, rightHeight, rightHeight, rightHeight, topHeight,
-			topHeight},
+		 m_dockColorPalette, m_dockColorCircle, m_dockReference, m_dockTimeline,
+		 m_dockOnionSkins},
+		{leftHeight, rightHeight, rightHeight, rightHeight, rightHeight,
+		 rightHeight, topHeight, topHeight},
 		Qt::Vertical);
 }
+// clang-format off
 
 bool MainWindow::eventFilter(QObject *object, QEvent *event)
 {
@@ -996,6 +1302,8 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)
 	case QEvent::Resize:
 	case QEvent::Close:
 		m_saveWindowDebounce.start();
+		startIntendedDockStateDebounce();
+		startRefitWindowDebounce();
 		break;
 	case QEvent::Shortcut: {
 		QShortcutEvent *shortcutEvent = static_cast<QShortcutEvent *>(event);
@@ -1010,28 +1318,50 @@ bool MainWindow::eventFilter(QObject *object, QEvent *event)
 	return QMainWindow::eventFilter(object, event);
 }
 
+// clang-format on
 void MainWindow::handleAmbiguousShortcut(QShortcutEvent *shortcutEvent)
 {
-	CustomShortcutModel shortcutsModel;
-	shortcutsModel.loadShortcuts(dpApp().settings().shortcuts());
-
 	const QKeySequence &keySequence = shortcutEvent->key();
-	QVector<CustomShortcut> shortcuts = shortcutsModel.getShortcutsMatching(keySequence);
-	// Shortcuts may conflict with stuff like the main window menu bar. We can
-	// resolve those pseudo.conflicts in the favor of our custom shortcuts.
-	if(shortcuts.size() == 1) {
-		QAction *action = findChild<QAction*>(
-			shortcuts.first().name, Qt::FindDirectChildrenOnly);
-		if(action) {
-			action->trigger();
-			return;
+	QVector<QAction *> actions;
+	QStringList matchingShortcuts;
+
+	{
+		CustomShortcutModel shortcutsModel;
+		shortcutsModel.loadShortcuts(dpApp().settings().shortcuts());
+		for(const CustomShortcut &shortcut :
+			shortcutsModel.getShortcutsMatching(keySequence)) {
+
+			QAction *action =
+				findChild<QAction *>(shortcut.name, Qt::FindDirectChildrenOnly);
+			if(action) {
+				actions.append(action);
+			}
+
+			matchingShortcuts.append(
+				QString("<li>%1</li>").arg(shortcut.title.toHtmlEscaped()));
 		}
 	}
 
-	QStringList matchingShortcuts;
-	for(const CustomShortcut &shortcut : shortcuts) {
-		matchingShortcuts.append(QString("<li>%1</li>").arg(shortcut.title.toHtmlEscaped()));
+	dpApp().brushPresets()->presetModel()->getShortcutActions(
+		[&](const QString &name, const QString &text,
+			const QKeySequence &shortcut) {
+			if(shortcut == keySequence) {
+				QAction *action = searchAction(name);
+				if(action) {
+					actions.append(action);
+					matchingShortcuts.append(
+						QString("<li>%1</li>").arg(text.toHtmlEscaped()));
+				}
+			}
+		});
+
+	// Shortcuts may conflict with stuff like the main window menu bar. We can
+	// resolve those pseudo.conflicts in the favor of our custom shortcuts.
+	if(actions.size() == 1) {
+		actions.first()->trigger();
+		return;
 	}
+
 	matchingShortcuts.sort(Qt::CaseInsensitive);
 
 	QString message =
@@ -1039,16 +1369,18 @@ void MainWindow::handleAmbiguousShortcut(QShortcutEvent *shortcutEvent)
 			.arg(keySequence.toString(QKeySequence::NativeText))
 			.arg(matchingShortcuts.join(QString()));
 
-	QMessageBox box{
-		QMessageBox::Warning, tr("Ambiguous Shortcut"), message,
-		QMessageBox::Close, this};
+	QMessageBox *box = utils::makeMessage(
+		this, tr("Ambiguous Shortcut"), message, QString(),
+		QMessageBox::Warning, QMessageBox::Close);
 
-	QPushButton *fixButton = box.addButton(tr("Fix"), QMessageBox::ActionRole);
+	QPushButton *fixButton = box->addButton(tr("Fix"), QMessageBox::ActionRole);
 
-	box.exec();
-	if(box.clickedButton() == fixButton) {
-		showSettings()->activateShortcutsPanel();
-	}
+	connect(box, &QMessageBox::finished, box, [this, box, fixButton] {
+		if(box->clickedButton() == fixButton) {
+			showSettings()->initiateFixShortcutConflicts();
+		}
+	});
+	box->show();
 }
 
 void MainWindow::saveSplitterState()
@@ -1059,8 +1391,7 @@ void MainWindow::saveSplitterState()
 	}
 	m_saveSplitterDebounce.stop();
 	if(!m_smallScreenMode) {
-		auto &settings = dpApp().settings();
-		settings.setLastWindowViewState(m_splitter->saveState());
+		dpApp().settings().setLastWindowViewState(m_splitter->saveState());
 	}
 }
 
@@ -1072,21 +1403,25 @@ void MainWindow::saveWindowState()
 	}
 	m_saveWindowDebounce.stop();
 
-	auto &settings = dpApp().settings();
+	desktop::settings::Settings &settings = dpApp().settings();
 	settings.setLastWindowPosition(normalGeometry().topLeft());
 	settings.setLastWindowSize(normalGeometry().size());
 	if(!m_smallScreenMode) {
-		settings.setLastWindowMaximized(isMaximized());
-		settings.setLastWindowState(m_hiddenDockState.isEmpty() ? saveState() : m_hiddenDockState);
+		settings.setLastWindowMaximized(
+			isMaximized() || windowState().testFlag(Qt::WindowFullScreen));
+		settings.setLastWindowState(
+			m_hiddenDockState.isEmpty() ? saveState() : m_hiddenDockState);
 
-		// TODO: This should be separate from window state and happen only when dock
-		// states change
+		// TODO: This should be separate from window state and happen only when
+		// dock states change
 		Settings::LastWindowDocksType docksConfig;
-		for (const auto *dw : findChildren<const QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+		for(const auto *dw : findChildren<const QDockWidget *>(
+				QString(), Qt::FindDirectChildrenOnly)) {
 			if(!dw->objectName().isEmpty()) {
-				docksConfig[dw->objectName()] = QVariantMap {
-					{"undockable", dw->isFloating() && dw->allowedAreas() == Qt::NoDockWidgetArea}
-				};
+				docksConfig[dw->objectName()] = QVariantMap{
+					{"undockable",
+					 dw->isFloating() &&
+						 dw->allowedAreas() == Qt::NoDockWidgetArea}};
 			}
 		}
 		settings.setLastWindowDocks(docksConfig);
@@ -1094,6 +1429,7 @@ void MainWindow::saveWindowState()
 
 	m_dockToolSettings->saveSettings();
 }
+// clang-format off
 
 void MainWindow::requestUserInfo(int userId)
 {
@@ -1157,6 +1493,7 @@ void MainWindow::sendCurrentBrush(int userId, const QString &correlator)
 		client->myId(), userId, QJsonDocument{info}));
 }
 
+// clang-format on
 void MainWindow::receiveCurrentBrush(int userId, const QJsonObject &info)
 {
 	bool wasRequested = m_brushRequestUserId == userId &&
@@ -1171,16 +1508,44 @@ void MainWindow::receiveCurrentBrush(int userId, const QJsonObject &info)
 		QJsonValue v = info[QStringLiteral("brush")];
 		if(v.isObject()) {
 			tools::BrushSettings *bs = m_dockToolSettings->brushSettings();
-			bs->setCurrentBrush(brushes::ActiveBrush::fromJson(v.toObject()));
+			bs->setCurrentBrushDetached(
+				brushes::ActiveBrush::fromJson(v.toObject()));
 		}
 	}
 }
 
+void MainWindow::fillArea(const QColor &color, int blendMode, float opacity)
+{
+	if(blendMode != DP_BLEND_MODE_ERASE) {
+		m_dockToolSettings->addLastUsedColor(color);
+	}
+	m_doc->fillArea(color, DP_BlendMode(blendMode), opacity);
+}
+
+void MainWindow::fillAreaWithBlendMode(int blendMode)
+{
+	fillArea(m_dockToolSettings->foregroundColor(), blendMode, 1.0f);
+}
+
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
+	QScopedValueRollback<bool> rollback(m_updatingDockState, true);
 	QMainWindow::resizeEvent(event);
-	updateInterfaceMode();
+	if(!m_resizeReactionPending) {
+		m_resizeReactionPending = true;
+		emit resizeReactionRequested();
+	}
 }
+
+void MainWindow::reactToResize()
+{
+	QScopedValueRollback<bool> rollback(m_updatingDockState, true);
+	m_resizeReactionPending = false;
+	updateInterfaceMode();
+	restoreIntendedDockState();
+	m_restoreIntendedDockStateDebounce.start();
+}
+// clang-format off
 
 /**
  * Confirm exit. A confirmation dialog is popped up if there are unsaved
@@ -1211,7 +1576,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 				tr("Exit Drawpile"),
 				tr("You are still connected to a drawing session."),
 				QMessageBox::NoButton, this);
-#ifndef __EMSCRIPTEN__
+#ifndef SINGLE_MAIN_WINDOW
 			box.setWindowModality(Qt::WindowModal);
 #endif
 
@@ -1239,7 +1604,7 @@ void MainWindow::closeEvent(QCloseEvent *event)
 			QMessageBox box(QMessageBox::Question, tr("Exit Drawpile"),
 					tr("There are unsaved changes. Save them before exiting?"),
 					QMessageBox::NoButton, this);
-#ifndef __EMSCRIPTEN__
+#ifndef SINGLE_MAIN_WINDOW
 			box.setWindowModality(Qt::WindowModal);
 #endif
 			const QPushButton *savebtn = box.addButton(tr("Save"),
@@ -1271,58 +1636,64 @@ void MainWindow::closeEvent(QCloseEvent *event)
 #endif
 }
 
+// clang-format on
 bool MainWindow::event(QEvent *event)
 {
-	switch (event->type()) {
+	switch(event->type()) {
 	case QEvent::StatusTip:
-		m_viewStatusBar->showMessage(static_cast<QStatusTipEvent*>(event)->tip());
+		m_viewStatusBar->showMessage(
+			static_cast<QStatusTipEvent *>(event)->tip());
 		return true;
-	case QEvent::KeyRelease:
+	case QEvent::KeyRelease: {
 		// Monitor key-up events to switch back from temporary tools/tool slots.
-		// A short tap of the tool switch shortcut switches the tool permanently as usual,
-		// but when holding it down, the tool is activated just temporarily. The
-		// previous tool be switched back automatically when the shortcut key is released.
-		// Note: for simplicity, we only support tools with single key shortcuts.
-		if (m_toolChangeTime.elapsed() > 250) {
-			const QKeyEvent *e = static_cast<const QKeyEvent*>(event);
-			if(!e->isAutoRepeat()) {
-				if(m_tempToolSwitchShortcut->isShortcutSent() && e->modifiers() == Qt::NoModifier) {
-						// Return from temporary tool change
-						for(const QAction *act : m_drawingtools->actions()) {
-							const QKeySequence &seq = act->shortcut();
-							if(seq.count()==1 && compat::keyPressed(*e) == seq[0]) {
-								m_dockToolSettings->setPreviousTool();
-								break;
-							}
+		// A short tap of the tool switch shortcut switches the tool permanently
+		// as usual, but when holding it down, the tool is activated just
+		// temporarily. The previous tool be switched back automatically when
+		// the shortcut key is released. Note: for simplicity, we only support
+		// tools with single key shortcuts.
+		const QKeyEvent *e = static_cast<const QKeyEvent *>(event);
+		if(m_temporaryToolSwitchMs >= 0 && !e->isAutoRepeat()) {
+			if(m_toolChangeTime.elapsed() > m_temporaryToolSwitchMs) {
+				if(m_tempToolSwitchShortcut->isShortcutSent() &&
+				   e->modifiers() == Qt::NoModifier) {
+					// Return from temporary tool change
+					for(const QAction *act : m_drawingtools->actions()) {
+						const QKeySequence &seq = act->shortcut();
+						if(seq.count() == 1 &&
+						   compat::keyPressed(*e) == seq[0]) {
+							m_dockToolSettings->setPreviousTool();
+							break;
 						}
+					}
 
-						// Return from temporary tool slot change
-						for(const QAction *act : m_brushSlots->actions()) {
-							const QKeySequence &seq = act->shortcut();
-							if(seq.count()==1 && compat::keyPressed(*e) == seq[0]) {
-								m_dockToolSettings->setPreviousTool();
-								break;
+					// Return from temporary tool slot change
+					for(const QAction *act : m_brushSlots->actions()) {
+						const QKeySequence &seq = act->shortcut();
+						if(seq.count() == 1 &&
+						   compat::keyPressed(*e) == seq[0]) {
+							m_dockToolSettings->setPreviousTool();
+							break;
 						}
 					}
 				}
-
-				m_tempToolSwitchShortcut->reset();
+			}
+			m_tempToolSwitchShortcut->reset();
+		}
+		break;
+	}
+	case QEvent::ShortcutOverride: {
+		// QLineEdit doesn't seem to override the Return key shortcut,
+		// so we have to do it ourself.
+		const QKeyEvent *e = static_cast<QKeyEvent *>(event);
+		if(e->key() == Qt::Key_Return) {
+			QWidget *focus = QApplication::focusWidget();
+			if(focus && focus->inherits("QLineEdit")) {
+				event->accept();
+				return true;
 			}
 		}
 		break;
-	case QEvent::ShortcutOverride: {
-			// QLineEdit doesn't seem to override the Return key shortcut,
-			// so we have to do it ourself.
-			const QKeyEvent *e = static_cast<QKeyEvent*>(event);
-			if(e->key() == Qt::Key_Return) {
-				QWidget *focus = QApplication::focusWidget();
-				if(focus && focus->inherits("QLineEdit")) {
-					event->accept();
-					return true;
-				}
-			}
-		}
-	break;
+	}
 	case QEvent::Move:
 	case QEvent::Resize:
 	case QEvent::WindowStateChange:
@@ -1361,42 +1732,51 @@ void MainWindow::showPopupMessage(const QString &message)
 	m_netstatus->showMessage(message);
 }
 
+void MainWindow::showPermissionDeniedMessage(int feature)
+{
+	QString message;
+	switch(feature) {
+	case DP_FEATURE_PUT_IMAGE:
+		message =
+			//: "Delete" refers to Edit > Delete, which erases the contents of a
+			//: selection and the default shortcut is the delete key.
+			tr("You don't have permission to cut, paste, fill or delete.");
+		break;
+	case DP_FEATURE_RESIZE:
+		message = tr("You don't have permission to resize the canvas.");
+		break;
+	case DP_FEATURE_BACKGROUND:
+		message =
+			tr("You don't have permission to change the session background.");
+		break;
+	case DP_FEATURE_CREATE_ANNOTATION:
+		message = tr("You don't have permission to create annotations.");
+		break;
+	case DP_FEATURE_UNDO:
+		message = tr("You don't have permission to undo or redo.");
+		break;
+	default:
+		qWarning("Unhandled denied permission %d", feature);
+		message = tr("You don't have permission to do that.");
+		break;
+	}
+	m_canvasView->showPopupNotice(message);
+}
+// clang-format off
+
 void MainWindow::connectStartDialog(dialogs::StartDialog *dlg)
 {
-	static constexpr char key[] = "startdialogconnections";
-	class Connections final : public QObject {
-	public:
-		Connections(QObject *parent)
-			: QObject{parent}
-		{
-			setObjectName(key);
-		}
-
-		void add(const QMetaObject::Connection &con)
-		{
-			m_values.append(con);
-		}
-
-		void clear()
-		{
-			for(const QMetaObject::Connection &con : m_values) {
-				disconnect(con);
-			}
-		}
-
-	private:
-		QVector<QMetaObject::Connection> m_values;
-	};
-
-	Connections *previousConnections = dlg->findChild<Connections *>(key);
+	QString key = QStringLiteral("startdialogconnections");
+	utils::Connections *previousConnections =
+		dlg->findChild<utils::Connections *>(key);
 	if(previousConnections) {
 		previousConnections->clear();
 		delete previousConnections;
 	}
 
-	Connections *connections = new Connections{dlg};
+	utils::Connections *connections = new utils::Connections(key, dlg);
 	connections->add(connect(dlg, &dialogs::StartDialog::openFile, this, &MainWindow::open));
-	connections->add(connect(dlg, &dialogs::StartDialog::openPath, this, std::bind(&MainWindow::openPath, this, _1, nullptr)));
+	connections->add(connect(dlg, &dialogs::StartDialog::openRecent, this, std::bind(&MainWindow::openRecent, this, _1, nullptr)));
 	connections->add(connect(dlg, &dialogs::StartDialog::layouts, this, &MainWindow::showLayoutsDialog));
 	connections->add(connect(dlg, &dialogs::StartDialog::preferences, this, &MainWindow::showSettings));
 	connections->add(connect(dlg, &dialogs::StartDialog::join, this, &MainWindow::joinSession));
@@ -1405,11 +1785,14 @@ void MainWindow::connectStartDialog(dialogs::StartDialog *dlg)
 	connections->add(connect(m_doc, &Document::canvasChanged, dlg, std::bind(&MainWindow::closeStartDialog, this, dlg, true)));
 	connections->add(connect(m_doc, &Document::serverLoggedIn, dlg, std::bind(&MainWindow::closeStartDialog, this, dlg, _1)));
 	connections->add(connect(this, &MainWindow::hostSessionEnabled, dlg, &dialogs::StartDialog::hostPageEnabled));
+	connections->add(connect(this, &MainWindow::smallScreenModeChanged, dlg, &dialogs::StartDialog::setSmallScreenMode));
 	connections->add(connect(this, &MainWindow::windowReplacementFailed, dlg, [dlg](MainWindow *win){
 		if(win) {
 			dlg->setParent(win, dlg->windowFlags());
 			win->connectStartDialog(dlg);
 			utils::showWindow(dlg, win->shouldShowDialogMaximized());
+			dlg->activateWindow();
+			dlg->raise();
 		} else {
 			dlg->deleteLater();
 		}
@@ -1437,15 +1820,23 @@ void MainWindow::setStartDialogActions(dialogs::StartDialog *dlg)
 
 void MainWindow::closeStartDialog(dialogs::StartDialog *dlg, bool reparent)
 {
+	// Linux on Qt6 crashes when reparenting children of a dialog that's about
+	// to close after hosting, so we don't reparent in that case and just close
+	// the dialog. On the other hand, macOS on Qt6 crashes when closing the
+	// dialog instead, so we always reparent there.
+#ifdef Q_OS_MACOS
+	reparent = true;
+#endif
 	if(reparent) {
 		for(QDialog *child : dlg->findChildren<QDialog *>(
 				QString(), Qt::FindDirectChildrenOnly)) {
 			child->setParent(this, child->windowFlags());
 			child->show();
 		}
-	} else {
 	}
-	dlg->close();
+	// Delay closing for a moment to work around Qt bugs. Sometimes it ends up
+	// losing window handles or chasing null pointers here otherwise.
+	QTimer::singleShot(100, dlg, &dialogs::StartDialog::close);
 }
 
 QWidget *MainWindow::getStartDialogOrThis()
@@ -1474,27 +1865,50 @@ void MainWindow::showNew()
 	dlg->showPage(dialogs::StartDialog::Entry::Create);
 }
 
+// clang-format on
 void MainWindow::newDocument(const QSize &size, const QColor &background)
 {
-	if(canReplace()) {
-		m_doc->loadBlank(size, background);
-	} else {
-		prepareWindowReplacement();
-		bool newProcessStarted = dpApp().runInNewProcess(
-			{QStringLiteral("--no-restore-window-position"),
-			 QStringLiteral("--blank"),
-			 QStringLiteral("%1x%2x%3")
-				 .arg(size.width())
-				 .arg(size.height())
-				 .arg(background.name(QColor::HexArgb).remove('#'))});
-		if(newProcessStarted) {
-			emit windowReplacementFailed(nullptr);
-		} else {
-			MainWindow *win = new MainWindow(false);
-			emit windowReplacementFailed(win);
-			win->m_doc->loadBlank(size, background);
-		}
-	}
+	questionWindowReplacement(
+		tr("New"),
+		tr("You're about to create a new canvas and close this window."),
+		[this, size, background](bool ok) {
+			if(ok) {
+				if(canReplace()) {
+					m_doc->loadBlank(size, background);
+				} else {
+					prepareWindowReplacement();
+					bool newProcessStarted = dpApp().runInNewProcess(
+						{QStringLiteral("--no-restore-window-position"),
+						 QStringLiteral("--blank"),
+						 QStringLiteral("%1x%2x%3")
+							 .arg(size.width())
+							 .arg(size.height())
+							 .arg(background.name(QColor::HexArgb)
+									  .remove('#'))});
+					if(newProcessStarted) {
+						emit windowReplacementFailed(nullptr);
+					} else {
+						createNewWindow([size, background](MainWindow *win) {
+							win->m_doc->loadBlank(size, background);
+						});
+					}
+				}
+			}
+		});
+}
+
+void MainWindow::openRecent(const QString &path, QTemporaryFile *tempFile)
+{
+	questionWindowReplacement(
+		tr("Open Recent File"),
+		tr("You're about to open a recent file and close this window."),
+		[this, path, tempFile](bool ok) {
+			if(ok) {
+				openPath(path, tempFile);
+			} else {
+				delete tempFile;
+			}
+		});
 }
 
 void MainWindow::openPath(const QString &path, QTemporaryFile *tempFile)
@@ -1511,23 +1925,38 @@ void MainWindow::openPath(const QString &path, QTemporaryFile *tempFile)
 			Q_ASSERT(!tempFile);
 			delete tempFile;
 		} else {
-			MainWindow *win = new MainWindow(false);
-			emit windowReplacementFailed(win);
-			win->openPath(path, tempFile);
+			createNewWindow([path, tempFile](MainWindow *win) {
+				win->openPath(path, tempFile);
+			});
 		}
 		return;
 	}
 
 	QString loadPath = tempFile ? tempFile->fileName() : path;
-	static constexpr auto opt = QRegularExpression::CaseInsensitiveOption;
+
+	constexpr QRegularExpression::PatternOption opt =
+		QRegularExpression::CaseInsensitiveOption;
+	if(QRegularExpression(QStringLiteral("\\Afile://"), opt)
+		   .match(loadPath)
+		   .hasMatch()) {
+		QUrl url = QUrl::fromUserInput(loadPath);
+		if(url.isValid() && url.isLocalFile()) {
+			loadPath = url.toLocalFile();
+		}
+	}
+
 	if(QRegularExpression{"\\.dp(rec|txt)$", opt}.match(path).hasMatch()) {
 		bool isTemplate;
-		DP_LoadResult result = m_doc->loadRecording(loadPath, false, &isTemplate);
+		DP_LoadResult result =
+			m_doc->loadRecording(loadPath, false, &isTemplate);
 		showLoadResultMessage(result);
 		if(result == DP_LOAD_RESULT_SUCCESS && !isTemplate) {
 			QFileInfo fileinfo(path);
-			m_playbackDialog = new dialogs::PlaybackDialog(m_doc->canvas(), this);
-			m_playbackDialog->setWindowTitle(fileinfo.completeBaseName() + " - " + m_playbackDialog->windowTitle());
+			m_playbackDialog =
+				new dialogs::PlaybackDialog(m_doc->canvas(), this);
+			m_playbackDialog->setWindowTitle(
+				fileinfo.completeBaseName() + " - " +
+				m_playbackDialog->windowTitle());
 			m_playbackDialog->setAttribute(Qt::WA_DeleteOnClose);
 			m_playbackDialog->show();
 			m_playbackDialog->centerOnParent();
@@ -1547,13 +1976,18 @@ void MainWindow::openPath(const QString &path, QTemporaryFile *tempFile)
 			delete tempFile;
 		}
 
-	} else if(QRegularExpression{"\\.drawdancedump$", opt}.match(path).hasMatch()) {
+	} else if(QRegularExpression{"\\.drawdancedump$", opt}
+				  .match(path)
+				  .hasMatch()) {
 		DP_LoadResult result = m_doc->loadRecording(loadPath, true);
 		if(result == DP_LOAD_RESULT_SUCCESS) {
 			QFileInfo fileinfo{path};
-			m_dumpPlaybackDialog = new dialogs::DumpPlaybackDialog{m_doc->canvas(), this};
-			m_dumpPlaybackDialog->setWindowTitle(QStringLiteral("%1 - %2")
-				.arg(fileinfo.completeBaseName()).arg(m_dumpPlaybackDialog->windowTitle()));
+			m_dumpPlaybackDialog =
+				new dialogs::DumpPlaybackDialog{m_doc->canvas(), this};
+			m_dumpPlaybackDialog->setWindowTitle(
+				QStringLiteral("%1 - %2")
+					.arg(fileinfo.completeBaseName())
+					.arg(m_dumpPlaybackDialog->windowTitle()));
 			m_dumpPlaybackDialog->setAttribute(Qt::WA_DeleteOnClose);
 			m_dumpPlaybackDialog->show();
 			if(tempFile) {
@@ -1592,7 +2026,8 @@ void MainWindow::openPath(const QString &path, QTemporaryFile *tempFile)
 				}
 
 				loader->deleteLater();
-			}, Qt::QueuedConnection);
+			},
+			Qt::QueuedConnection);
 
 		QThreadPool::globalInstance()->start(loader);
 	}
@@ -1606,8 +2041,12 @@ void MainWindow::openPath(const QString &path, QTemporaryFile *tempFile)
  */
 void MainWindow::open()
 {
-	FileWrangler(getStartDialogOrThis()).openMain(
-		std::bind(&MainWindow::openPath, this, _1, _2));
+	questionOpenFileWindowReplacement([this](bool ok) {
+		if(ok) {
+			FileWrangler(getStartDialogOrThis())
+				.openMain(std::bind(&MainWindow::openPath, this, _1, _2));
+		}
+	});
 }
 
 #ifdef __EMSCRIPTEN__
@@ -1626,7 +2065,7 @@ void MainWindow::downloadSelection()
  */
 bool MainWindow::save()
 {
-	QString result = FileWrangler{this}.saveImage(m_doc);
+	QString result = FileWrangler{this}.saveImage(m_doc, false);
 	if(result.isEmpty()) {
 		return false;
 	} else {
@@ -1662,9 +2101,29 @@ void MainWindow::exportImage()
 		addRecentFile(result);
 	}
 }
+
+#	ifndef Q_OS_ANDROID
+void MainWindow::exportImageAgain()
+{
+	QString result = FileWrangler(this).saveImage(m_doc, true);
+	if(!result.isEmpty()) {
+		addRecentFile(result);
+	}
+}
+#	endif
 #endif
 
-void MainWindow::importOldAnimation()
+void MainWindow::importAnimationFrames()
+{
+	importAnimation(int(dialogs::AnimationImportDialog::Source::Frames));
+}
+
+void MainWindow::importAnimationLayers()
+{
+	importAnimation(int(dialogs::AnimationImportDialog::Source::Layers));
+}
+
+void MainWindow::importAnimation(int source)
 {
 	// If we're on a single-window system, don't clobber that window just to
 	// show the dialog. Otherwise a single mis-click could obliterate work.
@@ -1675,38 +2134,42 @@ void MainWindow::importOldAnimation()
 #endif
 	if(showDialogNow) {
 		dialogs::AnimationImportDialog *dlg =
-			new dialogs::AnimationImportDialog(this);
+			new dialogs::AnimationImportDialog(source, this);
 		dlg->setAttribute(Qt::WA_DeleteOnClose);
 		connect(
 			dlg, &dialogs::AnimationImportDialog::canvasStateImported, this,
 			[this, dlg](const drawdance::CanvasState &canvasState) {
-				MainWindow *win;
+				auto block = [canvasState](MainWindow *win) {
+					// Don't use the path of the imported animation to avoid
+					// clobbering the old file by mashing Ctrl+S instinctually.
+					win->m_doc->loadState(
+						canvasState, QString(), DP_SAVE_IMAGE_UNKNOWN, true);
+				};
 				if(canReplace()) {
-					win = this;
+					block(this);
 				} else {
 					prepareWindowReplacement();
-					win = new MainWindow;
-					emit windowReplacementFailed(win);
+					createNewWindow(block);
 				}
-				// Don't use the path of the imported animation to avoid
-				// clobbering of the old file by mashing Ctrl+S instinctually.
-				win->m_doc->loadState(
-					canvasState, QString(), DP_SAVE_IMAGE_UNKNOWN, true);
 				dlg->deleteLater();
 			});
 		utils::showWindow(dlg, shouldShowDialogMaximized());
 	} else {
-		prepareWindowReplacement();
-		bool newProcessStarted = dpApp().runInNewProcess(
-			{QStringLiteral("--no-restore-window-position"),
-			 QStringLiteral("--start-page"),
-			 QStringLiteral("import-old-animation")});
-		if(newProcessStarted) {
-			emit windowReplacementFailed(nullptr);
-		} else {
-			MainWindow *win = new MainWindow(false);
-			emit windowReplacementFailed(win);
-			win->importOldAnimation();
+		QString startPageArgument =
+			dialogs::AnimationImportDialog::getStartPageArgumentForSource(
+				source);
+		if(!startPageArgument.isEmpty()) {
+			prepareWindowReplacement();
+			bool newProcessStarted = dpApp().runInNewProcess(
+				{QStringLiteral("--no-restore-window-position"),
+				 QStringLiteral("--start-page"), startPageArgument});
+			if(newProcessStarted) {
+				emit windowReplacementFailed(nullptr);
+			} else {
+				createNewWindow([](MainWindow *win) {
+					win->importAnimationLayers();
+				});
+			}
 		}
 	}
 }
@@ -1721,6 +2184,9 @@ void MainWindow::onCanvasSaveStarted()
 	getAction("savedocument")->setEnabled(false);
 	getAction("savedocumentas")->setEnabled(false);
 	getAction("exportdocument")->setEnabled(false);
+#	ifndef Q_OS_ANDROID
+	getAction("exportdocumentagain")->setEnabled(false);
+#	endif
 #endif
 	m_viewStatusBar->showMessage(tr("Saving..."));
 	m_canvasView->setSaveInProgress(true);
@@ -1730,12 +2196,15 @@ void MainWindow::onCanvasSaved(const QString &errorMessage)
 {
 	QApplication::restoreOverrideCursor();
 #ifdef __EMSCRIPTEN__
-	getAction("downloaddocument")->setEnabled(false);
-	getAction("downloadselection")->setEnabled(false);
+	getAction("downloaddocument")->setEnabled(true);
+	getAction("downloadselection")->setEnabled(true);
 #else
 	getAction("savedocument")->setEnabled(true);
 	getAction("savedocumentas")->setEnabled(true);
 	getAction("exportdocument")->setEnabled(true);
+#	ifndef Q_OS_ANDROID
+	getAction("exportdocumentagain")->setEnabled(m_doc->haveExportPath());
+#	endif
 #endif
 	m_canvasView->setSaveInProgress(false);
 
@@ -1765,9 +2234,21 @@ void MainWindow::onCanvasDownloadStarted()
 	onCanvasSaveStarted();
 }
 
-void MainWindow::onCanvasDownloadReady(const QString &defaultName, const QByteArray &bytes)
+void MainWindow::onCanvasDownloadReady(
+	const QString &defaultName, const QByteArray &bytes)
 {
 	onCanvasSaved(QString());
+	offerDownload(defaultName, bytes);
+}
+
+void MainWindow::onCanvasDownloadError(const QString &errorMessage)
+{
+	onCanvasSaved(errorMessage);
+}
+
+void MainWindow::offerDownload(
+	const QString &defaultName, const QByteArray &bytes)
+{
 	QMessageBox *msgbox = utils::makeInformationWithSaveButton(
 		this, tr("Download Complete"),
 		tr("Download complete, click on \"Save\" to save your file."));
@@ -1778,12 +2259,9 @@ void MainWindow::onCanvasDownloadReady(const QString &defaultName, const QByteAr
 		});
 	msgbox->show();
 }
-
-void MainWindow::onCanvasDownloadError(const QString &errorMessage)
-{
-	onCanvasSaved(errorMessage);
-}
 #endif
+
+// clang-format off
 
 void MainWindow::showResetNoticeDialog(const drawdance::CanvasState &canvasState)
 {
@@ -1803,6 +2281,11 @@ void MainWindow::updateCatchupProgress(int percent)
 			this, notification::Event::Login, tr("Joined the session!"));
 	}
 	m_canvasView->setCatchupProgress(percent, false);
+}
+
+void MainWindow::updateStreamResetProgress(int percent)
+{
+	m_canvasView->setStreamResetProgress(percent);
 }
 
 void MainWindow::savePreResetImageAs()
@@ -1865,87 +2348,101 @@ void MainWindow::onTemplateExported(const QString &errorMessage)
 	}
 }
 
-void MainWindow::exportGifAnimation()
-{
-	exportGifAnimationWith(
-		m_doc->canvas()->paintEngine()->viewCanvasState(), QRect{}, -1, -1, -1);
-}
+// clang-format on
 
-void MainWindow::exportGifAnimationWith(
-	const drawdance::CanvasState &canvasState, const QRect &crop, int start,
-	int end, int framerate)
+void MainWindow::showAnimationExportDialog(bool fromFlipbook)
 {
-	QString filename = FileWrangler{this}.getSaveGifPath();
-	if(!filename.isEmpty()) {
-		exportAnimation(
-			canvasState, filename,
-			[=](DP_CanvasState *cs, const char *path, DP_SaveAnimationProgressFn progress, void *user){
-				DP_Rect r, *pr;
-				if(crop.isEmpty()) {
-					pr = nullptr;
-				} else {
-					r = DP_rect_make(
-						crop.x(), crop.y(), crop.width(), crop.height());
-					pr = &r;
-				}
-				return DP_save_animation_gif(
-					cs, path, pr, start, end, framerate, progress, user);
-			});
+	QString objectName = QStringLiteral("animationexportdialog");
+	dialogs::AnimationExportDialog *dlg =
+		findChild<dialogs::AnimationExportDialog *>(
+			objectName, Qt::FindDirectChildrenOnly);
+	if(dlg) {
+		dlg->activateWindow();
+		dlg->raise();
+	} else {
+		dlg = new dialogs::AnimationExportDialog(
+			m_animationExportScalePercent, m_animationExportScaleSmooth, this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		dlg->setObjectName(objectName);
+		dlg->setCanvas(m_doc->canvas());
+		dlg->setFlipbookState(
+			m_flipbookState.loopStart, m_flipbookState.loopEnd,
+			m_flipbookState.speedPercent, m_flipbookState.crop, fromFlipbook);
+		connect(
+			dlg, &dialogs::AnimationExportDialog::exportRequested, this,
+			&MainWindow::exportAnimation);
+		utils::showWindow(dlg, shouldShowDialogMaximized());
 	}
 }
 
-#ifndef Q_OS_ANDROID
-void MainWindow::exportAnimationFrames()
+void MainWindow::updateFlipbookState()
 {
-	exportAnimationFramesWith(
-		m_doc->canvas()->paintEngine()->viewCanvasState(), QRect{}, -1, -1);
-}
-
-void MainWindow::exportAnimationFramesWith(
-	const drawdance::CanvasState &canvasState, const QRect &crop, int start,
-	int end)
-{
-	QString dirname = FileWrangler{this}.getSaveAnimationFramesPath();
-	if(!dirname.isEmpty()) {
-		exportAnimation(
-			canvasState, dirname,
-			[=](DP_CanvasState *cs, const char *path, DP_SaveAnimationProgressFn progress, void *user){
-				DP_Rect r, *pr;
-				if(crop.isEmpty()) {
-					pr = nullptr;
-				} else {
-					r = DP_rect_make(
-						crop.x(), crop.y(), crop.width(), crop.height());
-					pr = &r;
-				}
-				return DP_save_animation_frames(cs, path, pr, start, end, progress, user);
-			});
+	dialogs::AnimationExportDialog *dlg =
+		findChild<dialogs::AnimationExportDialog *>(
+			QStringLiteral("animationexportdialog"),
+			Qt::FindDirectChildrenOnly);
+	if(dlg) {
+		dlg->setFlipbookState(
+			m_flipbookState.loopStart, m_flipbookState.loopEnd,
+			m_flipbookState.speedPercent, m_flipbookState.crop, false);
 	}
 }
-#endif
 
 void MainWindow::exportAnimation(
-	const drawdance::CanvasState &canvasState, const QString &path,
-	AnimationSaverRunnable::SaveFn saveFn)
+#ifndef __EMSCRIPTEN__
+	const QString &path,
+#endif
+	int format, int loops, int start, int end, int framerate, const QRect &crop,
+	int scalePercent, bool scaleSmooth)
 {
-	auto *progressDialog = new QProgressDialog(
-		tr("Saving animation..."),
-		tr("Cancel"),
-		0,
-		100,
-		this);
+	m_animationExportScalePercent = scalePercent;
+	m_animationExportScaleSmooth = scaleSmooth;
+
+	QProgressDialog *progressDialog = new QProgressDialog(
+		tr("Saving animation..."), tr("Cancel"), 0, 100, this);
 	progressDialog->setMinimumDuration(500);
-
-	AnimationSaverRunnable *saver =
-		new AnimationSaverRunnable(canvasState, saveFn, path);
-
-	connect(saver, &AnimationSaverRunnable::progress, progressDialog, &QProgressDialog::setValue);
-	connect(saver, &AnimationSaverRunnable::saveComplete, this, &MainWindow::showErrorMessage);
-	connect(progressDialog, &QProgressDialog::canceled, saver, &AnimationSaverRunnable::cancelExport);
-
 	progressDialog->setValue(0);
+
+	drawdance::CanvasState canvasState =
+		m_doc->canvas()->paintEngine()->viewCanvasState();
+	QRect canvasRect = QRect(QPoint(0, 0), canvasState.size());
+	QRect effectiveCrop = crop & canvasRect;
+	if(effectiveCrop.isEmpty()) {
+		effectiveCrop = canvasRect;
+	}
+	QSize size = dialogs::AnimationExportDialog::getScaledSizeFor(
+		scalePercent, effectiveCrop);
+
+	AnimationSaverRunnable *saver = new AnimationSaverRunnable(
+#ifndef __EMSCRIPTEN__
+		path,
+#endif
+		format, size.width(), size.height(), loops, start, end, framerate,
+		effectiveCrop, scaleSmooth, canvasState, this);
+	saver->setAutoDelete(true);
+
+	connect(
+		saver, &AnimationSaverRunnable::progress, progressDialog,
+		&QProgressDialog::setValue);
+	connect(
+		saver, &AnimationSaverRunnable::saveComplete, progressDialog,
+		&QProgressDialog::deleteLater);
+	connect(
+		saver, &AnimationSaverRunnable::saveComplete, this,
+		&MainWindow::showErrorMessage);
+	connect(
+		progressDialog, &QProgressDialog::canceled, saver,
+		&AnimationSaverRunnable::cancelExport);
+#ifdef __EMSCRIPTEN__
+	connect(
+		saver, &AnimationSaverRunnable::downloadReady, this,
+		&MainWindow::offerDownload);
+#endif
+
 	QThreadPool::globalInstance()->start(saver);
 }
+
+// clang-format off
 
 void MainWindow::showFlipbook()
 {
@@ -1960,18 +2457,16 @@ void MainWindow::showFlipbook()
 		fp->setObjectName("flipbook");
 		fp->setAttribute(Qt::WA_DeleteOnClose);
 		canvas::CanvasModel *canvas = m_doc->canvas();
-		canvas::Selection *sel = canvas->selection();
+		canvas::SelectionModel *sel = canvas->selection();
+		connect(
+			fp, &dialogs::Flipbook::stateChanged, this,
+			&MainWindow::updateFlipbookState);
 		fp->setPaintEngine(
-			canvas->paintEngine(), sel ? sel->boundingRect() : QRect());
+			canvas->paintEngine(), sel->isValid() ? sel->bounds() : QRect());
 		fp->setRefreshShortcuts(getAction("showflipbook")->shortcuts());
 		connect(
-			fp, &dialogs::Flipbook::exportGifRequested, this,
-			&MainWindow::exportGifAnimationWith);
-#ifndef Q_OS_ANDROID
-		connect(
-			fp, &dialogs::Flipbook::exportFramesRequested, this,
-			&MainWindow::exportAnimationFramesWith);
-#endif
+			fp, &dialogs::Flipbook::exportRequested, this,
+			std::bind(&MainWindow::showAnimationExportDialog, this, true));
 		utils::showWindow(fp, shouldShowDialogMaximized());
 	}
 }
@@ -2118,14 +2613,18 @@ void MainWindow::toggleTabletEventLog()
 				DP_event_log_write_meta("Drawpile: %s", cmake_config::version());
 				DP_event_log_write_meta("Qt: %s", QT_VERSION_STR);
 				DP_event_log_write_meta("OS: %s", qUtf8Printable(QSysInfo::prettyProductName()));
+				DP_event_log_write_meta("Platform: %s", qUtf8Printable(QGuiApplication::platformName()));
 				DP_event_log_write_meta("Input: %s", tabletinput::current());
 				const desktop::settings::Settings &settings = dpApp().settings();
 				DP_event_log_write_meta("Tablet enabled: %d", settings.tabletEvents());
 				DP_event_log_write_meta("Tablet eraser action: %d", settings.tabletEraserAction());
-				DP_event_log_write_meta("One-finger draw: %d", settings.oneFingerDraw());
-				DP_event_log_write_meta("One-finger scroll: %d", settings.oneFingerScroll());
-				DP_event_log_write_meta("Two-finger rotate: %d", settings.twoFingerRotate());
-				DP_event_log_write_meta("Two-finger zoom: %d", settings.twoFingerZoom());
+				DP_event_log_write_meta("One-finger touch action: %d", settings.oneFingerTouch());
+				DP_event_log_write_meta("Two-finger pinch action: %d", settings.twoFingerPinch());
+				DP_event_log_write_meta("Two-finger twist action: %d", settings.twoFingerTwist());
+				DP_event_log_write_meta("One-finger tap action: %d", settings.oneFingerTap());
+				DP_event_log_write_meta("Two-finger tap action: %d", settings.twoFingerTap());
+				DP_event_log_write_meta("Three-finger tap action: %d", settings.threeFingerTap());
+				DP_event_log_write_meta("Four-finger tap action: %d", settings.fourFingerTap());
 				DP_event_log_write_meta("Gestures: %d", settings.touchGestures());
 			} else {
 				showErrorMessageWithDetails(tr("Error opening tablet event log."), DP_error());
@@ -2134,32 +2633,111 @@ void MainWindow::toggleTabletEventLog()
 	}
 }
 
-void MainWindow::showBrushSettingsDialog()
+// clang-format on
+void MainWindow::showBrushSettingsDialogBrush()
 {
-	dialogs::BrushSettingsDialog *dlg = findChild<dialogs::BrushSettingsDialog *>(
-		"brushsettingsdialog", Qt::FindDirectChildrenOnly);
+	showBrushSettingsDialog(false);
+}
+
+void MainWindow::showBrushSettingsDialogPreset()
+{
+	showBrushSettingsDialog(true);
+}
+
+void MainWindow::showBrushSettingsDialog(bool openOnPresetPage)
+{
+	dialogs::BrushSettingsDialog *dlg =
+		findChild<dialogs::BrushSettingsDialog *>(
+			"brushsettingsdialog", Qt::FindDirectChildrenOnly);
 	if(!dlg) {
-		dlg = new dialogs::BrushSettingsDialog{this};
+		dlg = new dialogs::BrushSettingsDialog(this);
 		dlg->setObjectName("brushsettingsdialog");
 		dlg->setAttribute(Qt::WA_DeleteOnClose);
 
-		tools::BrushSettings *brushSettings = m_dockToolSettings->brushSettings();
-		connect(dlg, &dialogs::BrushSettingsDialog::brushSettingsChanged,
-			brushSettings, &tools::BrushSettings::setCurrentBrush);
-		connect(brushSettings, &tools::BrushSettings::eraseModeChanged, dlg,
+		tools::BrushSettings *brushSettings =
+			m_dockToolSettings->brushSettings();
+		brushes::BrushPresetModel *presetModel =
+			dpApp().brushPresets()->presetModel();
+		std::function<void(int, bool)> updatePreset =
+			[brushSettings, presetModel, dlg](int presetId, bool attached) {
+				QSignalBlocker blocker(dlg);
+				dlg->setPresetAttached(attached, presetId);
+				dlg->setPresetName(brushSettings->currentPresetName());
+				dlg->setPresetDescription(
+					brushSettings->currentPresetDescription());
+				dlg->setPresetThumbnail(
+					brushSettings->currentPresetThumbnail());
+				dlg->setPresetShortcut(
+					presetId > 0 ? presetModel->getShortcutForPresetId(presetId)
+								 : QKeySequence());
+			};
+		connect(
+			brushSettings, &tools::BrushSettings::presetIdChanged, dlg,
+			updatePreset);
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::presetNameChanged,
+			brushSettings, &tools::BrushSettings::changeCurrentPresetName);
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::presetDescriptionChanged,
+			brushSettings,
+			&tools::BrushSettings::changeCurrentPresetDescription);
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::presetThumbnailChanged,
+			brushSettings, &tools::BrushSettings::changeCurrentPresetThumbnail);
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::brushSettingsChanged,
+			brushSettings, &tools::BrushSettings::changeCurrentBrush);
+		connect(
+			brushSettings, &tools::BrushSettings::eraseModeChanged, dlg,
 			&dialogs::BrushSettingsDialog::setForceEraseMode);
+		updatePreset(
+			brushSettings->currentPresetId(),
+			brushSettings->isCurrentPresetAttached());
 		dlg->setForceEraseMode(brushSettings->isCurrentEraserSlot());
 
 		tools::ToolController *toolCtrl = m_doc->toolCtrl();
-		connect(toolCtrl, &tools::ToolController::activeBrushChanged, dlg,
+		connect(
+			toolCtrl, &tools::ToolController::activeBrushChanged, dlg,
 			&dialogs::BrushSettingsDialog::updateUiFromActiveBrush);
-		connect(toolCtrl, &tools::ToolController::stabilizerUseBrushSampleCountChanged,
-			dlg, &dialogs::BrushSettingsDialog::setStabilizerUseBrushSampleCount);
-		connect(toolCtrl, &tools::ToolController::globalSmoothingChanged, dlg,
+		connect(
+			toolCtrl,
+			&tools::ToolController::stabilizerUseBrushSampleCountChanged, dlg,
+			&dialogs::BrushSettingsDialog::setStabilizerUseBrushSampleCount);
+		connect(
+			toolCtrl, &tools::ToolController::globalSmoothingChanged, dlg,
 			&dialogs::BrushSettingsDialog::setGlobalSmoothing);
 		dlg->updateUiFromActiveBrush(toolCtrl->activeBrush());
-		dlg->setStabilizerUseBrushSampleCount(toolCtrl->stabilizerUseBrushSampleCount());
+		dlg->setStabilizerUseBrushSampleCount(
+			toolCtrl->stabilizerUseBrushSampleCount());
 		dlg->setGlobalSmoothing(toolCtrl->globalSmoothing());
+
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::newBrushRequested,
+			m_dockBrushPalette, &docks::BrushPalette::newPreset);
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::overwriteBrushRequested,
+			m_dockBrushPalette,
+			std::bind(
+				&docks::BrushPalette::overwriteCurrentPreset,
+				m_dockBrushPalette, dlg));
+		connect(
+			presetModel, &brushes::BrushPresetModel::presetShortcutChanged, dlg,
+			[dlg](int presetId, const QKeySequence &shortcut) {
+				if(dlg->isPresetAttached() && dlg->presetId() == presetId) {
+					dlg->setPresetShortcut(shortcut);
+				}
+			});
+		connect(
+			dlg, &dialogs::BrushSettingsDialog::shortcutChangeRequested, this,
+			[this](int presetId) {
+				showSettings()->initiateBrushShortcutChange(presetId);
+			});
+
+		if(openOnPresetPage) {
+			dlg->showPresetPage();
+		} else {
+			dlg->showGeneralPage();
+		}
 	}
 
 	utils::showWindow(dlg, shouldShowDialogMaximized());
@@ -2175,8 +2753,52 @@ dialogs::SettingsDialog *MainWindow::showSettings()
 	dialogs::SettingsDialog *dlg = new dialogs::SettingsDialog(
 		m_singleSession, m_smallScreenMode, getStartDialogOrThis());
 	dlg->setAttribute(Qt::WA_DeleteOnClose);
+	connect(
+		dlg, &dialogs::SettingsDialog::tabletTesterRequested, this,
+		std::bind(&MainWindow::showTabletTestDialog, this, dlg));
+	connect(
+		dlg, &dialogs::SettingsDialog::touchTesterRequested, this,
+		std::bind(&MainWindow::showTouchTestDialog, this, dlg));
 	utils::showWindow(dlg, shouldShowDialogMaximized());
 	return dlg;
+}
+
+dialogs::TabletTestDialog *MainWindow::showTabletTestDialog(QWidget *parent)
+{
+	QString name = QStringLiteral("tablettestdialog");
+	dialogs::TabletTestDialog *ttd =
+		parent->findChild<dialogs::TabletTestDialog *>(
+			name, Qt::FindDirectChildrenOnly);
+	if(ttd) {
+		ttd->activateWindow();
+		ttd->raise();
+	} else {
+		ttd = new dialogs::TabletTestDialog(parent);
+		ttd->setWindowModality(Qt::WindowModal);
+		ttd->setAttribute(Qt::WA_DeleteOnClose);
+		ttd->setObjectName(name);
+		utils::showWindow(ttd, shouldShowDialogMaximized());
+	}
+	return ttd;
+}
+
+dialogs::TouchTestDialog *MainWindow::showTouchTestDialog(QWidget *parent)
+{
+	QString name = QStringLiteral("touchtestdialog");
+	dialogs::TouchTestDialog *ttd =
+		parent->findChild<dialogs::TouchTestDialog *>(
+			name, Qt::FindDirectChildrenOnly);
+	if(ttd) {
+		ttd->activateWindow();
+		ttd->raise();
+	} else {
+		ttd = new dialogs::TouchTestDialog(parent);
+		ttd->setWindowModality(Qt::WindowModal);
+		ttd->setAttribute(Qt::WA_DeleteOnClose);
+		ttd->setObjectName(name);
+		utils::showWindow(ttd, shouldShowDialogMaximized());
+	}
+	return ttd;
 }
 
 void MainWindow::host()
@@ -2185,16 +2807,21 @@ void MainWindow::host()
 	dlg->showPage(dialogs::StartDialog::Entry::Host);
 }
 
-void MainWindow::hostSession(
-	const QString &title, const QString &password, const QString &alias,
-	bool nsfm, const QString &announcementUrl, const QString &remoteAddress)
+void MainWindow::hostSession(const HostParams &params)
 {
+	if(m_doc->client()->isConnected()) {
+		showErrorMessage(tr("You're already connected to a session! Disconnect "
+							"first to host one."));
+		return;
+	}
+
 	if(!m_doc->canvas()) {
 		showErrorMessage(tr("No canvas to host! Create one or open a file."));
 		return;
 	}
 
-	const bool useremote = !remoteAddress.isEmpty();
+	QString remoteAddress = params.address;
+	bool useremote = !remoteAddress.isEmpty();
 	QUrl address;
 
 	if(useremote) {
@@ -2224,10 +2851,9 @@ void MainWindow::hostSession(
 		QString errorMessage;
 		bool serverStarted = server->start(
 			settings.serverPort(), settings.serverTimeout(),
-			settings.serverPrivateUserList(), settings.serverDnssd(),
-			&errorMessage);
+			settings.networkProxyMode(), &errorMessage);
 		if(!serverStarted) {
-			QMessageBox::warning(this, tr("Host Session"), errorMessage);
+			utils::showWarning(this, tr("Host Session"), errorMessage);
 			delete server;
 			return;
 		}
@@ -2248,19 +2874,44 @@ void MainWindow::hostSession(
 
 	// Connect to server
 	net::LoginHandler *login = new net::LoginHandler(
-		useremote ? net::LoginHandler::Mode::HostRemote : net::LoginHandler::Mode::HostBuiltin,
-		address,
-		this);
+		useremote ? net::LoginHandler::Mode::HostRemote
+				  : net::LoginHandler::Mode::HostBuiltin,
+		address, this);
 	login->setUserId(m_doc->canvas()->localUserId());
-	login->setSessionAlias(alias);
-	login->setPassword(password);
-	login->setTitle(title);
-	login->setAnnounceUrl(announcementUrl);
-	login->setNsfm(nsfm);
+	login->setSessionAlias(params.alias);
+	login->setPassword(params.password);
+	login->setTitle(params.title);
+	login->setOperatorPassword(params.operatorPassword);
+	login->setAnnounceUrls(params.announcementUrls);
+	login->setNsfm(params.nsfm);
+	login->setKeepChat(params.keepChat);
+	login->setDeputies(params.deputies);
+	login->setAuthToImport(params.auth);
+	login->setBansToImport(params.bans);
 	if(useremote) {
 		utils::ScopedOverrideCursor waitCursor;
 		login->setInitialState(m_doc->canvas()->generateSnapshot(
-			true, DP_ACL_STATE_RESET_IMAGE_SESSION_RESET_FLAGS));
+			true, DP_ACL_STATE_RESET_IMAGE_SESSION_RESET_FLAGS,
+			params.undoLimit, &params.featurePermissions));
+	} else {
+		uint8_t features[DP_FEATURE_COUNT];
+		for(int feature = 0; feature < DP_FEATURE_COUNT; ++feature) {
+			QHash<int, int>::const_iterator found =
+				params.featurePermissions.constFind(feature);
+			int effectiveTier = DP_feature_access_tier_default(
+				feature, int(DP_ACCESS_TIER_OPERATOR));
+			if(found != params.featurePermissions.constEnd()) {
+				int tier = found.value();
+				if(tier >= 0 && tier < DP_ACCESS_TIER_COUNT) {
+					effectiveTier = tier;
+				}
+			}
+			features[feature] = effectiveTier;
+		}
+		login->setInitialState({
+			net::makeFeatureAccessLevelsMessage(0, DP_FEATURE_COUNT, features),
+			net::makeUndoDepthMessage(0, params.undoLimit),
+		});
 	}
 
 	utils::showWindow(
@@ -2268,25 +2919,62 @@ void MainWindow::hostSession(
 		shouldShowDialogMaximized());
 
 	m_doc->client()->connectToServer(
-		settings.serverTimeout(), login, !useremote);
+		settings.serverTimeout(), settings.networkProxyMode(), login,
+		!useremote);
 }
 
 void MainWindow::invite()
 {
-	dialogs::InviteDialog *dlg = new dialogs::InviteDialog(
-		m_netstatus, m_doc->isCompatibilityMode(), m_doc->isSessionAllowWeb(),
-		m_doc->isSessionNsfm(), this);
-	dlg->setAttribute(Qt::WA_DeleteOnClose);
-	connect(
-		m_doc, &Document::compatibilityModeChanged, dlg,
-		&dialogs::InviteDialog::setSessionCompatibilityMode);
-	connect(
-		m_doc, &Document::sessionAllowWebChanged, dlg,
-		&dialogs::InviteDialog::setSessionAllowWeb);
-	connect(
-		m_doc, &Document::sessionNsfmChanged, dlg,
-		&dialogs::InviteDialog::setSessionNsfm);
-	dlg->show();
+	canvas::CanvasModel *canvas = m_doc->canvas();
+	if(canvas) {
+		net::Client *client = m_doc->client();
+		canvas::AclState *acls = canvas->aclState();
+		dialogs::InviteDialog *dlg = new dialogs::InviteDialog(
+			m_netstatus, m_doc->inviteList(), m_doc->isCompatibilityMode(),
+			m_doc->isSessionWebSupported(), m_doc->isSessionAllowWeb(),
+			m_doc->isSessionPreferWebSockets(), m_doc->isSessionNsfm(),
+			acls->amOperator(), client->isModerator(),
+			m_doc->serverSupportsInviteCodes(),
+			m_doc->isSessionInviteCodesEnabled(), this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		connect(
+			m_doc, &Document::compatibilityModeChanged, dlg,
+			&dialogs::InviteDialog::setSessionCompatibilityMode);
+		connect(
+			m_doc, &Document::sessionWebSupportedChanged, dlg,
+			&dialogs::InviteDialog::setSessionWebSupported);
+		connect(
+			m_doc, &Document::sessionAllowWebChanged, dlg,
+			&dialogs::InviteDialog::setSessionAllowWeb);
+		connect(
+			m_doc, &Document::sessionPreferWebSocketsChanged, dlg,
+			&dialogs::InviteDialog::setSessionPreferWebSockets);
+		connect(
+			m_doc, &Document::sessionNsfmChanged, dlg,
+			&dialogs::InviteDialog::setSessionNsfm);
+		connect(
+			acls, &canvas::AclState::localOpChanged, dlg,
+			&dialogs::InviteDialog::setOp);
+		connect(
+			m_doc, &Document::sessionInviteCodesEnabledChanged, dlg,
+			&dialogs::InviteDialog::setSessionCodesEnabled);
+		connect(
+			m_doc, &Document::serverSupportsInviteCodesChanged, dlg,
+			&dialogs::InviteDialog::setServerSupportsInviteCodes);
+		connect(
+			client, &net::Client::inviteCodeCreated, dlg,
+			&dialogs::InviteDialog::selectInviteCode);
+		connect(
+			dlg, &dialogs::InviteDialog::createInviteCode, m_doc,
+			&Document::sendCreateInviteCode);
+		connect(
+			dlg, &dialogs::InviteDialog::removeInviteCode, m_doc,
+			&Document::sendRemoveInviteCode);
+		connect(
+			dlg, &dialogs::InviteDialog::setInviteCodesEnabled, m_doc,
+			&Document::sendInviteCodesEnabled);
+		dlg->show();
+	}
 }
 
 void MainWindow::join()
@@ -2301,7 +2989,15 @@ void MainWindow::join()
 
 void MainWindow::reconnect()
 {
-	joinSession(m_doc->client()->sessionUrl(true));
+	questionWindowReplacement(
+		tr("Reconnect"),
+		// FIXME: Missing word, correct it when regenerating translations.
+		tr("You're about reconnect to the session and close this window."),
+		[this](bool ok) {
+			if(ok) {
+				connectToSession(m_doc->client()->sessionUrl(true), QString());
+			}
+		});
 }
 
 void MainWindow::browse()
@@ -2309,6 +3005,7 @@ void MainWindow::browse()
 	dialogs::StartDialog *dlg = showStartDialog();
 	dlg->showPage(dialogs::StartDialog::Entry::Browse);
 }
+// clang-format off
 
 /**
  * Leave action triggered, ask for confirmation
@@ -2330,7 +3027,7 @@ void MainWindow::leave()
 		}
 	});
 
-	if(m_doc->client()->uploadQueueBytes() > 0) {
+	if(m_doc->client()->uploadQueueBytes() > 0 || m_doc->isStreamingReset()) {
 		leavebox->setIcon(QMessageBox::Warning);
 		leavebox->setInformativeText(tr("There is still unsent data! Please wait until transmission completes!"));
 	}
@@ -2338,6 +3035,7 @@ void MainWindow::leave()
 	leavebox->show();
 }
 
+// clang-format on
 #ifndef __EMSCRIPTEN__
 void MainWindow::checkForUpdates()
 {
@@ -2369,15 +3067,15 @@ void MainWindow::reportAbuse()
 
 void MainWindow::tryToGainOp()
 {
-	QString opword = QInputDialog::getText(
-				this,
-				tr("Become Operator"),
-				tr("Enter operator password"),
-				QLineEdit::Password
-	);
-	if(!opword.isEmpty())
-		m_doc->sendOpword(opword);
+	utils::getInputPassword(
+		this, tr("Become Operator"), tr("Enter operator password"), QString(),
+		[this](const QString &opword) {
+			if(!opword.isEmpty()) {
+				m_doc->sendOpword(opword);
+			}
+		});
 }
+// clang-format off
 
 void MainWindow::resetSession()
 {
@@ -2403,10 +3101,15 @@ void MainWindow::resetSession()
 			utils::ScopedOverrideCursor innerWaitCursor;
 			canvas::CanvasModel *canvas = m_doc->canvas();
 			if(canvas->aclState()->amOperator()) {
+				if(dlg->isExternalResetImage()) {
+					// The user picked an external file to reset to, clear the
+					// save file path so they don't accidentally overwrite it.
+					m_doc->clearPaths();
+				}
 				net::MessageList snapshot = dlg->getResetImage();
 				canvas->amendSnapshotMetadata(
 					snapshot, true, DP_ACL_STATE_RESET_IMAGE_SESSION_RESET_FLAGS);
-				m_doc->sendResetSession(snapshot);
+				m_doc->sendResetSession(snapshot, dlg->getResetImageType());
 			}
 			dlg->deleteLater();
 		});
@@ -2418,6 +3121,7 @@ void MainWindow::resetSession()
 	utils::showWindow(dlg, shouldShowDialogMaximized());
 }
 
+// clang-format on
 void MainWindow::terminateSession()
 {
 	// When hosting on the builtin server, terminating the session isn't done
@@ -2431,7 +3135,7 @@ void MainWindow::terminateSession()
 		dlg->setWindowTitle(tr("Terminate session"));
 		dlg->setLabelText(tr("Reason:"));
 		dlg->setOkButtonText(tr("Terminate"));
-#ifndef __EMSCRIPTEN__
+#ifndef SINGLE_MAIN_WINDOW
 		dlg->setWindowModality(Qt::WindowModal);
 #endif
 		connect(
@@ -2441,10 +3145,20 @@ void MainWindow::terminateSession()
 	}
 }
 
-/**
- * @param url URL
- */
-void MainWindow::joinSession(const QUrl& url, const QString &autoRecordFile)
+void MainWindow::joinSession(const QUrl &url, const QString &autoRecordFile)
+{
+	questionWindowReplacement(
+		tr("Join Session"),
+		tr("You're about to connect to a new session and close this window."),
+		[this, url, autoRecordFile](bool ok) {
+			if(ok) {
+				connectToSession(url, autoRecordFile);
+			}
+		});
+}
+
+void MainWindow::connectToSession(
+	const QUrl &url, const QString &autoRecordFile)
 {
 	m_canvasView->hideDisconnectedWarning();
 	if(!canReplace()) {
@@ -2467,12 +3181,12 @@ void MainWindow::joinSession(const QUrl& url, const QString &autoRecordFile)
 		if(newProcessStarted) {
 			emit windowReplacementFailed(nullptr);
 		} else {
-			MainWindow *win = new MainWindow(false);
-			emit windowReplacementFailed(win);
-			if(m_singleSession) {
-				win->m_doc->client()->setSessionUrl(url);
-			}
-			win->joinSession(url, autoRecordFile);
+			createNewWindow([this, url, autoRecordFile](MainWindow *win) {
+				if(m_singleSession) {
+					win->m_doc->client()->setSessionUrl(url);
+				}
+				win->connectToSession(url, autoRecordFile);
+			});
 		}
 		return;
 	}
@@ -2480,20 +3194,26 @@ void MainWindow::joinSession(const QUrl& url, const QString &autoRecordFile)
 	net::LoginHandler *login = new net::LoginHandler(
 		net::LoginHandler::Mode::Join, net::Server::fixUpAddress(url, true),
 		this);
-	auto *dlg = new dialogs::LoginDialog(login, getStartDialogOrThis());
-	connect(m_doc, &Document::catchupProgress, dlg, &dialogs::LoginDialog::catchupProgress);
-	connect(m_doc, &Document::serverLoggedIn, dlg, &dialogs::LoginDialog::onLoginDone);
-	connect(dlg, &dialogs::LoginDialog::destroyed, this, &MainWindow::showCompatibilityModeWarning);
+	dialogs::LoginDialog *dlg =
+		new dialogs::LoginDialog(login, getStartDialogOrThis());
+	connect(
+		m_doc, &Document::catchupProgress, dlg,
+		&dialogs::LoginDialog::catchupProgress);
+	connect(
+		m_doc, &Document::serverLoggedIn, dlg,
+		&dialogs::LoginDialog::onLoginDone);
+	connect(
+		dlg, &dialogs::LoginDialog::destroyed, this,
+		&MainWindow::showCompatibilityModeWarning);
 	m_canvasView->connectLoginDialog(m_doc, dlg);
 
 	dlg->show();
 	m_doc->setRecordOnConnect(autoRecordFile);
-	m_doc->client()->connectToServer(dpApp().settings().serverTimeout(), login, false);
+	const desktop::settings::Settings &settings = dpApp().settings();
+	m_doc->client()->connectToServer(
+		settings.serverTimeout(), settings.networkProxyMode(), login, false);
 }
 
-/**
- * Now connecting to server
- */
 void MainWindow::onServerConnected()
 {
 	// Enable connection related actions
@@ -2508,10 +3228,8 @@ void MainWindow::onServerConnected()
 	m_canvasView->viewWidget()->setEnabled(false);
 	setDrawingToolsEnabled(false);
 }
+// clang-format off
 
-/**
- * Connection lost, so disable and enable some UI elements
- */
 void MainWindow::onServerDisconnected(
 	const QString &message, const QString &errorcode, bool localDisconnect,
 	bool anyMessageReceived)
@@ -2582,7 +3300,7 @@ void MainWindow::onServerDisconnected(
 			QUrl url = m_doc->client()->sessionUrl(true);
 
 			connect(joinbutton, &QAbstractButton::clicked, this, [this, url]() {
-				joinSession(url, QString{});
+				connectToSession(url, QString{});
 			});
 
 		}
@@ -2648,7 +3366,8 @@ void MainWindow::onServerLogin(bool join, const QString &joinPassword)
 void MainWindow::onCompatibilityModeChanged(bool compatibilityMode)
 {
 	m_dockToolSettings->brushSettings()->setCompatibilityMode(compatibilityMode);
-	m_dockToolSettings->selectionSettings()->setCompatibilityMode(compatibilityMode);
+	m_dockToolSettings->fillSettings()->setCompatibilityMode(compatibilityMode);
+	m_dockToolSettings->transformSettings()->setCompatibilityMode(compatibilityMode);
 }
 
 void MainWindow::updateLockWidget()
@@ -2668,10 +3387,6 @@ void MainWindow::updateLockWidget()
 
 	bool sessionLocked = aclState && aclState->isSessionLocked();
 	getAction("locksession")->setChecked(sessionLocked);
-	if(sessionLocked) {
-		reasons.setFlag(Reason::Canvas);
-	}
-
 	if(!m_notificationsMuted) {
 		if(sessionLocked && !m_wasSessionLocked) {
 			dpApp().notifications()->trigger(
@@ -2683,10 +3398,20 @@ void MainWindow::updateLockWidget()
 	}
 	m_wasSessionLocked = sessionLocked;
 
-	reasons |= m_dockLayers->currentLayerLock();
+	if(m_dockToolSettings->currentToolAffectsCanvas()) {
+		if(sessionLocked) {
+			reasons.setFlag(Reason::Canvas);
+			if(m_doc->isPreparingReset()) {
+				reasons.setFlag(Reason::Reset);
+			}
+		}
+		if(aclState && aclState->isLocked(aclState->localUserId())) {
+			reasons.setFlag(Reason::User);
+		}
+	}
 
-	if(aclState && aclState->isLocked(aclState->localUserId())) {
-		reasons.setFlag(Reason::User);
+	if(m_dockToolSettings->currentToolAffectsLayer()) {
+		reasons |= m_dockLayers->currentLayerLock();
 	}
 
 	if(m_dockToolSettings->isCurrentToolLocked()) {
@@ -2718,20 +3443,10 @@ void MainWindow::onFeatureAccessChange(DP_Feature feature, bool canUse)
 {
 	switch(feature) {
 	case DP_FEATURE_PUT_IMAGE:
-		m_putimagetools->setEnabled(canUse);
-		getAction("toolfill")->setEnabled(canUse);
-		break;
-	case DP_FEATURE_RESIZE:
-		m_resizetools->setEnabled(canUse);
-		break;
-	case DP_FEATURE_BACKGROUND:
-		m_canvasbgtools->setEnabled(canUse);
+		m_dockToolSettings->fillSettings()->setFeatureAccess(canUse);
 		break;
 	case DP_FEATURE_LASER:
-		getAction("toollaser")->setEnabled(canUse && getAction("showlasers")->isChecked());
-		break;
-	case DP_FEATURE_UNDO:
-		m_undotools->setEnabled(canUse);
+		m_dockToolSettings->laserPointerSettings()->setFeatureAccess(canUse);
 		break;
 	case DP_FEATURE_TIMELINE:
 		m_dockTimeline->setFeatureAccess(canUse);
@@ -2741,6 +3456,7 @@ void MainWindow::onFeatureAccessChange(DP_Feature feature, bool canUse)
 		break;
 	default: break;
 	}
+	updateLockWidget();
 }
 
 void MainWindow::onUndoDepthLimitSet(int undoDepthLimit)
@@ -2751,16 +3467,17 @@ void MainWindow::onUndoDepthLimitSet(int undoDepthLimit)
 	action->setStatusTip(tr("Change the session's undo limit, current limit is %1.").arg(undoDepthLimit));
 }
 
+// clang-format on
 #ifndef __EMSCRIPTEN__
-/**
- * Write settings and exit. The application will not be terminated until
- * the last mainwindow is closed.
- */
 void MainWindow::exit()
 {
-	if(windowState().testFlag(Qt::WindowFullScreen))
+	if(windowState().testFlag(Qt::WindowFullScreen)) {
 		toggleFullscreen();
-	setDocksHidden(false);
+	}
+	if(!m_hiddenDockState.isEmpty()) {
+		setDocksHidden(false);
+	}
+	QApplication::processEvents();
 	saveSplitterState();
 	saveWindowState();
 	deleteLater();
@@ -2771,6 +3488,7 @@ void MainWindow::showErrorMessage(const QString &message)
 {
 	showErrorMessageWithDetails(message, QString{});
 }
+// clang-format off
 
 /**
  * @param message error message
@@ -2797,24 +3515,16 @@ void MainWindow::showLoadResultMessage(DP_LoadResult result)
 
 void MainWindow::setShowAnnotations(bool show)
 {
-	QAction *annotationtool = getAction("tooltext");
-	annotationtool->setEnabled(show);
 	m_canvasView->setShowAnnotations(show);
-	if(!show) {
-		if(annotationtool->isChecked())
-			getAction("toolbrush")->trigger();
-	}
+	m_dockToolSettings->annotationSettings()->setAnnotationsShown(show);
+	updateLockWidget();
 }
 
 void MainWindow::setShowLaserTrails(bool show)
 {
-	QAction *lasertool = getAction("toollaser");
-	lasertool->setEnabled(show);
 	m_canvasView->setShowLaserTrails(show);
-	if(!show) {
-		if(lasertool->isChecked())
-			getAction("toolbrush")->trigger();
-	}
+	m_dockToolSettings->laserPointerSettings()->setLaserTrailsShown(show);
+	updateLockWidget();
 }
 
 /**
@@ -2825,7 +3535,9 @@ void MainWindow::setShowLaserTrails(bool show)
  */
 void MainWindow::toggleFullscreen()
 {
-#ifndef SINGLE_MAIN_WINDOW
+#if defined(__EMSCRIPTEN__)
+	browser::toggleFullscreen();
+#elif !defined(SINGLE_MAIN_WINDOW)
 	if(windowState().testFlag(Qt::WindowFullScreen)==false) {
 		// Save windowed mode state
 		m_fullscreenOldGeometry = geometry();
@@ -2859,10 +3571,14 @@ void MainWindow::setFreezeDocks(bool freeze)
 	for(QToolBar *tb : findChildren<QToolBar*>(QString(), Qt::FindDirectChildrenOnly)) {
 		tb->setMovable(!freeze);
 	}
+
+	finishArrangingDocks()->setEnabled(!freeze);
 }
 
+// clang-format on
 void MainWindow::setDocksHidden(bool hidden)
 {
+	finishArrangingDocks()->setEnabled(!hidden);
 	keepCanvasPosition([this, hidden] {
 		m_viewStatusBar->setHidden(hidden);
 		if(hidden) {
@@ -2882,7 +3598,7 @@ void MainWindow::setDocksHidden(bool hidden)
 			// out another way to do it that doesn't introduce flicker or the
 			// window resizing.
 			restoreState(saveState());
-		} else {
+		} else if(!m_hiddenDockState.isEmpty()) {
 			restoreState(m_hiddenDockState);
 			m_hiddenDockState.clear();
 		}
@@ -2890,19 +3606,30 @@ void MainWindow::setDocksHidden(bool hidden)
 	m_dockToggles->setDisabled(hidden);
 }
 
-void MainWindow::setDockTitleBarsHidden(bool hidden)
+void MainWindow::setDockArrangeMode(bool arrange)
 {
-	QAction *freezeDocks = getAction("freezedocks");
-	QAction *hideDockTitleBars = getAction("hidedocktitlebars");
-	bool actuallyHidden = hidden && !freezeDocks->isChecked()
-		&& hideDockTitleBars->isChecked() && !m_smallScreenMode;
-	if(actuallyHidden != m_titleBarsHidden) {
-		m_titleBarsHidden = hidden;
-		for(auto *dw : findChildren<QDockWidget*>(QString(), Qt::FindDirectChildrenOnly)) {
-				dw->titleBarWidget()->setHidden(hidden);
-		}
+	for(docks::DockBase *dw : findChildren<docks::DockBase *>(
+			QString(), Qt::FindDirectChildrenOnly)) {
+		dw->setArrangeMode(arrange);
 	}
 }
+
+QAction *MainWindow::finishArrangingDocks()
+{
+	QAction *arrangeDocks = getAction("arrangedocks");
+	if(arrangeDocks->isChecked()) {
+		bool enabled = arrangeDocks->isEnabled();
+		if(!enabled) {
+			arrangeDocks->setEnabled(true);
+		}
+		arrangeDocks->trigger();
+		if(!enabled) {
+			arrangeDocks->setEnabled(false);
+		}
+	}
+	return arrangeDocks;
+}
+// clang-format off
 
 void MainWindow::updateSideTabDocks()
 {
@@ -2934,6 +3661,8 @@ void MainWindow::handleToggleAction(int action)
 			{m_dockColorSpinner, int(Action::Right)},
 			{m_dockColorSliders, int(Action::Right)},
 			{m_dockColorPalette, int(Action::Right)},
+			{m_dockColorCircle, int(Action::Right)},
+			{m_dockReference, int(Action::Right)},
 			{m_dockLayers, int(Action::Right)},
 			{m_chatbox, int(Action::Bottom)},
 		};
@@ -2973,10 +3702,47 @@ void MainWindow::handleToggleAction(int action)
 			setDefaultDockSizes();
 		}
 
-#ifdef SINGLE_MAIN_WINDOW
-		resize(compat::widgetScreen(*this)->availableSize());
-#endif
+		refitWindow();
 	});
+}
+
+// clang-format on
+void MainWindow::handleTouchTapAction(int action)
+{
+	switch(action) {
+	case int(desktop::settings::TouchTapAction::Undo):
+		getAction("undo")->trigger();
+		break;
+	case int(desktop::settings::TouchTapAction::Redo):
+		getAction("redo")->trigger();
+		break;
+	case int(desktop::settings::TouchTapAction::HideDocks):
+		getAction("hidedocks")->trigger();
+		break;
+	case int(desktop::settings::TouchTapAction::ColorPicker):
+		if(m_dockToolSettings->currentTool() == tools::Tool::PICKER) {
+			m_dockToolSettings->setPreviousTool();
+		} else {
+			m_dockToolSettings->setTool(tools::Tool::PICKER);
+		}
+		break;
+	case int(desktop::settings::TouchTapAction::Eraser):
+		if(m_dockToolSettings->currentTool() == tools::Tool::ERASER) {
+			m_dockToolSettings->setPreviousTool();
+		} else {
+			m_dockToolSettings->setTool(tools::Tool::ERASER);
+		}
+		break;
+	case int(desktop::settings::TouchTapAction::EraseMode):
+		getAction("currenterasemode")->trigger();
+		break;
+	case int(desktop::settings::TouchTapAction::RecolorMode):
+		getAction("currentrecolormode")->trigger();
+		break;
+	default:
+		qWarning("Unknown tap action %d", action);
+		break;
+	}
 }
 
 void MainWindow::setNotificationsMuted(bool muted)
@@ -2984,9 +3750,11 @@ void MainWindow::setNotificationsMuted(bool muted)
 	m_notificationsMuted = muted;
 }
 
-void MainWindow::setBusy(bool busy)
+void MainWindow::setToolState(int toolState)
 {
-	setDrawingToolsEnabled(!busy);
+	setDrawingToolsEnabled(toolState != int(tools::ToolState::Busy));
+	m_toolStateNormal = toolState == int(tools::ToolState::Normal);
+	updateSelectTransformActions();
 }
 
 /**
@@ -2997,20 +3765,28 @@ void MainWindow::selectTool(QAction *tool)
 {
 	// Note. Actions must be in the same order in the enum and the group
 	int idx = m_drawingtools->actions().indexOf(tool);
-	Q_ASSERT(idx>=0);
-	if(idx<0)
-		return;
-
-	if(m_dockToolSettings->currentTool() == idx) {
-		if(dpApp().settings().toolToggle())
-			m_dockToolSettings->setPreviousTool();
-		m_tempToolSwitchShortcut->reset();
-	} else {
-		m_dockToolSettings->setTool(tools::Tool::Type(idx));
-		m_toolChangeTime.start();
-		m_lastToolBeforePaste = -1;
+	Q_ASSERT(idx >= 0);
+	Q_ASSERT(idx < int(tools::Tool::Type::_LASTTOOL));
+	if(idx >= 0 && idx < int(tools::Tool::Type::_LASTTOOL)) {
+		if(m_dockToolSettings->currentTool() == idx) {
+			if(dpApp().settings().toolToggle())
+				m_dockToolSettings->setPreviousTool();
+			m_tempToolSwitchShortcut->reset();
+		} else {
+			m_dockToolSettings->setTool(tools::Tool::Type(idx));
+			m_toolChangeTime.start();
+		}
 	}
 }
+
+// clang-format on
+void MainWindow::updateTemporaryToolSwitch()
+{
+	const desktop::settings::Settings &settings = dpApp().settings();
+	m_temporaryToolSwitchMs =
+		settings.temporaryToolSwitch() ? settings.temporaryToolSwitchMs() : -1;
+}
+// clang-format off
 
 /**
  * @brief Handle tool change
@@ -3032,10 +3808,6 @@ void MainWindow::toolChanged(tools::Tool::Type tool)
 	m_canvasView->setPointerTracking(
 		isLaserPointerSelected &&
 		m_dockToolSettings->laserPointerSettings()->pointerTracking());
-
-	// Remove selection when not using selection tool
-	if(tool != tools::Tool::SELECTION && tool != tools::Tool::POLYGONSELECTION)
-		m_doc->selectNone();
 
 	// Deselect annotation when tool changed
 	if(tool != tools::Tool::ANNOTATION)
@@ -3091,46 +3863,66 @@ void MainWindow::handleFreehandToolButtonClicked()
 	m_freehandAction->trigger();
 }
 
-void MainWindow::activeAnnotationChanged(int annotationId)
+// clang-format on
+
+void MainWindow::updateSelectTransformActions()
 {
 	canvas::CanvasModel *canvas = m_doc->canvas();
-	bool haveSelection = canvas && canvas->selection();
-	getAction("cleararea")->setEnabled(haveSelection || annotationId > 0);
-}
+	canvas::TransformModel *transform = canvas ? canvas->transform() : nullptr;
+	bool haveTransform = transform && transform->isActive();
+	bool canApplyTransform = haveTransform && transform->isDstQuadValid();
+	bool canStampTransform = canApplyTransform && transform->isStampable();
+	bool haveSelection = m_toolStateNormal && !haveTransform && canvas &&
+						 canvas->selection()->isValid();
+	bool haveAnnotation =
+		getAction("tooltext")->isChecked() &&
+		m_dockToolSettings->annotationSettings()->selected() != 0;
 
-void MainWindow::selectionChanged(canvas::Selection *selection)
-{
-	bool haveSelection = selection != nullptr;
 #ifdef __EMSCRIPTEN__
 	getAction("downloadselection")->setEnabled(haveSelection);
 #else
 	getAction("saveselection")->setEnabled(haveSelection);
 #endif
-	getAction("selectnone")->setEnabled(haveSelection);
-	getAction("stamp")->setEnabled(haveSelection);
+
+	getAction("cutlayer")->setEnabled(haveSelection);
+	getAction("copylayer")->setEnabled(haveSelection);
+	getAction("copyvisible")->setEnabled(haveSelection);
+	getAction("copymerged")->setEnabled(haveSelection);
+	getAction("paste")->setEnabled(!haveTransform);
+	getAction("paste-centered")->setEnabled(!haveTransform);
+	getAction("pastefile")->setEnabled(!haveTransform);
+	getAction("stamp")->setEnabled(canStampTransform);
+	getAction("cleararea")->setEnabled(haveSelection || haveAnnotation);
+	getAction("selectall")->setEnabled(!haveTransform);
+	getAction("selectnone")->setEnabled(haveSelection || canApplyTransform);
+	getAction("selectinvert")->setEnabled(haveSelection);
+	getAction("selectlayerbounds")->setEnabled(!haveTransform);
+	getAction("selectlayercontents")->setEnabled(!haveTransform);
+	getAction("selectalter")->setEnabled(haveSelection && !haveTransform);
 	getAction("fillfgarea")->setEnabled(haveSelection);
 	getAction("recolorarea")->setEnabled(haveSelection);
 	getAction("colorerasearea")->setEnabled(haveSelection);
-	bool haveAnnotation =
-		getAction("tooltext")->isChecked() &&
-		m_dockToolSettings->annotationSettings()->selected() != 0;
-	getAction("cleararea")->setEnabled(haveSelection || haveAnnotation);
-}
+	getAction("starttransform")->setEnabled(haveSelection);
+	getAction("starttransformmask")->setEnabled(haveSelection);
+	getAction("transformmirror")->setEnabled(haveTransform);
+	getAction("transformflip")->setEnabled(haveTransform);
+	getAction("transformrotatecw")->setEnabled(haveTransform);
+	getAction("transformrotateccw")->setEnabled(haveTransform);
+	getAction("transformshrinktoview")->setEnabled(haveTransform);
+	m_dockToolSettings->selectionSettings()->setActionEnabled(haveSelection);
 
-void MainWindow::selectionRemoved()
-{
-#ifdef __EMSCRIPTEN__
-	getAction("downloadselection")->setEnabled(false);
-#else
-	getAction("saveselection")->setEnabled(false);
-#endif
-	if(m_lastToolBeforePaste>=0) {
-		// Selection was just removed and we had just pasted an image
-		// so restore the previously used tool
-		QAction *toolaction = m_drawingtools->actions().at(m_lastToolBeforePaste);
-		toolaction->trigger();
+	if(!haveSelection || haveTransform) {
+		dialogs::SelectionAlterDialog *dlg =
+			findChild<dialogs::SelectionAlterDialog *>(
+				QStringLiteral("selectionalterdialog"),
+				Qt::FindDirectChildrenOnly);
+		if(dlg) {
+			dlg->deleteLater();
+		}
 	}
 }
+
+// clang-format off
 
 void MainWindow::copyText()
 {
@@ -3142,10 +3934,13 @@ void MainWindow::copyText()
 		textedit->copy();
 }
 
+// clang-format on
 void MainWindow::paste()
 {
+	utils::ScopedOverrideCursor waitCursor;
 	const QMimeData *mimeData = Document::getClipboardData();
-	if(mimeData && mimeData->hasImage()) {
+	QImage img = Document::getClipboardImageData(mimeData);
+	if(!img.isNull()) {
 		QPoint pastepos;
 		bool pasteAtPos = false;
 
@@ -3159,45 +3954,58 @@ void MainWindow::paste()
 				qint64 pid = pos.at(2).toLongLong(&ok3);
 				qulonglong doc = pos.at(3).toULongLong(&ok4);
 				pasteAtPos = ok1 && ok2 && ok3 && ok4 &&
-					pid == qApp->applicationPid() && doc == m_doc->pasteId();
+							 pid == qApp->applicationPid() &&
+							 doc == m_doc->pasteId();
 			}
 		}
 
 		// Paste-in-place if we're the source (same process, same document)
-		if(pasteAtPos && m_canvasView->isPointVisible(pastepos))
-			pasteImage(mimeData->imageData().value<QImage>(), &pastepos, true);
-		else
-			pasteImage(mimeData->imageData().value<QImage>());
+		if(pasteAtPos && m_canvasView->isPointVisible(pastepos)) {
+			pasteImage(img, &pastepos, true);
+		} else {
+			pasteImage(img);
+		}
 	}
 }
 
 void MainWindow::pasteCentered()
 {
+	utils::ScopedOverrideCursor waitCursor;
 	const QMimeData *mimeData = Document::getClipboardData();
-	if(mimeData && mimeData->hasImage()) {
-		pasteImage(mimeData->imageData().value<QImage>(), nullptr, true);
+	QImage img = Document::getClipboardImageData(mimeData);
+	if(!img.isNull()) {
+		pasteImage(img, nullptr, true);
 	}
 }
 
 void MainWindow::pasteFile()
 {
-	FileWrangler::ImageOpenFn imageOpenCompleted = [this](QImage &img) {
-		if(img.isNull()) {
-			showErrorMessage(tr("The image could not be loaded"));
-		} else {
-			pasteImage(img);
-		}
-	};
-	FileWrangler(this).openPasteImage(imageOpenCompleted);
+	if(m_doc->checkPermission(DP_FEATURE_PUT_IMAGE)) {
+		FileWrangler::ImageOpenFn imageOpenCompleted =
+			[this](QImage &img, const QString &error) {
+				if(img.isNull()) {
+					showErrorMessage(
+						//: %1 is an error message.
+						tr("The image could not be loaded: %1.").arg(error));
+				} else {
+					utils::ScopedOverrideCursor waitCursor;
+					pasteImage(img);
+				}
+			};
+		FileWrangler(this).openPasteImage(imageOpenCompleted);
+	}
 }
 
 void MainWindow::pasteFilePath(const QString &path)
 {
+	QGuiApplication::setOverrideCursor(Qt::WaitCursor);
 	QImage img(path);
 	if(img.isNull()) {
+		QGuiApplication::restoreOverrideCursor();
 		showErrorMessage(tr("The image could not be loaded"));
 	} else {
 		pasteImage(img);
+		QGuiApplication::restoreOverrideCursor();
 	}
 }
 
@@ -3205,20 +4013,23 @@ void MainWindow::pasteImage(
 	const QImage &image, const QPoint *point, bool force)
 {
 	canvas::CanvasModel *canvas = m_canvasView->canvas();
-	if(canvas && canvas->aclState()->canUseFeature(DP_FEATURE_PUT_IMAGE)) {
-		if(m_dockToolSettings->currentTool() != tools::Tool::SELECTION &&
-		   m_dockToolSettings->currentTool() != tools::Tool::POLYGONSELECTION) {
-			int currentTool = m_dockToolSettings->currentTool();
-			getAction("toolselectrect")->trigger();
-			m_lastToolBeforePaste = currentTool;
+	if(canvas && !canvas->transform()->isActive() && !image.isNull() &&
+	   !image.size().isEmpty()) {
+		QRect srcBounds = canvas->getPasteBounds(
+			image.size(), point ? *point : m_canvasView->viewCenterPoint(),
+			force);
+		if(!srcBounds.isEmpty() &&
+		   m_doc->checkPermission(DP_FEATURE_PUT_IMAGE)) {
+			m_dockToolSettings->startTransformPaste(
+				srcBounds,
+				image.convertToFormat(QImage::Format_ARGB32_Premultiplied));
 		}
-		m_doc->pasteImage(
-			image, point ? *point : m_canvasView->viewCenterPoint(), force);
 	}
 }
 
 void MainWindow::dropImage(const QImage &image)
 {
+	utils::ScopedOverrideCursor waitCursor;
 	pasteImage(image);
 }
 
@@ -3226,13 +4037,23 @@ void MainWindow::dropUrl(const QUrl &url)
 {
 	if(url.isLocalFile()) {
 		QString path = url.toLocalFile();
-		if(m_canvasView->canvas()) {
+		QString suffix = QFileInfo(path).suffix();
+		if(suffix.compare(QStringLiteral("zip"), Qt::CaseInsensitive) == 0) {
+			m_dockBrushPalette->importBrushesFrom(path);
+		} else if(
+			m_canvasView->canvas() &&
+			!utils::paths::looksLikeCanvasReplacingSuffix(suffix)) {
 			pasteFilePath(path);
 		} else {
-			openPath(path);
+			questionOpenFileWindowReplacement([this, path](bool ok) {
+				if(ok) {
+					openPath(path);
+				}
+			});
 		}
 	}
 }
+// clang-format off
 
 void MainWindow::clearOrDelete()
 {
@@ -3250,63 +4071,65 @@ void MainWindow::clearOrDelete()
 				net::makeUndoPointMessage(contextId),
 				net::makeAnnotationDeleteMessage(contextId, a),
 			};
-			client->sendMessages(DP_ARRAY_LENGTH(messages), messages);
+			client->sendCommands(DP_ARRAY_LENGTH(messages), messages);
 			return;
 		}
 	}
 
 	// No annotation selected: clear seleted area as usual
+	utils::ScopedOverrideCursor waitCursor;
 	m_doc->clearArea();
 }
 
-void MainWindow::resizeCanvas()
+// clang-format on
+void MainWindow::resizeCanvas(int expandDirection)
 {
-	if(!m_doc->canvas()) {
+	canvas::CanvasModel *canvas = m_doc->canvas();
+	if(!canvas) {
 		qWarning("resizeCanvas: no canvas!");
 		return;
 	}
 
+	if(!m_doc->checkPermission(DP_FEATURE_RESIZE)) {
+		return;
+	}
+
 	const QSize size = m_doc->canvas()->size();
-	dialogs::ResizeDialog *dlg = new dialogs::ResizeDialog(size, this);
+	dialogs::ResizeDialog *dlg = new dialogs::ResizeDialog(
+		size, getAction("expandup"), getAction("expandleft"),
+		getAction("expandright"), getAction("expanddown"), this);
 	canvas::PaintEngine *paintEngine = m_doc->canvas()->paintEngine();
 	dlg->setBackgroundColor(paintEngine->historyBackgroundColor());
-	dlg->setPreviewImage(paintEngine->renderPixmap().scaled(
-		300, 300, Qt::KeepAspectRatio));
+	dlg->setPreviewImage(
+		paintEngine->renderPixmap().scaled(300, 300, Qt::KeepAspectRatio));
 	dlg->setAttribute(Qt::WA_DeleteOnClose);
 
-	// Preset crop from selection if one exists
-	if (m_doc->canvas()->selection()) {
-		dlg->setBounds(m_doc->canvas()->selection()->boundingRect());
+	if(const canvas::TransformModel *transform = canvas->transform();
+	   transform->isActive()) {
+		dlg->setBounds(
+			transform->dstQuad().boundingRect().toAlignedRect(), false);
+	} else if(canvas::SelectionModel *sel = canvas->selection();
+			  sel->isValid()) {
+		dlg->setBounds(sel->bounds(), true);
 	}
+
+	dlg->initialExpand(expandDirection);
 
 	connect(dlg, &QDialog::accepted, this, [this, dlg]() {
-		if (m_doc->canvas()->selection()) {
-			m_doc->canvas()->setSelection(nullptr);
-		}
-		dialogs::ResizeVector r = dlg->resizeVector();
-		if(!r.isZero()) {
-			m_doc->sendResizeCanvas(r.top, r.right, r.bottom, r.left);
+		if(m_doc->checkPermission(DP_FEATURE_RESIZE)) {
+			canvas::SelectionModel *sel = m_doc->canvas()->selection();
+			if(sel->isValid() && sel->bounds().contains(dlg->newBounds())) {
+				m_doc->selectNone(false);
+			}
+			dialogs::ResizeVector r = dlg->resizeVector();
+			if(!r.isZero()) {
+				m_doc->sendResizeCanvas(r.top, r.right, r.bottom, r.left);
+			}
 		}
 	});
-	utils::showWindow(dlg, shouldShowDialogMaximized());
+	utils::showWindow(dlg);
 }
-
-static QIcon makeBackgroundColorIcon(QColor &color)
-{
-	static constexpr int SIZE = 16;
-	static constexpr int HALF = SIZE / 2;
-	QPixmap pixmap{SIZE, SIZE};
-	pixmap.fill(color);
-	if(color.alpha() != 255) {
-		QPainter painter{&pixmap};
-		painter.setCompositionMode(QPainter::CompositionMode_DestinationOver);
-		painter.fillRect(0, 0, HALF, HALF, Qt::gray);
-		painter.fillRect(HALF, 0, HALF, HALF, Qt::white);
-		painter.fillRect(0, HALF, HALF, HALF, Qt::white);
-		painter.fillRect(HALF, HALF, HALF, HALF, Qt::gray);
-	}
-	return pixmap;
-}
+// clang-format off
 
 void MainWindow::updateBackgroundActions()
 {
@@ -3320,11 +4143,11 @@ void MainWindow::updateBackgroundActions()
 
 		canvas::PaintEngine *paintEngine = canvas->paintEngine();
 		QColor sessionColor = paintEngine->historyBackgroundColor();
-		canvasBackground->setIcon(makeBackgroundColorIcon(sessionColor));
+		canvasBackground->setIcon(utils::makeColorIcon(16, sessionColor));
 
 		QColor localColor;
 		if(paintEngine->localBackgroundColor(localColor)) {
-			setLocalBackground->setIcon(makeBackgroundColorIcon(localColor));
+			setLocalBackground->setIcon(utils::makeColorIcon(16, localColor));
 			clearLocalBackground->setEnabled(true);
 		} else {
 			setLocalBackground->setIcon(QIcon{});
@@ -3340,16 +4163,18 @@ void MainWindow::updateBackgroundActions()
 	}
 }
 
+// clang-format on
 void MainWindow::changeCanvasBackground()
 {
-	if(!m_doc->canvas()) {
-		qWarning("changeCanvasBackground: no canvas!");
-		return;
+	if(m_doc->checkPermission(DP_FEATURE_RESIZE)) {
+		color_widgets::ColorDialog *dlg = dialogs::newDeleteOnCloseColorDialog(
+			m_doc->canvas()->paintEngine()->historyBackgroundColor(), this);
+		dlg->setPreviewDisplayMode(color_widgets::ColorPreview::AllAlpha);
+		connect(
+			dlg, &color_widgets::ColorDialog::colorSelected, m_doc,
+			&Document::sendCanvasBackground);
+		utils::showWindow(dlg, shouldShowDialogMaximized());
 	}
-	color_widgets::ColorDialog *dlg = dialogs::newDeleteOnCloseColorDialog(
-		m_doc->canvas()->paintEngine()->historyBackgroundColor(), this);
-	connect(dlg, &color_widgets::ColorDialog::colorSelected, m_doc, &Document::sendCanvasBackground);
-	utils::showWindow(dlg, shouldShowDialogMaximized());
 }
 
 void MainWindow::changeLocalCanvasBackground()
@@ -3367,6 +4192,7 @@ void MainWindow::changeLocalCanvasBackground()
 
 	color_widgets::ColorDialog *dlg =
 		dialogs::newDeleteOnCloseColorDialog(color, this);
+	dlg->setPreviewDisplayMode(color_widgets::ColorPreview::AllAlpha);
 	connect(
 		dlg, &color_widgets::ColorDialog::colorSelected, paintEngine,
 		&canvas::PaintEngine::setLocalBackgroundColor);
@@ -3382,25 +4208,38 @@ void MainWindow::clearLocalCanvasBackground()
 	m_doc->canvas()->paintEngine()->clearLocalBackgroundColor();
 }
 
-
 void MainWindow::showLayoutsDialog()
 {
-	dialogs::LayoutsDialog *dlg = findChild<dialogs::LayoutsDialog *>(
-		"layoutsdialog", Qt::FindDirectChildrenOnly);
-	if(dlg) {
-		dlg->setParent(getStartDialogOrThis());
-	} else {
-		dlg = new dialogs::LayoutsDialog{saveState(), getStartDialogOrThis()};
-		dlg->setObjectName("layoutsdialog");
-		dlg->setAttribute(Qt::WA_DeleteOnClose);
-		connect(dlg, &dialogs::LayoutsDialog::applyState, [this](const QByteArray &state) {
-			restoreState(state);
-		});
+	if(!m_smallScreenMode) {
+		dialogs::LayoutsDialog *dlg = findChild<dialogs::LayoutsDialog *>(
+			"layoutsdialog", Qt::FindDirectChildrenOnly);
+		finishArrangingDocks();
+		if(dlg) {
+			dlg->setParent(getStartDialogOrThis());
+		} else {
+			dlg =
+				new dialogs::LayoutsDialog{saveState(), getStartDialogOrThis()};
+			dlg->setObjectName("layoutsdialog");
+			dlg->setAttribute(Qt::WA_DeleteOnClose);
+			connect(
+				dlg, &dialogs::LayoutsDialog::applyState,
+				[this](const QByteArray &state) {
+					if(!m_smallScreenMode) {
+						QScopedValueRollback<bool> rollback(
+							m_updatingDockState, true);
+						m_intendedDockState = state;
+						deactivateAllDocks();
+						restoreState(state);
+						refitWindow();
+					}
+				});
+		}
+		dlg->show();
+		dlg->activateWindow();
+		dlg->raise();
 	}
-	dlg->show();
-	dlg->activateWindow();
-	dlg->raise();
 }
+// clang-format off
 
 void MainWindow::showUserInfoDialog(int userId)
 {
@@ -3427,6 +4266,59 @@ void MainWindow::showUserInfoDialog(int userId)
 	dlg->show();
 }
 
+// clang-format on
+void MainWindow::showAlterSelectionDialog()
+{
+	QString name = QStringLiteral("selectionalterdialog");
+	dialogs::SelectionAlterDialog *dlg =
+		findChild<dialogs::SelectionAlterDialog *>(
+			name, Qt::FindDirectChildrenOnly);
+	if(dlg) {
+		dlg->activateWindow();
+		dlg->raise();
+	} else {
+		dlg = new dialogs::SelectionAlterDialog(this);
+		dlg->setAttribute(Qt::WA_DeleteOnClose);
+		dlg->setWindowTitle(getAction("selectalter")->text());
+		connect(
+			dlg, &dialogs::SelectionAlterDialog::alterSelectionRequested, this,
+			&MainWindow::alterSelection, Qt::QueuedConnection);
+		utils::showWindow(dlg);
+	}
+}
+
+void MainWindow::alterSelection(
+	int expand, int kernel, int feather, bool fromEdge)
+{
+	canvas::CanvasModel *canvas = m_doc->canvas();
+	if(canvas) {
+		SelectionAlteration *sa = new SelectionAlteration(
+			canvas->paintEngine()->viewCanvasState(), m_doc->client()->myId(),
+			canvas::CanvasModel::MAIN_SELECTION_ID, expand, kernel, feather,
+			fromEdge);
+		sa->setAutoDelete(true);
+		connect(
+			sa, &SelectionAlteration::success, m_doc, &Document::selectMask);
+
+		QProgressDialog *progressDialog = new QProgressDialog(this);
+		progressDialog->setWindowModality(Qt::WindowModal);
+		progressDialog->setRange(0, 0);
+		progressDialog->setMinimumDuration(0);
+		progressDialog->setLabelText(tr("Altering selection…"));
+		connect(
+			sa, &SelectionAlteration::success, progressDialog,
+			&QProgressDialog::deleteLater);
+		connect(
+			sa, &SelectionAlteration::failure, progressDialog,
+			&QProgressDialog::deleteLater);
+		connect(
+			progressDialog, &QProgressDialog::canceled, sa,
+			&SelectionAlteration::cancel);
+		progressDialog->show();
+
+		QThreadPool::globalInstance()->start(sa);
+	}
+}
 
 void MainWindow::changeUndoDepthLimit()
 {
@@ -3434,65 +4326,79 @@ void MainWindow::changeUndoDepthLimit()
 	bool ok;
 	int previousUndoDepthLimit = action->property("undodepthlimit").toInt(&ok);
 
-	dialogs::SessionUndoDepthLimitDialog dlg{
-		ok ? previousUndoDepthLimit : DP_DUMP_UNDO_DEPTH_LIMIT, this};
-	if(dlg.exec() == QDialog::Accepted) {
-		int undoDepthLimit = dlg.undoDepthLimit();
-		if(undoDepthLimit != previousUndoDepthLimit) {
-			m_doc->client()->sendMessage(net::makeUndoDepthMessage(
-				m_doc->canvas()->localUserId(), undoDepthLimit));
-		}
-	}
+	dialogs::SessionUndoDepthLimitDialog *dlg =
+		new dialogs::SessionUndoDepthLimitDialog(
+			ok ? previousUndoDepthLimit : DP_DUMP_UNDO_DEPTH_LIMIT, this);
+	dlg->setAttribute(Qt::WA_DeleteOnClose);
+	connect(
+		dlg, &dialogs::SessionUndoDepthLimitDialog::accepted, this,
+		[this, previousUndoDepthLimit, dlg] {
+			int undoDepthLimit = dlg->undoDepthLimit();
+			if(undoDepthLimit != previousUndoDepthLimit) {
+				m_doc->client()->sendMessage(net::makeUndoDepthMessage(
+					m_doc->canvas()->localUserId(), undoDepthLimit));
+			}
+		});
+	dlg->show();
 }
-
 
 void MainWindow::updateDevToolsActions()
 {
 	QAction *tabletEventLogAction = getAction("tableteventlog");
-	tabletEventLogAction->setText(drawdance::EventLog::isOpen() ? tr("Stop Tablet Event Log") : tr("Tablet Event Log..."));
+	tabletEventLogAction->setText(
+		drawdance::EventLog::isOpen() ? tr("Stop Tablet Event Log")
+									  : tr("Tablet Event Log..."));
 
 	QAction *profileAction = getAction("profile");
-	profileAction->setText(drawdance::Perf::isOpen() ? tr("Stop Profile") : tr("Profile..."));
+	profileAction->setText(
+		drawdance::Perf::isOpen() ? tr("Stop Profile") : tr("Profile..."));
 
-	QAction *artificialLagAction = getAction("artificiallag");
 	net::Client *client = m_doc->client();
-	artificialLagAction->setEnabled(client->isConnected());
-	int artificialLagMs = client->artificialLagMs();
-	artificialLagAction->setText(
-		tr("Set Artificial Lag... (currently %1 ms)").arg(artificialLagMs));
+	bool connected = client->isConnected();
 
-	QAction *artificialDisconnectAction = getAction("artificialdisconnect");
-	artificialDisconnectAction->setEnabled(client->isConnected());
+	QAction *artificialLagAction =
+		searchAction(QStringLiteral("artificiallag"));
+	if(artificialLagAction) {
+		artificialLagAction->setEnabled(connected);
+		int artificialLagMs = client->artificialLagMs();
+		artificialLagAction->setText(
+			tr("Set Artificial Lag... (currently %1 ms)").arg(artificialLagMs));
+	}
 
+	QAction *artificialDisconnectAction = searchAction("artificialdisconnect");
+	if(artificialDisconnectAction) {
+		artificialDisconnectAction->setEnabled(connected);
+	}
+#ifndef __EMSCRIPTEN__
 	QAction *debugDumpAction = getAction("debugdump");
 	debugDumpAction->setChecked(m_doc->wantCanvasHistoryDump());
+#endif
 }
 
 void MainWindow::setArtificialLag()
 {
-	bool ok;
-	int artificalLagMs = QInputDialog::getInt(
+	utils::getInputInt(
 		this, tr("Set Artificial Lag"),
 		tr("Artificial lag in milliseconds (0 to disable):"),
-		m_doc->client()->artificialLagMs(), 0, INT_MAX, 1, &ok);
-	if(ok) {
-		m_doc->client()->setArtificialLagMs(artificalLagMs);
-	}
+		m_doc->client()->artificialLagMs(), 0, INT_MAX,
+		[this](int artificialLagMs) {
+			m_doc->client()->setArtificialLagMs(artificialLagMs);
+		});
 }
 
 void MainWindow::setArtificialDisconnect()
 {
-	bool ok;
-	int seconds = QInputDialog::getInt(
+	utils::getInputInt(
 		this, tr("Artificial Disconnect"),
-		tr("Simulate a disconnect after this many seconds:"),
-		1, 0, INT_MAX, 1, &ok);
-	if(ok) {
-		QTimer::singleShot(seconds * 1000, m_doc->client(),
-			&net::Client::artificialDisconnect);
-	}
+		tr("Simulate a disconnect after this many seconds:"), 1, 0, INT_MAX,
+		[this](int seconds) {
+			QTimer::singleShot(
+				seconds * 1000, m_doc->client(),
+				&net::Client::artificialDisconnect);
+		});
 }
 
+#ifndef __EMSCRIPTEN__
 void MainWindow::toggleDebugDump()
 {
 	if(m_doc->wantCanvasHistoryDump()) {
@@ -3502,22 +4408,50 @@ void MainWindow::toggleDebugDump()
 		QMessageBox::StandardButton result = QMessageBox::question(
 			this, tr("Record Debug Dumps"),
 			tr("Debug dumps will record local and remote drawing commands. "
-				"They can be used to fix network issues, but not much else. "
-				"If you want to make a regular recording, use File > Record... "
-				"instead.\n\nDebug dump recording starts on the next canvas "
-				"reset and the files will be saved in %1\n\nAre you sure you"
-				"want to start recording debug dumps?").arg(path));
+			   "They can be used to fix network issues, but not much else. "
+			   "If you want to make a regular recording, use File > Record... "
+			   "instead.\n\nDebug dump recording starts on the next canvas "
+			   "reset and the files will be saved in %1\n\nAre you sure you"
+			   "want to start recording debug dumps?")
+				.arg(path));
 		if(result == QMessageBox::Yes) {
 			m_doc->setWantCanvasHistoryDump(true);
 		}
 	}
 }
+#endif
 
 void MainWindow::openDebugDump()
 {
-	FileWrangler(this).openDebugDump(
-		std::bind(&MainWindow::openPath, this, _1, _2));
+	questionWindowReplacement(
+		tr("Open Debug Dump"),
+		tr("You're about to open a debug dump and close this window."),
+		[this](bool ok) {
+			if(ok) {
+				FileWrangler(this).openDebugDump(
+					std::bind(&MainWindow::openPath, this, _1, _2));
+			}
+		});
 }
+
+void MainWindow::causeCrash()
+{
+	QMessageBox *box = utils::makeQuestion(
+		this, tr("Cause Crash"),
+		tr("Do you really want to crash Drawpile? This will terminate the "
+		   "program and you will lose any unsaved data!"));
+	connect(box, &QMessageBox::finished, this, [this](int result) {
+		if(result == QMessageBox::Yes) {
+			QObject *nonexistent = findChild<QObject *>(
+				QStringLiteral("nonexistent"), Qt::FindDirectChildrenOnly);
+			nonexistent->setObjectName(QStringLiteral("stillnonexistent"));
+			nonexistent->setProperty("nonexistent", true);
+			nonexistent->deleteLater();
+		}
+	});
+	box->show();
+}
+// clang-format off
 
 
 void MainWindow::about()
@@ -3581,14 +4515,66 @@ ActionBuilder MainWindow::makeAction(const char *name, const QString& text)
 	return ActionBuilder(act);
 }
 
+// clang-format on
 QAction *MainWindow::getAction(const QString &name)
 {
-	QAction *a = findChild<QAction*>(name, Qt::FindDirectChildrenOnly);
-	if(!a)
-		qFatal("%s: no such action", qPrintable(name));
-	Q_ASSERT(a);
-	return a;
+	QAction *action = searchAction(name);
+	Q_ASSERT(action);
+	if(action) {
+		return action;
+	} else {
+		qFatal("%s: no such action", qUtf8Printable(name));
+		std::abort();
+	}
 }
+
+QAction *MainWindow::searchAction(const QString &name)
+{
+	return findChild<QAction *>(name, Qt::FindDirectChildrenOnly);
+}
+
+void MainWindow::addBrushShortcut(
+	const QString &name, const QString &text, const QKeySequence &shortcut)
+{
+	Q_ASSERT(!searchAction(name));
+	QAction *action = new QAction(text, this);
+	action->setObjectName(name);
+	action->setShortcut(shortcut);
+	addAction(action);
+	connect(
+		action, &QAction::triggered, this,
+		std::bind(&MainWindow::triggerBrushShortcut, this, action));
+	action->installEventFilter(this);
+}
+
+void MainWindow::changeBrushShortcut(const QString &name, const QString &text)
+{
+	QAction *action = searchAction(name);
+	if(action) {
+		action->setText(text);
+	} else {
+		qWarning(
+			"changeBrushShortcut: action '%s' not found", qUtf8Printable(name));
+	}
+}
+
+void MainWindow::removeBrushShortcut(const QString &name)
+{
+	QAction *action = searchAction(name);
+	if(action) {
+		removeAction(action);
+		delete action;
+	} else {
+		qWarning(
+			"removeBrushShortcut: action '%s' not found", qUtf8Printable(name));
+	}
+}
+
+void MainWindow::triggerBrushShortcut(QAction *action)
+{
+	m_dockBrushPalette->setSelectedPresetIdsFromShortcut(action->shortcut());
+}
+// clang-format off
 
 /**
  * @brief Create actions, menus and toolbars
@@ -3610,13 +4596,8 @@ void MainWindow::setupActions()
 	m_canvasbgtools->setEnabled(false);
 
 	m_resizetools = new QActionGroup(this);
-	m_resizetools->setEnabled(false);
-
 	m_putimagetools = new QActionGroup(this);
-	m_putimagetools->setEnabled(false);
-
 	m_undotools = new QActionGroup(this);
-	m_undotools->setEnabled(false);
 
 	m_drawingtools = new QActionGroup(this);
 	connect(m_drawingtools, SIGNAL(triggered(QAction*)), this, SLOT(selectTool(QAction*)));
@@ -3631,8 +4612,17 @@ void MainWindow::setupActions()
 	m_smallScreenModeActions = new QActionGroup(this);
 	m_smallScreenModeActions->setExclusive(false);
 
-	// Collect list of docks for dock menu
-	for(const auto *dw : findChildren<const QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
+	// clang-format on
+	QList<const docks::DockBase *> docks =
+		findChildren<const docks::DockBase *>(
+			QString(), Qt::FindDirectChildrenOnly);
+	std::sort(
+		docks.begin(), docks.end(),
+		[](const docks::DockBase *a, const docks::DockBase *b) {
+			return a->fullTitle().compare(b->fullTitle(), Qt::CaseInsensitive) <
+				   0;
+		});
+	for(const docks::DockBase *dw : docks) {
 		QAction *toggledockaction = dw->toggleViewAction();
 		Q_ASSERT(!dw->objectName().isEmpty());
 		Q_ASSERT(toggledockaction->objectName().isEmpty());
@@ -3643,69 +4633,142 @@ void MainWindow::setupActions()
 		CustomShortcutModel::registerCustomizableAction(
 			toggledockaction->objectName(),
 			tr("Toggle Dock %1").arg(toggledockaction->text()),
-			toggledockaction->shortcut(), QKeySequence());
+			toggledockaction->icon(), toggledockaction->shortcut(),
+			QKeySequence());
 		addAction(toggledockaction);
 		m_desktopModeActions->addAction(toggledockaction);
+		connect(
+			toggledockaction, &QAction::triggered, dw,
+			&docks::DockBase::makeTabCurrent, Qt::QueuedConnection);
+		connect(
+			dw, &docks::DockBase::tabUpdateRequested, this,
+			&MainWindow::prepareDockTabUpdate);
+		connect(
+			dw, &docks::DockBase::arrangingFinished, this,
+			&MainWindow::finishArrangingDocks);
 	}
+	//clang-format off
 
 	toggledockmenu->addSeparator();
-	QAction *freezeDocks = makeAction("freezedocks", tr("Lock Docks")).noDefaultShortcut().checkable().remembered();
+	QAction *freezeDocks = makeAction("freezedocks", tr("Lock Docks"))
+							   .noDefaultShortcut()
+							   .checkable()
+							   .remembered();
 	toggledockmenu->addAction(freezeDocks);
 	m_desktopModeActions->addAction(freezeDocks);
 	connect(freezeDocks, &QAction::toggled, this, &MainWindow::setFreezeDocks);
 
-	QAction *sideTabDocks = makeAction("sidetabdocks", tr("Vertical Tabs on Sides")).noDefaultShortcut().checkable().remembered();
+	QAction *dockTabIcons = makeAction("docktabicons", tr("Show Icons on Tabs"))
+								.noDefaultShortcut()
+								.checked()
+								.remembered();
+	toggledockmenu->addAction(dockTabIcons);
+	m_desktopModeActions->addAction(dockTabIcons);
+	connect(
+		dockTabIcons, &QAction::toggled, this,
+		&MainWindow::prepareDockTabUpdate);
+
+	QAction *sideTabDocks =
+		makeAction("sidetabdocks", tr("Vertical Tabs on Sides"))
+			.noDefaultShortcut()
+			.checkable()
+			.remembered();
 	toggledockmenu->addAction(sideTabDocks);
 	m_desktopModeActions->addAction(sideTabDocks);
 	connect(
 		sideTabDocks, &QAction::toggled, this, &MainWindow::updateSideTabDocks);
 	updateSideTabDocks();
 
-	QAction *hideDocks = makeAction("hidedocks", tr("Hide Docks")).checkable().shortcut("tab");
+	QAction *hideDocks =
+		makeAction("hidedocks", tr("Hide Docks")).checkable().shortcut("tab");
 	toggledockmenu->addAction(hideDocks);
 	m_desktopModeActions->addAction(hideDocks);
 	connect(hideDocks, &QAction::toggled, this, &MainWindow::setDocksHidden);
 
-	QAction *hideDockTitleBars = makeAction("hidedocktitlebars", tr("Hold Shift to Arrange")).noDefaultShortcut().checkable().remembered();
-	toggledockmenu->addAction(hideDockTitleBars);
-	m_desktopModeActions->addAction(hideDockTitleBars);
-	connect(hideDocks, &QAction::toggled, [this](){
-		setDockTitleBarsHidden(m_titleBarsHidden);
-	});
+	QAction *arrangeDocks = makeAction("arrangedocks", tr("Arrange Docks"))
+								.noDefaultShortcut()
+								.checkable();
+	toggledockmenu->addAction(arrangeDocks);
+	m_desktopModeActions->addAction(arrangeDocks);
+	connect(
+		arrangeDocks, &QAction::toggled, this, &MainWindow::setDockArrangeMode);
 
 	//
 	// File menu and toolbar
 	//
-	QAction *newdocument = makeAction("newdocument", tr("&New")).icon("document-new").shortcut(QKeySequence::New);
-	QAction *open = makeAction("opendocument", tr("&Open...")).icon("document-open").shortcut(QKeySequence::Open);
+	QAction *newdocument = makeAction("newdocument", tr("&New"))
+							   .icon("document-new")
+							   .shortcut(QKeySequence::New);
+	QAction *open = makeAction("opendocument", tr("&Open..."))
+						.icon("document-open")
+						.shortcut(QKeySequence::Open);
 #ifdef Q_OS_MACOS
-	QAction *closefile = makeAction("closedocument", tr("Close")).shortcut(QKeySequence::Close);
+	QAction *closefile =
+		makeAction("closedocument", tr("Close")).shortcut(QKeySequence::Close);
 #endif
 #ifdef __EMSCRIPTEN__
-	QAction *download = makeAction("downloaddocument", tr("&Download Image…")).icon("document-save").shortcut(QKeySequence::Save);
-	QAction *downloadsel = makeAction("downloadselection", tr("Download Selection…")).icon("select-rectangular").noDefaultShortcut();
+	QAction *download = makeAction("downloaddocument", tr("&Download Image…"))
+							.icon("document-save")
+							.shortcut(QKeySequence::Save);
+	QAction *downloadsel =
+		makeAction("downloadselection", tr("Download Selection…"))
+			.icon("select-rectangular")
+			.noDefaultShortcut();
 #else
-	QAction *save = makeAction("savedocument", tr("&Save")).icon("document-save").shortcut(QKeySequence::Save);
-	QAction *saveas = makeAction("savedocumentas", tr("Save &As...")).icon("document-save-as").shortcut(QKeySequence::SaveAs);
-	QAction *exportDocument = makeAction("exportdocument", tr("Export Image…")).icon("document-export").noDefaultShortcut();
-	QAction *savesel = makeAction("saveselection", tr("Export Selection...")).icon("select-rectangular").noDefaultShortcut();
-	QAction *autosave = makeAction("autosave", tr("Autosave")).noDefaultShortcut().checkable().disabled();
-	QAction *exportTemplate = makeAction("exporttemplate", tr("Export Session &Template...")).noDefaultShortcut();
-	QAction *exportGifAnimation = makeAction("exportanimgif", tr("Export Animated &GIF...")).noDefaultShortcut();
-#ifndef Q_OS_ANDROID
-	QAction *exportAnimationFrames = makeAction("exportanimframes", tr("Export Animation &Frames...")).noDefaultShortcut();
+	QAction *save = makeAction("savedocument", tr("&Save"))
+						.icon("document-save")
+						.shortcut(QKeySequence::Save);
+	QAction *saveas = makeAction("savedocumentas", tr("Save &As..."))
+						  .icon("document-save-as")
+						  .shortcut(QKeySequence::SaveAs);
+	QAction *exportDocument = makeAction("exportdocument", tr("Export Image…"))
+								  .icon("document-export")
+								  .noDefaultShortcut();
+#	ifndef Q_OS_ANDROID
+	QAction *exportDocumentAgain =
+		makeAction("exportdocumentagain", tr("Export Again"))
+			.noDefaultShortcut();
+#	endif
+	QAction *savesel = makeAction("saveselection", tr("Export Selection..."))
+						   .icon("select-rectangular")
+						   .noDefaultShortcut();
+	QAction *autosave = makeAction("autosave", tr("Autosave"))
+							.noDefaultShortcut()
+							.checkable()
+							.disabled();
+	QAction *exportTemplate =
+		makeAction("exporttemplate", tr("Export Session &Template..."))
+			.noDefaultShortcut();
 #endif
+	QAction *exportAnimation =
+		makeAction("exportanim", tr("Export &Animation…"))
+			.icon("document-save-all")
+			.noDefaultShortcut();
+#ifndef __EMSCRIPTEN__
+	QAction *importAnimationFrames =
+		makeAction("importanimationframes", tr("Import Animation &Frames…"))
+			.noDefaultShortcut();
 #endif
-	QAction *importOldAnimation = makeAction("importoldanimation", tr("Import &Drawpile 2.1 Animation…")).noDefaultShortcut();
-	QAction *importBrushes = makeAction("importbrushes", tr("Import &Brushes...")).noDefaultShortcut();
-	QAction *exportBrushes = makeAction("exportbrushes", tr("Export &Brushes…")).noDefaultShortcut();
+	QAction *importAnimationLayers =
+		makeAction("importoldanimation", tr("Import Animation from &Layers…"))
+			.noDefaultShortcut();
+	QAction *importBrushes =
+		makeAction("importbrushes", tr("Import &Brushes..."))
+			.noDefaultShortcut();
+	QAction *exportBrushes =
+		makeAction("exportbrushes", tr("Export &Brushes…")).noDefaultShortcut();
 
 #ifndef __EMSCRIPTEN__
-	QAction *record = makeAction("recordsession", tr("Record...")).icon("media-record").noDefaultShortcut();
+	QAction *record = makeAction("recordsession", tr("Record..."))
+						  .icon("media-record")
+						  .noDefaultShortcut();
 #endif
 	QAction *start = makeAction("start", tr("Start...")).noDefaultShortcut();
 #ifndef __EMSCRIPTEN__
-	QAction *quit = makeAction("exitprogram", tr("&Quit")).icon("application-exit").shortcut("Ctrl+Q").menuRole(QAction::QuitRole);
+	QAction *quit = makeAction("exitprogram", tr("&Quit"))
+						.icon("application-exit")
+						.shortcut("Ctrl+Q")
+						.menuRole(QAction::QuitRole);
 #endif
 
 #ifdef Q_OS_MACOS
@@ -3720,38 +4783,59 @@ void MainWindow::setupActions()
 	m_currentdoctools->addAction(exportTemplate);
 	m_currentdoctools->addAction(savesel);
 	m_currentdoctools->addAction(exportDocument);
-	m_currentdoctools->addAction(exportGifAnimation);
-#ifndef Q_OS_ANDROID
-	m_currentdoctools->addAction(exportAnimationFrames);
-#endif
+#	ifndef Q_OS_ANDROID
+	m_currentdoctools->addAction(exportDocumentAgain);
+#	endif
 	m_currentdoctools->addAction(record);
 #endif
+	m_currentdoctools->addAction(exportAnimation);
 
 	connect(newdocument, SIGNAL(triggered()), this, SLOT(showNew()));
 	connect(open, SIGNAL(triggered()), this, SLOT(open()));
 #ifdef __EMSCRIPTEN__
 	connect(download, &QAction::triggered, this, &MainWindow::download);
-	connect(downloadsel, &QAction::triggered, this, &MainWindow::downloadSelection);
+	connect(
+		downloadsel, &QAction::triggered, this, &MainWindow::downloadSelection);
 #else
 	connect(save, SIGNAL(triggered()), this, SLOT(save()));
 	connect(saveas, SIGNAL(triggered()), this, SLOT(saveas()));
-	connect(exportDocument, &QAction::triggered, this, &MainWindow::exportImage);
-	connect(exportTemplate, &QAction::triggered, this, &MainWindow::exportTemplate);
+	connect(
+		exportDocument, &QAction::triggered, this, &MainWindow::exportImage);
+#	ifndef Q_OS_ANDROID
+	connect(
+		exportDocumentAgain, &QAction::triggered, this,
+		&MainWindow::exportImageAgain);
+#	endif
+	connect(
+		exportTemplate, &QAction::triggered, this, &MainWindow::exportTemplate);
 	connect(savesel, &QAction::triggered, this, &MainWindow::saveSelection);
 
 	connect(autosave, &QAction::triggered, m_doc, &Document::setAutosave);
 	connect(m_doc, &Document::autosaveChanged, autosave, &QAction::setChecked);
-	connect(m_doc, &Document::canAutosaveChanged, autosave, &QAction::setEnabled);
+	connect(
+		m_doc, &Document::canAutosaveChanged, autosave, &QAction::setEnabled);
 
-	connect(exportGifAnimation, &QAction::triggered, this, &MainWindow::exportGifAnimation);
-#ifndef Q_OS_ANDROID
-	connect(exportAnimationFrames, &QAction::triggered, this, &MainWindow::exportAnimationFrames);
-#endif
 	connect(record, &QAction::triggered, this, &MainWindow::toggleRecording);
 #endif
-	connect(importOldAnimation, &QAction::triggered, this, &MainWindow::importOldAnimation);
-	connect(importBrushes, &QAction::triggered, m_dockBrushPalette, &docks::BrushPalette::importBrushes);
-	connect(exportBrushes, &QAction::triggered, m_dockBrushPalette, &docks::BrushPalette::exportBrushes);
+
+	connect(
+		exportAnimation, &QAction::triggered, this,
+		std::bind(&MainWindow::showAnimationExportDialog, this, false));
+
+#ifndef __EMSCRIPTEN__
+	connect(
+		importAnimationFrames, &QAction::triggered, this,
+		&MainWindow::importAnimationFrames);
+#endif
+	connect(
+		importAnimationLayers, &QAction::triggered, this,
+		&MainWindow::importAnimationLayers);
+	connect(
+		importBrushes, &QAction::triggered, m_dockBrushPalette,
+		&docks::BrushPalette::importBrushes);
+	connect(
+		exportBrushes, &QAction::triggered, m_dockBrushPalette,
+		&docks::BrushPalette::exportBrushes);
 	connect(start, &QAction::triggered, this, &MainWindow::start);
 
 #ifndef __EMSCRIPTEN__
@@ -3785,13 +4869,19 @@ void MainWindow::setupActions()
 	filemenu->addAction(saveas);
 	filemenu->addAction(savesel);
 	filemenu->addAction(exportDocument);
+#	ifndef Q_OS_ANDROID
+	filemenu->addAction(exportDocumentAgain);
+#	endif
 	filemenu->addAction(autosave);
 #endif
 	filemenu->addSeparator();
 
 	QMenu *importMenu = filemenu->addMenu(tr("&Import"));
 	importMenu->setIcon(QIcon::fromTheme("document-import"));
-	importMenu->addAction(importOldAnimation);
+#ifndef __EMSCRIPTEN__
+	importMenu->addAction(importAnimationFrames);
+#endif
+	importMenu->addAction(importAnimationLayers);
 	importMenu->addAction(importBrushes);
 
 	QMenu *exportMenu = filemenu->addMenu(tr("&Export"));
@@ -3799,11 +4889,8 @@ void MainWindow::setupActions()
 #ifndef __EMSCRIPTEN__
 	exportMenu->addAction(exportDocument);
 	exportMenu->addAction(exportTemplate);
-	exportMenu->addAction(exportGifAnimation);
-#	ifndef Q_OS_ANDROID
-	exportMenu->addAction(exportAnimationFrames);
-#	endif
 #endif
+	exportMenu->addAction(exportAnimation);
 	exportMenu->addAction(exportBrushes);
 #ifndef __EMSCRIPTEN__
 	filemenu->addAction(record);
@@ -3833,7 +4920,7 @@ void MainWindow::setupActions()
 		connect(m_recentMenu, &QMenu::triggered, this, [this](QAction *action) {
 			QVariant filepath = action->property("filepath");
 			if(filepath.isValid()) {
-				this->openPath(filepath.toString());
+				this->openRecent(filepath.toString());
 			} else {
 				dialogs::StartDialog *dlg = showStartDialog();
 				dlg->showPage(dialogs::StartDialog::Entry::Recent);
@@ -3853,76 +4940,173 @@ void MainWindow::setupActions()
 #else
 	QKeySequence undoShortcut = QKeySequence::Undo;
 	QKeySequence undoAlternateShortcut = QKeySequence();
-#if defined(Q_OS_WIN) || defined(__EMSCRIPTEN__)
+#	if defined(Q_OS_WIN) || defined(__EMSCRIPTEN__)
 	QKeySequence redoShortcut = QKeySequence("Ctrl+Y");
 	QKeySequence redoAlternateShortcut = QKeySequence("Ctrl+Shift+Z");
-#elif defined(Q_OS_LINUX)
+#	elif defined(Q_OS_LINUX)
 	QKeySequence redoShortcut = QKeySequence("Ctrl+Shift+Z");
 	QKeySequence redoAlternateShortcut = QKeySequence("Ctrl+Y");
-#else
+#	else
 	QKeySequence redoShortcut = QKeySequence::Redo;
 	QKeySequence redoAlternateShortcut = QKeySequence();
+#	endif
 #endif
-#endif
-	QAction *undo = makeAction("undo", tr("&Undo")).icon("edit-undo").shortcut(undoShortcut, undoAlternateShortcut).autoRepeat();
-	QAction *redo = makeAction("redo", tr("&Redo")).icon("edit-redo").shortcut(redoShortcut, redoAlternateShortcut).autoRepeat();
-	QAction *copy = makeAction("copyvisible", tr("&Copy Merged")).icon("edit-copy").statusTip(tr("Copy selected area to the clipboard")).shortcut("Shift+Ctrl+C");
-	QAction *copyMerged = makeAction("copymerged", tr("Copy Without Background")).icon("edit-copy").statusTip(tr("Copy selected area, excluding the background, to the clipboard")).shortcut("Ctrl+Alt+C");
-	QAction *copylayer = makeAction("copylayer", tr("Copy From &Layer")).icon("edit-copy").statusTip(tr("Copy selected area of the current layer to the clipboard")).shortcut(QKeySequence::Copy);
-	QAction *cutlayer = makeAction("cutlayer", tr("Cu&t From Layer")).icon("edit-cut").statusTip(tr("Cut selected area of the current layer to the clipboard")).shortcut(QKeySequence::Cut);
-	QAction *paste = makeAction("paste", tr("&Paste")).icon("edit-paste").shortcut(QKeySequence::Paste);
-	QAction *pasteCentered = makeAction("paste-centered", tr("Paste in View Center")).icon("edit-paste").shortcut("Ctrl+Shift+V");
-	QAction *stamp = makeAction("stamp", tr("&Stamp Selection")).shortcut("Ctrl+T");
+	QAction *undo = makeAction("undo", tr("&Undo"))
+						.icon("edit-undo")
+						.shortcut(undoShortcut, undoAlternateShortcut)
+						.autoRepeat();
+	QAction *redo = makeAction("redo", tr("&Redo"))
+						.icon("edit-redo")
+						.shortcut(redoShortcut, redoAlternateShortcut)
+						.autoRepeat();
+	QAction *copy = makeAction("copyvisible", tr("&Copy Merged"))
+						.icon("edit-copy")
+						.statusTip(tr("Copy selected area to the clipboard"))
+						.shortcut("Shift+Ctrl+C");
+	QAction *copyMerged =
+		makeAction("copymerged", tr("Copy Without Background"))
+			.icon("edit-copy")
+			.statusTip(tr("Copy selected area, excluding the background, to "
+						  "the clipboard"))
+			.shortcut("Ctrl+Alt+C");
+	QAction *copylayer =
+		makeAction("copylayer", tr("Copy From &Layer"))
+			.icon("edit-copy")
+			.statusTip(
+				tr("Copy selected area of the current layer to the clipboard"))
+			.shortcut(QKeySequence::Copy);
+	QAction *cutlayer =
+		makeAction("cutlayer", tr("Cu&t From Layer"))
+			.icon("edit-cut")
+			.statusTip(
+				tr("Cut selected area of the current layer to the clipboard"))
+			.shortcut(QKeySequence::Cut);
+	QAction *paste = makeAction("paste", tr("&Paste"))
+						 .icon("edit-paste")
+						 .shortcut(QKeySequence::Paste);
+	QAction *pasteCentered =
+		makeAction("paste-centered", tr("Paste in View Center"))
+			.icon("edit-paste")
+			.shortcut("Ctrl+Shift+V");
 #ifndef SINGLE_MAIN_WINDOW
-	QAction *pickFromScreen = makeAction("pickfromscreen", tr("Pic&k From Screen")).icon("monitor").shortcut("Shift+I");
+	QAction *pickFromScreen =
+		makeAction("pickfromscreen", tr("Pic&k From Screen"))
+			.icon("monitor")
+			.shortcut("Shift+I");
 #endif
 
-	QAction *pastefile = makeAction("pastefile", tr("Paste &From File...")).icon("document-open").noDefaultShortcut();
-	QAction *deleteAnnotations = makeAction("deleteemptyannotations", tr("Delete Empty Annotations")).noDefaultShortcut();
-	QAction *resize = makeAction("resizecanvas", tr("Resi&ze Canvas...")).noDefaultShortcut();
-	QAction *canvasBackground = makeAction("canvas-background", tr("Set Session Background...")).noDefaultShortcut();
-	QAction *setLocalBackground = makeAction("set-local-background", tr("Set Local Background...")).noDefaultShortcut();
-	QAction *clearLocalBackground = makeAction("clear-local-background", tr("Clear Local Background")).noDefaultShortcut();
-	QAction *brushSettings = makeAction("brushsettings", tr("&Brush Settings")).icon("draw-brush").shortcut("F7");
-	QAction *preferences = makeAction("preferences", tr("Prefere&nces")).icon("configure").noDefaultShortcut().menuRole(QAction::PreferencesRole);
+	QAction *pastefile = makeAction("pastefile", tr("Paste &From File..."))
+							 .icon("document-open")
+							 .noDefaultShortcut();
+	QAction *deleteAnnotations =
+		makeAction("deleteemptyannotations", tr("Delete Empty Annotations"))
+			.noDefaultShortcut();
+	QAction *resize =
+		makeAction("resizecanvas", tr("Resi&ze Canvas...")).noDefaultShortcut();
+	QAction *canvasBackground =
+		makeAction("canvas-background", tr("Set Session Background..."))
+			.noDefaultShortcut();
+	QAction *setLocalBackground =
+		makeAction("set-local-background", tr("Set Local Background..."))
+			.noDefaultShortcut();
+	QAction *clearLocalBackground =
+		makeAction("clear-local-background", tr("Clear Local Background"))
+			.noDefaultShortcut();
+	QAction *brushSettings = makeAction("brushsettings", tr("&Brush Settings"))
+								 .icon("draw-brush")
+								 .shortcut("F7");
+	QAction *preferences = makeAction("preferences", tr("Prefere&nces"))
+							   .icon("configure")
+							   .noDefaultShortcut()
+							   .menuRole(QAction::PreferencesRole);
 
 #ifdef Q_OS_WIN32
 	QVector<QAction *> drivers;
-	drivers.append(makeAction("driverkistabletwindowsink", QCoreApplication::translate("dialogs::settingsdialog::Input", "KisTablet Windows Ink")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::KisTabletWinink)));
-	drivers.append(makeAction("driverkistabletwintab", QCoreApplication::translate("dialogs::settingsdialog::Input", "KisTablet Wintab")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::KisTabletWintab)));
-	drivers.append(makeAction("driverkistabletwintabrelative", QCoreApplication::translate("dialogs::settingsdialog::Input", "KisTablet Wintab Relative")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::KisTabletWintabRelativePenHack)));
+	drivers.append(
+		makeAction(
+			"driverkistabletwindowsink",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Windows Ink"))
+			.noDefaultShortcut()
+			.checkable()
+			.property("tabletdriver", int(tabletinput::Mode::KisTabletWinink)));
+	drivers.append(
+		makeAction(
+			"driverkistabletwindowsinknonnative",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Windows Ink Non-Native"))
+			.noDefaultShortcut()
+			.checkable()
+			.property(
+				"tabletdriver",
+				int(tabletinput::Mode::KisTabletWininkNonNative)));
+	drivers.append(
+		makeAction(
+			"driverkistabletwintab",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Wintab"))
+			.noDefaultShortcut()
+			.checkable()
+			.property("tabletdriver", int(tabletinput::Mode::KisTabletWintab)));
+	drivers.append(
+		makeAction(
+			"driverkistabletwintabrelative",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Wintab Relative"))
+			.noDefaultShortcut()
+			.checkable()
+			.property(
+				"tabletdriver",
+				int(tabletinput::Mode::KisTabletWintabRelativePenHack)));
 #	if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-	drivers.append(makeAction("driverqt5", QCoreApplication::translate("dialogs::settingsdialog::Input", "Qt5")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::Qt5)));
+	drivers.append(
+		makeAction(
+			"driverqt5", QCoreApplication::translate(
+							 "dialogs::settingsdialog::Tablet", "Qt5"))
+			.noDefaultShortcut()
+			.checkable()
+			.property("tabletdriver", int(tabletinput::Mode::Qt5)));
 #	else
-	drivers.append(makeAction("driverqt6windowsink", QCoreApplication::translate("dialogs::settingsdialog::Input", "Qt6 Windows Ink")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::Qt6Winink)));
-	drivers.append(makeAction("driverqt6wintab", QCoreApplication::translate("dialogs::settingsdialog::Input", "Qt6 Wintab")).noDefaultShortcut().checkable().property("tabletdriver", int(tabletinput::Mode::Qt6Wintab)));
+	drivers.append(
+		makeAction(
+			"driverqt6windowsink",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Qt6 Windows Ink"))
+			.noDefaultShortcut()
+			.checkable()
+			.property("tabletdriver", int(tabletinput::Mode::Qt6Winink)));
+	drivers.append(
+		makeAction(
+			"driverqt6wintab",
+			QCoreApplication::translate(
+				"dialogs::settingsdialog::Tablet", "Qt6 Wintab"))
+			.noDefaultShortcut()
+			.checkable()
+			.property("tabletdriver", int(tabletinput::Mode::Qt6Wintab)));
 #	endif
 #endif
 
-	QAction *selectall = makeAction("selectall", tr("Select &All")).shortcut(QKeySequence::SelectAll);
-	QAction *selectnone = makeAction("selectnone", tr("&Deselect"))
-#if (defined(Q_OS_MACOS) || defined(Q_OS_WIN)) // Deselect is not defined on Mac and Win
-		.shortcut("Shift+Ctrl+A")
-#else
-		.shortcut(QKeySequence::Deselect)
-#endif
-	;
+	// clang-format on
+	QAction *expandup = makeAction("expandup", tr("Expand &Up…"))
+							.icon("drawpile_expandup")
+							.shortcut(CTRL_KEY | Qt::Key_J);
+	QAction *expanddown = makeAction("expanddown", tr("Expand &Down…"))
+							  .icon("drawpile_expanddown")
+							  .shortcut(CTRL_KEY | Qt::Key_K);
+	QAction *expandleft = makeAction("expandleft", tr("Expand &Left…"))
+							  .icon("drawpile_expandleft")
+							  .shortcut(CTRL_KEY | Qt::Key_H);
+	QAction *expandright = makeAction("expandright", tr("Expand &Right…"))
+							   .icon("drawpile_expandright")
+							   .shortcut(CTRL_KEY | Qt::Key_L);
 
-	QAction *expandup = makeAction("expandup", tr("Expand &Up")).shortcut(CTRL_KEY | Qt::Key_J);
-	QAction *expanddown = makeAction("expanddown", tr("Expand &Down")).shortcut(CTRL_KEY | Qt::Key_K);
-	QAction *expandleft = makeAction("expandleft", tr("Expand &Left")).shortcut(CTRL_KEY | Qt::Key_H);
-	QAction *expandright = makeAction("expandright", tr("Expand &Right")).shortcut(CTRL_KEY | Qt::Key_L);
-
-	QAction *cleararea = makeAction("cleararea", tr("Delete")).shortcut(QKeySequence::Delete);
-	QAction *fillfgarea = makeAction("fillfgarea", tr("Fill Selection")).shortcut(CTRL_KEY | Qt::Key_Comma);
-	QAction *recolorarea = makeAction("recolorarea", tr("Recolor Selection")).shortcut(CTRL_KEY | Qt::SHIFT | Qt::Key_Comma);
-	QAction *colorerasearea = makeAction("colorerasearea", tr("Color Erase Selection")).shortcut(Qt::SHIFT | Qt::Key_Delete);
+	QAction *cleararea = makeAction("cleararea", tr("Delete"))
+							 .shortcut(QKeySequence::Delete)
+							 .icon("trash-empty");
 
 	m_currentdoctools->addAction(copy);
 	m_currentdoctools->addAction(copylayer);
 	m_currentdoctools->addAction(deleteAnnotations);
-	m_currentdoctools->addAction(selectall);
-	m_currentdoctools->addAction(selectnone);
 
 	m_undotools->addAction(undo);
 	m_undotools->addAction(redo);
@@ -3931,11 +5115,7 @@ void MainWindow::setupActions()
 	m_putimagetools->addAction(paste);
 	m_putimagetools->addAction(pasteCentered);
 	m_putimagetools->addAction(pastefile);
-	m_putimagetools->addAction(stamp);
 	m_putimagetools->addAction(cleararea);
-	m_putimagetools->addAction(fillfgarea);
-	m_putimagetools->addAction(recolorarea);
-	m_putimagetools->addAction(colorerasearea);
 
 	m_canvasbgtools->addAction(canvasBackground);
 	m_resizetools->addAction(resize);
@@ -3951,8 +5131,8 @@ void MainWindow::setupActions()
 	connect(copylayer, &QAction::triggered, m_doc, &Document::copyLayer);
 	connect(cutlayer, &QAction::triggered, m_doc, &Document::cutLayer);
 	connect(paste, &QAction::triggered, this, &MainWindow::paste);
+	// clang-format off
 	connect(pasteCentered, &QAction::triggered, this, &MainWindow::pasteCentered);
-	connect(stamp, &QAction::triggered, m_doc, &Document::stamp);
 #ifndef SINGLE_MAIN_WINDOW
 	connect(
 		pickFromScreen, &QAction::triggered,
@@ -3960,35 +5140,17 @@ void MainWindow::setupActions()
 		&tools::ColorPickerSettings::startPickFromScreen);
 #endif
 	connect(pastefile, SIGNAL(triggered()), this, SLOT(pasteFile()));
-	connect(selectall, &QAction::triggered, this, [this]() {
-		QAction *selectRect = getAction("toolselectrect");
-		if(!selectRect->isChecked())
-			selectRect->trigger();
-		m_doc->selectAll();
-	});
-	connect(selectnone, &QAction::triggered, m_doc, &Document::selectNone);
 	connect(deleteAnnotations, &QAction::triggered, m_doc, &Document::removeEmptyAnnotations);
 	connect(cleararea, &QAction::triggered, this, &MainWindow::clearOrDelete);
-	connect(fillfgarea, &QAction::triggered, this, [this]() {
-		QColor color = m_dockToolSettings->foregroundColor();
-		m_dockToolSettings->addLastUsedColor(color);
-		m_doc->fillArea(color, DP_BLEND_MODE_NORMAL);
-	});
-	connect(recolorarea, &QAction::triggered, this, [this]() {
-		QColor color = m_dockToolSettings->foregroundColor();
-		m_dockToolSettings->addLastUsedColor(color);
-		m_doc->fillArea(color, DP_BLEND_MODE_RECOLOR);
-	});
-	connect(colorerasearea, &QAction::triggered, this, [this]() {
-		QColor color = m_dockToolSettings->foregroundColor();
-		m_dockToolSettings->addLastUsedColor(color);
-		m_doc->fillArea(color, DP_BLEND_MODE_COLOR_ERASE);
-	});
-	connect(resize, SIGNAL(triggered()), this, SLOT(resizeCanvas()));
+	connect(
+		resize, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::resizeCanvas, this,
+			int(dialogs::ResizeDialog::ExpandDirection::None)));
 	connect(canvasBackground, &QAction::triggered, this, &MainWindow::changeCanvasBackground);
 	connect(setLocalBackground, &QAction::triggered, this, &MainWindow::changeLocalCanvasBackground);
 	connect(clearLocalBackground, &QAction::triggered, this, &MainWindow::clearLocalCanvasBackground);
-	connect(brushSettings, &QAction::triggered, this, &MainWindow::showBrushSettingsDialog);
+	connect(brushSettings, &QAction::triggered, this, &MainWindow::showBrushSettingsDialogBrush);
 	connect(preferences, SIGNAL(triggered()), this, SLOT(showSettings()));
 #ifdef Q_OS_WIN32
 	for(QAction *driver : drivers) {
@@ -4000,11 +5162,27 @@ void MainWindow::setupActions()
 	}
 #endif
 
-	// Expanding by multiples of tile size allows efficient resizing
-	connect(expandup, &QAction::triggered, this, [this] { m_doc->sendResizeCanvas(64, 0 ,0, 0);});
-	connect(expandright, &QAction::triggered, this, [this] { m_doc->sendResizeCanvas(0, 64, 0, 0);});
-	connect(expanddown, &QAction::triggered, this, [this] { m_doc->sendResizeCanvas(0,0, 64, 0);});
-	connect(expandleft, &QAction::triggered, this, [this] { m_doc->sendResizeCanvas(0,0, 0, 64);});
+	// clang-format on
+	connect(
+		expandup, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::resizeCanvas, this,
+			int(dialogs::ResizeDialog::ExpandDirection::Up)));
+	connect(
+		expanddown, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::resizeCanvas, this,
+			int(dialogs::ResizeDialog::ExpandDirection::Down)));
+	connect(
+		expandleft, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::resizeCanvas, this,
+			int(dialogs::ResizeDialog::ExpandDirection::Left)));
+	connect(
+		expandright, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::resizeCanvas, this,
+			int(dialogs::ResizeDialog::ExpandDirection::Right)));
 
 	QMenu *editmenu = menuBar()->addMenu(tr("&Edit"));
 	editmenu->addAction(undo);
@@ -4017,14 +5195,9 @@ void MainWindow::setupActions()
 	editmenu->addAction(paste);
 	editmenu->addAction(pasteCentered);
 	editmenu->addAction(pastefile);
-	editmenu->addAction(stamp);
 #ifndef SINGLE_MAIN_WINDOW
 	editmenu->addAction(pickFromScreen);
 #endif
-	editmenu->addSeparator();
-
-	editmenu->addAction(selectall);
-	editmenu->addAction(selectnone);
 	editmenu->addSeparator();
 
 	editmenu->addAction(resize);
@@ -4037,18 +5210,16 @@ void MainWindow::setupActions()
 	backgroundmenu->addAction(canvasBackground);
 	backgroundmenu->addAction(setLocalBackground);
 	backgroundmenu->addAction(clearLocalBackground);
+	// clang-format off
 	connect(backgroundmenu, &QMenu::aboutToShow, this, &MainWindow::updateBackgroundActions);
 
 	editmenu->addSeparator();
 	editmenu->addAction(deleteAnnotations);
 	editmenu->addAction(cleararea);
-	editmenu->addAction(fillfgarea);
-	editmenu->addAction(recolorarea);
-	editmenu->addAction(colorerasearea);
 	editmenu->addSeparator();
 	editmenu->addAction(brushSettings);
 #ifdef Q_OS_WIN32
-	QMenu *driverMenu = editmenu->addMenu(QIcon::fromTheme("dialog-input-devices"), tr("Tablet Driver"));
+	QMenu *driverMenu = editmenu->addMenu(QIcon::fromTheme("input-tablet"), tr("Tablet Driver"));
 	for(QAction *driver : drivers) {
 		driverMenu->addAction(driver);
 	}
@@ -4089,18 +5260,56 @@ void MainWindow::setupActions()
 	QAction *moveright = makeAction("moveright", tr("Move Canvas Right")).noDefaultShortcut().autoRepeat();
 	QAction *moveup = makeAction("moveup", tr("Move Canvas Up")).noDefaultShortcut().autoRepeat();
 	QAction *movedown = makeAction("movedown", tr("Move Canvas Down")).noDefaultShortcut().autoRepeat();
-	QAction *zoomin = makeAction("zoomin", tr("Zoom &In")).icon("zoom-in").shortcut(QKeySequence::ZoomIn).autoRepeat();
+#ifdef Q_OS_MAC
+#	define ZOOM_IN_SHORTCUT QKeySequence::ZoomIn
+#else
+#	define ZOOM_IN_SHORTCUT QKeySequence("Ctrl++"), QKeySequence("Ctrl+=")
+#endif
+	QAction *zoomin = makeAction("zoomin", tr("Zoom &In")).icon("zoom-in").shortcut(ZOOM_IN_SHORTCUT).autoRepeat();
+	QAction *zoomincenter = makeAction("zoomincenter", tr("Zoom In On Center")).noDefaultShortcut().autoRepeat();
 	QAction *zoomout = makeAction("zoomout", tr("Zoom &Out")).icon("zoom-out").shortcut(QKeySequence::ZoomOut).autoRepeat();
-	QAction *zoomorig = makeAction("zoomone", tr("&Normal Size")).icon("zoom-original").shortcut(QKeySequence("ctrl+0"));
-	QAction *zoomfit = makeAction("zoomfit", tr("&Fit Page")).icon("zoom-select").noDefaultShortcut();
-	QAction *zoomfitwidth = makeAction("zoomfitwidth", tr("Fit Page &Width")).icon("zoom-fit-width").noDefaultShortcut();
-	QAction *zoomfitheight = makeAction("zoomfitheight", tr("Fit Page &Height")).icon("zoom-fit-height").noDefaultShortcut();
-	QAction *rotateorig = makeAction("rotatezero", tr("&Reset Rotation")).icon("transform-rotate").shortcut(QKeySequence("ctrl+r"));
-	QAction *rotatecw = makeAction("rotatecw", tr("Rotate Canvas Clockwise")).shortcut(QKeySequence("shift+.")).icon("object-rotate-right").autoRepeat();
-	QAction *rotateccw = makeAction("rotateccw", tr("Rotate Canvas Counterclockwise")).shortcut(QKeySequence("shift+,")).icon("object-rotate-left").autoRepeat();
+	QAction *zoomoutcenter = makeAction("zoomoutcenter", tr("Zoom Out From Center")).noDefaultShortcut().autoRepeat();
+	QAction *zoomorig = makeAction("zoomone", tr("&Reset Zoom")).icon("zoom-original").shortcut(QKeySequence("ctrl+0"));
+	QAction *zoomorigcenter = makeAction("zoomonecenter", tr("Reset Zoom At Center")).noDefaultShortcut();
+	// clang-format on
+	QAction *zoomfit = makeAction("zoomfit", tr("&Fit Canvas"))
+						   .icon("zoom-select")
+						   .noDefaultShortcut();
+	QAction *zoomfitwidth = makeAction("zoomfitwidth", tr("Fit Canvas &Width"))
+								.icon("zoom-fit-width")
+								.noDefaultShortcut();
+	QAction *zoomfitheight =
+		makeAction("zoomfitheight", tr("Fit Canvas &Height"))
+			.icon("zoom-fit-height")
+			.noDefaultShortcut();
+	QAction *rotateorig = makeAction("rotatezero", tr("&Reset Canvas Rotation"))
+							  .icon("transform-rotate")
+							  .shortcut(QKeySequence("ctrl+r"));
+	QAction *rotatecw = makeAction("rotatecw", tr("Rotate Canvas Clockwise"))
+							.shortcut(QKeySequence("shift+."))
+							.icon("drawpile_rotate_right")
+							.autoRepeat();
+	QAction *rotateccw =
+		makeAction("rotateccw", tr("Rotate Canvas Counter-Clockwise"))
+			.shortcut(QKeySequence("shift+,"))
+			.icon("drawpile_rotate_left")
+			.autoRepeat();
 
-	QAction *viewmirror = makeAction("viewmirror", tr("Mirror")).icon("object-flip-horizontal").shortcut("V").checkable();
-	QAction *viewflip = makeAction("viewflip", tr("Flip")).icon("object-flip-vertical").shortcut("C").checkable();
+	QAction *viewmirror =
+		makeAction("viewmirror", tr("Mirror Canvas"))
+			.icon("drawpile_mirror")
+			.statusTip(tr("Mirror the canvas horizontally"))
+			.shortcutWithSearchText(
+				tr("mirror/flip canvas horizontally"), QKeySequence("V"))
+			.checkable();
+	QAction *viewflip =
+		makeAction("viewflip", tr("Flip Canvas"))
+			.icon("drawpile_flip")
+			.statusTip(tr("Flip the canvas upside-down"))
+			.shortcutWithSearchText(
+				tr("mirror/flip canvas vertically"), QKeySequence("C"))
+			.checkable();
+	// clang-format off
 
 	QAction *showannotations = makeAction("showannotations", tr("Show &Annotations")).noDefaultShortcut().checked().remembered();
 	QAction *showusermarkers = makeAction("showusermarkers", tr("Show User &Pointers")).noDefaultShortcut().checked().remembered();
@@ -4111,18 +5320,31 @@ void MainWindow::setupActions()
 	QAction *showlasers = makeAction("showlasers", tr("Show La&ser Trails")).noDefaultShortcut().checked().remembered();
 	QAction *showgrid = makeAction("showgrid", tr("Show Pixel &Grid")).noDefaultShortcut().checked().remembered();
 	QAction *showrulers = makeAction("showrulers", tr("Show &Rulers")).noDefaultShortcut().checkable().remembered();
-
-#ifndef SINGLE_MAIN_WINDOW
-	QAction *fullscreen = makeAction("fullscreen", tr("&Full Screen")).shortcut(QKeySequence::FullScreen).checkable();
-	if(windowHandle()) { // mainwindow should always be a native window, but better safe than sorry
-		connect(windowHandle(), &QWindow::windowStateChanged, fullscreen, [fullscreen](Qt::WindowState state) {
-			// Update the mode tickmark on fulscreen state change.
-			// On Qt 5.3.0, this signal doesn't seem to get emitted on OSX when clicking
-			// on the toggle button in the titlebar. The state can be queried correctly though.
-			fullscreen->setChecked(state & Qt::WindowFullScreen);
-		});
-	}
+	// clang-format on
+	QAction *showselectionmask =
+		makeAction("showselectionmask", tr("Show Selection &Mask"))
+			.statusTip(
+				tr("Toggle selection display between a mask and an outline"))
+			.noDefaultShortcut()
+			.checkable()
+			.remembered();
+#ifdef SINGLE_MAIN_WINDOW
+	QAction *fittoscreen =
+		makeAction("fittoscreen", tr("&Fit to Screen")).noDefaultShortcut();
 #endif
+#if !defined(SINGLE_MAIN_WINDOW) || defined(__EMSCRIPTEN__)
+#	ifdef __EMSCRIPTEN__
+#		define FULLSCREEN_SHORTCUT                                            \
+			QKeySequence(Qt::ALT | Qt::Key_Return),                            \
+				QKeySequence(Qt::ALT | Qt::Key_Enter)
+#	else
+#		define FULLSCREEN_SHORTCUT QKeySequence::FullScreen
+#	endif
+	QAction *fullscreen = makeAction("fullscreen", tr("&Full Screen"))
+							  .shortcut(FULLSCREEN_SHORTCUT)
+							  .checkable();
+#endif
+	// clang-format off
 
 	connect(layoutsAction, &QAction::triggered, this, &MainWindow::showLayoutsDialog);
 
@@ -4161,19 +5383,32 @@ void MainWindow::setupActions()
 	});
 	connect(m_chatbox, &widgets::ChatBox::muteChanged, this, &MainWindow::setNotificationsMuted);
 
+	// clang-format on
 	connect(
 		showrulers, &QAction::toggled, m_canvasFrame,
 		&widgets::CanvasFrame::setShowRulers);
+	connect(
+		showselectionmask, &QAction::toggled, this,
+		[this](bool showSelectionMask) {
+			m_canvasView->setShowSelectionMask(showSelectionMask);
+		});
 
 	m_canvasView->connectActions(
-		{moveleft, moveright, moveup, movedown, zoomin, zoomout, zoomorig,
-		 zoomfit, zoomfitwidth, zoomfitheight, rotateorig, rotatecw, rotateccw,
-		 viewflip, viewmirror, showgrid, showusermarkers, showusernames,
-		 showuserlayers, showuseravatars, evadeusercursors});
+		{moveleft,		moveright,		moveup,			 movedown,
+		 zoomin,		zoomincenter,	zoomout,		 zoomoutcenter,
+		 zoomorig,		zoomorigcenter, zoomfit,		 zoomfitwidth,
+		 zoomfitheight, rotateorig,		rotatecw,		 rotateccw,
+		 viewflip,		viewmirror,		showgrid,		 showusermarkers,
+		 showusernames, showuserlayers, showuseravatars, evadeusercursors});
 
-#ifndef SINGLE_MAIN_WINDOW
-	connect(fullscreen, &QAction::triggered, this, &MainWindow::toggleFullscreen);
+#ifdef SINGLE_MAIN_WINDOW
+	connect(fittoscreen, &QAction::triggered, this, &MainWindow::refitWindow);
 #endif
+#if !defined(SINGLE_MAIN_WINDOW) || defined(__EMSCRIPTEN__)
+	connect(
+		fullscreen, &QAction::triggered, this, &MainWindow::toggleFullscreen);
+#endif
+	// clang-format off
 
 	connect(showannotations, &QAction::toggled, this, &MainWindow::setShowAnnotations);
 	connect(showlasers, &QAction::toggled, this, &MainWindow::setShowLaserTrails);
@@ -4211,6 +5446,7 @@ void MainWindow::setupActions()
 
 	QAction *layerViewNormal = makeAction("layerviewnormal", tr("Normal View")).statusTip(tr("Show all layers normally")).noDefaultShortcut().checkable().checked();
 	QAction *layerViewCurrentLayer = makeAction("layerviewcurrentlayer", tr("Layer View")).statusTip(tr("Show only the current layer")).shortcut("Home").checkable();
+	QAction *layerViewCurrentGroup = makeAction("layerviewcurrentgroup", tr("Group View")).statusTip(tr("Show only the current parent layer group")).shortcut("Ctrl+Home").checkable();
 	QAction *layerViewCurrentFrame = makeAction("layerviewcurrentframe", tr("Frame View")).statusTip(tr("Show only layers in the current frame")).shortcut("Shift+Home").checkable();
 	QAction *layerUncensor = makeAction("layerviewuncensor", tr("Show Censored Layers")).noDefaultShortcut().checkable();
 	m_lastLayerViewMode = layerViewNormal;
@@ -4219,11 +5455,13 @@ void MainWindow::setupActions()
 	layerViewModeGroup->setExclusive(true);
 	layerViewModeGroup->addAction(layerViewNormal);
 	layerViewModeGroup->addAction(layerViewCurrentLayer);
+	layerViewModeGroup->addAction(layerViewCurrentGroup);
 	layerViewModeGroup->addAction(layerViewCurrentFrame);
 
 	QMenu *layerViewMenu = viewmenu->addMenu(tr("Layer View Mode"));
 	layerViewMenu->addAction(layerViewNormal);
 	layerViewMenu->addAction(layerViewCurrentLayer);
+	layerViewMenu->addAction(layerViewCurrentGroup);
 	layerViewMenu->addAction(layerViewCurrentFrame);
 	viewmenu->addAction(layerUncensor);
 
@@ -4265,15 +5503,33 @@ void MainWindow::setupActions()
 			});
 	}
 
+	// clang-format on
 	viewmenu->addAction(showannotations);
 
 	viewmenu->addAction(showgrid);
 	viewmenu->addAction(showrulers);
+	viewmenu->addAction(showselectionmask);
 
-#ifndef SINGLE_MAIN_WINDOW
 	viewmenu->addSeparator();
-	viewmenu->addAction(fullscreen);
+#ifdef SINGLE_MAIN_WINDOW
+	viewmenu->addAction(fittoscreen);
 #endif
+#if !defined(SINGLE_MAIN_WINDOW) || defined(__EMSCRIPTEN__)
+	viewmenu->addAction(fullscreen);
+#	ifdef __EMSCRIPTEN__
+	connect(viewmenu, &QMenu::aboutToShow, this, [fullscreen] {
+		QSignalBlocker blocker(fullscreen);
+		fullscreen->setEnabled(browser::isFullscreenSupported());
+		fullscreen->setChecked(browser::isFullscreen());
+	});
+#	else
+	connect(viewmenu, &QMenu::aboutToShow, this, [this, fullscreen] {
+		QSignalBlocker blocker(fullscreen);
+		fullscreen->setChecked(windowState().testFlag(Qt::WindowFullScreen));
+	});
+#	endif
+#endif
+	// clang-format off
 
 	//
 	// Layer menu
@@ -4284,10 +5540,21 @@ void MainWindow::setupActions()
 	QAction *layerMerge = makeAction("layermerge", tr("Merge Layer")).icon("arrow-down-double").noDefaultShortcut();
 	QAction *layerProperties = makeAction("layerproperties", tr("Layer Properties…")).icon("configure").noDefaultShortcut();
 	QAction *layerDelete = makeAction("layerdelete", tr("Delete Layer")).icon("trash-empty").noDefaultShortcut();
-	QAction *layerSetFillSource = makeAction("layersetfillsource", tr("Set as Fill Source")).icon("fill-color").noDefaultShortcut();
+	QAction *layerVisibilityToggle = makeAction("layervisibilitytoggle", tr("Toggle Layer &Visibility")).icon("view-visible").noDefaultShortcut();
+	QAction *layerSketchToggle = makeAction("layersketchtoggle", tr("Toggle Layer &Sketch Mode")).icon("draw-freehand").noDefaultShortcut();
+	QAction *layerSetFillSource = makeAction("layersetfillsource", tr("Set as Fill Source")).icon("tag").noDefaultShortcut();
+	QAction *layerClearFillSource = makeAction("layerclearfillsource", tr("Clear Fill Source")).icon("tag-delete").noDefaultShortcut();
 
 	QAction *layerUpAct = makeAction("layer-up", tr("Select Above")).shortcut("Shift+X").autoRepeat();
 	QAction *layerDownAct = makeAction("layer-down", tr("Select Below")).shortcut("Shift+Z").autoRepeat();
+
+	QAction *layerCheckToggle =
+		makeAction("layerchecktoggle", tr("&Toggle Layer Check State"))
+			.noDefaultShortcut();
+	QAction *layerCheckAll =
+		makeAction("layercheckall", tr("&Check All")).noDefaultShortcut();
+	QAction *layerUncheckAll =
+		makeAction("layeruncheckall", tr("&Uncheck All")).noDefaultShortcut();
 
 	connect(layerUpAct, &QAction::triggered, m_dockLayers, &docks::LayerList::selectAbove);
 	connect(layerDownAct, &QAction::triggered, m_dockLayers, &docks::LayerList::selectBelow);
@@ -4299,11 +5566,171 @@ void MainWindow::setupActions()
 	layerMenu->addAction(layerMerge);
 	layerMenu->addAction(layerDelete);
 	layerMenu->addAction(layerProperties);
+	layerMenu->addAction(layerVisibilityToggle);
+	layerMenu->addAction(layerSketchToggle);
 	layerMenu->addAction(layerSetFillSource);
+	layerMenu->addAction(layerClearFillSource);
 
 	layerMenu->addSeparator();
 	layerMenu->addAction(layerUpAct);
 	layerMenu->addAction(layerDownAct);
+
+	layerMenu->addSeparator();
+	layerMenu->addAction(layerCheckToggle);
+	layerMenu->addAction(layerCheckAll);
+	layerMenu->addAction(layerUncheckAll);
+
+	// clang-format on
+	//
+	// Select menu
+	//
+	// Deselect is not defined on most systems.
+#ifndef Q_OS_LINUX
+#	define DESELECT_SHORTCUT "Ctrl+Shift+A"
+#else
+#	define DESELECT_SHORTCUT QKeySequence::Deselect
+#endif
+
+	QAction *selectall = makeAction("selectall", tr("Select &All"))
+							 .shortcut(QKeySequence::SelectAll)
+							 .icon("edit-select-all");
+	QAction *selectnone = makeAction("selectnone", tr("&Deselect"))
+							  .shortcut(DESELECT_SHORTCUT)
+							  .icon("edit-select-none");
+	QAction *selectinvert = makeAction("selectinvert", tr("&Invert Selection"))
+								.noDefaultShortcut()
+								.icon("edit-select-invert");
+	QAction *selectlayerbounds =
+		makeAction("selectlayerbounds", tr("Select Layer &Bounds"))
+			.shortcut(Qt::SHIFT | Qt::Key_B)
+			.icon("select-rectangular");
+	QAction *selectlayercontents =
+		makeAction("selectlayercontents", tr("&Layer to Selection"))
+			.shortcut(Qt::SHIFT | Qt::Key_L)
+			.icon("edit-image");
+	QAction *selectalter =
+		//: "Feather" is a verb here, referring to blurring the selection.
+		makeAction("selectalter", tr("&Expand/Shrink/Feather Selection"))
+			.noDefaultShortcut()
+			.icon("zoom-select");
+	QAction *fillfgarea = makeAction("fillfgarea", tr("Fill Selection"))
+							  .shortcut(CTRL_KEY | Qt::Key_Comma);
+	QAction *recolorarea = makeAction("recolorarea", tr("Recolor Selection"))
+							   .shortcut(CTRL_KEY | Qt::SHIFT | Qt::Key_Comma);
+	QAction *colorerasearea =
+		makeAction("colorerasearea", tr("Color Erase Selection"))
+			.shortcut(Qt::SHIFT | Qt::Key_Delete);
+	QAction *starttransform =
+		makeAction("starttransform", tr("&Transform"))
+			.shortcut("T")
+			.icon("drawpile_transform")
+			.statusTip(
+				tr("Transform the selection, switch back tools afterwards"));
+	QAction *starttransformmask =
+		makeAction("starttransformmask", tr("Transform Selection &Mask"))
+			.icon("transform-crop-and-resize")
+			.statusTip(tr("Transform only the selection mask itself, switch "
+						  "back tools afterwards"));
+	QAction *transformmirror =
+		makeAction("transformmirror", tr("&Mirror Transform"))
+			.icon("drawpile_mirror")
+			.statusTip(tr("Mirror the transformed image horizontally"))
+			.noDefaultShortcut(
+				tr("mirror/flip transformed image horizontally"));
+	QAction *transformflip =
+		makeAction("transformflip", tr("&Flip Transform"))
+			.icon("drawpile_flip")
+			.statusTip(tr("Flip the transformed image upside-down"))
+			.noDefaultShortcut(tr("mirror/flip transformed image vertically"));
+	QAction *transformrotatecw =
+		makeAction("transformrotatecw", tr("&Rotate Transform Clockwise"))
+			.icon("drawpile_rotate_right")
+			.noDefaultShortcut();
+	QAction *transformrotateccw =
+		makeAction(
+			"transformrotateccw", tr("Rotate Transform &Counter-Clockwise"))
+			.icon("drawpile_rotate_left")
+			.noDefaultShortcut();
+	QAction *transformshrinktoview =
+		makeAction("transformshrinktoview", tr("Shrink Transform to &Fit View"))
+			.icon("zoom-out")
+			.noDefaultShortcut();
+	QAction *stamp =
+		makeAction("stamp", tr("&Stamp Transform")).shortcut("Ctrl+T");
+
+	m_currentdoctools->addAction(selectall);
+	m_currentdoctools->addAction(selectnone);
+	m_currentdoctools->addAction(selectinvert);
+	m_currentdoctools->addAction(selectlayerbounds);
+	m_currentdoctools->addAction(selectlayercontents);
+	m_currentdoctools->addAction(selectalter);
+
+	m_putimagetools->addAction(fillfgarea);
+	m_putimagetools->addAction(recolorarea);
+	m_putimagetools->addAction(colorerasearea);
+	m_putimagetools->addAction(stamp);
+
+	connect(selectall, &QAction::triggered, m_doc, &Document::selectAll);
+	connect(
+		selectnone, &QAction::triggered, m_doc,
+		std::bind(&Document::selectNone, m_doc, true));
+	connect(selectinvert, &QAction::triggered, m_doc, &Document::selectInvert);
+	connect(
+		selectlayerbounds, &QAction::triggered, m_doc,
+		&Document::selectLayerBounds);
+	connect(
+		selectlayercontents, &QAction::triggered, m_doc,
+		&Document::selectLayerContents);
+	connect(
+		selectalter, &QAction::triggered, this,
+		&MainWindow::showAlterSelectionDialog);
+	connect(
+		fillfgarea, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::fillAreaWithBlendMode, this, DP_BLEND_MODE_NORMAL));
+	connect(
+		recolorarea, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::fillAreaWithBlendMode, this, DP_BLEND_MODE_RECOLOR));
+	connect(
+		colorerasearea, &QAction::triggered, this,
+		std::bind(
+			&MainWindow::fillAreaWithBlendMode, this,
+			DP_BLEND_MODE_COLOR_ERASE));
+	connect(
+		starttransform, &QAction::triggered, m_dockToolSettings,
+		&docks::ToolSettings::startTransformMoveActiveLayer);
+	connect(
+		starttransformmask, &QAction::triggered, m_dockToolSettings,
+		&docks::ToolSettings::startTransformMoveMask);
+
+	QMenu *selectMenu = menuBar()->addMenu(tr("Selectio&n"));
+	selectMenu->addAction(selectall);
+	selectMenu->addAction(selectnone);
+	selectMenu->addAction(selectinvert);
+	selectMenu->addAction(selectlayerbounds);
+	selectMenu->addAction(selectlayercontents);
+	selectMenu->addAction(selectalter);
+	selectMenu->addSeparator();
+	selectMenu->addAction(cleararea);
+	selectMenu->addAction(fillfgarea);
+	selectMenu->addAction(recolorarea);
+	selectMenu->addAction(colorerasearea);
+	selectMenu->addSeparator();
+	selectMenu->addAction(starttransform);
+	selectMenu->addAction(starttransformmask);
+	selectMenu->addAction(transformmirror);
+	selectMenu->addAction(transformflip);
+	selectMenu->addAction(transformrotatecw);
+	selectMenu->addAction(transformrotateccw);
+	selectMenu->addAction(transformshrinktoview);
+	selectMenu->addAction(stamp);
+
+	m_dockToolSettings->selectionSettings()->setAction(starttransform);
+	m_dockToolSettings->transformSettings()->setActions(
+		transformmirror, transformflip, transformrotatecw, transformrotateccw,
+		transformshrinktoview, stamp);
+	// clang-format off
 
 	//
 	// Animation menu
@@ -4333,9 +5760,9 @@ void MainWindow::setupActions()
 	QAction *trackAbove = makeAction("track-above", tr("Track Above")).icon("arrow-up").shortcut("Ctrl+Shift+K").autoRepeat();
 	QAction *trackBelow = makeAction("track-below", tr("Track Below")).icon("arrow-down").shortcut("Ctrl+Shift+J").autoRepeat();
 
-	QAction *keyFrameCreateLayer = makeAction("key-frame-create-layer", tr("Create Layer on Current Key Frame")).icon("keyframe-add").shortcut("Ctrl+Shift+R");
-	QAction *keyFrameCreateLayerNext = makeAction("key-frame-create-layer-next", tr("Create Layer on Next Key Frame")).icon("keyframe-next").shortcut("Ctrl+Shift+T");
-	QAction *keyFrameCreateLayerPrev = makeAction("key-frame-create-layer-prev", tr("Create Layer on Previous Key Frame")).icon("keyframe-previous").shortcut("Ctrl+Shift+E");
+	QAction *keyFrameCreateLayer = makeAction("key-frame-create-layer", tr("Create Layers on Current Key Frame")).icon("keyframe-add").shortcut("Ctrl+Shift+R");
+	QAction *keyFrameCreateLayerNext = makeAction("key-frame-create-layer-next", tr("Create Layers on Next Key Frame")).icon("keyframe-next").shortcut("Ctrl+Shift+T");
+	QAction *keyFrameCreateLayerPrev = makeAction("key-frame-create-layer-prev", tr("Create Layers on Previous Key Frame")).icon("keyframe-previous").shortcut("Ctrl+Shift+E");
 	QAction *keyFrameCreateGroup = makeAction("key-frame-create-group", tr("Create Group on Current Key Frame")).icon("keyframe-add").noDefaultShortcut();
 	QAction *keyFrameCreateGroupNext = makeAction("key-frame-create-group-next", tr("Create Group on Next Key Frame")).icon("keyframe-next").noDefaultShortcut();
 	QAction *keyFrameCreateGroupPrev = makeAction("key-frame-create-group-prev", tr("Create Group on Previous Key Frame")).icon("keyframe-previous").noDefaultShortcut();
@@ -4356,6 +5783,7 @@ void MainWindow::setupActions()
 	animationMenu->addAction(showFlipbook);
 	animationMenu->addAction(frameCountSet);
 	animationMenu->addAction(framerateSet);
+	animationMenu->addAction(exportAnimation);
 	animationMenu->addSeparator();
 	animationMenu->addAction(keyFrameSetLayer);
 	animationMenu->addAction(keyFrameSetEmpty);
@@ -4369,7 +5797,7 @@ void MainWindow::setupActions()
 	animationMenu->addAction(keyFrameExposureDecrease);
 	animationMenu->addSeparator();
 	QMenu *animationLayerMenu = animationMenu->addMenu(
-		QIcon::fromTheme("layer-visible-on"), tr("Create Layer on Key Frame"));
+		QIcon::fromTheme("layer-visible-on"), tr("Create Layers on Key Frame"));
 	animationLayerMenu->addAction(keyFrameCreateLayer);
 	animationLayerMenu->addAction(keyFrameCreateLayerNext);
 	animationLayerMenu->addAction(keyFrameCreateLayerPrev);
@@ -4398,7 +5826,7 @@ void MainWindow::setupActions()
 	animationMenu->addAction(trackBelow);
 
 	m_currentdoctools->addAction(showFlipbook);
-	m_dockLayers->setLayerEditActions({layerAdd, groupAdd, layerDupe, layerMerge, layerProperties, layerDelete, layerSetFillSource, keyFrameSetLayer, keyFrameCreateLayer, keyFrameCreateLayerNext, keyFrameCreateLayerPrev, keyFrameCreateGroup, keyFrameCreateGroupNext, keyFrameCreateGroupPrev, keyFrameDuplicateNext, keyFrameDuplicatePrev, layerKeyFrameGroup});
+	m_dockLayers->setLayerEditActions({layerAdd, groupAdd, layerDupe, layerMerge, layerProperties, layerDelete, layerVisibilityToggle, layerSketchToggle, layerSetFillSource, layerClearFillSource, keyFrameSetLayer, keyFrameCreateLayer, keyFrameCreateLayerNext, keyFrameCreateLayerPrev, keyFrameCreateGroup, keyFrameCreateGroupNext, keyFrameCreateGroupPrev, keyFrameDuplicateNext, keyFrameDuplicatePrev, layerKeyFrameGroup, layerCheckToggle, layerCheckAll, layerUncheckAll});
 	m_dockTimeline->setActions({keyFrameSetLayer, keyFrameSetEmpty, keyFrameCreateLayer, keyFrameCreateLayerNext, keyFrameCreateLayerPrev, keyFrameCreateGroup, keyFrameCreateGroupNext, keyFrameCreateGroupPrev, keyFrameDuplicateNext, keyFrameDuplicatePrev, keyFrameCut, keyFrameCopy, keyFramePaste, keyFrameProperties, keyFrameDelete, keyFrameExposureIncrease, keyFrameExposureDecrease, trackAdd, trackVisible, trackOnionSkin, trackDuplicate, trackRetitle, trackDelete, frameCountSet, framerateSet, frameNext, framePrev, keyFrameNext, keyFramePrev, trackAbove, trackBelow, animationLayerMenu, animationGroupMenu, animationDuplicateMenu}, layerViewNormal, layerViewCurrentFrame, showFlipbook);
 
 	connect(showFlipbook, &QAction::triggered, this, &MainWindow::showFlipbook);
@@ -4487,8 +5915,10 @@ void MainWindow::setupActions()
 
 	QAction *pickertool = makeAction("toolpicker", tr("&Color Picker")).icon("color-picker").statusTip(tr("Pick colors from the image")).shortcut("I").checkable();
 	QAction *lasertool = makeAction("toollaser", tr("&Laser Pointer")).icon("cursor-arrow").statusTip(tr("Point out things on the canvas")).shortcut("L").checkable();
-	QAction *selectiontool = makeAction("toolselectrect", tr("&Select (Rectangular)")).icon("select-rectangular").statusTip(tr("Select area for copying")).shortcut("S").checkable();
-	QAction *lassotool = makeAction("toolselectpolygon", tr("&Select (Free-Form)")).icon("edit-select-lasso").statusTip(tr("Select a free-form area for copying")).shortcut("D").checkable();
+	QAction *selectiontool = makeAction("toolselectrect", tr("&Select")).icon("select-rectangular").statusTip(tr("Select rectangular area")).shortcut("S").checkable();
+	QAction *lassotool = makeAction("toolselectpolygon", tr("&Lasso Select")).icon("edit-select-lasso").statusTip(tr("Select a free-form area")).shortcut("D").checkable();
+	QAction *magicwandtool = makeAction("toolselectmagicwand", tr("&Magic Wand Select")).icon("drawpile_magicwand").statusTip(tr("Select areas with similar colors")).shortcut("W").checkable();
+	QAction *transformtool = makeAction("tooltransform", tr("&Transform Tool")).icon("drawpile_transform").statusTip(tr("Transform selection")).noDefaultShortcut().checkable();
 	QAction *pantool = makeAction("toolpan", tr("Pan")).icon("hand").statusTip(tr("Pan canvas view")).shortcut("P").checkable();
 	QAction *zoomtool = makeAction("toolzoom", tr("Zoom")).icon("edit-find").statusTip(tr("Zoom the canvas view")).shortcut("Z").checkable();
 	QAction *inspectortool = makeAction("toolinspector", tr("Inspector")).icon("help-whatsthis").statusTip(tr("Find out who did it")).shortcut("Ctrl+I").checkable();
@@ -4505,6 +5935,8 @@ void MainWindow::setupActions()
 	m_drawingtools->addAction(lasertool);
 	m_drawingtools->addAction(selectiontool);
 	m_drawingtools->addAction(lassotool);
+	m_drawingtools->addAction(magicwandtool);
+	m_drawingtools->addAction(transformtool);
 	m_drawingtools->addAction(pantool);
 	m_drawingtools->addAction(zoomtool);
 	m_drawingtools->addAction(inspectortool);
@@ -4518,28 +5950,52 @@ void MainWindow::setupActions()
 	QAction *systeminfo = makeAction("systeminfo", tr("System Information…")).noDefaultShortcut();
 	QAction *tableteventlog = makeAction("tableteventlog", tr("Tablet Event Log...")).noDefaultShortcut();
 	QAction *profile = makeAction("profile", tr("Profile...")).noDefaultShortcut();
-	QAction *artificialLag = makeAction("artificiallag", tr("Set Artificial Lag...")).noDefaultShortcut();
-	QAction *artificialDisconnect = makeAction("artificialdisconnect", tr("Artifical Disconnect...")).noDefaultShortcut();
+#ifndef __EMSCRIPTEN__
 	QAction *debugDump = makeAction("debugdump", tr("Record Debug Dumps")).checkable().noDefaultShortcut();
+#endif
 	QAction *openDebugDump = makeAction("opendebugdump", tr("Open Debug Dump...")).noDefaultShortcut();
 	QAction *showNetStats = makeAction("shownetstats", tr("Statistics…")).noDefaultShortcut();
 	devtoolsmenu->addAction(systeminfo);
 	devtoolsmenu->addAction(tableteventlog);
 	devtoolsmenu->addAction(profile);
-	devtoolsmenu->addAction(artificialLag);
-	devtoolsmenu->addAction(artificialDisconnect);
+#ifndef __EMSCRIPTEN__
 	devtoolsmenu->addAction(debugDump);
+#endif
 	devtoolsmenu->addAction(openDebugDump);
 	devtoolsmenu->addAction(showNetStats);
 	connect(devtoolsmenu, &QMenu::aboutToShow, this, &MainWindow::updateDevToolsActions);
 	connect(systeminfo, &QAction::triggered, this, &MainWindow::showSystemInfo);
 	connect(tableteventlog, &QAction::triggered, this, &MainWindow::toggleTabletEventLog);
 	connect(profile, &QAction::triggered, this, &MainWindow::toggleProfile);
-	connect(artificialLag, &QAction::triggered, this, &MainWindow::setArtificialLag);
-	connect(artificialDisconnect, &QAction::triggered, this, &MainWindow::setArtificialDisconnect);
+#ifndef __EMSCRIPTEN__
 	connect(debugDump, &QAction::triggered, this, &MainWindow::toggleDebugDump);
+#endif
 	connect(openDebugDump, &QAction::triggered, this, &MainWindow::openDebugDump);
 	connect(showNetStats, &QAction::triggered, m_netstatus, &widgets::NetStatus::showNetStats);
+
+	// clang-format on
+	if(DrawpileApp::isEnvTrue("DRAWPILE_DEV_MODE")) {
+		QAction *artificialLag =
+			makeAction("artificiallag", tr("Set Artificial Lag..."))
+				.noDefaultShortcut();
+		QAction *artificialDisconnect =
+			makeAction("artificialdisconnect", tr("Artifical Disconnect..."))
+				.noDefaultShortcut();
+		QAction *causeCrash =
+			makeAction("causecrash", tr("Cause Crash…")).noDefaultShortcut();
+		devtoolsmenu->addSeparator();
+		devtoolsmenu->addAction(artificialLag);
+		devtoolsmenu->addAction(artificialDisconnect);
+		devtoolsmenu->addAction(causeCrash);
+		connect(
+			artificialLag, &QAction::triggered, this,
+			&MainWindow::setArtificialLag);
+		connect(
+			artificialDisconnect, &QAction::triggered, this,
+			&MainWindow::setArtificialDisconnect);
+		connect(causeCrash, &QAction::triggered, this, &MainWindow::causeCrash);
+	}
+	// clang-format off
 
 	QAction *currentEraseMode = makeAction("currenterasemode", tr("Toggle Eraser Mode")).shortcut("Ctrl+E");
 	QAction *currentRecolorMode = makeAction("currentrecolormode", tr("Toggle Recolor Mode")).shortcut("Shift+E");
@@ -4549,10 +6005,32 @@ void MainWindow::setupActions()
 	QAction *resetcolors = makeAction("resetcolors", widgets::DualColorButton::resetText()).statusTip(tr("Set foreground color to black and background color to white")).noDefaultShortcut();
 	QAction *smallerbrush = makeAction("ensmallenbrush", tr("&Decrease Brush Size")).shortcut(Qt::Key_BracketLeft).autoRepeat();
 	QAction *biggerbrush = makeAction("embiggenbrush", tr("&Increase Brush Size")).shortcut(Qt::Key_BracketRight).autoRepeat();
-	QAction *reloadPreset = makeAction("reloadpreset", tr("&Reload Last Brush Preset")).shortcut("Shift+P");
-
-	smallerbrush->setAutoRepeat(true);
-	biggerbrush->setAutoRepeat(true);
+	QAction *reloadPreset = makeAction("reloadpreset", tr("&Reset Brush")).icon("view-refresh").shortcut("Shift+P");
+	// clang-format on
+	QAction *reloadPresetSlots =
+		makeAction("reloadpresetslots", tr("Reset All Brush &Slots"))
+			.noDefaultShortcut();
+	QAction *reloadAllPresets =
+		makeAction("reloadallpresets", tr("Reset All &Brushes"))
+			.shortcut("Shift+Alt+P");
+	QAction *nextPreset =
+		makeAction("nextpreset", tr("&Next Brush")).shortcut(".").autoRepeat();
+	QAction *previousPreset = makeAction("prevpreset", tr("&Previous Brush"))
+								  .shortcut(",")
+								  .autoRepeat();
+	QAction *nextTag = makeAction("nexttag", tr("Next Brush Tag"))
+						   .noDefaultShortcut()
+						   .autoRepeat();
+	QAction *previousTag = makeAction("prevtag", tr("Previous Brush Tag"))
+							   .noDefaultShortcut()
+							   .autoRepeat();
+	QAction *nextSlot = makeAction("nextslot", tr("Next Brush Slot"))
+							.noDefaultShortcut()
+							.autoRepeat();
+	QAction *previousSlot = makeAction("prevslot", tr("Previous Brush Slot"))
+								.noDefaultShortcut()
+								.autoRepeat();
+	// clang-format off
 
 	connect(currentEraseMode, &QAction::triggered, m_dockToolSettings, &docks::ToolSettings::toggleEraserMode);
 	connect(currentRecolorMode, &QAction::triggered, m_dockToolSettings, &docks::ToolSettings::toggleRecolorMode);
@@ -4563,7 +6041,15 @@ void MainWindow::setupActions()
 
 	connect(smallerbrush, &QAction::triggered, this, [this]() { m_dockToolSettings->stepAdjustCurrent1(false); });
 	connect(biggerbrush, &QAction::triggered, this, [this]() { m_dockToolSettings->stepAdjustCurrent1(true); });
-	connect(reloadPreset, &QAction::triggered, m_dockToolSettings->brushSettings(), &tools::BrushSettings::reloadPreset);
+	connect(reloadPreset, &QAction::triggered, m_dockToolSettings->brushSettings(), &tools::BrushSettings::resetPreset);
+	connect(
+		reloadPresetSlots, &QAction::triggered,
+		m_dockToolSettings->brushSettings(),
+		&tools::BrushSettings::resetPresetsInAllSlots);
+	connect(
+		reloadAllPresets, &QAction::triggered,
+		m_dockBrushPalette,
+		&docks::BrushPalette::resetAllPresets);
 
 	toolshortcuts->addAction(currentEraseMode);
 	toolshortcuts->addAction(currentRecolorMode);
@@ -4574,6 +6060,14 @@ void MainWindow::setupActions()
 	toolshortcuts->addAction(smallerbrush);
 	toolshortcuts->addAction(biggerbrush);
 	toolshortcuts->addAction(reloadPreset);
+	toolshortcuts->addAction(reloadPresetSlots);
+	toolshortcuts->addAction(reloadAllPresets);
+	toolshortcuts->addAction(nextPreset);
+	toolshortcuts->addAction(previousPreset);
+	toolshortcuts->addAction(nextTag);
+	toolshortcuts->addAction(previousTag);
+	toolshortcuts->addAction(nextSlot);
+	toolshortcuts->addAction(previousSlot);
 
 	m_toolBarDraw = new QToolBar(tr("Drawing tools"));
 	m_toolBarDraw->setObjectName("drawtoolsbar");
@@ -4607,6 +6101,11 @@ void MainWindow::setupActions()
 		}
 	}
 
+	m_dockToolSettings->brushSettings()->setActions(
+		reloadPreset, reloadPresetSlots, reloadAllPresets, nextSlot, previousSlot);
+	m_dockBrushPalette->setActions(
+		nextPreset, previousPreset, nextTag, previousTag);
+
 	m_smallScreenSpacer = new QWidget;
 	m_smallScreenSpacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 	m_toolBarFile->insertWidget(m_toolBarFile->actions()[0], m_smallScreenSpacer);
@@ -4623,8 +6122,8 @@ void MainWindow::setupActions()
 	// Help menu
 	//
 	QAction *homepage = makeAction("dphomepage", tr("&Homepage")).statusTip(cmake_config::website()).noDefaultShortcut();
-	QAction *tablettester = makeAction("tablettester", tr("Tablet Tester")).noDefaultShortcut();
-	QAction *touchtester = makeAction("touchtester", tr("Touch Tester")).noDefaultShortcut();
+	QAction *tablettester = makeAction("tablettester", tr("Tablet Tester")).icon("input-tablet").noDefaultShortcut();
+	QAction *touchtester = makeAction("touchtester", tr("Touch Tester")).icon("input-touchscreen").noDefaultShortcut();
 	QAction *showlogfile = makeAction("showlogfile", tr("Log File")).noDefaultShortcut();
 	QAction *about = makeAction("dpabout", tr("&About Drawpile")).menuRole(QAction::AboutRole).noDefaultShortcut();
 	QAction *aboutqt = makeAction("aboutqt", tr("About &Qt")).menuRole(QAction::AboutQtRole).noDefaultShortcut();
@@ -4641,37 +6140,14 @@ void MainWindow::setupActions()
 		versioncheck, &QAction::triggered, this, &MainWindow::checkForUpdates);
 #endif
 
-	connect(tablettester, &QAction::triggered, [this]() {
-		dialogs::TabletTestDialog *ttd=nullptr;
-		// Check if dialog is already open
-		for(QWidget *toplevel : qApp->topLevelWidgets()) {
-			ttd = qobject_cast<dialogs::TabletTestDialog*>(toplevel);
-			if(ttd)
-				break;
-		}
-		if(!ttd) {
-			ttd = new dialogs::TabletTestDialog;
-			ttd->setAttribute(Qt::WA_DeleteOnClose);
-		}
-		utils::showWindow(ttd, shouldShowDialogMaximized());
-		ttd->raise();
-	});
-
-	connect(touchtester, &QAction::triggered, [this] {
-		dialogs::TouchTestDialog *ttd = nullptr;
-		for(QWidget *toplevel : qApp->topLevelWidgets()) {
-			ttd = qobject_cast<dialogs::TouchTestDialog*>(toplevel);
-			if(ttd) {
-				break;
-			}
-		}
-		if(!ttd) {
-			ttd = new dialogs::TouchTestDialog;
-			ttd->setAttribute(Qt::WA_DeleteOnClose);
-		}
-		utils::showWindow(ttd, shouldShowDialogMaximized());
-		ttd->raise();
-	});
+	// clang-format on
+	connect(
+		tablettester, &QAction::triggered, this,
+		std::bind(&MainWindow::showTabletTestDialog, this, this));
+	connect(
+		touchtester, &QAction::triggered, this,
+		std::bind(&MainWindow::showTouchTestDialog, this, this));
+	// clang-format off
 
 	connect(showlogfile, &QAction::triggered, [this] {
 		QString logFilePath = utils::logFilePath();
@@ -4723,25 +6199,39 @@ void MainWindow::setupActions()
 	helpmenu->addAction(versioncheck);
 #endif
 
-	// Brush slot shortcuts
+	// clang-format on
+	// Hooks to disable menu actions the user doesn't have permission for when
+	// the menus are shown and then reenable them afterwards so that shortcuts
+	// still attempt to activate them and trigger a permission denied message.
+	for(QMenu *menu :
+		{filemenu, editmenu, viewmenu, layerMenu, selectMenu, animationMenu,
+		 sessionmenu, toolsmenu, helpmenu}) {
+		connect(menu, &QMenu::aboutToShow, this, &MainWindow::aboutToShowMenu);
+		connect(menu, &QMenu::aboutToHide, this, &MainWindow::aboutToHideMenu);
+	}
 
+	// Brush slot shortcuts
 	m_brushSlots = new QActionGroup(this);
-	for(int i=0;i<6;++i) {
-		QAction *q = new QAction(tr("Brush slot #%1").arg(i+1), this);
+	for(int i = 0; i < 10; ++i) {
+		QAction *q = new QAction(tr("Brush slot #%1").arg(i + 1), this);
 		q->setAutoRepeat(false);
-		q->setObjectName(QString("quicktoolslot-%1").arg(i));
-		q->setShortcut(QKeySequence(QString::number(i+1)));
+		q->setObjectName(QStringLiteral("quicktoolslot-%1").arg(i));
+		q->setShortcut(QKeySequence(QString::number((i + 1) % 10)));
 		q->setProperty("toolslotidx", i);
-		CustomShortcutModel::registerCustomizableAction(q->objectName(), q->text(), q->shortcut(), QKeySequence());
+		CustomShortcutModel::registerCustomizableAction(
+			q->objectName(), q->text(), q->icon(), q->shortcut(),
+			QKeySequence());
 		m_brushSlots->addAction(q);
 		addAction(q);
 		// Swapping with the eraser slot doesn't make sense.
-		if(i != 5) {
-			QAction *s = new QAction{tr("Swap With Brush Slot #%1").arg(i +1 ), this};
+		if(i != 9) {
+			QAction *s =
+				new QAction(tr("Swap With Brush Slot #%1").arg(i + 1), this);
 			s->setAutoRepeat(false);
 			s->setObjectName(QStringLiteral("swapslot%1").arg(i));
 			CustomShortcutModel::registerCustomizableAction(
-				s->objectName(), s->text(), QKeySequence(), QKeySequence());
+				s->objectName(), s->text(), s->icon(), QKeySequence(),
+				QKeySequence());
 			addAction(s);
 			connect(s, &QAction::triggered, this, [this, i] {
 				m_dockToolSettings->brushSettings()->swapWithSlot(i);
@@ -4752,6 +6242,7 @@ void MainWindow::setupActions()
 		m_dockToolSettings->setToolSlot(a->property("toolslotidx").toInt());
 		m_toolChangeTime.start();
 	});
+	// clang-format off
 
 	// Color swatch shortcuts
 	for(int i = 0; i < docks::ToolSettings::LASTUSED_COLOR_COUNT; ++i) {
@@ -4771,7 +6262,9 @@ void MainWindow::setupActions()
 		act->installEventFilter(m_tempToolSwitchShortcut);
 
 	// Other shortcuts
-	QAction *finishStrokeShortcut = makeAction("finishstroke", tr("Finish action")).shortcut(Qt::Key_Return);
+	QAction *finishStrokeShortcut =
+		makeAction("finishstroke", tr("Finish action"))
+			.shortcut(Qt::Key_Return, Qt::Key_Enter);
 	connect(finishStrokeShortcut, &QAction::triggered,
 			m_doc->toolCtrl(), &tools::ToolController::finishMultipartDrawing);
 
@@ -4780,13 +6273,17 @@ void MainWindow::setupActions()
 			m_doc->toolCtrl(), &tools::ToolController::cancelMultipartDrawing);
 
 	QAction *focusCanvas = makeAction("focuscanvas", tr("Focus canvas")).shortcut(CTRL_KEY | Qt::Key_Tab);
-	connect(focusCanvas, &QAction::triggered, this, [this]{
+	// clang-format on
+	connect(focusCanvas, &QAction::triggered, this, [this] {
 		m_canvasView->viewWidget()->setFocus();
 	});
 
-	const QList<QAction *> globalDockActions = {sideTabDocks, hideDocks, hideDockTitleBars};
-	for(auto *dw : findChildren<QDockWidget *>(QString(), Qt::FindDirectChildrenOnly)) {
-		if(auto *titlebar = qobject_cast<docks::TitleWidget *>(dw->titleBarWidget())) {
+	const QList<QAction *> globalDockActions = {
+		sideTabDocks, hideDocks, arrangeDocks, nullptr, layoutsAction};
+	for(docks::DockBase *dw : findChildren<docks::DockBase *>(
+			QString(), Qt::FindDirectChildrenOnly)) {
+		if(docks::TitleWidget *titlebar =
+			   qobject_cast<docks::TitleWidget *>(dw->actualTitleBarWidget())) {
 			titlebar->addGlobalDockActions(globalDockActions);
 		}
 	}
@@ -4805,12 +6302,32 @@ void MainWindow::setupActions()
 		singleGroup->addAction(newdocument);
 		singleGroup->addAction(open);
 		singleGroup->addAction(start);
-		singleGroup->addAction(importOldAnimation);
+#ifndef __EMSCRIPTEN__
+		singleGroup->addAction(importAnimationFrames);
+#endif
+		singleGroup->addAction(importAnimationLayers);
 		singleGroup->addAction(host);
 		singleGroup->addAction(browse);
 	}
 
 	updateInterfaceModeActions();
+}
+
+void MainWindow::setupBrushShortcuts()
+{
+	brushes::BrushPresetModel *brushPresetModel =
+		dpApp().brushPresets()->presetModel();
+	brushPresetModel->getShortcutActions(
+		std::bind(&MainWindow::addBrushShortcut, this, _1, _2, _3));
+	connect(
+		brushPresetModel, &brushes::BrushPresetModel::shortcutActionAdded, this,
+		&MainWindow::addBrushShortcut);
+	connect(
+		brushPresetModel, &brushes::BrushPresetModel::shortcutActionChanged,
+		this, &MainWindow::changeBrushShortcut);
+	connect(
+		brushPresetModel, &brushes::BrushPresetModel::shortcutActionRemoved,
+		this, &MainWindow::removeBrushShortcut);
 }
 
 void MainWindow::updateInterfaceModeActions()
@@ -4845,6 +6362,7 @@ void MainWindow::updateInterfaceModeActions()
 		m_smallScreenEditActions.clear();
 	}
 }
+// clang-format off
 
 void MainWindow::reenableUpdates()
 {
@@ -4858,17 +6376,25 @@ void MainWindow::reenableUpdates()
 	}
 }
 
+// clang-format on
 void MainWindow::keepCanvasPosition(const std::function<void()> &block)
 {
 	QWidget *canvasWidget = m_canvasView->viewWidget();
 	QPoint centralPosBefore = centralWidget()->pos();
 	QSize canvasSizeBefore = canvasWidget->size();
+	QPointF offsetBefore = m_canvasView->viewTransformOffset();
+	QPoint referencePosition =
+		m_dockReference ? m_dockReference->scrollPosition() : QPoint();
 	block();
+	if(m_dockReference) {
+		m_dockReference->setScrollPosition(referencePosition);
+	}
 	QPoint centralPosDelta = centralWidget()->pos() - centralPosBefore;
 	QSize canvasSizeDelta = canvasWidget->size() - canvasSizeBefore;
+	QPointF offsetDelta = m_canvasView->viewTransformOffset() - offsetBefore;
 	emit viewShifted(
-		centralPosDelta.x() + canvasSizeDelta.width() / 2.0,
-		centralPosDelta.y() + canvasSizeDelta.height() / 2.0);
+		centralPosDelta.x() + canvasSizeDelta.width() / 2.0 - offsetDelta.x(),
+		centralPosDelta.y() + canvasSizeDelta.height() / 2.0 - offsetDelta.y());
 }
 
 void MainWindow::createDocks()
@@ -4893,18 +6419,21 @@ void MainWindow::createDocks()
 
 	// Create color docks
 	//: "Wheel" refers to the color wheel.
-	m_dockColorSpinner = new docks::ColorSpinnerDock(tr("Wheel"), this);
+	m_dockColorSpinner = new docks::ColorSpinnerDock(this);
 	m_dockColorSpinner->setObjectName("colorspinnerdock");
 	m_dockColorSpinner->setAllowedAreas(Qt::AllDockWidgetAreas);
 
-	m_dockColorPalette = new docks::ColorPaletteDock(tr("Palette"), this);
+	m_dockColorPalette = new docks::ColorPaletteDock(this);
 	m_dockColorPalette->setObjectName("colorpalettedock");
 	m_dockColorPalette->setAllowedAreas(Qt::AllDockWidgetAreas);
 
-	//: "Sliders" refers to the RGB and HSV sliders.
-	m_dockColorSliders = new docks::ColorSliderDock(tr("Sliders"), this);
+	m_dockColorSliders = new docks::ColorSliderDock(this);
 	m_dockColorSliders->setObjectName("colorsliderdock");
 	m_dockColorSliders->setAllowedAreas(Qt::AllDockWidgetAreas);
+
+	m_dockColorCircle = new docks::ColorCircleDock(this);
+	m_dockColorCircle->setObjectName("colorcircledock");
+	m_dockColorCircle->setAllowedAreas(Qt::AllDockWidgetAreas);
 
 	// Create layer list
 	m_dockLayers = new docks::LayerList(this);
@@ -4922,9 +6451,13 @@ void MainWindow::createDocks()
 	m_dockTimeline->setAllowedAreas(Qt::AllDockWidgetAreas);
 
 	// Create onion skin settings
-	m_dockOnionSkins = new docks::OnionSkinsDock(tr("Onion Skins"), this);
+	m_dockOnionSkins = new docks::OnionSkinsDock(this);
 	m_dockOnionSkins->setObjectName("onionskins");
 	m_dockOnionSkins->setAllowedAreas(Qt::AllDockWidgetAreas);
+
+	m_dockReference = new docks::ReferenceDock(this);
+	m_dockReference->setObjectName("referencedock");
+	m_dockReference->setAllowedAreas(Qt::AllDockWidgetAreas);
 }
 
 void MainWindow::resetDefaultDocks()
@@ -4939,6 +6472,12 @@ void MainWindow::resetDefaultDocks()
 	m_dockColorPalette->show();
 	addDockWidget(Qt::RightDockWidgetArea, m_dockColorSliders);
 	m_dockColorSliders->show();
+	addDockWidget(Qt::RightDockWidgetArea, m_dockColorCircle);
+	m_dockColorCircle->show();
+	addDockWidget(Qt::RightDockWidgetArea, m_dockReference);
+	m_dockReference->show();
+	tabifyDockWidget(m_dockReference, m_dockColorCircle);
+	tabifyDockWidget(m_dockColorCircle, m_dockColorPalette);
 	tabifyDockWidget(m_dockColorPalette, m_dockColorSliders);
 	tabifyDockWidget(m_dockColorSliders, m_dockColorSpinner);
 	addDockWidget(Qt::RightDockWidgetArea, m_dockLayers);
@@ -5040,6 +6579,7 @@ bool MainWindow::isSmallScreenModeSize(const QSize &s)
 void MainWindow::switchInterfaceMode(bool smallScreenMode)
 {
 	setUpdatesEnabled(false);
+	finishArrangingDocks();
 	saveSplitterState();
 	saveWindowState();
 	m_smallScreenMode = smallScreenMode;
@@ -5113,6 +6653,8 @@ void MainWindow::switchInterfaceMode(bool smallScreenMode)
 	m_canvasView->setShowToggleItems(smallScreenMode);
 	updateInterfaceModeActions();
 	reenableUpdates();
+
+	emit smallScreenModeChanged(smallScreenMode);
 }
 
 bool MainWindow::shouldShowDialogMaximized() const
@@ -5122,4 +6664,118 @@ bool MainWindow::shouldShowDialogMaximized() const
 #else
 	return m_smallScreenMode && isMaximized();
 #endif
+}
+
+void MainWindow::startIntendedDockStateDebounce()
+{
+	if(!m_updatingDockState && !m_smallScreenMode &&
+	   m_hiddenDockState.isEmpty()) {
+		m_updateIntendedDockStateDebounce.start();
+	} else {
+		m_updateIntendedDockStateDebounce.stop();
+	}
+}
+
+void MainWindow::updateIntendedDockState()
+{
+	m_updateIntendedDockStateDebounce.stop();
+	if(!m_updatingDockState && !m_smallScreenMode &&
+	   m_hiddenDockState.isEmpty() && canRememberDockStateFromWindow()) {
+		m_intendedDockState = saveState();
+	}
+}
+
+bool MainWindow::canRememberDockStateFromWindow() const
+{
+	// We only really want to save intended dock states from maximized windows.
+	// On Linux, depending on your window manager, you may not have the concept
+	// of a maximized window, so we just always remember the dock state. On
+	// Android and in the browser, the window is always full screen anyway.
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+	return isMaximized() || isFullScreen();
+#else
+	return true;
+#endif
+}
+
+void MainWindow::restoreIntendedDockState()
+{
+	QScopedValueRollback<bool> rollback(m_updatingDockState, true);
+	m_restoreIntendedDockStateDebounce.stop();
+	if(!m_smallScreenMode && m_hiddenDockState.isEmpty() &&
+	   !m_intendedDockState.isEmpty()) {
+		restoreState(m_intendedDockState);
+	}
+}
+
+void MainWindow::startRefitWindowDebounce()
+{
+#ifdef SINGLE_MAIN_WINDOW
+	if(!m_refitting) {
+		m_refitWindowDebounce.start();
+	}
+#endif
+}
+
+void MainWindow::refitWindow()
+{
+#ifdef SINGLE_MAIN_WINDOW
+	if(!m_refitting) {
+		QScopedValueRollback<bool> rollback(m_refitting, true);
+		m_refitWindowDebounce.stop();
+		QCoreApplication::processEvents();
+		resize(compat::widgetScreen(*this)->availableSize());
+	}
+#endif
+}
+
+void MainWindow::deactivateAllDocks()
+{
+	for(const docks::DockBase *dw : findChildren<const docks::DockBase *>(
+			QString(), Qt::FindDirectChildrenOnly)) {
+		QAction *action = dw->toggleViewAction();
+		if(action->isChecked()) {
+			action->trigger();
+		}
+	}
+}
+
+void MainWindow::prepareDockTabUpdate()
+{
+	if(!m_dockTabUpdatePending) {
+		m_dockTabUpdatePending = true;
+		emit dockTabUpdateRequested();
+	}
+}
+
+void MainWindow::updateDockTabs()
+{
+	m_dockTabUpdatePending = false;
+	bool showIcons =
+		m_smallScreenMode || getAction("docktabicons")->isChecked();
+
+	QHash<quintptr, docks::DockBase *> docksByTabId;
+	for(docks::DockBase *dw : findChildren<docks::DockBase *>(
+			QString(), Qt::FindDirectChildrenOnly)) {
+		dw->setShowIcons(showIcons);
+		if(!dw->isFloating()) {
+			docksByTabId.insert(
+				quintptr(qobject_cast<const QDockWidget *>(dw)), dw);
+		}
+	}
+
+	for(QTabBar *tabBar :
+		findChildren<QTabBar *>(QString(), Qt::FindDirectChildrenOnly)) {
+		int count = tabBar->count();
+		for(int i = 0; i < count; ++i) {
+			quintptr value = tabBar->tabData(i).value<quintptr>();
+			QHash<quintptr, docks::DockBase *>::iterator it =
+				docksByTabId.find(value);
+			if(it != docksByTabId.end()) {
+				tabBar->setTabIcon(
+					i, showIcons ? it.value()->tabIcon() : QIcon());
+				docksByTabId.erase(it);
+			}
+		}
+	}
 }

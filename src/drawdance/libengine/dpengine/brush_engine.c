@@ -92,6 +92,9 @@ struct DP_BrushEngine {
     struct {
         unsigned int context_id;
         float zoom;
+        float angle_rad;
+        bool mirror;
+        bool flip;
         bool in_progress;
         long long last_time_msec;
     } stroke;
@@ -134,6 +137,8 @@ struct DP_BrushEngine {
             float last_pressure;
             float last_velocity;
             float last_distance;
+            bool last_left;
+            bool last_up;
             int32_t dab_x;
             int32_t dab_y;
             uint32_t dab_color;
@@ -388,16 +393,44 @@ static void add_dab_pixel(DP_BrushEngine *be, DP_ClassicBrush *cb, int x, int y,
 
 static void add_dab_soft(DP_BrushEngine *be, DP_ClassicBrush *cb, float x,
                          float y, float pressure, float velocity,
-                         float distance)
+                         float distance, bool left, bool up)
 {
     uint16_t dab_size =
         DP_classic_brush_soft_dab_size_at(cb, pressure, velocity, distance);
     uint8_t dab_opacity =
         DP_classic_brush_dab_opacity_at(cb, pressure, velocity, distance);
-    // Disregard infinitesimal or fully opaque dabs. 26 is a radius of 0.1.
+    // Disregard infinitesimal or fully transparent dabs. 26 is a radius of 0.1.
     if (dab_size >= 26 && dab_opacity > 0) {
-        int32_t dab_x = DP_float_to_int32(x * 4.0f);
-        int32_t dab_y = DP_float_to_int32(y * 4.0f);
+        // The brush mask rendering has some unsightly discontinuities between
+        // fractions of a radius and the next full step, causing an unsightly
+        // jagged look between them. We can't fix the brush rendering directly
+        // because that would break compatibility, so instead we fudge the
+        // positioning to compensate.
+        float rrem = fmodf(dab_size / 256.0f, 1.0f);
+        if (rrem < 0.00001f) {
+            rrem = 1.0f;
+        }
+
+        float full_fudge = -0.72f;
+        float half_fudge = -0.36f;
+        float fudge_x, fudge_y;
+        if (left && up) {
+            fudge_x = fudge_y = rrem * full_fudge;
+        }
+        else if (!left && up) {
+            fudge_x = rrem * half_fudge;
+            fudge_y = rrem * full_fudge;
+        }
+        else if (!left && !up) {
+            fudge_x = rrem * full_fudge;
+            fudge_y = rrem * half_fudge;
+        }
+        else {
+            fudge_x = fudge_y = rrem * half_fudge;
+        }
+
+        int32_t dab_x = DP_float_to_int32((x + fudge_x) * 4.0f) + (int32_t)3;
+        int32_t dab_y = DP_float_to_int32((y + fudge_y) * 4.0f) + (int32_t)2;
         uint32_t dab_color = combine_upixel_float(be->classic.smudge_color);
 
         int used = be->dabs.used;
@@ -650,6 +683,70 @@ static void get_color_mypaint(MyPaintSurface *self, float x, float y,
 }
 
 
+// The MyPaint brush engine sometimes ignores the first stroke issued. We do a
+// dummy stroke to begin with to get that out of the way, these dummy functions
+// here just accept the stroke and throw it away.
+
+static int add_dab_mypaint_pigment_dummy(
+    DP_UNUSED MyPaintSurface2 *self, DP_UNUSED float x, DP_UNUSED float y,
+    DP_UNUSED float radius, DP_UNUSED float color_r, DP_UNUSED float color_g,
+    DP_UNUSED float color_b, DP_UNUSED float opaque, DP_UNUSED float hardness,
+    DP_UNUSED float alpha_eraser, DP_UNUSED float aspect_ratio,
+    DP_UNUSED float angle, DP_UNUSED float lock_alpha, DP_UNUSED float colorize,
+    DP_UNUSED float posterize, DP_UNUSED float posterize_num,
+    DP_UNUSED float paint)
+{
+    return 1;
+}
+
+static int add_dab_mypaint_dummy(MyPaintSurface *self, float x, float y,
+                                 float radius, float color_r, float color_g,
+                                 float color_b, float opaque, float hardness,
+                                 float alpha_eraser, float aspect_ratio,
+                                 float angle, float lock_alpha, float colorize)
+{
+    return add_dab_mypaint_pigment_dummy(
+        (MyPaintSurface2 *)self, x, y, radius, color_r, color_g, color_b,
+        opaque, hardness, alpha_eraser, aspect_ratio, angle, lock_alpha,
+        colorize, 0.0f, 0.0f, 0.0f);
+}
+
+static void get_color_mypaint_pigment_dummy(
+    DP_UNUSED MyPaintSurface2 *self, DP_UNUSED float x, DP_UNUSED float y,
+    DP_UNUSED float radius, float *color_r, float *color_g, float *color_b,
+    float *color_a, DP_UNUSED float paint)
+{
+    *color_r = 0.0f;
+    *color_g = 0.0f;
+    *color_b = 0.0f;
+    *color_a = 0.0f;
+}
+
+static void get_color_mypaint_dummy(MyPaintSurface *self, float x, float y,
+                                    float radius, float *color_r,
+                                    float *color_g, float *color_b,
+                                    float *color_a)
+{
+    get_color_mypaint_pigment_dummy((MyPaintSurface2 *)self, x, y, radius,
+                                    color_r, color_g, color_b, color_a, 0.0f);
+}
+
+static void issue_dummy_mypaint_stroke(MyPaintBrush *mb)
+{
+    MyPaintSurface2 surface = {{add_dab_mypaint_dummy, get_color_mypaint_dummy,
+                                NULL, NULL, NULL, NULL, 0},
+                               add_dab_mypaint_pigment_dummy,
+                               get_color_mypaint_pigment_dummy,
+                               NULL};
+    mypaint_brush_reset(mb);
+    mypaint_brush_new_stroke(mb);
+    mypaint_brush_stroke_to_2(mb, &surface, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+                              1000.0f, 1.0f, 0.0f, 0.0f);
+    mypaint_brush_stroke_to_2(mb, &surface, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0,
+                              1.0f, 0.0f, 0.0f);
+}
+
+
 DP_BrushEngine *
 DP_brush_engine_new(DP_BrushEnginePushMessageFn push_message,
                     DP_BrushEnginePollControlFn poll_control_or_null,
@@ -669,7 +766,7 @@ DP_brush_engine_new(DP_BrushEnginePushMessageFn push_message,
          add_dab_mypaint_pigment,
          get_color_mypaint_pigment,
          NULL},
-        {0, 1.0f, false, 0},
+        {0, 1.0f, 0.0f, false, false, false, 0},
         {false,
          0,
          0,
@@ -690,6 +787,7 @@ DP_brush_engine_new(DP_BrushEnginePushMessageFn push_message,
         user};
     DP_queue_init(&be->stabilizer.queue, 128, sizeof(DP_BrushPoint));
     DP_vector_init(&be->stabilizer.points, 128, sizeof(DP_BrushPoint));
+    issue_dummy_mypaint_stroke(be->mypaint_brush);
     return be;
 }
 
@@ -966,7 +1064,8 @@ void DP_brush_engine_dabs_flush(DP_BrushEngine *be)
 
 
 void DP_brush_engine_stroke_begin(DP_BrushEngine *be, unsigned int context_id,
-                                  bool push_undo_point, float zoom)
+                                  bool push_undo_point, bool mirror, bool flip,
+                                  float zoom, float angle)
 {
     DP_ASSERT(be);
     DP_ASSERT(!be->stroke.in_progress);
@@ -976,6 +1075,11 @@ void DP_brush_engine_stroke_begin(DP_BrushEngine *be, unsigned int context_id,
 
     be->stroke.context_id = context_id;
     be->stroke.zoom = zoom;
+    // We currently only use the view angle for MyPaint brushes, which take it
+    // as radians (and then convert it back to degrees again internally.)
+    be->stroke.angle_rad = DP_double_to_float(angle * M_PI / 180.0);
+    be->stroke.mirror = mirror;
+    be->stroke.flip = flip;
     if (push_undo_point) {
         be->push_message(be->user, DP_msg_undo_point_new(context_id));
     }
@@ -1145,7 +1249,7 @@ static void first_dab_soft(DP_BrushEngine *be, DP_ClassicBrush *cb, float x,
                            float y, float pressure)
 {
     be->classic.soft_length = 0.0f;
-    add_dab_soft(be, cb, x, y, pressure, 0.0f, 0.0f);
+    add_dab_soft(be, cb, x, y, pressure, 0.0f, 0.0f, false, false);
 }
 
 static void stroke_soft(DP_BrushEngine *be, DP_ClassicBrush *cb,
@@ -1157,6 +1261,25 @@ static void stroke_soft(DP_BrushEngine *be, DP_ClassicBrush *cb,
     float diff_x = x - last_x;
     float diff_y = y - last_y;
     float dist = hypotf(diff_x, diff_y);
+
+    bool left;
+    if (x == last_x) {
+        left = be->classic.last_left;
+    }
+    else {
+        left = x < last_x;
+        be->classic.last_left = left;
+    }
+
+    bool up;
+    if (y == last_y) {
+        up = be->classic.last_up;
+    }
+    else {
+        up = y < last_y;
+        be->classic.last_up = up;
+    }
+
     if (dist >= 0.001f) {
         float dx = diff_x / dist;
         float dy = diff_y / dist;
@@ -1188,7 +1311,7 @@ static void stroke_soft(DP_BrushEngine *be, DP_ClassicBrush *cb,
 
             update_classic_smudge(be, cb, lc, dab_x, dab_y, dab_p, dab_v,
                                   dab_d);
-            add_dab_soft(be, cb, dab_x, dab_y, dab_p, dab_v, dab_d);
+            add_dab_soft(be, cb, dab_x, dab_y, dab_p, dab_v, dab_d, left, up);
 
             dab_x += dx * spacing;
             dab_y += dy * spacing;
@@ -1218,6 +1341,8 @@ static void stroke_to_classic(
     else {
         be->classic.last_velocity = 0.0f;
         be->classic.last_distance = 0.0f;
+        be->classic.last_left = false;
+        be->classic.last_up = false;
         be->stroke.in_progress = true;
         bool colorpick = cb->colorpick
                       && DP_classic_brush_blend_mode(cb) != DP_BLEND_MODE_ERASE
@@ -1240,11 +1365,46 @@ static void stroke_to_classic(
 }
 
 
+static void tilt_to_mypaint(float xtilt, float ytilt, float angle, bool mirror,
+                            bool flip, float *out_xtilt, float *out_ytilt)
+{
+    if (xtilt == 0.0f && ytilt == 0.0f) {
+        *out_xtilt = 0.0f;
+        *out_ytilt = 0.0f;
+    }
+    else {
+        float x, y;
+        if (angle == 0.0f) {
+            x = xtilt;
+            y = ytilt;
+        }
+        else {
+            float orientation = atan2f(ytilt, xtilt);
+            float magnitude = hypotf(xtilt, ytilt);
+            if (mirror == flip) {
+                orientation -= angle;
+            }
+            else {
+                orientation += angle;
+            }
+            x = cosf(orientation) * magnitude;
+            y = sinf(orientation) * magnitude;
+        }
+        *out_xtilt = CLAMP(x, -60.0f, 60.0f) / (mirror ? -60.0f : 60.0f);
+        *out_ytilt = CLAMP(y, -60.0f, 60.0f) / (flip ? -60.0f : 60.0f);
+    }
+}
+
 static void stroke_to_mypaint(DP_BrushEngine *be, DP_BrushPoint bp)
 {
     MyPaintBrush *mb = be->mypaint_brush;
     MyPaintSurface2 *surface = &be->mypaint_surface2;
     float zoom = be->stroke.zoom;
+    float angle = be->stroke.angle_rad;
+    float rotation = bp.rotation / 360.0f;
+    float xtilt, ytilt;
+    tilt_to_mypaint(bp.xtilt, bp.ytilt, angle, be->stroke.mirror,
+                    be->stroke.flip, &xtilt, &ytilt);
 
     double delta_sec;
     if (be->stroke.in_progress) {
@@ -1264,13 +1424,13 @@ static void stroke_to_mypaint(DP_BrushEngine *be, DP_BrushPoint bp)
         // you crank up the smoothing really high there and move the pen
         // really fast, you can get strokes from when your pen wasn't on the
         // tablet, which is just weird.
-        mypaint_brush_stroke_to_2(mb, surface, bp.x, bp.y, 0.0f, bp.xtilt,
-                                  bp.ytilt, 1000.0f, zoom, 0.0f, bp.rotation);
+        mypaint_brush_stroke_to_2(mb, surface, bp.x, bp.y, 0.0f, xtilt, ytilt,
+                                  1000.0f, zoom, angle, rotation);
         delta_sec = 0.0;
     }
 
-    mypaint_brush_stroke_to_2(mb, surface, bp.x, bp.y, bp.pressure, bp.xtilt,
-                              bp.ytilt, delta_sec, zoom, 0.0f, bp.rotation);
+    mypaint_brush_stroke_to_2(mb, surface, bp.x, bp.y, bp.pressure, xtilt,
+                              ytilt, delta_sec, zoom, angle, rotation);
 }
 
 static DP_LayerContent *search_layer(DP_CanvasState *cs, int layer_id)

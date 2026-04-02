@@ -1,18 +1,21 @@
 use super::{AclState, DrawContext, Image, Player};
 use crate::{
     dp_error_anyhow, msg::Message, DP_AnnotationList, DP_CanvasState, DP_DocumentMetadata,
-    DP_LayerPropsList, DP_Message, DP_PaintEngine, DP_Pixel8, DP_PlayerResult, DP_Rect,
-    DP_Timeline, DP_canvas_state_decref, DP_paint_engine_free_join, DP_paint_engine_handle_inc,
-    DP_paint_engine_new_inc, DP_paint_engine_playback_begin, DP_paint_engine_playback_play,
+    DP_ImageScaleInterpolation, DP_LayerPropsList, DP_Message, DP_PaintEngine, DP_Pixel8,
+    DP_PlayerResult, DP_Rect, DP_SaveImageType, DP_SelectionSet, DP_Timeline,
+    DP_affected_area_in_bounds, DP_affected_area_make, DP_canvas_state_decref, DP_message_type,
+    DP_paint_engine_free_join, DP_paint_engine_handle_inc, DP_paint_engine_new_inc,
+    DP_paint_engine_playback_begin, DP_paint_engine_playback_play,
     DP_paint_engine_playback_skip_by, DP_paint_engine_playback_step,
     DP_paint_engine_render_everything, DP_paint_engine_reveal_censored_set, DP_paint_engine_tick,
-    DP_paint_engine_view_canvas_state_inc, DP_save, DP_PLAYER_RECORDING_END, DP_PLAYER_SUCCESS,
-    DP_SAVE_IMAGE_ORA, DP_SAVE_RESULT_SUCCESS, DP_TILE_SIZE,
+    DP_paint_engine_view_canvas_state_inc, DP_save, DP_MSG_INTERVAL, DP_MSG_UNDO,
+    DP_PAINT_ENGINE_FILTER_MESSAGE_FLAG_NO_TIME, DP_PLAYER_RECORDING_END, DP_PLAYER_SUCCESS,
+    DP_SAVE_RESULT_SUCCESS, DP_TILE_SIZE,
 };
 use anyhow::Result;
 use std::{
     ffi::{c_int, c_longlong, c_uint, c_void, CString},
-    ptr,
+    ptr::{self, null_mut},
     sync::{
         mpsc::{sync_channel, Receiver, SyncSender},
         Barrier,
@@ -31,6 +34,13 @@ pub struct PaintEngine {
     render_height: usize,
     render_image: Vec<u32>,
     playback_channel: (SyncSender<c_longlong>, Receiver<c_longlong>),
+}
+
+pub type PlaybackCrop = (usize, usize, usize, usize);
+
+struct PlaybackParams {
+    messages: Vec<Message>,
+    crop: Option<PlaybackCrop>,
 }
 
 impl PaintEngine {
@@ -79,6 +89,8 @@ impl PaintEngine {
                 Some(Self::on_playback),
                 None,
                 user.cast(),
+                None,
+                ptr::null_mut(),
                 None,
                 user.cast(),
             )
@@ -170,13 +182,13 @@ impl PaintEngine {
     }
 
     pub fn step_playback(&mut self, steps: i64) -> Result<i64> {
-        self.playback(|paint_engine, user| unsafe {
+        self.playback(None, |paint_engine, user| unsafe {
             DP_paint_engine_playback_step(paint_engine, steps, Some(Self::on_push_message), user)
         })
     }
 
     pub fn skip_playback(&mut self, steps: i64) -> Result<i64> {
-        self.playback(|paint_engine, user| unsafe {
+        self.playback(None, |paint_engine, user| unsafe {
             DP_paint_engine_playback_skip_by(
                 paint_engine,
                 ptr::null_mut(),
@@ -188,20 +200,33 @@ impl PaintEngine {
         })
     }
 
-    pub fn play_playback(&mut self, msecs: i64) -> Result<i64> {
-        self.playback(|paint_engine, user| unsafe {
-            DP_paint_engine_playback_play(paint_engine, msecs, Some(Self::on_push_message), user)
+    pub fn play_playback_timelapse(
+        &mut self,
+        msecs: i64,
+        crop: Option<PlaybackCrop>,
+    ) -> Result<i64> {
+        self.playback(crop, |paint_engine, user| unsafe {
+            DP_paint_engine_playback_play(
+                paint_engine,
+                msecs,
+                Some(Self::on_filter_timelapse_message),
+                Some(Self::on_push_message),
+                user,
+            )
         })
     }
 
-    fn playback<F>(&mut self, func: F) -> Result<i64>
+    fn playback<F>(&mut self, crop: Option<PlaybackCrop>, func: F) -> Result<i64>
     where
         F: FnOnce(*mut DP_PaintEngine, *mut c_void) -> DP_PlayerResult,
     {
-        let mut messages: Vec<Message> = Vec::new();
-        let user: *mut Vec<Message> = &mut messages;
+        let mut params = PlaybackParams {
+            messages: Vec::new(),
+            crop,
+        };
+        let user: *mut PlaybackParams = &mut params;
         Self::check_player_result(func(self.paint_engine, user.cast()))?;
-        self.handle(false, true, &mut messages);
+        self.handle(false, true, &mut params.messages);
         Ok(self.playback_channel.1.recv().unwrap())
     }
 
@@ -227,9 +252,35 @@ impl PaintEngine {
         }
     }
 
+    extern "C" fn on_filter_timelapse_message(user: *mut c_void, msg: *mut DP_Message) -> c_uint {
+        let msg_type = unsafe { DP_message_type(msg) };
+        if msg_type == DP_MSG_INTERVAL || msg_type == DP_MSG_UNDO {
+            // Don't delay timelapse from dead air or undo/redo.
+            DP_PAINT_ENGINE_FILTER_MESSAGE_FLAG_NO_TIME
+        } else {
+            let params = unsafe { user.cast::<PlaybackParams>().as_mut().unwrap_unchecked() };
+            if let Some((x, y, width, height)) = params.crop {
+                let aa = unsafe { DP_affected_area_make(msg, null_mut()) };
+                if !unsafe {
+                    DP_affected_area_in_bounds(
+                        &aa,
+                        x as c_int,
+                        y as c_int,
+                        width as c_int,
+                        height as c_int,
+                    )
+                } {
+                    // Don't delay timelapses from stuff happening outside of the cropped area.
+                    return DP_PAINT_ENGINE_FILTER_MESSAGE_FLAG_NO_TIME;
+                }
+            };
+            0
+        }
+    }
+
     extern "C" fn on_push_message(user: *mut c_void, msg: *mut DP_Message) {
-        let messages = unsafe { user.cast::<Vec<Message>>().as_mut().unwrap_unchecked() };
-        messages.push(Message::new_noinc(msg));
+        let params = unsafe { user.cast::<PlaybackParams>().as_mut().unwrap_unchecked() };
+        params.messages.push(Message::new_noinc(msg));
     }
 
     extern "C" fn on_acls_changed(_user: *mut c_void, _acl_change_flags: c_int) {}
@@ -264,6 +315,7 @@ impl PaintEngine {
                 Some(Self::on_annotations_changed),
                 Some(Self::on_document_metadata_changed),
                 Some(Self::on_timeline_changed),
+                Some(Self::on_selections_changed),
                 Some(Self::on_cursor_moved),
                 Some(Self::on_default_layer_set),
                 Some(Self::on_undo_depth_limit_set),
@@ -282,6 +334,7 @@ impl PaintEngine {
     extern "C" fn on_annotations_changed(_user: *mut c_void, _al: *mut DP_AnnotationList) {}
     extern "C" fn on_document_metadata_changed(_user: *mut c_void, _dm: *mut DP_DocumentMetadata) {}
     extern "C" fn on_timeline_changed(_user: *mut c_void, _tl: *mut DP_Timeline) {}
+    extern "C" fn on_selections_changed(_user: *mut c_void, _ss_or_null: *mut DP_SelectionSet) {}
     extern "C" fn on_cursor_moved(
         _user: *mut c_void,
         _flags: c_uint,
@@ -295,15 +348,16 @@ impl PaintEngine {
     extern "C" fn on_undo_depth_limit_set(_user: *mut c_void, _undo_depth_limit: c_int) {}
     extern "C" fn on_censored_layer_revealed(_user: *mut c_void, _layer_id: c_int) {}
 
-    pub fn write_ora(&mut self, path: &str) -> Result<()> {
+    pub fn save(&mut self, path: &str, save_type: DP_SaveImageType) -> Result<()> {
         let cpath = CString::new(path)?;
         let cs = unsafe { DP_paint_engine_view_canvas_state_inc(self.paint_engine) };
         let result = unsafe {
             DP_save(
                 cs,
                 self.main_dc.as_ptr(),
-                DP_SAVE_IMAGE_ORA,
+                save_type,
                 cpath.as_ptr(),
+                ptr::null(),
                 None,
                 ptr::null_mut(),
             )
@@ -320,7 +374,13 @@ impl PaintEngine {
         Image::new_from_pixels(self.render_width, self.render_height, &self.render_image)
     }
 
-    pub fn to_scaled_image(&mut self, width: usize, height: usize, expand: bool) -> Result<Image> {
+    pub fn to_scaled_image(
+        &mut self,
+        width: usize,
+        height: usize,
+        expand: bool,
+        interpolation: DP_ImageScaleInterpolation,
+    ) -> Result<Image> {
         Image::new_from_pixels_scaled(
             self.render_width,
             self.render_height,
@@ -328,6 +388,33 @@ impl PaintEngine {
             width,
             height,
             expand,
+            interpolation,
+            &mut self.main_dc,
+        )
+    }
+
+    pub fn to_scaled_image_crop(
+        &mut self,
+        width: usize,
+        height: usize,
+        expand: bool,
+        crop_x: usize,
+        crop_y: usize,
+        crop_width: usize,
+        crop_height: usize,
+        interpolation: DP_ImageScaleInterpolation,
+    ) -> Result<Image> {
+        let img = self
+            .to_image()?
+            .cropped(crop_x, crop_y, crop_width, crop_height)?;
+        Image::new_from_pixels_scaled(
+            img.width(),
+            img.height(),
+            img.pixels(),
+            width,
+            height,
+            expand,
+            interpolation,
             &mut self.main_dc,
         )
     }

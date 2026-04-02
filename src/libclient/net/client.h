@@ -35,14 +35,25 @@ public:
 	};
 	Q_DECLARE_FLAGS(UserFlags, UserFlag)
 
-	explicit Client(QObject *parent = nullptr);
+	class CommandHandler {
+	public:
+		virtual ~CommandHandler();
+
+		virtual void handleCommands(int count, const net::Message *msgs) = 0;
+
+		virtual void
+		handleLocalCommands(int count, const net::Message *msgs) = 0;
+	};
+
+	explicit Client(CommandHandler *commandHandler, QObject *parent = nullptr);
 
 	/**
 	 * @brief Connect to a remote server
 	 * @param loginhandler the login handler to use
 	 */
-	void
-	connectToServer(int timeoutSecs, LoginHandler *loginhandler, bool builtin);
+	void connectToServer(
+		int timeoutSecs, int proxyMode, LoginHandler *loginhandler,
+		bool builtin);
 
 	/**
 	 * @brief Disconnect from the remote server
@@ -78,7 +89,7 @@ public:
 	 */
 	bool isLoggedIn() const { return m_server && m_server->isLoggedIn(); }
 
-	bool isWebSocket() const { return m_server && m_server->isWebSocket(); }
+	bool isBrowser() const { return m_server && m_server->isBrowser(); }
 
 	/**
 	 * @brief Is the user logged in as an authenticated user?
@@ -184,6 +195,15 @@ public:
 
 public slots:
 	/**
+	 * @brief Send drawing command messages, finishing anything pending before.
+	 *
+	 * This is used to e.g. finish non-editable pending fills before doing any
+	 * other actions, since the user expects them to occur in the order they
+	 * issued them.
+	 */
+	void sendCommands(int count, const net::Message *msgs);
+
+	/**
 	 * @brief Send a single message to the server
 	 *
 	 * Just a convenience method around sendMessages.
@@ -214,6 +234,8 @@ public slots:
 	 */
 	void sendResetMessages(int count, const net::Message *msgs);
 
+	void handleMessages(int count, net::Message *msgs);
+
 	void setSmoothDrainRate(int smoothDrainRate);
 
 	void requestBanExport(bool plain);
@@ -221,8 +243,6 @@ public slots:
 	void requestUpdateAuthList(const QJsonArray &list);
 
 signals:
-	void messagesReceived(int count, const net::Message *msgs);
-	void drawingCommandsLocal(int count, const net::Message *msgs);
 	void catchupProgress(int percentage);
 	void bansExported(const QByteArray &bans);
 	void bansImported(int total, int imported);
@@ -231,7 +251,9 @@ signals:
 	void needSnapshot();
 	void sessionResetted();
 	void sessionConfChange(const QJsonObject &config);
+	void sessionPasswordChanged(const QString &password);
 	void sessionOutOfSpace();
+	void inviteCodeCreated(const QString &secret);
 
 	void serverConnected(const QString &address, int port);
 	void serverLoggedIn(
@@ -243,13 +265,19 @@ signals:
 		bool anyMessageReceived);
 	void youWereKicked(const QString &kickedBy);
 
-	void serverMessage(const QString &message, bool isAlert);
+	void serverMessage(const QString &message, int type);
+	void serverPreparingReset(bool preparing);
 	void serverLog(const QString &message);
 
 	void bytesReceived(int);
 	void bytesSent(int);
 	void lagMeasured(qint64);
-	void autoresetRequested(int maxSize, bool query);
+	void commandsAboutToSend();
+	void autoresetQueried(int maxSize, const QString &payload);
+	void autoresetRequested(
+		int maxSize, const QString &correlator, const QString &stream);
+	void streamResetStarted(const QString &correlator);
+	void streamResetProgressed(bool cancel);
 	void serverStatusUpdate(int historySize);
 
 	void userInfoRequested(int userId);
@@ -259,7 +287,6 @@ signals:
 
 private slots:
 	void setConnectionUrl(const QUrl &url);
-	void handleMessages(int count, net::Message *msgs);
 	void handleConnect(
 		const QUrl &url, uint8_t userid, bool join, bool auth,
 		const QStringList &userFlags, bool supportsAutoReset,
@@ -273,10 +300,23 @@ private slots:
 private:
 	static constexpr int CATCHUP_TIMER_MSEC = 4000;
 
+	// Guess if we're connected to a thick server session. Checking for the
+	// auto-reset support of the session should, at the time of writing, be a
+	// clear indicator to distinguish the thin server from the builtin one. The
+	// difference between them being that the thick server doesn't allow for
+	// unknown message types, so it has extra compatibility constraints.
+	bool seemsConnectedToThickServer() const
+	{
+		return isConnected() && !sessionSupportsAutoReset();
+	}
+
 	void sendCompatibleMessages(int count, const net::Message *msgs);
 	void sendCompatibleResetMessages(int count, const net::Message *msgs);
+	void sendRemoteMessages(int count, const net::Message *msgs);
 	QVector<net::Message>
 	filterCompatibleMessages(int count, const net::Message *msgs);
+	QVector<net::Message>
+	replaceLocalMatchMessages(int count, const net::Message *msgs);
 
 	void handleServerReply(const ServerReply &msg, int handledMessageIndex = 0);
 	QString translateMessage(
@@ -287,6 +327,7 @@ private:
 	void handleUserInfo(const net::Message &msg, DP_MsgData *md);
 	void finishCatchup(const char *reason, int handledMessageIndex = 0);
 
+	CommandHandler *const m_commandHandler;
 	Server *m_server = nullptr;
 #ifdef Q_OS_ANDROID
 	utils::AndroidWakeLock *m_wakeLock = nullptr;

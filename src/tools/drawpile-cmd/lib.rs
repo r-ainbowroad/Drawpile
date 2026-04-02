@@ -2,8 +2,8 @@
 use anyhow::Result;
 use drawdance::{
     dp_cmake_config_version,
-    engine::{PaintEngine, Player},
-    DP_PLAYER_TYPE_GUESS, DP_PROTOCOL_VERSION,
+    engine::{BaseCanvasState, CanvasState, DrawContext, Image, PaintEngine, Player},
+    Interpolation, DP_PLAYER_TYPE_GUESS, DP_PROTOCOL_VERSION, DP_SAVE_IMAGE_ORA, DP_SAVE_IMAGE_PSD,
 };
 use std::{
     ffi::{c_int, CStr, OsStr},
@@ -40,17 +40,21 @@ pub enum OutputFormat {
     #[default]
     Guess,
     Ora,
+    Psd,
     Png,
     Jpg,
     Jpeg,
+    Webp,
 }
 
 impl OutputFormat {
     fn suffix(self) -> &'static str {
         match self {
             Self::Ora => "ora",
+            Self::Psd => "psd",
             Self::Png => "png",
             Self::Jpg => "jpg",
+            Self::Webp => "webp",
             Self::Guess | Self::Jpeg => "jpeg",
         }
     }
@@ -63,12 +67,14 @@ impl FromStr for OutputFormat {
         match s {
             "guess" => Ok(Self::Guess),
             "ora" => Ok(Self::Ora),
+            "psd" => Ok(Self::Psd),
             "png" => Ok(Self::Png),
             "jpg" => Ok(Self::Jpg),
             "jpeg" => Ok(Self::Jpeg),
+            "webp" => Ok(Self::Webp),
             _ => Err(format!(
                 "invalid output format '{s}', should be one of 'guess', \
-                'ora', 'png', 'jpg' or 'jpeg'"
+                'ora', 'psd', 'png', 'jpg', 'jpeg' or 'webp'"
             )),
         }
     }
@@ -90,10 +96,10 @@ pub extern "C" fn drawpile_cmd_main() -> c_int {
         optional -v,--version
         /// Print extra debugging information.
         optional -V,--verbose
-        /// Output file format. One of 'guess' (the default), 'ora', 'png',
-        /// 'jpg' or 'jpeg'. The last two are the same format, just with a
-        /// different extension. Guessing will either use the extension from the
-        /// value given by -o/--out or default to jpeg.
+        /// Output file format. One of 'guess' (the default), 'ora', 'psd'
+        /// 'png', 'webp', 'jpg' ,'jpeg'. The last two are the same format, just
+        /// with a different extension. Guessing will either use the extension
+        /// from the value given by -o/--out or default to jpeg.
         optional -f,--format output_format: OutputFormat
         /// Output file pattern. Use '-' for stdout. The default is to use the
         /// input file name with a different file extension.
@@ -116,15 +122,22 @@ pub extern "C" fn drawpile_cmd_main() -> c_int {
         optional -A,--acl
         /// Maximum image size. Any images larger than this will be scaled down,
         /// retaining the aspect ratio. This option is not supported for the ora
-        /// output format.
+        /// and psd output formats.
         optional -s,--maxsize max_size: ImageSize
         /// Make all images the same size. If --maxsize is given, that size is
         /// used, otherwise it is guessed from the first saved image. All images
         /// will be scaled, retaining aspect ratio. Blank space is left
         /// transparent or black, depending on the output format. This option is
-        /// not supported for the output ora format.
+        /// not supported for the ora and psd output formats.
         optional -S,--fixedsize
-        /// Input recording file(s).
+        /// Interpolation to use when scaling images. One of 'fastbilinear' (the
+        /// default), 'bilinear', 'bicubic', 'experimental', 'nearest', 'area',
+        /// 'bicublin', 'gauss', 'sinc', 'lanczos' or 'spline'.
+        optional -I,--interpolation interpolation: Interpolation
+        /// Input image file. Mutually exclusive with passing recording input
+        /// files.
+        optional -i,--image image: String
+        /// Input recording file(s). Mutually exclusive with -i/--image.
         repeated input: String
     };
 
@@ -164,26 +177,54 @@ pub extern "C" fn drawpile_cmd_main() -> c_int {
     };
 
     let input_paths = flags.input;
-    if input_paths.is_empty() {
-        eprintln!("No input file given");
+    let have_inputs = !input_paths.is_empty();
+    let have_image = flags.image.is_some();
+    if have_inputs && have_image {
+        eprintln!("Passing recording inputs and -i/--image is mutually exclusive");
+        return 2;
+    } else if !have_inputs && !have_image {
+        eprintln!("No inputs given");
         return 2;
     }
+
+    let image = match flags.image {
+        Some(s) => s,
+        None => String::default(),
+    };
 
     let mut format = flags.format.unwrap_or_default();
     let pre_out_pattern = if let Some(out) = flags.out {
         if metadata(&out).map(|m| m.is_dir()).unwrap_or(false) {
-            format!(
-                "{}/{}-:idx:.{}",
-                out,
-                Path::new(&input_paths[0])
-                    .file_stem()
-                    .unwrap_or_default()
-                    .to_string_lossy(),
-                format.suffix()
-            )
+            if have_image {
+                let image_path = Path::new(&image);
+                format!(
+                    "{}{}.{}",
+                    get_dir_prefix(image_path),
+                    image_path.file_stem().unwrap_or_default().to_string_lossy(),
+                    format.suffix()
+                )
+            } else {
+                format!(
+                    "{}/{}-:idx:.{}",
+                    out,
+                    Path::new(&input_paths[0])
+                        .file_stem()
+                        .unwrap_or_default()
+                        .to_string_lossy(),
+                    format.suffix()
+                )
+            }
         } else {
             out
         }
+    } else if have_image {
+        let image_path = Path::new(&image);
+        format!(
+            "{}{}.{}",
+            get_dir_prefix(image_path),
+            image_path.file_stem().unwrap_or_default().to_string_lossy(),
+            format.suffix()
+        )
     } else {
         let first_path = Path::new(&input_paths[0]);
         format!(
@@ -201,9 +242,11 @@ pub extern "C" fn drawpile_cmd_main() -> c_int {
         {
             match ext.to_lowercase().as_str() {
                 "ora" => OutputFormat::Ora,
+                "psd" => OutputFormat::Psd,
                 "png" => OutputFormat::Png,
                 "jpg" => OutputFormat::Jpg,
                 "jpeg" => OutputFormat::Jpeg,
+                "webp" => OutputFormat::Webp,
                 _ => {
                     eprintln!("Can't guess output format for extension '.{}'", ext);
                     return 2;
@@ -215,33 +258,55 @@ pub extern "C" fn drawpile_cmd_main() -> c_int {
         }
     }
 
-    if flags.maxsize.is_some() && format == OutputFormat::Ora {
-        eprintln!("The ora output format doesn't support -s/--max-size");
+    if (flags.maxsize.is_some() || flags.fixedsize)
+        && (format == OutputFormat::Ora || format == OutputFormat::Psd)
+    {
+        eprintln!("The ora and psd output formats don't support -s/--max-size or -S/--fixed-size");
         return 2;
     }
 
-    let out_path = Path::new(&pre_out_pattern);
-    let out_dir = get_dir_prefix(out_path);
-    let out_stem = out_path.file_stem().unwrap_or_default().to_string_lossy();
-    let out_suffix = format.suffix();
-    let out_pattern = if pre_out_pattern.contains(":idx:") {
-        format!("{}{}.{}", out_dir, out_stem, out_suffix)
+    let result = if have_image {
+        let out_path = if pre_out_pattern.contains(":idx:") {
+            pre_out_pattern.replace(":idx:", "1")
+        } else {
+            pre_out_pattern
+        };
+
+        dump_image(
+            image,
+            flags.maxsize,
+            flags.fixedsize,
+            format,
+            flags.interpolation.unwrap_or_default(),
+            out_path,
+        )
     } else {
-        format!("{}{}-:idx:.{}", out_dir, out_stem, out_suffix)
+        let out_path = Path::new(&pre_out_pattern);
+        let out_dir = get_dir_prefix(out_path);
+        let out_stem = out_path.file_stem().unwrap_or_default().to_string_lossy();
+        let out_suffix = format.suffix();
+        let out_pattern = if pre_out_pattern.contains(":idx:") {
+            format!("{}{}.{}", out_dir, out_stem, out_suffix)
+        } else {
+            format!("{}{}-:idx:.{}", out_dir, out_stem, out_suffix)
+        };
+
+        let acl_override = !flags.acl;
+
+        dump_recordings(
+            &input_paths,
+            acl_override,
+            every,
+            steps,
+            flags.maxsize,
+            flags.fixedsize,
+            format,
+            flags.interpolation.unwrap_or_default(),
+            &out_pattern,
+        )
     };
 
-    let acl_override = !flags.acl;
-
-    match dump_recordings(
-        &input_paths,
-        acl_override,
-        every,
-        steps,
-        flags.maxsize,
-        flags.fixedsize,
-        format,
-        &out_pattern,
-    ) {
+    match result {
         Ok(_) => 0,
         Err(e) => {
             eprintln!("{}", e);
@@ -259,6 +324,70 @@ fn get_dir_prefix(path: &Path) -> String {
     }
 }
 
+fn dump_image(
+    in_path: String,
+    max_size: Option<ImageSize>,
+    fixed_size: bool,
+    format: OutputFormat,
+    interpolation: Interpolation,
+    out_path: String,
+) -> Result<()> {
+    let mut dc = DrawContext::default();
+    let cs = CanvasState::new_load(&mut dc, in_path)?;
+    match format {
+        OutputFormat::Ora => cs.save(&mut dc, DP_SAVE_IMAGE_ORA, out_path)?,
+        OutputFormat::Psd => cs.save(&mut dc, DP_SAVE_IMAGE_PSD, out_path)?,
+        OutputFormat::Png | OutputFormat::Jpg | OutputFormat::Jpeg | OutputFormat::Webp => {
+            save_flat_image(
+                &cs,
+                &mut dc,
+                max_size,
+                fixed_size,
+                format,
+                interpolation,
+                out_path,
+            )?;
+        }
+        OutputFormat::Guess => panic!("Unhandled output format"),
+    };
+    Ok(())
+}
+
+fn save_flat_image(
+    cs: &CanvasState,
+    dc: &mut DrawContext,
+    max_size: Option<ImageSize>,
+    fixed_size: bool,
+    format: OutputFormat,
+    interpolation: Interpolation,
+    out_path: String,
+) -> Result<()> {
+    let img = if let Some(ImageSize { width, height }) = max_size {
+        if fixed_size {
+            cs.to_flat_image()?.scaled(
+                width,
+                height,
+                true,
+                interpolation.to_scale_interpolation(),
+                dc,
+            )?
+        } else if cs.width() as usize <= width && cs.height() as usize <= height {
+            cs.to_flat_image()?
+        } else {
+            cs.to_flat_image()?.scaled(
+                width,
+                height,
+                false,
+                interpolation.to_scale_interpolation(),
+                dc,
+            )?
+        }
+    } else {
+        cs.to_flat_image()?
+    };
+    write_image(&img, format, &out_path)
+}
+
 fn dump_recordings(
     input_paths: &Vec<String>,
     acl_override: bool,
@@ -267,6 +396,7 @@ fn dump_recordings(
     max_size: Option<ImageSize>,
     fixed_size: bool,
     format: OutputFormat,
+    interpolation: Interpolation,
     out_pattern: &str,
 ) -> Result<()> {
     let mut index = 1;
@@ -280,6 +410,7 @@ fn dump_recordings(
             max_size,
             fixed_size,
             format,
+            interpolation,
             out_pattern,
         )?;
     }
@@ -295,6 +426,7 @@ fn dump_recording(
     max_size: Option<ImageSize>,
     fixed_size: bool,
     format: OutputFormat,
+    interpolation: Interpolation,
     out_pattern: &str,
 ) -> Result<()> {
     let mut player = make_player(input_path).and_then(Player::check_compatible)?;
@@ -315,9 +447,17 @@ fn dump_recording(
         *index += 1;
 
         match format {
-            OutputFormat::Ora => pe.write_ora(&path)?,
-            OutputFormat::Png | OutputFormat::Jpg | OutputFormat::Jpeg => {
-                write_flat_image(&mut pe, max_size, fixed_size, format, &path)?;
+            OutputFormat::Ora => pe.save(&path, DP_SAVE_IMAGE_ORA)?,
+            OutputFormat::Psd => pe.save(&path, DP_SAVE_IMAGE_PSD)?,
+            OutputFormat::Png | OutputFormat::Jpg | OutputFormat::Jpeg | OutputFormat::Webp => {
+                save_recording_flat_image(
+                    &mut pe,
+                    max_size,
+                    fixed_size,
+                    format,
+                    interpolation,
+                    &path,
+                )?;
             }
             OutputFormat::Guess => panic!("Unhandled output format"),
         }
@@ -345,31 +485,38 @@ fn skip_playback_to_end(pe: &mut PaintEngine) -> Result<i64> {
     Ok(-1)
 }
 
-fn write_flat_image(
+fn save_recording_flat_image(
     pe: &mut PaintEngine,
     max_size: Option<ImageSize>,
     fixed_size: bool,
     format: OutputFormat,
+    interpolation: Interpolation,
     path: &str,
 ) -> Result<()> {
     let result = if let Some(ImageSize { width, height }) = max_size {
         if fixed_size {
-            pe.to_scaled_image(width, height, true)
-        } else if pe.render_width() <= width && pe.render_height() < height {
+            pe.to_scaled_image(width, height, true, interpolation.to_scale_interpolation())
+        } else if pe.render_width() <= width && pe.render_height() <= height {
             pe.to_image()
         } else {
-            pe.to_scaled_image(width, height, false)
+            pe.to_scaled_image(width, height, false, interpolation.to_scale_interpolation())
         }
     } else {
         pe.to_image()
     };
     match result {
-        Ok(img) => match format {
-            OutputFormat::Png => img.write_png(path)?,
-            OutputFormat::Jpg | OutputFormat::Jpeg => img.write_jpeg(path)?,
-            _ => panic!("Unhandled output format"),
-        },
+        Ok(img) => write_image(&img, format, path)?,
         Err(e) => eprintln!("Warning: {}", e),
+    }
+    Ok(())
+}
+
+fn write_image(img: &Image, format: OutputFormat, path: &str) -> Result<()> {
+    match format {
+        OutputFormat::Png => img.write_png(path)?,
+        OutputFormat::Jpg | OutputFormat::Jpeg => img.write_jpeg(path)?,
+        OutputFormat::Webp => img.write_webp(path)?,
+        _ => panic!("Unhandled output format"),
     }
     Ok(())
 }

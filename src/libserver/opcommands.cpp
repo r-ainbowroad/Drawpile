@@ -108,8 +108,39 @@ CmdResult readyToAutoReset(
 	Client *client, const QJsonArray &args, const QJsonObject &kwargs)
 {
 	Q_UNUSED(args);
-	Q_UNUSED(kwargs);
-	client->session()->readyToAutoReset(client->id());
+
+	Session::ResetCapabilities capabilities;
+	for(const QJsonValue &capability :
+		kwargs[QStringLiteral("capabilities")].toArray()) {
+		if(capability == QStringLiteral("gzip1")) {
+			capabilities.setFlag(Session::ResetCapability::GzipStream);
+		}
+	}
+
+	qreal averagePing = 0.0;
+	QJsonArray pingValues = kwargs[QStringLiteral("pings")].toArray();
+	if(!pingValues.isEmpty()) {
+		qreal totalPing = 0.0;
+		qreal pingCount = 0.0;
+		for(const QJsonValue &pingValue : pingValues) {
+			qreal ping = pingValue.toDouble();
+			if(ping > 0.0) {
+				totalPing += ping;
+				pingCount += 1.0;
+			}
+		}
+		if(pingCount > 0.0) {
+			averagePing = totalPing / pingCount;
+		}
+	}
+
+	client->session()->readyToAutoReset(
+		Session::AutoResetResponseParams{
+			client->id(), capabilities,
+			net::ServerCommand::rateAutoresetOs(
+				kwargs[QStringLiteral("os")].toString()),
+			kwargs[QStringLiteral("net")].toDouble(), averagePing},
+		kwargs[QStringLiteral("payload")].toString());
 	return CmdResult::ok();
 }
 
@@ -197,67 +228,95 @@ getClient(Session *session, const QJsonValue &idOrName, Client *&outClient)
 CmdResult
 kickUser(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
 {
-	if(args.size() != 1)
-		return CmdResult::err("Expected one argument: user ID or name");
+	if(args.size() != 1) {
+		return CmdResult::err(
+			QStringLiteral("Expected one argument: user ID or name"));
+	}
 
-	const bool ban = kwargs["ban"].toBool();
+	bool ban = kwargs[QStringLiteral("ban")].toBool();
+	Session *session = client->session();
 
-	if(ban && client->session()->hasPastClientWithId(args.at(0).toInt())) {
+	if(ban && session->hasPastClientWithId(args.at(0).toInt())) {
 		// Retroactive ban
-		const auto target =
-			client->session()->getPastClientById(args.at(0).toInt());
-		if(target.isBannable) {
-			client->session()->addPastBan(target, client->username(), client);
-			client->session()->keyMessageAll(
-				target.username + " banned by " + client->username(), false,
-				net::ServerReply::KEY_BAN,
+		const Session::PastClient &target =
+			session->getPastClientById(args.at(0).toInt());
+		if(session->isPastBanned(target)) {
+			return CmdResult::err(
+				QStringLiteral("%1 is already banned.").arg(target.username));
+		} else if(!target.isBannable) {
+			return CmdResult::err(
+				QStringLiteral("%1 cannot be banned.").arg(target.username));
+		} else if(!session->addPastBan(target, client->username(), client)) {
+			return CmdResult::err(
+				QStringLiteral("Error banning %1.").arg(target.username));
+		} else {
+			session->keyMessageAll(
+				QStringLiteral("%1 banned by %2")
+					.arg(target.username, client->username()),
+				false, net::ServerReply::KEY_BAN,
 				{{QStringLiteral("target"), target.username},
 				 {QStringLiteral("by"), client->username()}});
 			return CmdResult::ok();
-		} else {
-			return CmdResult::err(target.username + " cannot be banned.");
 		}
 	}
 
 	Client *target;
-	CmdResult result = getClient(client->session(), args.at(0), target);
+	CmdResult result = getClient(session, args.at(0), target);
 	if(!result.success()) {
 		return result;
 	}
 
-	if(target == client)
-		return CmdResult::err("cannot kick self");
+	if(target == client) {
+		return CmdResult::err(QStringLiteral("cannot kick self"));
+	}
 
-	if(target->isModerator())
-		return CmdResult::err("cannot kick moderators");
+	if(target->isModerator()) {
+		return CmdResult::err(QStringLiteral("cannot kick moderators"));
+	}
 
 	if(client->isDeputy()) {
-		if(target->isOperator() || target->isTrusted())
-			return CmdResult::err("cannot kick trusted users");
+		if(target->isOperator()) {
+			return CmdResult::err(QStringLiteral("cannot kick operators"));
+		} else if(target->isTrusted()) {
+			return CmdResult::err(QStringLiteral("cannot kick trusted users"));
+		}
 	}
 
-	if(ban) {
-		client->session()->keyMessageAll(
-			target->username() + " banned by " + client->username(), false,
-			net::ServerReply::KEY_BAN,
-			{{QStringLiteral("target"), target->username()},
-			 {QStringLiteral("by"), client->username()}});
+	bool alreadyBanned = ban && session->isBanned(target);
+	bool banFailed = false;
+	if(ban && !alreadyBanned) {
+		if(session->addBan(target, client->username(), client)) {
+			session->keyMessageAll(
+				QStringLiteral("%1 banned by %2")
+					.arg(target->username(), client->username()),
+				false, net::ServerReply::KEY_BAN,
+				{{QStringLiteral("target"), target->username()},
+				 {QStringLiteral("by"), client->username()}});
+		} else {
+			banFailed = true;
+		}
 		target->disconnectClient(
-			Client::DisconnectionReason::Kick, client->username(),
-			QStringLiteral("via op command"));
-		client->session()->addBan(target, client->username(), client);
+			Client::DisconnectionReason::Kick, client->username(), QString());
 	} else {
 		target->disconnectClient(
-			Client::DisconnectionReason::Kick, client->username(),
-			QStringLiteral("via op command"));
-		client->session()->keyMessageAll(
-			target->username() + " kicked by " + client->username(), false,
-			net::ServerReply::KEY_KICK,
+			Client::DisconnectionReason::Kick, client->username(), QString());
+		session->keyMessageAll(
+			QStringLiteral("%1 kicked by %2")
+				.arg(target->username(), client->username()),
+			false, net::ServerReply::KEY_KICK,
 			{{QStringLiteral("target"), target->username()},
 			 {QStringLiteral("by"), client->username()}});
 	}
 
-	return CmdResult::ok();
+	if(alreadyBanned) {
+		return CmdResult::err(
+			QStringLiteral("%1 is already banned.").arg(target->username()));
+	} else if(banFailed) {
+		return CmdResult::err(
+			QStringLiteral("Error banning %1.").arg(target->username()));
+	} else {
+		return CmdResult::ok();
+	}
 }
 
 CmdResult
@@ -330,12 +389,13 @@ CmdResult
 resetSession(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
 {
 	Q_UNUSED(args);
-	Q_UNUSED(kwargs);
 
-	if(client->session()->state() != Session::State::Running)
-		return CmdResult::err("Unable to reset in this state");
+	if(client->session()->state() != Session::State::Running) {
+		return CmdResult::err(QStringLiteral("Unable to reset in this state"));
+	}
 
-	client->session()->resetSession(client->id());
+	client->session()->resetSession(
+		client->id(), kwargs[QStringLiteral("type")].toString());
 	return CmdResult::ok();
 }
 
@@ -652,10 +712,8 @@ authList(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
 	SessionHistory *history = session->history();
 	bool sendUpdate = false;
 
-	qDebug() << list;
 	for(const QJsonValue &value : list) {
 		QString authId = value[QStringLiteral("a")].toString();
-		qDebug() << authId;
 		if(!authId.isEmpty()) {
 			Client *target = session->getClientByAuthId(authId);
 
@@ -711,6 +769,159 @@ authList(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
 	return CmdResult::ok();
 }
 
+CmdResult streamResetStart(
+	Client *client, const QJsonArray &args, const QJsonObject &kwargs)
+{
+	Q_UNUSED(kwargs);
+	if(args.size() != 1) {
+		return CmdResult::err(QStringLiteral(
+			"Stream reset start expected one argument: correlator"));
+	}
+
+	Session *session = client->session();
+	StreamResetStartResult result =
+		session->handleStreamResetStart(client->id(), args[0].toString());
+	switch(result) {
+	case StreamResetStartResult::Ok:
+		return CmdResult::ok();
+	case StreamResetStartResult::Unsupported:
+		return CmdResult::err(QStringLiteral("not supported by this session"));
+	case StreamResetStartResult::InvalidSessionState:
+		return CmdResult::err(QStringLiteral("invalid session state"));
+	case StreamResetStartResult::InvalidCorrelator:
+		return CmdResult::err(QStringLiteral("invalid correlator"));
+	case StreamResetStartResult::InvalidUser:
+		return CmdResult::err(QStringLiteral("invalid user"));
+	case StreamResetStartResult::AlreadyActive:
+		return CmdResult::err(QStringLiteral("already started"));
+	case StreamResetStartResult::OutOfSpace:
+		return CmdResult::err(QStringLiteral("out of space"));
+	case StreamResetStartResult::WriteError:
+		return CmdResult::err(QStringLiteral("write error"));
+	}
+	return CmdResult::err(QStringLiteral("unknown error %d").arg(int(result)));
+}
+
+CmdResult streamResetAbort(
+	Client *client, const QJsonArray &args, const QJsonObject &kwargs)
+{
+	Q_UNUSED(kwargs);
+	if(args.size() != 0) {
+		return CmdResult::err(
+			QStringLiteral("Stream reset abort expected no arguments"));
+	}
+
+	Session *session = client->session();
+	StreamResetAbortResult result =
+		session->handleStreamResetAbort(client->id());
+	switch(result) {
+	case StreamResetAbortResult::Ok:
+		return CmdResult::ok();
+	case StreamResetAbortResult::Unsupported:
+		return CmdResult::err(QStringLiteral("not supported by this session"));
+	case StreamResetAbortResult::InvalidUser:
+		return CmdResult::err(QStringLiteral("invalid user"));
+	case StreamResetAbortResult::NotActive:
+		return CmdResult::err(QStringLiteral("no stream reset active"));
+	}
+	return CmdResult::err(QStringLiteral("unknown error %d").arg(int(result)));
+}
+
+CmdResult streamResetFinish(
+	Client *client, const QJsonArray &args, const QJsonObject &kwargs)
+{
+	Q_UNUSED(kwargs);
+	if(args.size() != 1) {
+		return CmdResult::err(QStringLiteral(
+			"Stream reset finish expected one argument: message count"));
+	}
+
+	Session *session = client->session();
+	StreamResetPrepareResult result =
+		session->handleStreamResetFinish(client->id(), args[0].toInt());
+	switch(result) {
+	case server::StreamResetPrepareResult::Ok:
+		return CmdResult::ok();
+	case server::StreamResetPrepareResult::Unsupported:
+		return CmdResult::err(QStringLiteral("not supported by this session"));
+	case StreamResetPrepareResult::InvalidUser:
+		return CmdResult::err(QStringLiteral("invalid user"));
+	case StreamResetPrepareResult::InvalidMessageCount:
+		return CmdResult::err(QStringLiteral("invalid message count"));
+	case server::StreamResetPrepareResult::NotActive:
+		return CmdResult::err(QStringLiteral("no stream reset active"));
+	case StreamResetPrepareResult::OutOfSpace:
+		return CmdResult::err(QStringLiteral("reset image too large"));
+		break;
+	case StreamResetPrepareResult::WriteError:
+		return CmdResult::err(QStringLiteral("write error"));
+		break;
+	case StreamResetPrepareResult::ConsumerError:
+		return CmdResult::err(QStringLiteral("stream consumer error"));
+		break;
+	}
+	return CmdResult::err(QStringLiteral("unknown error %d").arg(int(result)));
+}
+
+CmdResult
+createInvite(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
+{
+	if(args.size() != 0) {
+		return CmdResult::err(
+			QStringLiteral("Create invite expected no arguments"));
+	}
+
+	Session *session = client->session();
+	if(!client->isModerator() &&
+	   !session->history()->hasFlag(SessionHistory::Invites)) {
+		return CmdResult::err(QStringLiteral(
+			"You're not allowed to create invite codes in this session"));
+	}
+
+	bool trust = kwargs.value(QStringLiteral("trust")).toBool();
+	bool op = kwargs.value(QStringLiteral("op")).toBool();
+	if((trust && !client->isOperator() && !client->isTrusted()) ||
+	   (op && !client->isOperator())) {
+		return CmdResult::err(
+			QStringLiteral("Can't create an invite code with a higher role"));
+	}
+
+	int maxUses = kwargs.value(QStringLiteral("maxUses")).toInt();
+	Invite *invite =
+		client->session()->createInvite(client, maxUses, trust, op);
+	if(!invite) {
+		return CmdResult::err(QStringLiteral("Too many invite codes"));
+	}
+
+	client->sendDirectMessage(
+		net::ServerReply::makeInviteCreated(invite->secret));
+	return CmdResult::ok();
+}
+
+CmdResult
+removeInvite(Client *client, const QJsonArray &args, const QJsonObject &kwargs)
+{
+	Q_UNUSED(kwargs);
+	if(args.size() != 1) {
+		return CmdResult::err(
+			QStringLiteral("Remove invite expected one argument: secret"));
+	}
+
+	Session *session = client->session();
+	if(!client->isModerator() &&
+	   !session->history()->hasFlag(SessionHistory::Invites)) {
+		return CmdResult::err(QStringLiteral(
+			"You're not allowed to remove invite codes in this session"));
+	}
+
+	if(!client->session()->removeInvite(client, args[0].toString())) {
+		return CmdResult::err(
+			QStringLiteral("Invite code to remove not found"));
+	}
+
+	return CmdResult::ok();
+}
+
 SrvCommandSet::SrvCommandSet()
 {
 	commands << SrvCommand("ready-to-autoreset", readyToAutoReset)
@@ -729,7 +940,12 @@ SrvCommandSet::SrvCommandSet()
 			 << SrvCommand("report", reportAbuse, SrvCommand::NONOP)
 			 << SrvCommand("export-bans", exportBans)
 			 << SrvCommand("import-bans", importBans)
-			 << SrvCommand("auth-list", authList);
+			 << SrvCommand("auth-list", authList)
+			 << SrvCommand("stream-reset-start", streamResetStart)
+			 << SrvCommand("stream-reset-abort", streamResetAbort)
+			 << SrvCommand("stream-reset-finish", streamResetFinish)
+			 << SrvCommand("invite-create", createInvite)
+			 << SrvCommand("invite-remove", removeInvite);
 }
 
 } // end of anonymous namespace

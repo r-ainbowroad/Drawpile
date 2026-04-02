@@ -26,7 +26,7 @@ set(SUPPORTED_FILE_TYPES
 	TYPE
 		IMPORTED
 		NAME OpenRaster image
-		GROUP IMAGE
+		GROUP LAYERED_IMAGE
 		MIME image/openraster
 		REFERENCE https://www.freedesktop.org/wiki/Specifications/OpenRaster/
 		UTI org.krita.ora
@@ -34,21 +34,28 @@ set(SUPPORTED_FILE_TYPES
 
 	TYPE
 		NAME PNG image
-		GROUP IMAGE
+		GROUP FLAT_IMAGE
 		MIME image/png
 		UTI public.png
 		EXT png
 
 	TYPE
 		NAME JPEG image
-		GROUP IMAGE
+		GROUP FLAT_IMAGE
 		MIME image/jpeg
 		UTI public.jpeg
 		EXT jpg jpeg
 
 	TYPE
+		NAME WEBP image
+		GROUP FLAT_IMAGE
+		MIME image/webp
+		UTI org.webmproject.webp
+		EXT webp
+
+	TYPE
 		NAME Photoshop document
-		GROUP IMAGE
+		GROUP LAYERED_IMAGE
 		MIME image/vnd.adobe.photoshop
 		UTI com.adobe.photoshop-image
 		EXT psd
@@ -91,6 +98,31 @@ function(get_plist_extensions icon out_var)
 	_plist_generate_extensions(exts "${icon}")
 	_plist_generate_urls(urls "${icon}")
 	set(${out_var} "${exts}${urls}" PARENT_SCOPE)
+endfunction()
+
+#[[
+Gets extensions from ARGN in a format suitable for a C array.
+#]]
+function(get_c_extensions out_var)
+	set(exts "")
+	foreach(token IN LISTS SUPPORTED_FILE_TYPES)
+		if(token STREQUAL "EXT")
+			set(in_ext TRUE)
+			set(in_group FALSE)
+		elseif(token STREQUAL "GROUP")
+			set(in_ext FALSE)
+			set(in_group TRUE)
+		elseif(token IN_LIST _FT_ANY_TOKENS)
+			set(in_ext FALSE)
+			set(in_group FALSE)
+		elseif(in_group)
+			set(current_group ${token})
+		elseif(in_ext AND current_group IN_LIST ARGN)
+			list(APPEND exts "\"${token}\"")
+		endif()
+	endforeach()
+	list(JOIN exts ", " exts)
+	set(${out_var} "${exts}" PARENT_SCOPE)
 endfunction()
 
 #[[

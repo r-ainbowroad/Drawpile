@@ -48,6 +48,25 @@ namespace debounceDelayMs {
 	}
 }
 
+namespace lastHostServer {
+	QVariant get(const SettingMeta &meta, QSettings &settings)
+	{
+		std::optional<libclient::settings::FoundKey> lastHostServer =
+			findKey(settings, meta.baseKey, meta.version);
+		if (lastHostServer.has_value()) {
+			return settings.value(lastHostServer->key);
+		}
+
+		std::optional<libclient::settings::FoundKey> hostRemoteKey =
+			findKey(settings, "history/hostremote", SettingMeta::Version::V0);
+		if (hostRemoteKey.has_value() && !settings.value(hostRemoteKey->key).toBool()) {
+			return 2;
+		}
+
+		return 1;
+	}
+}
+
 namespace onionSkinsFrames {
 	QVariant get(const SettingMeta &meta, QSettings &settings)
 	{
@@ -96,6 +115,106 @@ namespace newCanvasBackColor {
 			return meta.getDefaultValue();
 		}
 		return color;
+	}
+}
+
+namespace oneFingerTouch {
+	QVariant get(const SettingMeta &meta, QSettings &settings)
+	{
+		if (findKey(settings, meta.baseKey, meta.version)) {
+			bool ok;
+			int value = any::get(meta, settings).toInt(&ok);
+			if(ok) {
+				switch(value) {
+				case int(OneFingerTouchAction::Nothing):
+				case int(OneFingerTouchAction::Draw):
+				case int(OneFingerTouchAction::Pan):
+				case int(OneFingerTouchAction::Guess):
+					return value;
+				default:
+					break;
+				}
+			}
+			return int(ONE_FINGER_TOUCH_DEFAULT);
+		}
+
+		std::optional<libclient::settings::FoundKey> touchDrawKey = findKey(
+			settings, "settings/input/touchdraw", SettingMeta::Version::V0);
+		if(touchDrawKey.has_value() && settings.value(touchDrawKey->key).toBool()) {
+			return int(OneFingerTouchAction::Draw);
+		}
+
+		std::optional<libclient::settings::FoundKey> touchScrollKey = findKey(
+			settings, "settings/input/touchscroll", SettingMeta::Version::V0);
+		if(touchScrollKey.has_value() && settings.value(touchScrollKey->key).toBool()) {
+			return int(OneFingerTouchAction::Pan);
+		}
+
+		return int(ONE_FINGER_TOUCH_DEFAULT);
+	}
+}
+
+namespace twoFingerPinch {
+	QVariant get(const SettingMeta &meta, QSettings &settings)
+	{
+		if (findKey(settings, meta.baseKey, meta.version)) {
+			bool ok;
+			int value = any::get(meta, settings).toInt(&ok);
+			if(ok) {
+				switch(value) {
+				case int(TwoFingerPinchAction::Nothing):
+				case int(TwoFingerPinchAction::Zoom):
+					return value;
+				default:
+					break;
+				}
+			}
+			return int(TwoFingerPinchAction::Zoom);
+		}
+
+		std::optional<libclient::settings::FoundKey> touchPinchKey = findKey(
+			settings, "settings/input/touchpinch", SettingMeta::Version::V0);
+		if(touchPinchKey.has_value() &&
+		settings.value(touchPinchKey->key).toBool()) {
+			return settings.value(touchPinchKey->key).toBool()
+					? int(TwoFingerPinchAction::Zoom)
+					: int(TwoFingerPinchAction::Nothing);
+		}
+
+		return int(TwoFingerPinchAction::Zoom);
+	}
+}
+
+namespace twoFingerTwist {
+	QVariant get(const SettingMeta &meta, QSettings &settings)
+	{
+		if (findKey(settings, meta.baseKey, meta.version)) {
+			bool ok;
+			int value = any::get(meta, settings).toInt(&ok);
+			if(ok) {
+				switch(value) {
+				case int(TwoFingerTwistAction::Nothing):
+				case int(TwoFingerTwistAction::Rotate):
+				case int(TwoFingerTwistAction::RotateNoSnap):
+				case int(TwoFingerTwistAction::RotateDiscrete):
+					return value;
+				default:
+					break;
+				}
+			}
+			return int(TwoFingerTwistAction::Rotate);
+		}
+
+		std::optional<libclient::settings::FoundKey> touchTwistKey = findKey(
+			settings, "settings/input/touchtwist", SettingMeta::Version::V0);
+		if(touchTwistKey.has_value() &&
+		settings.value(touchTwistKey->key).toBool()) {
+			return settings.value(touchTwistKey->key).toBool()
+					? int(TwoFingerTwistAction::Rotate)
+					: int(TwoFingerTwistAction::Nothing);
+		}
+
+		return int(TwoFingerTwistAction::Rotate);
 	}
 }
 
@@ -204,6 +323,21 @@ void set(const SettingMeta &meta, QSettings &settings, QVariant value)
 			oldKey->key, value.toInt() != int(EraserAction::Ignore));
 	}
 }
+}
+
+namespace themePalette {
+	void set(const SettingMeta &meta, QSettings &settings, QVariant value)
+	{
+		using Key = std::optional<libclient::settings::FoundKey>;
+		any::forceSet(meta, settings, value);
+		if (Key oldKey = findKey(settings, meta.baseKey, SettingMeta::Version::V2)) {
+			ThemePalette oldValue = value.value<ThemePalette>();
+			if(int(oldValue) > int(ThemePalette::HotdogStand)) {
+				oldValue = THEME_PALETTE_DEFAULT;
+			}
+			settings.setValue(oldKey->key, QVariant::fromValue(oldValue));
+		}
+	}
 }
 
 namespace themeStyle {

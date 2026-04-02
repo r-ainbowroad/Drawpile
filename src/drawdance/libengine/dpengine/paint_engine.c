@@ -57,11 +57,10 @@
 #include <dpcommon/worker.h>
 #include <dpmsg/acl.h>
 #include <dpmsg/blend_mode.h>
+#include <dpmsg/local_match.h>
 #include <dpmsg/message.h>
 #include <dpmsg/message_queue.h>
 #include <dpmsg/msg_internal.h>
-#include <ctype.h>
-#include <limits.h>
 
 #define DP_PERF_CONTEXT "paint_engine"
 
@@ -73,10 +72,6 @@
 #define RECORDER_UNCHANGED 0
 #define RECORDER_STARTED   1
 #define RECORDER_STOPPED   2
-
-#define PLAYBACK_STEP_MESSAGES    0
-#define PLAYBACK_STEP_UNDO_POINTS 1
-#define PLAYBACK_STEP_MSECS       2
 
 #define NO_PUSH               0
 #define PUSH_MESSAGE          1
@@ -157,14 +152,11 @@ struct DP_PaintEngine {
         DP_RecorderGetTimeMsFn get_time_ms_fn;
         void *get_time_ms_user;
     } record;
+    DP_PaintEnginePlayback playback;
     struct {
-        DP_Player *player;
-        long long msecs;
-        bool next_has_time;
-        DP_PaintEnginePlaybackFn fn;
-        DP_PaintEngineDumpPlaybackFn dump_fn;
+        DP_PaintEngineStreamResetStartFn start_fn;
         void *user;
-    } playback;
+    } stream_reset;
     struct {
         DP_PaintEngineSyncCanvasStateFn fn;
         void *user;
@@ -323,11 +315,14 @@ static void handle_internal(DP_PaintEngine *pe, DP_DrawContext *dc,
             pe->sync_canvas_state.fn(pe->sync_canvas_state.user, cs);
         }
         break;
-    case DP_MSG_INTERNAL_TYPE_PREVIEW:
-        free_preview(DP_atomic_ptr_xch(
-            &pe->next_previews[DP_msg_internal_preview_type(mi)],
-            DP_msg_internal_preview_data(mi)));
+    case DP_MSG_INTERNAL_TYPE_PREVIEW: {
+        int preview_type = DP_msg_internal_preview_type(mi);
+        DP_ASSERT(preview_type >= 0);
+        DP_ASSERT(preview_type < DP_PREVIEW_COUNT);
+        free_preview(DP_atomic_ptr_xch(&pe->next_previews[preview_type],
+                                       DP_msg_internal_preview_data(mi)));
         break;
+    }
     case DP_MSG_INTERNAL_TYPE_RECORDER_START:
         DP_SEMAPHORE_MUST_POST(pe->record.start_sem);
         break;
@@ -358,6 +353,24 @@ static void handle_internal(DP_PaintEngine *pe, DP_DrawContext *dc,
             DP_warn("Error clearing local fork: %s", DP_error());
         }
         break;
+    case DP_MSG_INTERNAL_TYPE_STREAM_RESET_START: {
+        DP_PaintEngineStreamResetStartFn stream_reset_start_fn =
+            pe->stream_reset.start_fn;
+        if (stream_reset_start_fn) {
+            size_t correlator_length;
+            const char *correlator =
+                DP_msg_internal_stream_reset_start_correlator(
+                    mi, &correlator_length);
+            stream_reset_start_fn(
+                pe->stream_reset.user,
+                DP_canvas_history_stream_start_state_inc(pe->ch),
+                correlator_length, correlator);
+        }
+        else {
+            DP_warn("No stream reset start callback set");
+        }
+        break;
+    }
     default:
         DP_warn("Unhandled internal message type %d", (int)type);
         break;
@@ -640,13 +653,12 @@ static void local_view_invalidated(void *user, bool check_all, int layer_id)
     invalidate_local_view(pe, check_all);
 }
 
-static void sync_preview(DP_PaintEngine *pe, DP_PreviewType type,
-                         DP_Preview *pv)
+static void sync_preview(DP_PaintEngine *pe, int type, DP_Preview *pv)
 {
     // Make the preview go through the paint engine so that there's less jerking
     // as previews are created and cleared. There may still be flickering, but
     // it won't look like transforms undo themselves for a moment.
-    DP_Message *msg = DP_msg_internal_preview_new(0, (int)type, pv);
+    DP_Message *msg = DP_msg_internal_preview_new(0, type, pv);
     DP_MUTEX_MUST_LOCK(pe->queue_mutex);
     DP_message_queue_push_noinc(&pe->local_queue, msg);
     DP_SEMAPHORE_MUST_POST(pe->queue_sem);
@@ -656,7 +668,7 @@ static void sync_preview(DP_PaintEngine *pe, DP_PreviewType type,
 static void preview_rendered(void *user, DP_Preview *pv)
 {
     DP_PaintEngine *pe = user;
-    DP_PreviewType type = DP_preview_type(pv);
+    int type = DP_preview_type(pv);
     sync_preview(pe, type, DP_preview_incref(pv));
 }
 
@@ -666,7 +678,7 @@ static void preview_rerendered(void *user)
     DP_atomic_set(&pe->preview_rerendered, true);
 }
 
-static void preview_clear(void *user, DP_PreviewType type)
+static void preview_clear(void *user, int type)
 {
     DP_PaintEngine *pe = user;
     sync_preview(pe, type, &DP_preview_null);
@@ -684,6 +696,8 @@ DP_PaintEngine *DP_paint_engine_new_inc(
     DP_RecorderGetTimeMsFn get_time_ms_fn, void *get_time_ms_user,
     DP_Player *player_or_null, DP_PaintEnginePlaybackFn playback_fn,
     DP_PaintEngineDumpPlaybackFn dump_playback_fn, void *playback_user,
+    DP_PaintEngineStreamResetStartFn stream_reset_start_fn,
+    void *stream_reset_user,
     DP_PaintEngineSyncCanvasStateFn sync_canvas_state_fn,
     void *sync_canvas_state_user)
 {
@@ -753,6 +767,8 @@ DP_PaintEngine *DP_paint_engine_new_inc(
     pe->playback.fn = playback_fn;
     pe->playback.dump_fn = dump_playback_fn;
     pe->playback.user = playback_user;
+    pe->stream_reset.start_fn = stream_reset_start_fn;
+    pe->stream_reset.user = stream_reset_user;
     pe->sync_canvas_state.fn = sync_canvas_state_fn;
     pe->sync_canvas_state.user = sync_canvas_state_user;
     return pe;
@@ -1028,7 +1044,7 @@ static bool start_recording(DP_PaintEngine *pe, DP_RecorderType type,
             DP_local_state_reset_image_build(pe->local_state, pe->main_dc,
                                              record_initial_message, r)
             && DP_acl_state_reset_image_build(
-                pe->acls, 0, DP_ACL_STATE_RESET_IMAGE_RECORDING_FLAGS,
+                pe->acls, 0, DP_ACL_STATE_RESET_IMAGE_RECORDING_FLAGS, NULL,
                 record_initial_message, r);
         if (!reset_image_ok) {
             DP_warn("Error build recorder reset image");
@@ -1090,597 +1106,10 @@ bool DP_paint_engine_recorder_is_recording(DP_PaintEngine *pe)
 }
 
 
-static void push_playback(DP_PaintEnginePushMessageFn push_message, void *user,
-                          long long position)
-{
-    push_message(user, DP_msg_internal_playback_new(0, position));
-}
-
-static long long guess_message_msecs(DP_Message *msg, DP_MessageType type,
-                                     bool *out_next_has_time)
-{
-    // The recording format doesn't contain proper timing information, so we
-    // just make some wild guesses as to how long each message takes to try to
-    // get some vaguely okayly timed playback out of it.
-    switch (type) {
-    case DP_MSG_DRAW_DABS_CLASSIC:
-    case DP_MSG_DRAW_DABS_PIXEL:
-    case DP_MSG_DRAW_DABS_PIXEL_SQUARE:
-    case DP_MSG_DRAW_DABS_MYPAINT:
-        return 5;
-    case DP_MSG_PUT_IMAGE:
-    case DP_MSG_MOVE_REGION:
-    case DP_MSG_MOVE_RECT:
-    case DP_MSG_MOVE_POINTER:
-        return 10;
-    case DP_MSG_LAYER_CREATE:
-    case DP_MSG_LAYER_ATTRIBUTES:
-    case DP_MSG_LAYER_RETITLE:
-    case DP_MSG_LAYER_ORDER:
-    case DP_MSG_LAYER_DELETE:
-    case DP_MSG_LAYER_VISIBILITY:
-    case DP_MSG_ANNOTATION_RESHAPE:
-    case DP_MSG_ANNOTATION_EDIT:
-        return 20;
-    case DP_MSG_CANVAS_RESIZE:
-        return 60;
-    case DP_MSG_UNDO:
-        // An undo for user 0 means that the next message is actually an undone
-        // entry, which happens at the start of recordings. We treat those
-        // messages as having a length of 0, since they just get appended to the
-        // history and aren't visible.
-        if (DP_message_context_id(msg) == 0
-            && DP_msg_undo_override_user(DP_message_internal(msg)) == 0) {
-            *out_next_has_time = false;
-            return 0;
-        }
-        else {
-            return 20;
-        }
-    default:
-        return 0;
-    }
-}
-
-static DP_PlayerResult
-skip_playback_forward(DP_PaintEngine *pe, long long steps, int what,
-                      DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_ASSERT(steps >= 0);
-    DP_ASSERT(push_message);
-    DP_ASSERT(what == PLAYBACK_STEP_MESSAGES
-              || what == PLAYBACK_STEP_UNDO_POINTS
-              || what == PLAYBACK_STEP_MSECS);
-    DP_debug("Skip playback forward by %lld %s", steps,
-             what == PLAYBACK_STEP_MESSAGES      ? "step(s)"
-             : what == PLAYBACK_STEP_UNDO_POINTS ? "undo point(s)"
-                                                 : "millisecond(s)");
-
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    long long done = 0;
-    if (what == PLAYBACK_STEP_MSECS) {
-        done += pe->playback.msecs;
-    }
-
-    while (done < steps) {
-        DP_Message *msg;
-        DP_PlayerResult result = DP_player_step(player, &msg);
-        if (result == DP_PLAYER_SUCCESS) {
-            DP_MessageType type = DP_message_type(msg);
-            if (type == DP_MSG_INTERVAL) {
-                if (what == PLAYBACK_STEP_MESSAGES) {
-                    ++done;
-                }
-                else if (what == PLAYBACK_STEP_MSECS) {
-                    DP_MsgInterval *mi = DP_message_internal(msg);
-                    // Really no point in delaying playback for ages, it just
-                    // makes the user wonder if there's something broken.
-                    done += DP_min_int(1000, DP_msg_interval_msecs(mi));
-                }
-                DP_message_decref(msg);
-            }
-            else {
-                if (what == PLAYBACK_STEP_MESSAGES
-                    || (what == PLAYBACK_STEP_UNDO_POINTS
-                        && type == DP_MSG_UNDO_POINT)) {
-                    ++done;
-                }
-                else if (what == PLAYBACK_STEP_MSECS) {
-                    if (pe->playback.next_has_time) {
-                        done += guess_message_msecs(
-                            msg, type, &pe->playback.next_has_time);
-                    }
-                    else {
-                        pe->playback.next_has_time = true;
-                    }
-                }
-                push_message(user, msg);
-            }
-        }
-        else if (result == DP_PLAYER_ERROR_PARSE) {
-            if (what == PLAYBACK_STEP_MESSAGES) {
-                ++done;
-            }
-            DP_warn("Can't play back message: %s", DP_error());
-        }
-        else {
-            // We're either at the end of the recording or encountered an input
-            // error. In either case, we're done playing this recording, report
-            // a negative value as the position to indicate that.
-            push_playback(push_message, user, -1);
-            return result;
-        }
-    }
-
-    if (what == PLAYBACK_STEP_MSECS) {
-        pe->playback.msecs = done - steps;
-    }
-
-    // If we don't have an index, report the position as a percentage
-    // completion based on the amount of bytes read from the recording.
-    long long position =
-        DP_player_index_loaded(player)
-            ? DP_player_position(player)
-            : DP_double_to_llong(DP_player_progress(player) * 100.0 + 0.5);
-    push_playback(push_message, user, position);
-    return DP_PLAYER_SUCCESS;
-}
-
-DP_PlayerResult
-DP_paint_engine_playback_step(DP_PaintEngine *pe, long long steps,
-                              DP_PaintEnginePushMessageFn push_message,
-                              void *user)
+DP_PaintEnginePlayback *DP_paint_engine_playback(DP_PaintEngine *pe)
 {
     DP_ASSERT(pe);
-    DP_ASSERT(steps >= 0);
-    DP_ASSERT(push_message);
-    return skip_playback_forward(pe, steps, PLAYBACK_STEP_MESSAGES,
-                                 push_message, user);
-}
-
-static DP_PlayerResult rewind_playback(DP_PaintEngine *pe,
-                                       DP_PaintEnginePushMessageFn push_message,
-                                       void *user)
-{
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    if (DP_player_rewind(player)) {
-        push_message(user, DP_msg_internal_reset_new(0));
-        push_playback(push_message, user, 0);
-        return DP_PLAYER_SUCCESS;
-    }
-    else {
-        push_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-}
-
-static DP_PlayerResult
-jump_playback_to(DP_PaintEngine *pe, DP_DrawContext *dc, long long to,
-                 bool relative, bool exact,
-                 DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    if (!DP_player_index_loaded(player)) {
-        DP_error_set("No index loaded");
-        push_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    long long player_position = DP_player_position(player);
-    long long target_position = relative ? player_position + to : to;
-    DP_debug("Jump playback from %lld to %s %lld", player_position,
-             exact ? "exactly" : "snapshot nearest", target_position);
-
-    long long message_count =
-        DP_uint_to_llong(DP_player_index_message_count(player));
-    if (message_count == 0) {
-        DP_error_set("Recording contains no messages");
-        push_playback(push_message, user, player_position);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-    else if (target_position < 0) {
-        target_position = 0;
-    }
-    else if (target_position >= message_count) {
-        target_position = message_count - 1;
-    }
-    DP_debug("Clamped position to %lld (message count %lld)", target_position,
-             message_count);
-
-    DP_PlayerIndexEntry entry = DP_player_index_entry_search(
-        player, target_position, relative && !exact && to > 0);
-    DP_debug("Loaded entry with message index %lld, message offset %zu, "
-             "snapshot offset %zu, thumbnail offset %zu",
-             entry.message_index, entry.message_offset, entry.snapshot_offset,
-             entry.thumbnail_offset);
-
-    bool inside_snapshot = player_position >= entry.message_index
-                        && player_position < target_position;
-    if (inside_snapshot) {
-        long long steps = target_position - player_position;
-        DP_debug("Already inside snapshot, stepping forward by %lld", steps);
-        DP_PlayerResult result = skip_playback_forward(
-            pe, steps, PLAYBACK_STEP_MESSAGES, push_message, user);
-        // If skipping playback forward doesn't work, e.g. because we're
-        // in an input error state, punt to reloading the snapshot.
-        if (result == DP_PLAYER_SUCCESS) {
-            return result;
-        }
-        else {
-            DP_warn("Skipping inside snapshot failed with result %d: %s",
-                    (int)result, DP_error());
-        }
-    }
-
-    DP_PlayerIndexEntrySnapshot *snapshot =
-        DP_player_index_entry_load(player, dc, entry);
-    if (!snapshot) {
-        DP_debug("Reading snapshot failed: %s", DP_error());
-        push_playback(push_message, user, player_position);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-
-    if (!DP_player_seek(player, entry.message_index, entry.message_offset)) {
-        DP_player_index_entry_snapshot_free(snapshot);
-        push_playback(push_message, user, player_position);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-
-    DP_CanvasState *cs =
-        DP_player_index_entry_snapshot_canvas_state_inc(snapshot);
-    push_message(user, DP_msg_internal_reset_to_state_new(0, cs));
-
-    int count = DP_player_index_entry_snapshot_message_count(snapshot);
-    for (int i = 0; i < count; ++i) {
-        DP_Message *msg =
-            DP_player_index_entry_snapshot_message_at_inc(snapshot, i);
-        if (msg) {
-            push_message(user, msg);
-        }
-    }
-
-    DP_player_index_entry_snapshot_free(snapshot);
-    return skip_playback_forward(
-        pe, exact ? target_position - entry.message_index : 0,
-        PLAYBACK_STEP_MESSAGES, push_message, user);
-}
-
-DP_PlayerResult DP_paint_engine_playback_skip_by(
-    DP_PaintEngine *pe, DP_DrawContext *dc, long long steps, bool by_snapshots,
-    DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_ASSERT(pe);
-    if (steps < 0 || by_snapshots) {
-        return jump_playback_to(pe, dc, steps, true, !by_snapshots,
-                                push_message, user);
-    }
-    else {
-        return skip_playback_forward(pe, steps, PLAYBACK_STEP_UNDO_POINTS,
-                                     push_message, user);
-    }
-}
-
-DP_PlayerResult DP_paint_engine_playback_jump_to(
-    DP_PaintEngine *pe, DP_DrawContext *dc, long long position,
-    DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_ASSERT(pe);
-    if (position <= 0) {
-        return rewind_playback(pe, push_message, user);
-    }
-    else {
-        return jump_playback_to(pe, dc, position, false, true, push_message,
-                                user);
-    }
-}
-
-DP_PlayerResult DP_paint_engine_playback_begin(DP_PaintEngine *pe)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        pe->playback.msecs = 0;
-        return DP_PLAYER_SUCCESS;
-    }
-    else {
-        DP_error_set("No player set");
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-}
-
-DP_PlayerResult
-DP_paint_engine_playback_play(DP_PaintEngine *pe, long long msecs,
-                              DP_PaintEnginePushMessageFn push_message,
-                              void *user)
-{
-    DP_ASSERT(pe);
-    return skip_playback_forward(pe, msecs, PLAYBACK_STEP_MSECS, push_message,
-                                 user);
-}
-
-bool DP_paint_engine_playback_index_build(
-    DP_PaintEngine *pe, DP_DrawContext *dc,
-    DP_PlayerIndexShouldSnapshotFn should_snapshot_fn,
-    DP_PlayerIndexProgressFn progress_fn, void *user)
-{
-    DP_ASSERT(pe);
-    DP_ASSERT(dc);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        return DP_player_index_build(player, dc, should_snapshot_fn,
-                                     progress_fn, user);
-    }
-    else {
-        DP_error_set("No player set");
-        return false;
-    }
-}
-
-bool DP_paint_engine_playback_index_load(DP_PaintEngine *pe)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        return DP_player_index_load(player);
-    }
-    else {
-        DP_error_set("No player set");
-        return false;
-    }
-}
-
-unsigned int DP_paint_engine_playback_index_message_count(DP_PaintEngine *pe)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        return DP_player_index_message_count(player);
-    }
-    else {
-        DP_error_set("No player set");
-        return 0;
-    }
-}
-
-size_t DP_paint_engine_playback_index_entry_count(DP_PaintEngine *pe)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        return DP_player_index_entry_count(player);
-    }
-    else {
-        DP_error_set("No player set");
-        return 0;
-    }
-}
-
-DP_Image *DP_paint_engine_playback_index_thumbnail_at(DP_PaintEngine *pe,
-                                                      size_t index,
-                                                      bool *out_error)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        return DP_player_index_thumbnail_at(player, index, out_error);
-    }
-    else {
-        DP_error_set("No player set");
-        if (out_error) {
-            *out_error = true;
-        }
-        return NULL;
-    }
-}
-
-static DP_PlayerResult step_dump(DP_Player *player,
-                                 DP_PaintEnginePushMessageFn push_message,
-                                 void *user)
-{
-    DP_DumpType type;
-    int count;
-    DP_Message **msgs;
-    DP_PlayerResult result = DP_player_step_dump(player, &type, &count, &msgs);
-    if (result == DP_PLAYER_SUCCESS) {
-        push_message(user, DP_msg_internal_dump_command_new_inc(0, (int)type,
-                                                                count, msgs));
-    }
-    return result;
-}
-
-static void push_dump_playback(DP_PaintEnginePushMessageFn push_message,
-                               void *user, long long position)
-{
-    push_message(user, DP_msg_internal_dump_playback_new(0, position));
-}
-
-DP_PlayerResult DP_paint_engine_playback_dump_step(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    DP_PlayerResult result = step_dump(player, push_message, user);
-    long long position_to_report =
-        result == DP_PLAYER_SUCCESS ? DP_player_position(player) : -1;
-    push_dump_playback(push_message, user, position_to_report);
-    return result;
-}
-
-DP_PlayerResult DP_paint_engine_playback_dump_jump_previous_reset(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    if (!DP_player_seek_dump(player, DP_player_position(player) - 1)) {
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-
-    push_message(user, DP_msg_internal_reset_new(0));
-    push_dump_playback(push_message, user, DP_player_position(player));
-    return DP_PLAYER_SUCCESS;
-}
-
-static int step_toward_next_reset(DP_Player *player, bool stop_at_reset,
-                                  DP_PaintEnginePushMessageFn push_message,
-                                  void *user)
-{
-    long long position = DP_player_position(player);
-    size_t offset = DP_player_tell(player);
-    DP_DumpType type;
-    int count;
-    DP_Message **msgs;
-    DP_PlayerResult result = DP_player_step_dump(player, &type, &count, &msgs);
-    if (result == DP_PLAYER_SUCCESS) {
-        if (type == DP_DUMP_RESET && stop_at_reset) {
-            if (DP_player_seek(player, position, offset)) {
-                return -1;
-            }
-            else {
-                return DP_PLAYER_ERROR_INPUT;
-            }
-        }
-        else {
-            push_message(user, DP_msg_internal_dump_command_new_inc(
-                                   0, (int)type, count, msgs));
-        }
-    }
-    return (int)result;
-}
-
-DP_PlayerResult DP_paint_engine_playback_dump_jump_next_reset(
-    DP_PaintEngine *pe, DP_PaintEnginePushMessageFn push_message, void *user)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    // We want to jump up to, but excluding the next reset. So we keep walking
-    // through the dump until we hit a reset and then seek to before it. If we
-    // hit a reset as our very first message, we push through it, since
-    // otherwise we'd be doing nothing at all until manually stepping forward.
-    int result = step_toward_next_reset(player, false, push_message, user);
-    while (result == DP_PLAYER_SUCCESS) {
-        result = step_toward_next_reset(player, true, push_message, user);
-    }
-
-    push_dump_playback(push_message, user, DP_player_position(player));
-    return result == -1 ? DP_PLAYER_SUCCESS : (DP_PlayerResult)result;
-}
-
-DP_PlayerResult
-DP_paint_engine_playback_dump_jump(DP_PaintEngine *pe, long long position,
-                                   DP_PaintEnginePushMessageFn push_message,
-                                   void *user)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (!player) {
-        DP_error_set("No player set");
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_OPERATION;
-    }
-
-    if (!DP_player_seek_dump(player, position)) {
-        push_dump_playback(push_message, user, -1);
-        return DP_PLAYER_ERROR_INPUT;
-    }
-
-    if (DP_player_position(player) == 0) {
-        push_message(user, DP_msg_internal_reset_new(0));
-    }
-
-    DP_PlayerResult result = DP_PLAYER_SUCCESS;
-    while (DP_player_position(player) < position) {
-        result = step_dump(player, push_message, user);
-        if (result != DP_PLAYER_SUCCESS) {
-            break;
-        }
-    }
-    push_dump_playback(push_message, user, DP_player_position(player));
-    return result;
-}
-
-bool DP_paint_engine_playback_flush(DP_PaintEngine *pe,
-                                    DP_PaintEnginePushMessageFn push_message,
-                                    void *user)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        while (true) {
-            DP_Message *msg;
-            DP_PlayerResult result = DP_player_step(player, &msg);
-            if (result == DP_PLAYER_SUCCESS) {
-                DP_MessageType type = DP_message_type(msg);
-                if (type == DP_MSG_INTERVAL) {
-                    DP_message_decref(msg);
-                }
-                else {
-                    push_message(user, msg);
-                }
-            }
-            else if (result == DP_PLAYER_ERROR_PARSE) {
-                DP_warn("Can't play back message: %s", DP_error());
-            }
-            else if (result == DP_PLAYER_RECORDING_END) {
-                return true;
-            }
-            else {
-                return false; // Some kind of input error.
-            }
-        }
-    }
-    else {
-        return false;
-    }
-}
-
-bool DP_paint_engine_playback_close(DP_PaintEngine *pe)
-{
-    DP_ASSERT(pe);
-    DP_Player *player = pe->playback.player;
-    if (player) {
-        DP_player_free(player);
-        pe->playback.player = NULL;
-        return true;
-    }
-    else {
-        return false;
-    }
+    return &pe->playback;
 }
 
 
@@ -1727,7 +1156,8 @@ static void record_message(DP_PaintEngine *pe, DP_Message *msg,
                 restart_recording(pe);
             }
         }
-        else if (!DP_message_type_control(type)) {
+        else if (!DP_message_type_control(type)
+                 && !DP_msg_local_match_is_local_match(msg)) {
             if (!DP_recorder_message_push_inc(r, msg)) {
                 DP_warn("Failed to push message to recorder: %s", DP_error());
                 DP_paint_engine_recorder_stop(pe);
@@ -1785,15 +1215,17 @@ static int should_push_message_remote(DP_PaintEngine *pe, DP_Message *msg,
             return PUSH_MESSAGE;
         }
         else if (type == DP_MSG_LASER_TRAIL) {
-            if (DP_message_context_id(msg)
-                != DP_acl_state_local_user_id(acls)) {
+            if (DP_message_context_id(msg) != DP_acl_state_local_user_id(acls)
+                && !pe->reset_locked && !pe->catching_up
+                && !DP_atomic_get(&pe->just_reset)) {
                 handle_laser_trail(pe, msg);
             }
             return NO_PUSH;
         }
         else if (type == DP_MSG_MOVE_POINTER) {
-            if (DP_message_context_id(msg)
-                != DP_acl_state_local_user_id(acls)) {
+            if (DP_message_context_id(msg) != DP_acl_state_local_user_id(acls)
+                && !pe->reset_locked && !pe->catching_up
+                && !DP_atomic_get(&pe->just_reset)) {
                 handle_move_pointer(pe, msg);
             }
             return NO_PUSH;
@@ -2080,7 +1512,8 @@ static void set_local_layer_props_recursive(
         // undone by the hidden layers processing that comes after this step.
         bool needs_show = DP_layer_props_hidden(lp);
         bool needs_reveal = reveal_censored && DP_layer_props_censored(lp);
-        if (needs_show || needs_reveal) {
+        bool needs_unsketch = DP_layer_props_sketch_opacity(lp) != 0;
+        if (needs_show || needs_reveal || needs_unsketch) {
             int index_count;
             int *indexes = DP_draw_context_layer_indexes(dc, &index_count);
             DP_TransientLayerProps *tlp =
@@ -2093,6 +1526,9 @@ static void set_local_layer_props_recursive(
                 DP_transient_layer_props_censored_set(tlp, false);
                 censored_layer_revealed(user, DP_layer_props_id(lp));
             }
+            if (needs_unsketch) {
+                DP_transient_layer_props_sketch_opacity_set(tlp, 0);
+            }
         }
 
         DP_LayerPropsList *child_lpl = DP_layer_props_children_noinc(lp);
@@ -2104,20 +1540,25 @@ static void set_local_layer_props_recursive(
     DP_draw_context_layer_indexes_pop(dc);
 }
 
-static void set_hidden_layer_props(DP_PaintEngine *pe,
+static void set_local_layer_states(DP_LocalState *ls,
                                    DP_TransientCanvasState *tcs)
 {
     int count;
-    const int *hidden_layer_ids =
-        DP_local_state_hidden_layer_ids(pe->local_state, &count);
-    DP_LayerRoutes *lr = DP_transient_canvas_state_layer_routes_noinc(tcs);
-    for (int i = 0; i < count; ++i) {
-        DP_LayerRoutesEntry *lre =
-            DP_layer_routes_search(lr, hidden_layer_ids[i]);
-        if (lre) {
-            DP_TransientLayerProps *tlp =
-                DP_layer_routes_entry_transient_props(lre, tcs);
-            DP_transient_layer_props_hidden_set(tlp, true);
+    const DP_LocalLayerState *llss = DP_local_state_layer_states(ls, &count);
+    if (count != 0) {
+        DP_LayerRoutes *lr = DP_transient_canvas_state_layer_routes_noinc(tcs);
+        for (int i = 0; i < count; ++i) {
+            const DP_LocalLayerState *lls = &llss[i];
+            DP_LayerRoutesEntry *lre =
+                DP_layer_routes_search(lr, lls->layer_id);
+            if (lre) {
+                DP_TransientLayerProps *tlp =
+                    DP_layer_routes_entry_transient_props(lre, tcs);
+                DP_transient_layer_props_hidden_set(tlp, lls->hidden);
+                DP_transient_layer_props_sketch_opacity_set(
+                    tlp, lls->sketch_opacity);
+                DP_transient_layer_props_sketch_tint_set(tlp, lls->sketch_tint);
+            }
         }
     }
 }
@@ -2136,7 +1577,7 @@ static DP_CanvasState *set_local_layer_props(
         DP_transient_canvas_state_layer_props_noinc(tcs),
         censored_layer_revealed, user);
 
-    set_hidden_layer_props(pe, tcs);
+    set_local_layer_states(pe->local_state, tcs);
 
     // We remember the root layer props list for later and then jam it into
     // subsequent canvas states. That'll make them diff correctly instead of
@@ -2281,6 +1722,21 @@ static DP_CanvasState *apply_local_background_tile(DP_PaintEngine *pe,
     }
 }
 
+static int get_only_layer_id(DP_LocalState *ls, DP_CanvasState *cs)
+{
+    switch (DP_local_state_view_mode(ls)) {
+    case DP_VIEW_MODE_LAYER:
+        return DP_local_state_active_layer_id(ls);
+    case DP_VIEW_MODE_GROUP: {
+        DP_LayerRoutes *lr = DP_canvas_state_layer_routes_noinc(cs);
+        return DP_layer_routes_search_parent_id(
+            lr, DP_local_state_active_layer_id(ls));
+    }
+    default:
+        return 0;
+    }
+}
+
 static void
 emit_changes(DP_PaintEngine *pe, DP_CanvasState *prev, DP_CanvasState *cs,
              bool catching_up, bool catchup_done, DP_Rect tile_bounds,
@@ -2289,10 +1745,12 @@ emit_changes(DP_PaintEngine *pe, DP_CanvasState *prev, DP_CanvasState *cs,
              DP_PaintEngineAnnotationsChangedFn annotations_changed,
              DP_PaintEngineDocumentMetadataChangedFn document_metadata_changed,
              DP_PaintEngineTimelineChangedFn timeline_changed,
+             DP_PaintEngineSelectionsChangedFn selections_changed,
              DP_PaintEngineCursorMovedFn cursor_moved, void *user)
 {
     DP_CanvasDiff *diff = pe->diff;
-    DP_canvas_state_diff(cs, prev, diff);
+    DP_canvas_state_diff(cs, prev, diff,
+                         get_only_layer_id(pe->local_state, cs));
     DP_renderer_apply(pe->renderer, cs, pe->local_state, diff,
                       pe->local_view.layers_can_decrease_opacity,
                       pe->local_view.checker_color1,
@@ -2318,6 +1776,12 @@ emit_changes(DP_PaintEngine *pe, DP_CanvasState *prev, DP_CanvasState *cs,
         if (tl != DP_canvas_state_timeline_noinc(prev) || catchup_done) {
             timeline_changed(user, tl);
         }
+
+        DP_SelectionSet *ss = DP_canvas_state_selections_noinc_nullable(cs);
+        if (ss != DP_canvas_state_selections_noinc_nullable(prev)
+            || catchup_done) {
+            selections_changed(user, ss);
+        }
     }
 
     DP_UserCursorBuffer *ucb = &pe->meta.ucb;
@@ -2339,6 +1803,7 @@ void DP_paint_engine_tick(
     DP_PaintEngineAnnotationsChangedFn annotations_changed,
     DP_PaintEngineDocumentMetadataChangedFn document_metadata_changed,
     DP_PaintEngineTimelineChangedFn timeline_changed,
+    DP_PaintEngineSelectionsChangedFn selections_changed,
     DP_PaintEngineCursorMovedFn cursor_moved,
     DP_PaintEngineDefaultLayerSetFn default_layer_set,
     DP_PaintEngineUndoDepthLimitSetFn undo_depth_limit_set,
@@ -2437,8 +1902,8 @@ void DP_paint_engine_tick(
         emit_changes(pe, prev_view_cs, next_view_cs, catching_up, catchup_done,
                      tile_bounds, render_outside_tile_bounds,
                      layer_props_changed, annotations_changed,
-                     document_metadata_changed, timeline_changed, cursor_moved,
-                     user);
+                     document_metadata_changed, timeline_changed,
+                     selections_changed, cursor_moved, user);
         DP_canvas_state_decref(prev_view_cs);
         DP_PERF_END(changes);
     }
@@ -2500,25 +1965,31 @@ void DP_paint_engine_render_everything(DP_PaintEngine *pe)
 }
 
 
-void DP_paint_engine_preview_cut(DP_PaintEngine *pe, int layer_id, int x, int y,
-                                 int width, int height,
-                                 const DP_Pixel8 *mask_or_null)
+void DP_paint_engine_preview_cut(DP_PaintEngine *pe, int x, int y, int width,
+                                 int height, const DP_Pixel8 *mask_or_null,
+                                 int layer_id_count, const int *layer_ids)
 {
     DP_ASSERT(pe);
-    DP_CanvasState *cs = pe->view_cs;
-    int offset_x = DP_canvas_state_offset_x(cs);
-    int offset_y = DP_canvas_state_offset_y(cs);
-    DP_Preview *pv = DP_preview_new_cut(offset_x, offset_y, layer_id, x, y,
-                                        width, height, mask_or_null);
-    DP_preview_renderer_push_noinc(
-        pe->preview_renderer, pv, DP_canvas_state_width(cs),
-        DP_canvas_state_height(cs), offset_x, offset_y);
+    if (width > 0 && height > 0 && layer_id_count > 0) {
+        DP_CanvasState *cs = pe->view_cs;
+        int offset_x = DP_canvas_state_offset_x(cs);
+        int offset_y = DP_canvas_state_offset_y(cs);
+        DP_Preview *pv =
+            DP_preview_new_cut(offset_x, offset_y, x, y, width, height,
+                               mask_or_null, layer_id_count, layer_ids);
+        DP_preview_renderer_push_noinc(
+            pe->preview_renderer, pv, DP_canvas_state_width(cs),
+            DP_canvas_state_height(cs), offset_x, offset_y);
+    }
+    else {
+        DP_paint_engine_preview_clear(pe, DP_PREVIEW_CUT);
+    }
 }
 
 void DP_paint_engine_preview_transform(
-    DP_PaintEngine *pe, int layer_id, int x, int y, int width, int height,
-    const DP_Quad *dst_quad, int interpolation,
-    DP_PreviewTransformGetPixelsFn get_pixels,
+    DP_PaintEngine *pe, int id, int layer_id, int blend_mode, uint16_t opacity,
+    int x, int y, int width, int height, const DP_Quad *dst_quad,
+    int interpolation, DP_PreviewTransformGetPixelsFn get_pixels,
     DP_PreviewTransformDisposePixelsFn dispose_pixels, void *user)
 {
     DP_ASSERT(dispose_pixels);
@@ -2527,15 +1998,15 @@ void DP_paint_engine_preview_transform(
         int offset_x = DP_canvas_state_offset_x(cs);
         int offset_y = DP_canvas_state_offset_y(cs);
         DP_Preview *pv = DP_preview_new_transform(
-            offset_x, offset_y, layer_id, x, y, width, height, dst_quad,
-            interpolation, get_pixels, dispose_pixels, user);
+            id, offset_x, offset_y, layer_id, blend_mode, opacity, x, y, width,
+            height, dst_quad, interpolation, get_pixels, dispose_pixels, user);
         DP_preview_renderer_push_noinc(
             pe->preview_renderer, pv, DP_canvas_state_width(cs),
             DP_canvas_state_height(cs), offset_x, offset_y);
     }
     else {
         dispose_pixels(user);
-        DP_paint_engine_preview_clear(pe, DP_PREVIEW_TRANSFORM);
+        DP_paint_engine_preview_clear(pe, DP_PREVIEW_TRANSFORM_FIRST + id);
     }
 }
 
@@ -2558,12 +2029,40 @@ void DP_paint_engine_preview_dabs_inc(DP_PaintEngine *pe, int layer_id,
     }
 }
 
-void DP_paint_engine_preview_clear(DP_PaintEngine *pe, DP_PreviewType type)
+void DP_paint_engine_preview_fill(DP_PaintEngine *pe, int layer_id,
+                                  int blend_mode, uint16_t opacity, int x,
+                                  int y, int width, int height,
+                                  const DP_Pixel8 *pixels)
+{
+    DP_ASSERT(pe);
+    if (width > 0 && height > 0 && pixels) {
+        DP_CanvasState *cs = pe->view_cs;
+        int offset_x = DP_canvas_state_offset_x(cs);
+        int offset_y = DP_canvas_state_offset_y(cs);
+        DP_Preview *pv =
+            DP_preview_new_fill(offset_x, offset_y, layer_id, blend_mode,
+                                opacity, x, y, width, height, pixels);
+        DP_preview_renderer_push_noinc(
+            pe->preview_renderer, pv, DP_canvas_state_width(cs),
+            DP_canvas_state_height(cs), offset_x, offset_y);
+    }
+    else {
+        DP_paint_engine_preview_clear(pe, DP_PREVIEW_FILL);
+    }
+}
+
+void DP_paint_engine_preview_clear(DP_PaintEngine *pe, int type)
 {
     DP_ASSERT(pe);
     DP_ASSERT(type >= 0);
     DP_ASSERT(type < DP_PREVIEW_COUNT);
     DP_preview_renderer_cancel(pe->preview_renderer, type);
+}
+
+void DP_paint_engine_preview_clear_all_transforms(DP_PaintEngine *pe)
+{
+    DP_ASSERT(pe);
+    DP_preview_renderer_cancel_all_transforms(pe->preview_renderer);
 }
 
 

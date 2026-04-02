@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 #include "thinsrv/initsys.h"
-
 #include <cstdio>
 
 namespace initsys {
@@ -19,7 +17,7 @@ void notifyReady()
 void notifyStatus(const QString &status)
 {
 #ifndef NDEBUG
-	fprintf(stderr, "STATUS: %s\n", status.toLocal8Bit().constData());
+	std::fprintf(stderr, "STATUS: %s\n", qUtf8Printable(status));
 #else
 	Q_UNUSED(status);
 #endif
@@ -28,6 +26,16 @@ void notifyStatus(const QString &status)
 QList<int> getListenFds()
 {
 	return QList<int>();
+}
+
+int getWatchdogMsec()
+{
+	return 0;
+}
+
+void watchdog()
+{
+	// dummy
 }
 
 }

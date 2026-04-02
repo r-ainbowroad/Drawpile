@@ -2,14 +2,12 @@
 #ifndef DP_SERVER_LOGINHANDLER_H
 #define DP_SERVER_LOGINHANDLER_H
 #include "libshared/net/message.h"
+#include "libshared/net/protover.h"
 #include <QByteArray>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QStringList>
-
-namespace protocol {
-class ProtocolVersion;
-}
 
 namespace net {
 struct ServerCommand;
@@ -86,23 +84,28 @@ private:
 
 	enum class State {
 		WaitForSecure,
+		WaitForClientInfo,
 		WaitForLookup,
 		WaitForIdent,
 		WaitForLogin,
 		Ignore,
 	};
 	enum class IdentIntent { Invalid, Unknown, Guest, Auth, ExtAuth };
+	enum class HostPrivilege { None, Passworded, Any };
 
 	class ClientInfoLogGuard;
 	friend class ClientInfoLogGuard;
 
 	void announceServerInfo();
+	void handleClientInfoMessage(const net::ServerCommand &cmd);
 	void handleLookupMessage(const net::ServerCommand &cmd);
 	void handleIdentMessage(const net::ServerCommand &cmd);
 	void handleHostMessage(const net::ServerCommand &cmd);
 	void handleJoinMessage(const net::ServerCommand &cmd);
 	void checkClientCapabilities(const net::ServerCommand &cmd);
-	QJsonObject extractClientInfo(const net::ServerCommand &cmd);
+	QJsonObject
+	extractClientInfo(const QJsonObject &o, bool checkAuthenticated);
+	bool compareClientInfo(const QJsonObject &info);
 	void logClientInfo(const QJsonObject &info);
 	void handleAbuseReport(const net::ServerCommand &cmd);
 	void handleStarttls();
@@ -114,27 +117,30 @@ private:
 		const QString &username, const QString &authId,
 		const QStringList &flags, const QByteArray &avatar, bool allowMod,
 		bool allowHost, bool allowGhost, bool allowBanExempt, bool allowWeb,
-		bool allowWebSession);
+		bool allowWebHost, bool allowWebSession, bool allowPersist);
 	bool send(const net::Message &msg);
 	void sendError(
 		const QString &code, const QString &message, bool disconnect = true);
 	void extAuthGuestLogin(const QString &username, IdentIntent intent);
+
+	bool needsLookup() const;
 
 	static IdentIntent parseIdentIntent(const QString &s);
 	static QString identIntentToString(IdentIntent intent);
 	bool checkIdentIntent(
 		IdentIntent intent, IdentIntent actual, bool extAuthFallback = false);
 
-	bool verifySystemId(
-		const net::ServerCommand &cmd,
-		const protocol::ProtocolVersion &protver);
+	bool verifySystemId(const QString &sid, bool required);
 
 	static bool isValidSid(const QString &sid);
 
 	bool verifyUserId(long long userId);
 
-	void insertImplicitFlags(QStringList &effectiveFlags);
+	void insertImplicitFlags(QSet<QString> &effectiveFlags);
+	static QJsonArray flagSetToJson(const QSet<QString> &flags);
 
+	HostPrivilege getHostPrivilege(const QSet<QString> &effectiveFlags) const;
+	bool haveHostPrivilege(bool passworded) const;
 	bool shouldAllowWebOnHost(
 		const net::ServerCommand &cmd, const Session *session) const;
 
@@ -143,16 +149,20 @@ private:
 	ServerConfig *m_config;
 
 	State m_state = State::WaitForIdent;
+	QString m_minimumProtocolVersionString;
+	protocol::ProtocolVersion m_minimumProtocolVersion;
 	quint64 m_extauth_nonce = 0;
-	bool m_hostPrivilege = false;
+	HostPrivilege m_hostPrivilege = HostPrivilege::None;
 	bool m_exemptFromBans = false;
 	bool m_complete = false;
+	bool m_requireMatchingHost;
 	bool m_mandatoryLookup;
 	QString m_lookup;
+	QString m_lookupInviteSecret;
 	int m_authPasswordAttempts = 0;
 	int m_sessionPasswordAttempts = 0;
-
-	QJsonObject m_lastClientInfo;
+	QJsonObject m_clientInfo;
+	QJsonObject m_lastLoggedClientInfo;
 	Session *m_lastClientSession = nullptr;
 };
 

@@ -35,14 +35,17 @@ typedef struct DP_LayerPropsList DP_LayerPropsList;
 typedef struct DP_LayerRoutes DP_LayerRoutes;
 typedef struct DP_Message DP_Message;
 typedef struct DP_Rect DP_Rect;
+typedef struct DP_Selection DP_Selection;
+typedef struct DP_SelectionSet DP_SelectionSet;
 typedef struct DP_Tile DP_Tile;
 typedef struct DP_Timeline DP_Timeline;
 typedef struct DP_UserCursors DP_UserCursors;
 typedef struct DP_ViewModeFilter DP_ViewModeFilter;
 
 
-#define DP_FLAT_IMAGE_INCLUDE_BACKGROUND (1 << 0)
-#define DP_FLAT_IMAGE_INCLUDE_SUBLAYERS  (1 << 1)
+#define DP_FLAT_IMAGE_INCLUDE_BACKGROUND (1u << 0u)
+#define DP_FLAT_IMAGE_INCLUDE_SUBLAYERS  (1u << 1u)
+#define DP_FLAT_IMAGE_ONE_BIT_ALPHA      (1u << 2u)
 #define DP_FLAT_IMAGE_RENDER_FLAGS \
     (DP_FLAT_IMAGE_INCLUDE_BACKGROUND | DP_FLAT_IMAGE_INCLUDE_SUBLAYERS)
 
@@ -55,6 +58,7 @@ typedef struct DP_TransientLayerContent DP_TransientLayerContent;
 typedef struct DP_TransientLayerList DP_TransientLayerList;
 typedef struct DP_TransientLayerPropsList DP_TransientLayerPropsList;
 typedef struct DP_TransientLayerRoutes DP_TransientLayerRoutes;
+typedef struct DP_TransientSelectionSet DP_TransientSelectionSet;
 typedef struct DP_TransientTile DP_TransientTile;
 typedef struct DP_TransientTimeline DP_TransientTimeline;
 #else
@@ -64,12 +68,16 @@ typedef struct DP_LayerContent DP_TransientLayerContent;
 typedef struct DP_LayerList DP_TransientLayerList;
 typedef struct DP_LayerPropsList DP_TransientLayerPropsList;
 typedef struct DP_LayerRoutes DP_TransientLayerRoutes;
+typedef struct DP_SelectionSet DP_TransientSelectionSet;
 typedef struct DP_Tile DP_TransientTile;
 typedef struct DP_Timeline DP_TransientTimeline;
 #endif
 
 
 DP_CanvasState *DP_canvas_state_new(void);
+
+DP_CanvasState *DP_canvas_state_new_with_selections_noinc(DP_CanvasState *cs,
+                                                          DP_SelectionSet *ss);
 
 DP_CanvasState *DP_canvas_state_incref(DP_CanvasState *cs);
 
@@ -107,6 +115,12 @@ DP_Timeline *DP_canvas_state_timeline_noinc(DP_CanvasState *cs);
 
 DP_DocumentMetadata *DP_canvas_state_metadata_noinc(DP_CanvasState *cs);
 
+DP_SelectionSet *DP_canvas_state_selections_noinc_nullable(DP_CanvasState *cs);
+
+DP_Selection *DP_canvas_state_selection_search_noinc(DP_CanvasState *cs,
+                                                     unsigned int context_id,
+                                                     int selection_id);
+
 int DP_canvas_state_frame_count(DP_CanvasState *cs);
 
 int DP_canvas_state_framerate(DP_CanvasState *cs);
@@ -136,6 +150,12 @@ DP_Image *DP_canvas_state_to_flat_image(DP_CanvasState *cs, unsigned int flags,
                                         const DP_Rect *area_or_null,
                                         const DP_ViewModeFilter *vmf_or_null);
 
+DP_Image *DP_canvas_state_into_flat_image(DP_CanvasState *cs,
+                                          unsigned int flags,
+                                          const DP_Rect *area_or_null,
+                                          const DP_ViewModeFilter *vmf_or_null,
+                                          DP_Image **inout_img_or_null);
+
 bool DP_canvas_state_to_flat_separated_urgba8(
     DP_CanvasState *cs, unsigned int flags, const DP_Rect *area_or_null,
     const DP_ViewModeFilter *vmf_or_null, unsigned char *buffer);
@@ -157,7 +177,7 @@ DP_canvas_state_flatten_tile_at(DP_CanvasState *cs, int x, int y,
                                 const DP_ViewModeFilter *vmf_or_null);
 
 void DP_canvas_state_diff(DP_CanvasState *cs, DP_CanvasState *prev_or_null,
-                          DP_CanvasDiff *diff);
+                          DP_CanvasDiff *diff, int only_layer_id);
 
 DP_TransientLayerContent *DP_canvas_state_render(DP_CanvasState *cs,
                                                  DP_TransientLayerContent *lc,
@@ -226,6 +246,9 @@ DP_transient_canvas_state_layer_routes_noinc(DP_TransientCanvasState *tcs);
 DP_DocumentMetadata *
 DP_transient_canvas_state_metadata_noinc(DP_TransientCanvasState *tcs);
 
+DP_SelectionSet *DP_transient_canvas_state_selections_noinc_nullable(
+    DP_TransientCanvasState *tcs);
+
 void DP_transient_canvas_state_layers_set_inc(DP_TransientCanvasState *tcs,
                                               DP_LayerList *ll);
 
@@ -262,6 +285,12 @@ void DP_transient_canvas_state_transient_timeline_set_noinc(
 
 DP_TransientDocumentMetadata *
 DP_transient_canvas_state_transient_metadata(DP_TransientCanvasState *tcs);
+
+void DP_transient_canvas_state_transient_selections_set_noinc(
+    DP_TransientCanvasState *tcs, DP_TransientSelectionSet *tss);
+
+void DP_transient_canvas_state_transient_selections_clear(
+    DP_TransientCanvasState *tcs);
 
 // Translates a single-colored, normal, fully opaque layer at the bottom into a
 // background tile, for compatibility with software that doesn't do backgrounds.

@@ -107,7 +107,10 @@ QSize PaletteWidget::calcSwatchSize(int availableWidth) const
 	s.setWidth(qMax(
 		1 + m_spacing * 2,
 		(availableWidth - m_spacing) / m_columns - m_spacing));
-	s.setHeight(qMin(int(s.width() * 0.75 + 0.5), availableWidth / 16));
+	int buttonHeight = qMax(16, style()->pixelMetric(QStyle::PM_LargeIconSize));
+	s.setHeight(qBound(
+		buttonHeight / 2,
+		qMin(int(s.width() * 0.75 + 0.5), availableWidth / 16), buttonHeight));
 	return s;
 }
 
@@ -198,6 +201,7 @@ void PaletteWidget::editCurrentColor()
 {
 	if(m_dialogsel < -1 && m_selection >= 0) {
 		m_dialogsel = m_selection;
+		dialogs::applyColorDialogSettings(m_colordlg);
 		m_colordlg->setColor(m_colorPalette.colorAt(m_selection));
 		m_colordlg->show();
 	}

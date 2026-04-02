@@ -3,9 +3,12 @@
 #define WIDGETUTILS_H
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QMessageBox>
 #include <QObject>
 #include <QScroller>
 #include <QSizePolicy>
+#include <QWidget>
+#include <functional>
 #include <optional>
 
 class QAbstractScrollArea;
@@ -16,18 +19,11 @@ class QCursor;
 class QFormLayout;
 class QFrame;
 class QHeaderView;
+class QKeySequence;
 class QLabel;
-class QMessageBox;
 class QWidget;
 
 namespace utils {
-
-class ScopedOverrideCursor {
-public:
-	ScopedOverrideCursor(); // Uses Qt::WaitCursor.
-	ScopedOverrideCursor(const QCursor &cursor);
-	~ScopedOverrideCursor();
-};
 
 class ScopedUpdateDisabler {
 public:
@@ -90,9 +86,11 @@ public:
 	void
 	setVerticalScrollBarPolicy(Qt::ScrollBarPolicy verticalScrollBarPolicy);
 
-	void setKineticScrollGesture(int kineticScrollGesture);
-	void setKineticScrollThreshold(int kineticScrollThreshold);
-	void setKineticScrollHideBars(bool kineticScrollHideBars);
+	// These delay setting the parameters until the next event loop iteration
+	// and process events afterwards. This avoids crashes on Windows.
+	void setKineticScrollGestureDelayed(int kineticScrollGesture);
+	void setKineticScrollThresholdDelayed(int kineticScrollThreshold);
+	void setKineticScrollHideBarsDelayed(bool kineticScrollHideBars);
 
 protected:
 	bool eventFilter(QObject *watched, QEvent *event) override;
@@ -108,6 +106,10 @@ private:
 
 	void disableKineticScrolling();
 
+	QScroller *makeViewportScroller();
+	bool hasViewportScroller() const;
+	void grabViewport(QScroller::ScrollerGestureType gestureType);
+	void ungrabViewport();
 	void setScrollPerPixel(bool scrollPerPixel);
 	void setEventFilter(QObject *target, bool install);
 
@@ -128,13 +130,49 @@ private:
 };
 // SPDX-SnippetEnd
 
+// QLabel refuses to behave, it will just take up excessive vertical space when
+// word wrap is enabled despite telling it not to. So we make our own widget.
+class FormNote final : public QWidget {
+	Q_OBJECT
+public:
+	FormNote(
+		const QString &text, bool indent = false, const QIcon &icon = QIcon(),
+		bool link = false);
+
+	QSize sizeHint() const override;
+	QSize minimumSizeHint() const override;
+
+signals:
+	void linkClicked();
+
+protected:
+	void paintEvent(QPaintEvent *event) override;
+	void resizeEvent(QResizeEvent *event) override;
+	void mousePressEvent(QMouseEvent *event) override;
+	void mouseDoubleClickEvent(QMouseEvent *event) override;
+
+private:
+	const QString m_text;
+	const QIcon m_icon;
+	const bool m_link;
+	int m_indent;
+	int m_iconSize = 0;
+	int m_width = 1;
+	int m_height = 1;
+};
+
 void showWindow(
 	QWidget *widget, bool maximized = false, bool isMainWindow = false);
+
+void maximizeExistingWindow(QWidget *widget);
 
 void setWidgetRetainSizeWhenHidden(QWidget *widget, bool retainSize);
 
 bool moveIfOnScreen(QWidget *widget, const QPoint &pos);
 bool setGeometryIfOnScreen(QWidget *widget, const QRect &geometry);
+
+QRect moveRectToFit(const QRect &subjectRect, const QRect &boundingRect);
+QRectF moveRectToFitF(const QRectF &subjectRect, const QRectF &boundingRect);
 
 // Sets header to sort by no column (as opposed to the first one) and enables
 // clearing the sort indicator if the Qt version is >= 6.1.0.
@@ -161,7 +199,7 @@ EncapsulatedLayout *encapsulate(const QString &label, QWidget *child);
 
 EncapsulatedLayout *indent(QWidget *child);
 
-QWidget *formNote(
+FormNote *formNote(
 	const QString &text, QSizePolicy::ControlType type = QSizePolicy::Label,
 	const QIcon &icon = QIcon());
 
@@ -178,6 +216,11 @@ QCheckBox *addCheckable(
 	const QString &accessibleName, EncapsulatedLayout *layout, QWidget *child);
 
 QLabel *makeIconLabel(const QIcon &icon, QWidget *parent = nullptr);
+
+QMessageBox *makeMessage(
+	QWidget *parent, const QString &title, const QString &text,
+	const QString &informativeText, QMessageBox::Icon icon,
+	QMessageBox::StandardButtons buttons);
 
 QMessageBox *makeQuestion(
 	QWidget *parent, const QString &title, const QString &text,
@@ -214,6 +257,25 @@ QMessageBox *showWarning(
 QMessageBox *showCritical(
 	QWidget *parent, const QString &title, const QString &text,
 	const QString &informativeText = QString());
+
+void getInputText(
+	QWidget *parent, const QString &title, const QString &label,
+	const QString &text, const std::function<void(const QString &)> &fn);
+
+void getInputPassword(
+	QWidget *parent, const QString &title, const QString &label,
+	const QString &text, const std::function<void(const QString &)> &fn);
+
+void getInputInt(
+	QWidget *parent, const QString &title, const QString &label, int value,
+	int minValue, int maxValue, const std::function<void(int)> &fn);
+
+bool openOrQuestionUrl(QWidget *parent, const QUrl &url);
+
+QString makeActionShortcutText(QString text, const QKeySequence &shortcut);
+
+QIcon makeColorIcon(int size, const QColor &color);
+QIcon makeColorIconFor(const QWidget *parent, const QColor &color);
 
 }
 

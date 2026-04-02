@@ -2,7 +2,6 @@
 #ifndef DP_NET_SERVER_H
 #define DP_NET_SERVER_H
 #include "libshared/net/messagequeue.h"
-#include "libshared/net/protover.h"
 #include <QList>
 #include <QObject>
 #include <QSslError>
@@ -12,6 +11,7 @@ class QUrl;
 
 namespace net {
 
+class Client;
 class LoginHandler;
 class Message;
 class MessageQueue;
@@ -31,13 +31,14 @@ public:
 		TRUSTED_HOST // A host we have explicitly marked as trusted
 	};
 
-	static Server *make(const QUrl &url, int timeoutSecs, QObject *parent);
+	static Server *
+	make(const QUrl &url, int timeoutSecs, int proxyMode, Client *client);
 
 	static QString addSchemeToUserSuppliedAddress(const QString &remoteAddress);
 	static QUrl fixUpAddress(const QUrl &originalUrl, bool join);
 	static QString extractAutoJoinId(const QString &path);
 
-	explicit Server(QObject *parent);
+	explicit Server(Client *client);
 
 	/**
 	 * \brief Send a message to the server
@@ -57,7 +58,8 @@ public:
 	 */
 	bool isLoggedIn() const { return m_loginstate == nullptr; }
 
-	virtual bool isWebSocket() const = 0;
+	bool isBrowser() const;
+	void setBrowser(bool browser);
 
 	/**
 	 * @brief Return the number of bytes in the upload buffer
@@ -124,7 +126,6 @@ signals:
 		const QString &message, const QString &errorcode, bool localDisconnect,
 		bool anyMessageReceived);
 
-	void messagesReceived(int count, net::Message *msgs);
 	void bytesReceived(int);
 	void bytesSent(int);
 	void lagMeasured(qint64 lag);
@@ -149,19 +150,30 @@ protected:
 	virtual QString socketErrorString() const = 0;
 	virtual bool loginStartTls(LoginHandler *loginstate) = 0;
 	virtual bool loginIgnoreTlsErrors(const QList<QSslError> &ignore) = 0;
+	virtual bool isWebSocket() const = 0;
 
 private slots:
 	void handleMessage();
 	void handleBadData(int len, int type, int contextId);
 
 private:
+	static constexpr unsigned char CLIENT_TYPE_UNKNOWN = 0;
+	static constexpr unsigned char CLIENT_TYPE_APPLICATION = 1;
+	static constexpr unsigned char CLIENT_TYPE_BROWSER = 2;
+
+
+	void receiveMessages();
 	void loginSuccess();
 	void loginFailure(const QString &message, const QString &errorcode);
 
+	QString socketErrorStringWithCode() const;
+
+	Client *const m_client;
 	net::MessageList m_receiveBuffer;
 	LoginHandler *m_loginstate = nullptr;
 	QString m_error, m_errorcode;
 	Security m_securityLevel = NO_SECURITY;
+	unsigned char m_clientType = CLIENT_TYPE_UNKNOWN;
 	bool m_selfSignedCertificate = false;
 	bool m_localDisconnect = false;
 	bool m_supportsPersistence = false;
@@ -169,6 +181,9 @@ private:
 	bool m_supportsModBanImpEx = false;
 	bool m_supportsAbuseReports = false;
 	bool m_compatibilityMode = false;
+	bool m_canReceive = true;
+	bool m_receiveMore = false;
+	bool m_handlingError = false;
 };
 
 

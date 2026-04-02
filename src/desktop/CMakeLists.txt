@@ -1,9 +1,19 @@
-find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS Gui OpenGL Sql Svg Widgets Multimedia)
+find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS
+	Gui OpenGL Sql Svg Widgets Xml
+)
+if(NOT WIN32)
+	find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS Multimedia)
+endif()
 if(QT_VERSION VERSION_GREATER_EQUAL 6)
 	find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS OpenGLWidgets)
 endif()
 find_package(QtColorWidgets QUIET)
 find_package(${QT_PACKAGE_NAME}Keychain QUIET)
+
+add_compile_definitions(
+    WIN32_LEAN_AND_MEAN
+    NOMINMAX
+)
 
 set(gui_identifier net.drawpile.DrawpileClient)
 
@@ -77,14 +87,16 @@ target_sources(drawpile PRIVATE
 	dialogs/abusereport.h
 	dialogs/addserverdialog.cpp
 	dialogs/addserverdialog.h
+	dialogs/animationexportdialog.cpp
+	dialogs/animationexportdialog.h
 	dialogs/animationimportdialog.cpp
 	dialogs/animationimportdialog.h
+	dialogs/artisticcolorwheeldialog.cpp
+	dialogs/artisticcolorwheeldialog.h
 	dialogs/avatarimport.cpp
 	dialogs/avatarimport.h
 	dialogs/brushexportdialog.cpp
 	dialogs/brushexportdialog.h
-	dialogs/brushpresetproperties.cpp
-	dialogs/brushpresetproperties.h
 	dialogs/brushsettingsdialog_gen.cpp
 	dialogs/brushsettingsdialog.cpp
 	dialogs/brushsettingsdialog.h
@@ -120,6 +132,8 @@ target_sources(drawpile PRIVATE
 	dialogs/resetdialog.h
 	dialogs/resizedialog.cpp
 	dialogs/resizedialog.h
+	dialogs/selectionalterdialog.cpp
+	dialogs/selectionalterdialog.h
 	dialogs/serverlogdialog.cpp
 	dialogs/serverlogdialog.h
 	dialogs/sessionundodepthlimitdialog.cpp
@@ -128,13 +142,9 @@ target_sources(drawpile PRIVATE
 	dialogs/sessionsettings.h
 	dialogs/settingsdialog.cpp
 	dialogs/settingsdialog.h
-	dialogs/settingsdialog/canvasshortcuts.cpp
-	dialogs/settingsdialog/canvasshortcuts.h
 	dialogs/settingsdialog/general.cpp
 	dialogs/settingsdialog/general.h
 	dialogs/settingsdialog/helpers.h
-	dialogs/settingsdialog/input.cpp
-	dialogs/settingsdialog/input.h
 	dialogs/settingsdialog/network.cpp
 	dialogs/settingsdialog/network.h
 	dialogs/settingsdialog/notifications.cpp
@@ -149,8 +159,14 @@ target_sources(drawpile PRIVATE
 	dialogs/settingsdialog/userinterface.h
 	dialogs/settingsdialog/servers.cpp
 	dialogs/settingsdialog/servers.h
+	dialogs/settingsdialog/shortcutfilterinput.cpp
+	dialogs/settingsdialog/shortcutfilterinput.h
 	dialogs/settingsdialog/shortcuts.cpp
 	dialogs/settingsdialog/shortcuts.h
+	dialogs/settingsdialog/tablet.cpp
+	dialogs/settingsdialog/tablet.h
+	dialogs/settingsdialog/touch.cpp
+	dialogs/settingsdialog/touch.h
 	dialogs/settingsdialog/tools.cpp
 	dialogs/settingsdialog/tools.h
 	dialogs/startdialog.cpp
@@ -161,6 +177,22 @@ target_sources(drawpile PRIVATE
 	dialogs/startdialog/create.h
 	dialogs/startdialog/host.cpp
 	dialogs/startdialog/host.h
+	dialogs/startdialog/host/bans.cpp
+	dialogs/startdialog/host/bans.h
+	dialogs/startdialog/host/categories.cpp
+	dialogs/startdialog/host/categories.h
+	dialogs/startdialog/host/dialogs.cpp
+	dialogs/startdialog/host/dialogs.h
+	dialogs/startdialog/host/files.cpp
+	dialogs/startdialog/host/files.h
+	dialogs/startdialog/host/listing.cpp
+	dialogs/startdialog/host/listing.h
+	dialogs/startdialog/host/permissions.cpp
+	dialogs/startdialog/host/permissions.h
+	dialogs/startdialog/host/roles.cpp
+	dialogs/startdialog/host/roles.h
+	dialogs/startdialog/host/session.cpp
+	dialogs/startdialog/host/session.h
 	dialogs/startdialog/join.cpp
 	dialogs/startdialog/join.h
 	dialogs/startdialog/links.cpp
@@ -181,6 +213,8 @@ target_sources(drawpile PRIVATE
 	docks/brushpalettedelegate.h
 	docks/brushpalettedock.cpp
 	docks/brushpalettedock.h
+	docks/colorcircle.cpp
+	docks/colorcircle.h
 	docks/colorpalette.cpp
 	docks/colorpalette.h
 	docks/colorsliders.cpp
@@ -199,6 +233,8 @@ target_sources(drawpile PRIVATE
 	docks/navigator.h
 	docks/onionskins.cpp
 	docks/onionskins.h
+	docks/reference.cpp
+	docks/reference.h
 	docks/timeline.cpp
 	docks/timeline.h
 	docks/titlewidget.cpp
@@ -222,18 +258,26 @@ target_sources(drawpile PRIVATE
 	scene/canvasview.h
 	scene/catchupitem.cpp
 	scene/catchupitem.h
+	scene/colorpickitem.cpp
+	scene/colorpickitem.h
 	scene/lasertrailitem.cpp
 	scene/lasertrailitem.h
+	scene/maskpreviewitem.cpp
+	scene/maskpreviewitem.h
 	scene/noticeitem.cpp
 	scene/noticeitem.h
 	scene/outlineitem.cpp
 	scene/outlineitem.h
+	scene/pathpreviewitem.cpp
+	scene/pathpreviewitem.h
 	scene/scenewrapper.cpp
 	scene/scenewrapper.h
 	scene/selectionitem.cpp
 	scene/selectionitem.h
 	scene/toggleitem.cpp
 	scene/toggleitem.h
+	scene/transformitem.cpp
+	scene/transformitem.h
 	scene/usermarkeritem.cpp
 	scene/usermarkeritem.h
 	toolwidgets/annotationsettings.cpp
@@ -254,13 +298,14 @@ target_sources(drawpile PRIVATE
 	toolwidgets/selectionsettings.h
 	toolwidgets/toolsettings.cpp
 	toolwidgets/toolsettings.h
+	toolwidgets/transformsettings.cpp
+	toolwidgets/transformsettings.h
 	toolwidgets/zoomsettings.cpp
 	toolwidgets/zoomsettings.h
 	ui/abusereport.ui
 	ui/addserverdialog.ui
 	ui/avatarimport.ui
 	ui/brushdock.ui
-	ui/brushpresetproperties.ui
 	ui/canvasshortcutsdialog.ui
 	ui/certificateview.ui
 	ui/dumpplayback.ui
@@ -277,7 +322,6 @@ target_sources(drawpile PRIVATE
 	ui/playback.ui
 	ui/resetsession.ui
 	ui/resizedialog.ui
-	ui/selectsettings.ui
 	ui/serverlog.ui
 	ui/sessionsettings.ui
 	ui/tablettest.ui
@@ -288,8 +332,10 @@ target_sources(drawpile PRIVATE
 	utils/accountlistmodel.cpp
 	utils/accountlistmodel.h
 	utils/actionbuilder.h
+	utils/connections.h
 	utils/globalkeyeventfilter.cpp
 	utils/globalkeyeventfilter.h
+	utils/hostparams.h
 	utils/listserverdelegate.cpp
 	utils/listserverdelegate.h
 	utils/mandatoryfields.cpp
@@ -297,6 +343,10 @@ target_sources(drawpile PRIVATE
 	utils/qtguicompat.h
 	utils/recents.cpp
 	utils/recents.h
+	utils/soundplayer.h
+	utils/tabletfilter.h
+	utils/touchhandler.cpp
+	utils/touchhandler.h
 	utils/widgetutils.cpp
 	utils/widgetutils.h
 	view/canvascontroller.cpp
@@ -316,6 +366,8 @@ target_sources(drawpile PRIVATE
 	view/softwarecanvas.h
 	view/viewwrapper.cpp
 	view/viewwrapper.h
+	widgets/artisticcolorwheel.cpp
+	widgets/artisticcolorwheel.h
 	widgets/brushpreview.cpp
 	widgets/brushpreview.h
 	widgets/canvasframe.cpp
@@ -324,16 +376,22 @@ target_sources(drawpile PRIVATE
 	widgets/canvasshortcutedit.h
 	widgets/colorbutton.cpp
 	widgets/colorbutton.h
+	widgets/colorpopup.cpp
+	widgets/colorpopup.h
 	widgets/curvewidget.cpp
 	widgets/curvewidget.h
 	widgets/dualcolorbutton.cpp
 	widgets/dualcolorbutton.h
+	widgets/expandshrinkspinner.cpp
+	widgets/expandshrinkspinner.h
 	widgets/filmstrip.cpp
 	widgets/filmstrip.h
 	widgets/flipbookview.cpp
 	widgets/flipbookview.h
 	widgets/groupedtoolbutton.cpp
 	widgets/groupedtoolbutton.h
+	widgets/imageresourcetextbrowser.cpp
+	widgets/imageresourcetextbrowser.h
 	widgets/keysequenceedit.cpp
 	widgets/keysequenceedit.h
 	widgets/kis_curve_widget_p.h
@@ -366,6 +424,8 @@ target_sources(drawpile PRIVATE
 	widgets/presetselector.h
 	widgets/recentscroll.cpp
 	widgets/recentscroll.h
+	widgets/referenceview.cpp
+	widgets/referenceview.h
 	widgets/resizerwidget.cpp
 	widgets/resizerwidget.h
 	widgets/rulerwidget.cpp
@@ -394,17 +454,21 @@ target_link_libraries(drawpile PRIVATE
 	cmake-config
 	dpshared
 	dpclient
-	drawdance
+	drawdance_client
 	${QT_PACKAGE_NAME}::Core
 	${QT_PACKAGE_NAME}::Gui
 	${QT_PACKAGE_NAME}::OpenGL
-	# Svg and Sql are needed only indirectly and are linked transitively, but
-	# Android and Emscripten need them here to load their plugins properly.
+	# Svg, Sql and Xml are needed only indirectly and are linked transitively,
+	# but Android and Emscripten need them here to load their plugins properly.
 	${QT_PACKAGE_NAME}::Sql
 	${QT_PACKAGE_NAME}::Svg
 	${QT_PACKAGE_NAME}::Widgets
-	${QT_PACKAGE_NAME}::Multimedia
+	${QT_PACKAGE_NAME}::Xml
 )
+
+if(NOT WIN32)
+	target_link_libraries(drawpile PRIVATE ${QT_PACKAGE_NAME}::Multimedia)
+endif()
 
 if(QT_VERSION VERSION_GREATER_EQUAL 6)
 	target_link_libraries(drawpile PRIVATE ${QT_PACKAGE_NAME}::OpenGLWidgets)
@@ -428,11 +492,17 @@ if(WIN32)
 		bundled/kis_tablet/wintab.h
 	)
 	target_link_libraries(drawpile-kis_tablet PUBLIC
+		cmake-config
+		dpshared
+		dpclient
+		drawdance_client
 		${QT_PACKAGE_NAME}::Core
 		${QT_PACKAGE_NAME}::Gui
 		${QT_PACKAGE_NAME}::Network
 		${QT_PACKAGE_NAME}::Widgets
 	)
+	target_include_directories(drawpile-kis_tablet SYSTEM PRIVATE
+		"${Qt${QT_VERSION_MAJOR}Gui_PRIVATE_INCLUDE_DIRS}")
 	set_target_properties(drawpile-kis_tablet
 		PROPERTIES DP_AUTO_SOURCE_TREE_BASE bundled/kis_tablet
 	)
@@ -459,7 +529,28 @@ endif()
 # On Qt6, private headers are required to switch between Windows Ink and Wintab.
 if(WIN32 AND QT_VERSION_MAJOR VERSION_EQUAL 6)
 	# TODO: Check this is doing the right thing
-	target_include_directories(drawpile PRIVATE "${Qt6Gui_PRIVATE_INCLUDE_DIRS}")
+	target_include_directories(drawpile SYSTEM PRIVATE
+		"${Qt6Gui_PRIVATE_INCLUDE_DIRS}")
+endif()
+
+if(WIN32)
+	target_sources(drawpile PRIVATE utils/soundplayer_win32.cpp)
+elseif(QT_VERSION_MAJOR VERSION_LESS 6)
+	target_sources(drawpile PRIVATE utils/soundplayer_qt5.cpp)
+else()
+	target_sources(drawpile PRIVATE utils/soundplayer_qt6.cpp)
+endif()
+
+if(DISABLE_UPDATE_CHECK_DEFAULT)
+	target_compile_definitions(drawpile PRIVATE DISABLE_UPDATE_CHECK_DEFAULT=1)
+endif()
+
+if(PROXY_STYLE)
+	target_compile_definitions(drawpile PRIVATE HAVE_PROXY_STYLE=1)
+	target_sources(drawpile PRIVATE utils/fusionui.cpp utils/fusionui.h)
+	# Can't proxy Fusion UI without getting our hands on some private headers.
+	target_include_directories(drawpile SYSTEM PRIVATE
+		"${Qt${QT_VERSION_MAJOR}Widgets_PRIVATE_INCLUDE_DIRS}")
 endif()
 
 # Some special handling for Android:
@@ -687,7 +778,7 @@ elseif(ANDROID)
 	# This directory will get translations and other generated files added to it
 	# so it cannot be just a symlink to the source assets directory
 	file(MAKE_DIRECTORY "${build_time_assets_dir}")
-	set(output_apk "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<TARGET_PROPERTY:drawpile,OUTPUT_NAME>-${PROJECT_VERSION}-${ANDROID_ABI}.apk")
+	set(output_apk "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/$<TARGET_PROPERTY:drawpile,OUTPUT_NAME>-${PROJECT_VERSION}-${ANDROID_MIN_SDK_VERSION}-${ANDROID_TARGET_SDK_VERSION}-${ANDROID_ABI}.apk")
 	include(GetSharedLibs)
 	get_shared_libs(android_extra_libs drawpile)
 
@@ -697,9 +788,8 @@ elseif(ANDROID)
 		)
 		set(ANDROID_QT_NAMESPACE org.qtproject.qt)
 		file(READ AndroidManifest.xml.qt6 ANDROID_EXTRA_METADATA)
-		qt_android_generate_deployment_settings(drawpile)
-		qt_android_add_apk_target(drawpile)
-		add_custom_command(TARGET drawpile_make_apk POST_BUILD
+		cmake_language(DEFER CALL add_custom_command
+			TARGET drawpile_make_apk POST_BUILD
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different
 				"android-build/drawpile.apk"
 				"${output_apk}"
@@ -758,7 +848,12 @@ elseif(ANDROID)
 	endif()
 
 	include(DrawpileFileExtensions)
-	set(ANDROID_APPLICATION_ATTRIBUTES "android:icon=\"@drawable/ic_launcher\"")
+	# Older Android versions can't deal with <resources> references for drawables.
+	if(ANDROID_MIN_SDK_VERSION GREATER_EQUAL 26)
+		set(ANDROID_APPLICATION_ATTRIBUTES "android:icon=\"@drawable/ic_launcher\"")
+	else()
+		set(ANDROID_APPLICATION_ATTRIBUTES "android:icon=\"@drawable/ic_launcher_foreground\"")
+	endif()
 	set(ANDROID_PACKAGE_NAMESPACE net.drawpile)
 	get_android_extensions(ANDROID_VIEW_INTENTS)
 
@@ -820,9 +915,11 @@ elseif(EMSCRIPTEN)
 	)
 
 	set(build_time_assets_dir "${CMAKE_CURRENT_BINARY_DIR}/wasm/assets")
+	find_program(PYTHON_COMMAND python3 python REQUIRED)
 	add_custom_command(
 		OUTPUT "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets.bundle"
 		COMMAND
+			"${PYTHON_COMMAND}"
 			"${CMAKE_CURRENT_SOURCE_DIR}/wasm/generate-assets-bundle.py"
 			"${CMAKE_CURRENT_BINARY_DIR}/wasm/assets"
 			"${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/assets.bundle"
@@ -877,14 +974,13 @@ elseif(EMSCRIPTEN)
 	)
 
 	target_link_options(drawpile PUBLIC
-		-sASYNCIFY
 		-sMAXIMUM_MEMORY=4294967296
 		-sEXPORTED_FUNCTIONS=_main,_drawpileMain,_drawpileInitScheduleSyncPersistentFileSystem,_drawpileFinishPersistentFileSystemSync,_drawpileHandleBrowserAuth,_drawpileHandleMouseLeave,_drawpileShouldPreventUnload,stringToNewUTF8,UTF8ToString
 		--js-library "${CMAKE_CURRENT_SOURCE_DIR}/wasm/lib.js"
 		-lidbfs.js
 	)
-	if(CMAKE_BUILD_TYPE MATCHES "^[rR][eE][lL]")
-		target_link_options(drawpile PUBLIC -O3)
+	if(CMAKE_BUILD_TYPE MATCHES "^[rR][eE][lL]" AND CMAKE_BUILD_TYPE MATCHES "[dD][eE][bB]")
+		target_link_options(drawpile PUBLIC -gseparate-dwarf)
 	endif()
 elseif(UNIX)
 	function(install_datarootdir target files destination)
@@ -933,13 +1029,20 @@ endif()
 include(AddResources)
 add_resources(drawpile
 	FILES
+		blueapatite.colors
 		hotdogstand.colors
+		indigo.colors
 		kritabright.colors
 		kritadark.colors
 		kritadarker.colors
 		nightmode.colors
+		oceandeep.colors
+		pooltable.colors
+		rosequartz.colors
+		rust.colors
+		watermelon.colors
 		initialbrushpresets.db
-	DIRS palettes sounds theme
+	DIRS gamutmasks palettes sounds theme
 	BUILD_TIME_DESTINATION "${build_time_assets_dir}"
 )
 
@@ -947,12 +1050,21 @@ if(${QT_PACKAGE_NAME}LinguistTools_FOUND)
 	add_subdirectory(i18n)
 
 	include(DrawpileTranslations)
-	bundle_translations(bundle_files
-		NAME all
-		OUTPUT_LOCATION i18n-bundle
-		QT qtbase qtmultimedia
-		TARGETS dpclient drawpile
-	)
+	if(WIN32)
+		bundle_translations(bundle_files
+			NAME all
+			OUTPUT_LOCATION i18n-bundle
+			QT qtbase
+			TARGETS dpclient drawpile
+		)
+	else()
+		bundle_translations(bundle_files
+			NAME all
+			OUTPUT_LOCATION i18n-bundle
+			QT qtbase qtmultimedia
+			TARGETS dpclient drawpile
+		)
+	endif()
 
 	target_sources(drawpile PRIVATE ${bundle_files})
 

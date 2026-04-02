@@ -69,13 +69,15 @@ bool DP_layer_content_transient(DP_LayerContent *lc);
 
 void DP_layer_content_diff(DP_LayerContent *lc, DP_LayerProps *lp,
                            DP_LayerContent *prev_lc, DP_LayerProps *prev_lp,
-                           DP_CanvasDiff *diff);
+                           DP_CanvasDiff *diff, int only_layer_id);
 
 void DP_layer_content_diff_mark(DP_LayerContent *lc, DP_CanvasDiff *diff);
 
 int DP_layer_content_width(DP_LayerContent *lc);
 
 int DP_layer_content_height(DP_LayerContent *lc);
+
+DP_Tile *DP_layer_content_tile_at_index_noinc(DP_LayerContent *lc, int i);
 
 DP_Tile *DP_layer_content_tile_at_noinc(DP_LayerContent *lc, int x, int y);
 
@@ -96,10 +98,18 @@ DP_LayerPropsList *DP_layer_content_sub_props_noinc(DP_LayerContent *lc);
 
 bool DP_layer_content_same_pixel(DP_LayerContent *lc, DP_Pixel15 *out_pixel);
 
+bool DP_layer_content_bounds(DP_LayerContent *lc, DP_Rect *out_bounds);
+
 bool DP_layer_content_search_change_bounds(DP_LayerContent *lc,
                                            unsigned int context_id, int *out_x,
                                            int *out_y, int *out_width,
                                            int *out_height);
+
+bool DP_layer_content_is_blank_in_bounds(DP_LayerContent *lc,
+                                         const DP_Rect *rect);
+
+bool DP_layer_content_is_blank_in_mask(DP_LayerContent *lc, const DP_Rect *rect,
+                                       const DP_Pixel8 *mask);
 
 DP_Image *DP_layer_content_to_image(DP_LayerContent *lc);
 
@@ -108,11 +118,23 @@ DP_layer_content_to_upixels8_cropped(DP_LayerContent *lc, bool censored,
                                      int *out_offset_x, int *out_offset_y,
                                      int *out_width, int *out_height);
 
+DP_Pixel8 *DP_layer_content_to_pixels8_cropped(DP_LayerContent *lc,
+                                               int *out_offset_x,
+                                               int *out_offset_y,
+                                               int *out_width, int *out_height);
+
 DP_UPixel8 *DP_layer_content_to_upixels8(DP_LayerContent *lc, int x, int y,
                                          int width, int height);
 
+DP_UPixel8 *DP_layer_content_to_upixels8_censored(DP_LayerContent *lc, int x,
+                                                  int y, int width, int height);
+
 DP_Pixel8 *DP_layer_content_to_pixels8(DP_LayerContent *lc, int x, int y,
                                        int width, int height);
+
+DP_Pixel8 *DP_layer_content_to_pixels8_mask(DP_LayerContent *lc, int x, int y,
+                                            int width, int height,
+                                            DP_UPixel8 color);
 
 DP_Image *DP_layer_content_select(DP_LayerContent *lc, const DP_Rect *rect,
                                   DP_Image *mask);
@@ -122,14 +144,24 @@ DP_TransientLayerContent *DP_layer_content_resize(DP_LayerContent *lc,
                                                   int top, int right,
                                                   int bottom, int left);
 
+bool DP_layer_content_has_sublayers(DP_LayerContent *lc);
+
 DP_LayerContent *DP_layer_content_merge_sublayers(DP_LayerContent *lc);
 
-DP_TransientTile *DP_layer_content_flatten_tile_to(
-    DP_LayerContent *lc, int tile_index, DP_TransientTile *tt_or_null,
-    uint16_t opacity, int blend_mode, bool censored, bool include_sublayers);
+DP_Tile *DP_layer_content_flatten_tile(DP_LayerContent *lc, int tile_index,
+                                       bool censored, bool include_sublayers);
+
+DP_TransientTile *
+DP_layer_content_flatten_tile_to(DP_LayerContent *lc, int tile_index,
+                                 DP_TransientTile *tt_or_null, uint16_t opacity,
+                                 int blend_mode, DP_UPixel8 tint, bool censored,
+                                 bool include_sublayers);
 
 
 DP_TransientLayerContent *DP_transient_layer_content_new(DP_LayerContent *lc);
+
+DP_TransientLayerContent *
+DP_transient_layer_content_new_transient(DP_TransientLayerContent *tlc);
 
 DP_TransientLayerContent *
 DP_transient_layer_content_new_init(int width, int height, DP_Tile *tile);
@@ -153,6 +185,10 @@ int DP_transient_layer_content_width(DP_TransientLayerContent *tlc);
 
 int DP_transient_layer_content_height(DP_TransientLayerContent *tlc);
 
+DP_Tile *
+DP_transient_layer_content_tile_at_index_noinc(DP_TransientLayerContent *tlc,
+                                               int i);
+
 DP_Tile *DP_transient_layer_content_tile_at_noinc(DP_TransientLayerContent *tlc,
                                                   int x, int y);
 
@@ -164,6 +200,9 @@ DP_transient_layer_content_sub_contents_noinc(DP_TransientLayerContent *tlc);
 
 DP_LayerPropsList *
 DP_transient_layer_content_sub_props_noinc(DP_TransientLayerContent *tlc);
+
+bool DP_transient_layer_content_bounds(DP_TransientLayerContent *tlc,
+                                       DP_Rect *out_bounds);
 
 DP_TransientLayerContent *
 DP_transient_layer_content_resize_to(DP_TransientLayerContent *tlc,
@@ -183,6 +222,12 @@ void DP_transient_layer_content_pixel_at_put(DP_TransientLayerContent *tlc,
 void DP_transient_layer_content_pixel_at_set(DP_TransientLayerContent *tlc,
                                              unsigned int context_id, int x,
                                              int y, DP_Pixel15 pixel);
+
+void DP_transient_layer_content_put_pixels(DP_TransientLayerContent *tlc,
+                                           unsigned int context_id,
+                                           int blend_mode, int left, int top,
+                                           int width, int height,
+                                           const DP_Pixel8 *pixels);
 
 void DP_transient_layer_content_put_image(DP_TransientLayerContent *tlc,
                                           unsigned int context_id,

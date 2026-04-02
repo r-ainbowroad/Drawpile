@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
-#ifndef RESIZEDIALOG_H
-#define RESIZEDIALOG_H
-
+#ifndef DESKTOP_DIALOGS_RESIZEDIALOG_H
+#define DESKTOP_DIALOGS_RESIZEDIALOG_H
 #include <QDialog>
 
+class QAction;
 class Ui_ResizeDialog;
 
 namespace dialogs {
@@ -12,24 +11,31 @@ namespace dialogs {
 struct ResizeVector {
 	int top, right, bottom, left;
 
-	bool isZero() const {
-		return top==0 && right==0 && bottom==0 && left==0;
+	bool isZero() const
+	{
+		return top == 0 && right == 0 && bottom == 0 && left == 0;
 	}
 };
 
-class ResizeDialog final : public QDialog
-{
+class ResizeDialog final : public QDialog {
 	Q_OBJECT
 public:
-	explicit ResizeDialog(const QSize &oldsize, QWidget *parent=nullptr);
+	enum class ExpandDirection { None, Up, Left, Right, Down };
+
+	ResizeDialog(
+		const QSize &oldsize, const QAction *expandUpAction,
+		const QAction *expandLeftAction, const QAction *expandRightAction,
+		const QAction *expandDownAction, QWidget *parent = nullptr);
 	~ResizeDialog() override;
 
 	void setBackgroundColor(const QColor &bgColor);
 	void setPreviewImage(const QImage &image);
-	void setBounds(const QRect &rect);
+	void setBounds(const QRect &rect, bool clamp);
+	void initialExpand(int expandDirection);
 
 	QSize newSize() const;
 	QPoint newOffset() const;
+	QRect newBounds() const;
 	ResizeVector resizeVector() const;
 
 public slots:
@@ -39,14 +45,20 @@ private slots:
 	void widthChanged(int);
 	void heightChanged(int);
 	void toggleAspectRatio(bool keep);
+	void expandUp();
+	void expandLeft();
+	void expandRight();
+	void expandDown();
 	void reset();
 
 private:
+	static constexpr int EXPAND = 64;
+
 	Ui_ResizeDialog *m_ui;
 
 	QSize m_oldsize;
-	float m_aspectratio;
-	int m_lastchanged;
+	qreal m_aspectratio = 0.0;
+	int m_lastchanged = 0;
 };
 
 }

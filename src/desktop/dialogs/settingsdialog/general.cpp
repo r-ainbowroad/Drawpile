@@ -27,7 +27,9 @@ void General::setUp(desktop::settings::Settings &settings, QVBoxLayout *layout)
 {
 	QFormLayout *themeLanguageSection = utils::addFormSection(layout);
 	initTheme(settings, themeLanguageSection);
+#ifndef __EMSCRIPTEN__
 	initLanguage(settings, themeLanguageSection);
+#endif
 
 	utils::addFormSeparator(layout);
 
@@ -227,21 +229,37 @@ void General::initTheme(
 	form->addRow(tr("Style:"), style);
 
 	auto *theme = new QComboBox;
-	theme->addItems(
-		{tr("System"), tr("Light"), tr("Dark"), tr("Krita Bright"),
-		 tr("Krita Dark"), tr("Krita Darker"), tr("Qt Fusion"),
-		 tr("Hotdog Stand")});
-	settings.bindThemePalette(theme, std::nullopt);
+	QPair<desktop::settings::ThemePalette, QString> themes[] = {
+		{desktop::settings::ThemePalette::System, tr("System")},
+		{desktop::settings::ThemePalette::Light, tr("Light")},
+		{desktop::settings::ThemePalette::Dark, tr("Dark")},
+		{desktop::settings::ThemePalette::KritaBright, tr("Krita Bright")},
+		{desktop::settings::ThemePalette::KritaDark, tr("Krita Dark")},
+		{desktop::settings::ThemePalette::KritaDarker, tr("Krita Darker")},
+		{desktop::settings::ThemePalette::Fusion, tr("Qt Fusion")},
+		{desktop::settings::ThemePalette::BlueApatite, tr("Blue Apatite")},
+		{desktop::settings::ThemePalette::HotdogStand, tr("Hotdog Stand")},
+		{desktop::settings::ThemePalette::Indigo, tr("Indigo")},
+		{desktop::settings::ThemePalette::OceanDeep, tr("Ocean Deep")},
+		{desktop::settings::ThemePalette::PoolTable, tr("Pool Table")},
+		{desktop::settings::ThemePalette::RoseQuartz, tr("Rose Quartz")},
+		{desktop::settings::ThemePalette::Rust, tr("Rust")},
+		{desktop::settings::ThemePalette::Watermelon, tr("Watermelon")},
+	};
+	for(const QPair<desktop::settings::ThemePalette, QString> &p : themes) {
+		theme->addItem(p.second, QVariant::fromValue(p.first));
+	}
+	settings.bindThemePalette(theme, Qt::UserRole);
 	form->addRow(tr("Color scheme:"), theme);
 }
 
 void General::initUndo(desktop::settings::Settings &settings, QFormLayout *form)
 {
 	auto *undoLimit = new QSpinBox;
-	undoLimit->setRange(1, 255);
+	undoLimit->setRange(3, 255);
 	settings.bindEngineUndoDepth(undoLimit);
 	auto *undoLimitLayout =
-		utils::encapsulate(tr("Use %1 undo levels by default"), undoLimit);
+		utils::encapsulate(tr("%1 offline undo levels by default"), undoLimit);
 	undoLimitLayout->setControlTypes(QSizePolicy::CheckBox);
 	form->addRow(tr("Session history:"), undoLimitLayout);
 }

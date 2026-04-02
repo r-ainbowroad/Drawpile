@@ -4,7 +4,7 @@
 <context>
     <name>AvatarListModel</name>
     <message>
-        <location filename="../utils/avatarlistmodel.cpp" line="+113"/>
+        <location filename="../utils/avatarlistmodel.cpp" line="+114"/>
         <source>No avatar</source>
         <translation>لا توجد صورة رمزية</translation>
     </message>
@@ -15,9 +15,34 @@
     </message>
 </context>
 <context>
+    <name>BrushShortcutModel</name>
+    <message>
+        <location filename="../utils/brushshortcutmodel.cpp" line="+65"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>تعارض</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (تعارض)</translation>
+    </message>
+    <message>
+        <location line="+85"/>
+        <source>Brush</source>
+        <translation>فرشاة</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Shortcut</source>
+        <translation>اختصار</translation>
+    </message>
+</context>
+<context>
     <name>CanvasSaverRunnable</name>
     <message>
-        <location filename="../export/canvassaverrunnable.cpp" line="+35"/>
+        <location filename="../export/canvassaverrunnable.cpp" line="+84"/>
         <source>Bad arguments, this is probably a bug in Drawpile.</source>
         <translation>معطى خاطئ، يبدو أن هذا خلل في Drawpile.</translation>
     </message>
@@ -55,7 +80,19 @@
 <context>
     <name>CanvasShortcutsModel</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="+94"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="+79"/>
+        <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
+        <translation>تعارض</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (تعارض)</translation>
+    </message>
+    <message>
+        <location line="+76"/>
         <source>Shortcut</source>
         <translation>اختصار</translation>
     </message>
@@ -70,7 +107,7 @@
         <translation>المُعدلات</translation>
     </message>
     <message>
-        <location line="+62"/>
+        <location line="+66"/>
         <source>%1</source>
         <extracomment>Example: &quot;Pan Canvas&quot;</extracomment>
         <translation>%1</translation>
@@ -105,7 +142,7 @@
         <translation>+</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+40"/>
         <source>Unset</source>
         <translation>لا تحدد</translation>
     </message>
@@ -191,6 +228,26 @@
     </message>
     <message>
         <location line="+2"/>
+        <source>Free Rotate Canvas</source>
+        <translation>تدوير اللوحه</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Hue</source>
+        <translation>تغيير لون اللون</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Saturation</source>
+        <translation>تغيير تشبع اللون</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change Color Value</source>
+        <translation>تغيير قيمة اللون</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Unknown Action %1</source>
         <translation>عمل مجهول %1</translation>
     </message>
@@ -213,7 +270,7 @@
 <context>
     <name>CertificateStoreModel</name>
     <message>
-        <location filename="../utils/certificatestoremodel.cpp" line="+24"/>
+        <location filename="../utils/certificatestoremodel.cpp" line="+25"/>
         <source>&apos;%1&apos; does not contain any valid host certificates.</source>
         <translation>لا يحتوي &apos;%1&apos; على شهادات مضيف صالحة.</translation>
     </message>
@@ -233,7 +290,7 @@
         <translation>&apos;%1&apos; يحتوي على عدة شهادات أسماء مضيفين صالحة، ذلك غير مدعوم حاليًا.</translation>
     </message>
     <message>
-        <location line="+139"/>
+        <location line="+140"/>
         <source>Could not read certificate from &apos;%1&apos;.</source>
         <translation>لم يمكن قراءة الشهادة من &apos;%1&apos;.</translation>
     </message>
@@ -261,27 +318,34 @@
 <context>
     <name>CustomShortcutModel</name>
     <message>
-        <location filename="../utils/customshortcutmodel.cpp" line="+52"/>
+        <location filename="../utils/customshortcutmodel.cpp" line="+57"/>
         <source>Conflict</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict.</extracomment>
         <translation>تعارض</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+4"/>
+        <source>%1 (conflict)</source>
+        <extracomment>Tooltip for a keyboard shortcut conflict, %1 is the name or key sequence of the shortcut in question.</extracomment>
+        <translation>%1 (تعارض)</translation>
+    </message>
+    <message>
+        <location line="+126"/>
         <source>Action</source>
         <translation>عمل</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Shortcut</source>
         <translation>اختصار</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Alternate</source>
         <translation>البديل</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Default</source>
         <translation>الافتراضي</translation>
     </message>
@@ -289,7 +353,7 @@
 <context>
     <name>Document</name>
     <message>
-        <location filename="../document.cpp" line="+715"/>
+        <location filename="../document.cpp" line="+1005"/>
         <source>Unknown format.</source>
         <translation>صيغة مجهولة.</translation>
     </message>
@@ -312,6 +376,11 @@
         <location line="+3"/>
         <source>Unknown error.</source>
         <translation>حدث خطأ مجهول.</translation>
+    </message>
+    <message>
+        <location line="+664"/>
+        <source>Error saving image</source>
+        <translation>خطأ في حفظ الصورة</translation>
     </message>
 </context>
 <context>
@@ -349,6 +418,26 @@
     </message>
 </context>
 <context>
+    <name>FillSettings</name>
+    <message>
+        <location filename="../tools/floodfill.cpp" line="+322"/>
+        <source>Filling…</source>
+        <translation>يملأ…</translation>
+    </message>
+    <message>
+        <location line="+73"/>
+        <source>No layer selected.</source>
+        <translation>لم يتم تحديد أي طبقة.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Can&apos;t fill layer group %1.
+Select a regular layer instead.</source>
+        <translation>لا يمكن تعبئة مجموعة الطبقات %1.
+حدد طبقة عادية بدلاً من ذلك.</translation>
+    </message>
+</context>
+<context>
     <name>KeyFrameLayerModel</name>
     <message>
         <location filename="../utils/keyframelayermodel.cpp" line="+23"/>
@@ -364,6 +453,14 @@
         <location line="+2"/>
         <source>Visibility: Parent</source>
         <translation>الرؤية: العنصر الأب</translation>
+    </message>
+</context>
+<context>
+    <name>MagicWandSettings</name>
+    <message>
+        <location filename="../tools/magicwand.cpp" line="+291"/>
+        <source>Selecting…</source>
+        <translation>بيتم التحديد…</translation>
     </message>
 </context>
 <context>
@@ -452,7 +549,7 @@
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../drawdance/canvasstate.cpp" line="+45"/>
+        <location filename="../drawdance/canvasstate.cpp" line="+48"/>
         <source>Layer %1</source>
         <translation>الطبقة %1</translation>
     </message>
@@ -460,7 +557,7 @@
 <context>
     <name>QShortcut</name>
     <message>
-        <location filename="../utils/canvasshortcutsmodel.cpp" line="-103"/>
+        <location filename="../utils/canvasshortcutsmodel.cpp" line="-139"/>
         <source>Shift</source>
         <translation>زر Shift</translation>
     </message>
@@ -483,7 +580,7 @@
 <context>
     <name>SessionListingModel</name>
     <message>
-        <location filename="../net/sessionlistingmodel.cpp" line="+71"/>
+        <location filename="../net/sessionlistingmodel.cpp" line="+76"/>
         <source>%1d%2h%3m</source>
         <translation>%1 يوم، %2 ساعة، %3 دقيقة</translation>
     </message>
@@ -493,17 +590,17 @@
         <translation>%1ساعة، %2دقيقة</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>%1m</source>
         <translation>%1 دقيقة</translation>
     </message>
     <message>
-        <location line="+370"/>
+        <location line="+437"/>
         <source>(untitled)</source>
         <translation>(بدون عنوان)</translation>
     </message>
     <message numerus="yes">
-        <location line="-274"/>
+        <location line="-328"/>
         <source>%n users</source>
         <translation>
             <numerusform>مستخدم%n</numerusform>
@@ -515,7 +612,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-2"/>
+        <location line="-3"/>
         <source>%1/%n users</source>
         <translation>
             <numerusform>%1%nمستخدمي</numerusform>
@@ -527,7 +624,7 @@
         </translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+12"/>
         <source>Unknown number of actively drawing users</source>
         <translation>عدد غير معروف من المستخدمين النشطين في الرسم</translation>
     </message>
@@ -544,7 +641,7 @@
         </translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+20"/>
         <source>Compatible</source>
         <translation>متوافق</translation>
     </message>
@@ -554,7 +651,7 @@
         <translation>يتطلب وضع التوافق (%1)</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Requires newer client (%1)</source>
         <translation>يتطلب عميل جديد (%1)</translation>
     </message>
@@ -564,47 +661,57 @@
         <translation>غير متوافق (%1)</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>unknown version</source>
         <translation>نسخة مجهولة</translation>
     </message>
     <message>
-        <location line="+67"/>
+        <location line="+113"/>
         <source>Compatibility</source>
         <translation>التوافق</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+7"/>
         <source>Title</source>
         <translation>العنوان</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Server</source>
         <translation>الخادم</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>المستخدمين</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>نشطاء</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Owner</source>
         <translation>المالك</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Age</source>
         <translation>العمر</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+169"/>
+        <source>incompatible</source>
+        <translation>غير متوافق</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>joining from web not allowed</source>
+        <translation>الانضمام من الويب غير مسموح به</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>closed</source>
         <translation>مغلق</translation>
     </message>
@@ -741,11 +848,16 @@
         <source>Color</source>
         <translation>وضع اللون</translation>
     </message>
+    <message>
+        <location line="+10"/>
+        <source>Unknown</source>
+        <translation>غير معروف</translation>
+    </message>
 </context>
 <context>
     <name>brushes::BrushPresetModel</name>
     <message>
-        <location filename="../brushes/brushpresetmodel.cpp" line="+600"/>
+        <location filename="../brushes/brushpresetmodel.cpp" line="+1367"/>
         <source>Default</source>
         <translation>الافتراضي</translation>
     </message>
@@ -753,7 +865,7 @@
 <context>
     <name>brushes::BrushPresetTagModel</name>
     <message>
-        <location line="-103"/>
+        <location line="-128"/>
         <source>All</source>
         <translation>الكل</translation>
     </message>
@@ -773,7 +885,7 @@
         <translation>إظهار الفرش التي لم يتم تعيينها لأي علامة.</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+198"/>
         <source>Default</source>
         <translation>الافتراضي</translation>
     </message>
@@ -783,18 +895,18 @@
         <translation>الفرشاة الكلاسيكية %1</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Converted from %1.</source>
         <translation>تم التحويل من %1.</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+211"/>
+        <location line="+16"/>
+        <location line="+457"/>
         <source>Can&apos;t open &apos;%1&apos;.</source>
         <translation>لا يمكن فتح &apos;%1&apos;.</translation>
     </message>
     <message>
-        <location line="-181"/>
+        <location line="-423"/>
         <source>Invalid brush pack: order.conf not found inside</source>
         <translation>مجموعة فُرَش غير صالحة: لم يتم العثور على order.conf بالداخل.</translation>
     </message>
@@ -804,12 +916,12 @@
         <translation>غير مصنف %1</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Invalid brush pack: order.conf contains no brushes</source>
-        <translation>مجموعة فُرَش غير صالحة: لا يحتوي order.conf على أي فُرَش.</translation>
+        <translation>مجموعة فُرَش غير صالحة: لا يحتوي order.conf على أي فُرَش</translation>
     </message>
     <message>
-        <location line="+55"/>
+        <location line="+53"/>
         <source>Could not create tag &apos;%1&apos;.</source>
         <translation>لا يمكن إنشاء العلامة &apos;%1&apos;.</translation>
     </message>
@@ -824,24 +936,49 @@
         <translation>تعذر تعيين الفرشاة &apos;%1&apos; للعلامة &apos;%2&apos;.</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+19"/>
         <source>Can&apos;t read brush file &apos;%1&apos;</source>
         <translation>لا يمكن قراءة ملف الفُرَش &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+15"/>
+        <source>Unknown brush format in file &apos;%1&apos;</source>
+        <translation>فرشاة غير معروف في الملف &apos;%1&apos;</translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>Brush file &apos;%1&apos; does not contain valid JSON: %1</source>
         <translation>لا يحتوي ملف الفُرَش &apos;%1&apos; على ملف JSON صالح: %1</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-55"/>
         <source>Can&apos;t load brush from brush file &apos;%1&apos;</source>
         <translation>لا يمكن تحميل الفُرَش من ملف الفُرَش &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+50"/>
+        <location line="+61"/>
+        <source>Brush file &apos;%1&apos; does not contain a JSON object</source>
+        <translation>لا يحتوي ملف الفُرَش &apos;%1&apos; على ملف JSON صالح</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Brush file &apos;%1&apos; has invalid version %d</source>
+        <translation>يحتوي ملف الفرشاة &apos;%1&apos; على إصدار غير صالح %d</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Brush file &apos;%1&apos; contains invalid &apos;color&apos; setting</source>
+        <translation>يحتوي ملف الفرشاة &apos;%1&apos; على إعداد &apos;لون&apos; غير صالح</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Brush file &apos;%1&apos; contains obsolete &apos;%2&apos; setting</source>
+        <translation>يحتوي ملف الفرشاة &apos;%1&apos; على إعداد &apos;%2&apos; قديم</translation>
+    </message>
+    <message>
+        <location line="+129"/>
         <source>No brushes exported</source>
-        <translation>لم يتم تصدير أي فُرَش.</translation>
+        <translation>لم يتم تصدير أي فُرَش</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -854,27 +991,22 @@
         <translation>حدث خطأ أثناء كتابة &apos;%1&apos;: %2</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+14"/>
         <source>Can&apos;t export tag &apos;%1&apos;</source>
         <translation>يتعذر تصدير العلامة &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+18"/>
         <source>Missing preset %1</source>
         <translation>الإعداد المسبق %1 مفقود</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>Invalid preset %1</source>
-        <translation>الإعداد المسبق %1 غير صالح</translation>
-    </message>
-    <message>
-        <location line="+13"/>
+        <location line="+17"/>
         <source>Can&apos;t export preset &apos;%1&apos;</source>
         <translation>يتعذر تصدير الإعداد المسبق &apos;%1&apos;</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+11"/>
         <source>Can&apos;t export preset thumbnail &apos;%1&apos;</source>
         <translation>يتعذر تصدير الصورة المصغرة المعدة مسبقًا &apos;%1&apos;</translation>
     </message>
@@ -882,7 +1014,7 @@
 <context>
     <name>canvas::PaintEngine</name>
     <message>
-        <location filename="../canvas/paintengine.cpp" line="+169"/>
+        <location filename="../canvas/paintengine.cpp" line="+205"/>
         <source>Layer %1</source>
         <translation>الطبقة %1</translation>
     </message>
@@ -948,38 +1080,16 @@
 <context>
     <name>impex::AnimationImporter</name>
     <message>
-        <location filename="../import/animationimporter.cpp" line="+48"/>
+        <location filename="../import/animationimporter.cpp" line="+30"/>
+        <source>Frame %1</source>
+        <extracomment>Title for imported animation layers.</extracomment>
+        <translation>الإطار %1</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>Frames %1</source>
         <extracomment>Title for imported animation tracks and layer groups.</extracomment>
         <translation>طبقات%1</translation>
-    </message>
-</context>
-<context>
-    <name>net::AnnouncementListModel</name>
-    <message>
-        <location filename="../net/announcementlist.cpp" line="+31"/>
-        <source>Private</source>
-        <translation>الخاص</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>Public</source>
-        <translation>العام</translation>
-    </message>
-    <message>
-        <location line="+24"/>
-        <source>Server</source>
-        <translation>الخادم</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Room code</source>
-        <translation>رمز الغرفة</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Mode</source>
-        <translation>الوضع</translation>
     </message>
 </context>
 <context>
@@ -1044,7 +1154,7 @@
 <context>
     <name>net::Client</name>
     <message>
-        <location filename="../net/client.cpp" line="+440"/>
+        <location filename="../net/client.cpp" line="+541"/>
         <source>%1 banned by %2.</source>
         <translation>تم حظر %1 بواسطة %2.</translation>
     </message>
@@ -1054,7 +1164,7 @@
         <translation>تم طرد %1 بواسطة %2.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>%1 made operator by the server.</source>
         <translation>تم جعل %1 المشغل بواسطة الخادم.</translation>
     </message>
@@ -1065,11 +1175,21 @@
     </message>
     <message>
         <location line="+6"/>
+        <source>%1 made operator via invite created by a server administrator.</source>
+        <translation>تم إنشاء %1 عامل تشغيل عبر دعوة أنشأها مسؤول الخادم.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 made operator via invite created by %2.</source>
+        <translation>قام %1 بإنشاء عامل عبر دعوة تم إنشاؤها بواسطة %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Operator status revoked from %1 by the server.</source>
         <translation>تم إبطال حالة المشغل من %1 بواسطة الخادم.</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-511"/>
         <source>You have been kicked.</source>
         <translation>تم طردك.</translation>
     </message>
@@ -1109,7 +1229,7 @@
         <translation>انقطع الاتصال:%1</translation>
     </message>
     <message>
-        <location line="+324"/>
+        <location line="+420"/>
         <source>Only moderators can export plain bans.</source>
         <extracomment>&quot;Plain&quot; meaning &quot;not encrypted.&quot;</extracomment>
         <translation>يمكن للمشرفين فقط تصدير عمليات الحظر .</translation>
@@ -1155,9 +1275,29 @@
         <translation>استيراد عمليات الحظر المشفرة التي لم يتم تكوينها على هذا سيرفر.</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+14"/>
+        <source>Session password removed by a server administrator. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>تمت إزالة كلمة مرور الجلسة بواسطة مسؤول الخادم. لا يسمح هذا الخادم بمتصفحات الويب في الجلسات العامة، وسيتم قطع اتصالها.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session password removed by %1. This server doesn&apos;t allow web browsers in public sessions, they will be disconnected.</source>
+        <translation>تمت إزالة كلمة مرور الجلسة بواسطة %1. لا يسمح هذا الخادم بمتصفحات الويب في الجلسات العامة، وسيتم قطع اتصالها.</translation>
+    </message>
+    <message>
+        <location line="+93"/>
+        <source>%1 trusted via invite created by a server administrator.</source>
+        <translation>%1 موثوق به عبر دعوة أنشأها مسؤول الخادم.</translation>
+    </message>
+    <message>
+        <location line="-62"/>
         <source>Operator status revoked from %1 by %2.</source>
         <translation>%2فسخ دور الرئيس من%1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Session is out of space! To continue drawing, an operator must reset it to bring it down to a smaller size. This can be done via Session &gt; Reset.</source>
+        <translation>الجلسة خارج المساحة! لمواصلة الرسم، يجب على المشغل إعادة ضبطه لتقليص حجمه إلى حجم أصغر. يمكن القيام بذلك عبر الجلسة&gt; &gt;إ ضبط.</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -1176,6 +1316,26 @@
     </message>
     <message>
         <location line="+4"/>
+        <source>Preparing for session reset by %1! Please wait, the session should be available again shortly…</source>
+        <translation>التحضير لإعادة تعيين الجلسة بواسطة %1! برجاء الانتظار، من المفترض أن تكون الجلسة متاحة مرة أخرى قريبًا…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is compressing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>يقوم %1 بضغط اللوحة القماشية! برجاء الانتظار، من المفترض أن تكون الجلسة متاحة مرة أخرى قريبًا…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is replacing the canvas! Please wait, the session should be available again shortly…</source>
+        <translation>%1ستبدل اللوحة القماشية! برجاء الانتظار، من المفترض أن تكون الجلسة متاحة مرة أخرى قريبًا…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is reverting the canvas to a previous state! Please wait, the session should be available again shortly…</source>
+        <translation>%1 يعيد اللوحة القماشية إلى حالتها السابقة! برجاء الانتظار، من المفترض أن تكون الجلسة متاحة مرة أخرى قريبًا…</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>Session terminated by moderator (%1).</source>
         <extracomment>%1 is the name of the moderator.</extracomment>
         <translation>تم إنهاء الجلسة بواسطة المدير (%1).</translation>
@@ -1203,7 +1363,12 @@
         <translation>%1 موثوق به من قبل %2.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
+        <source>%1 trusted via invite created by %2.</source>
+        <translation>تم الثقة بـ %1 عبر دعوة تم إنشاؤها بواسطة %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>%1 untrusted by the server.</source>
         <translation>%1 غير موثوق به من قبل الخادم.</translation>
     </message>
@@ -1214,30 +1379,91 @@
     </message>
 </context>
 <context>
+    <name>net::InviteListModel</name>
+    <message>
+        <location filename="../net/invitelistmodel.cpp" line="+119"/>
+        <source>No invite codes, click Create to add one.</source>
+        <translation>لا توجد رموز دعوة، انقر فوق &quot;إنشاء&quot; لإضافة واحد.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Used %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username.</extracomment>
+        <translation>تم استخدام %1 بواسطة %2</translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <source>Created %1 by %2</source>
+        <extracomment>%1 is a date and time, %2 is a username</extracomment>
+        <translation>تم إنشاء %1 بواسطة %2</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Operator and Trusted</source>
+        <translation>المشغل وموثوق</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Operator</source>
+        <translation>الرؤساء</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Trusted</source>
+        <translation>موثوق</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1/%2</source>
+        <extracomment>This is the &quot;uses&quot; column in the invite code table. %1 is how often the invite has been used, %2 is how many there are total.</extracomment>
+        <translation>%1/%2</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Code</source>
+        <translation>شفرة</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Creator</source>
+        <translation>الخالق</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Role</source>
+        <translation>دور</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Uses</source>
+        <translation>الاستخدامات</translation>
+    </message>
+</context>
+<context>
     <name>net::LoginHandler</name>
     <message>
-        <location filename="../net/login.cpp" line="+105"/>
-        <location line="+458"/>
+        <location filename="../net/login.cpp" line="+109"/>
+        <location line="+569"/>
         <source>Invalid state</source>
         <translation>حالة غير صالحة</translation>
     </message>
     <message>
-        <location line="-416"/>
+        <location line="-512"/>
         <location line="+8"/>
-        <location line="+128"/>
-        <location line="+318"/>
-        <location line="+165"/>
-        <location line="+47"/>
+        <location line="+131"/>
+        <location line="+408"/>
+        <location line="+181"/>
+        <location line="+80"/>
         <source>Incompatible server</source>
         <translation>خادم غير متوافق</translation>
     </message>
     <message>
-        <location line="-651"/>
+        <location line="-793"/>
         <source>Server is for a different Drawpile version!</source>
         <translation>هذا الخادم لنسخة مختلفة من Drawpile!</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+86"/>
         <source>This server doesn&apos;t provide a way to log in for joining a session!</source>
         <translation>لا يوجد طريقه ان تسجل في هذا الجلسه!</translation>
     </message>
@@ -1252,12 +1478,12 @@
         <translation>يتوقع الخادم STARTTLS على مأخذ توصيل غير مدعوم.</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Secure mode not enabled on a trusted host!</source>
-        <translation>الوضع الآمن غير ممكّن على مضيف موثوق به!</translation>
+        <location line="+64"/>
+        <source>Failed to retrieve server info</source>
+        <translation>فشل في استرداد معلومات الخادم</translation>
     </message>
     <message>
-        <location line="+70"/>
+        <location line="+41"/>
         <source>Session lookup failed</source>
         <translation>فشل البحث عن الجلسة</translation>
     </message>
@@ -1288,7 +1514,7 @@
         <translation>استجابة مصادقة خارجية غير متوقعة: %1</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+86"/>
         <source>Invalid ident intent response.</source>
         <translation>استجابة هدف التعريف غير صالحة.</translation>
     </message>
@@ -1308,22 +1534,17 @@
         <translation>أبلغ الخادم عن عنوانيext-auth URL مختلفين</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+118"/>
         <source>Got multiple sessions when only one was expected</source>
         <translation>حصلت على جلسات متعددة عندما كان من المتوقع جلسة واحدة فقط</translation>
     </message>
     <message>
-        <location line="+52"/>
+        <location line="+66"/>
         <source>New version</source>
         <translation>نسخة جديدة</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Unknown version</source>
-        <translation>نسخة مجهولة</translation>
-    </message>
-    <message>
-        <location line="-42"/>
+        <location line="-45"/>
         <source>Session not yet started!</source>
         <translation>الجلسة لم تبدأ بعد!</translation>
     </message>
@@ -1338,28 +1559,39 @@
         <translation>توجد جلسة لنسخة Drawpile رقم (%1) سارية حاليًا!</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+214"/>
+        <location line="+8"/>
         <source>TLS is not supported via this kind of socket</source>
         <translation>TLS غير مدعوم عبر هذا النوع من المقابس</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+55"/>
         <source>Unable to set TLS error ignore state</source>
         <translation>غير قادر على تعيين حالة تجاهل خطأ TLS</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <location line="+21"/>
         <source>Invalid SSL certificate for host %1</source>
         <translation>شهادة SSL غير صالحة للمضيف %1</translation>
     </message>
     <message>
-        <location line="-18"/>
-        <source>Certificate of a trusted server has changed!</source>
-        <translation>لقد تغيرت شهادة الخادم الموثوق!</translation>
+        <location line="-856"/>
+        <source>Secure mode not enabled on a host with pinned certificate!</source>
+        <translation>لم يتم تمكين الوضع الآمن على مضيف بشهادة مثبتة!</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+558"/>
+        <source>Unknown version %1</source>
+        <translation>إصدار غير معروف %1</translation>
+    </message>
+    <message>
+        <location line="+280"/>
+        <source>Pinned certificate has changed!</source>
+        <translation>لقد تغيرت الشهادة المثبتة!</translation>
+    </message>
+    <message>
+        <location line="+64"/>
         <source>Cancelled</source>
         <translation>تم الإلغاء</translation>
     </message>
@@ -1424,7 +1656,17 @@
         <translation>هذا السيرفر فقط بالانضمام إلى الجلسات من خلال رابط مباشر.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+3"/>
+        <source>Invalid host name.</source>
+        <translation>اسم المضيف غير صالح.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re not allowed to host public sessions here, only personal sessions are allowed. You can switch from public to personal in the Session tab.</source>
+        <translation>لا يُسمح لك باستضافة الجلسات العامة هنا ، فقط الجلسات الشخصية مسموح بها. يمكنك التبديل من الجمهور إلى الشخصي في علامة التبويب الجلسة.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Client failed to serialize command</source>
         <translation>فشل العميل في إجراء تسلسل الأمر</translation>
     </message>
@@ -1457,7 +1699,17 @@
         <translation>نسخة غير متوافقة</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Closed (not allowed to join from the web browser)</source>
+        <translation>مغلق (غير مسموح بالانضمام من متصفح الويب)</translation>
+    </message>
+    <message>
         <location line="+2"/>
+        <source>Closed (not allowed to join via WebSocket)</source>
+        <translation>مغلق (غير مسموح له بالانضمام عبر WebSocket)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Closed (guest logins blocked)</source>
         <translation>مغلق (تم حظر تسجيلات دخول الضيوف)</translation>
     </message>
@@ -1477,7 +1729,7 @@
         <translation>غير صالح للقاصرين</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+6"/>
         <source>Unknown number of actively drawing users</source>
         <translation>عدد غير معروف من المستخدمين النشطين في الرسم</translation>
     </message>
@@ -1494,30 +1746,77 @@
         </translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+68"/>
         <source>Title</source>
         <translation>العنوان</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Started by</source>
         <translation>بدأت بواسطة</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Users</source>
         <translation>المستخدمين</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+2"/>
         <source>Active</source>
         <translation>نشطاء</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>It is full or closed.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>إنه ممتلئ أو مغلق.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It requires an account.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>يتطلب حسابا.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>It does not allow joining via web browser.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>لا يسمح بالانضمام عبر متصفح الويب.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>It does not allow joining via WebSockets.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>لا يسمح بالانضمام عبر WebSockets.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>It is hosted with a newer version of Drawpile, you have to update. If there is no update available, it may be hosted with a development version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>تتم مستضاف مفتوح مع إصدار أحدث من Drawpile، يجب عليك تحديثه. إذا لم يكن هناك تحديث متاح، فقد تتم مستضاف مفتوح مع إصدار تطوير من Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>It is hosted with an old, incompatible version of Drawpile.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>تتم استضافته مع إصدار قديم وغير متوافق من Drawpile.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>It is hosted with an incompatible protocol.</source>
+        <extracomment>&quot;It&quot; refers to a session that can&apos;t be joined.</extracomment>
+        <translation>تتم استضافته باستخدام بروتوكول غير متوافق.</translation>
     </message>
 </context>
 <context>
     <name>net::Server</name>
     <message>
-        <location filename="../net/server.cpp" line="+99"/>
+        <location filename="../net/server.cpp" line="+214"/>
+        <source>If you don&apos;t intend to use a proxy, you can disable the network proxy in Drawpile&apos;s preferences under the Network tab.</source>
+        <translation>إذا كنت لا تنوي استخدام وكيل ، فيمكنك تعطيل وكيل الشبكة في تفضيلات Drawpile ضمن علامة التبويب الشبكة.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
         <source>Network read error</source>
         <translation>خطأ في قراءة الشبكة</translation>
     </message>
@@ -1542,15 +1841,63 @@
         <translation>انتهت مهلة اتصال الشبكة</translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+97"/>
         <source>Received invalid data</source>
         <translation>تم استلام بيانات غير صالحة</translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Socket error %1: %2</source>
+        <extracomment>This is a network socket error message. %1 is an error code number, %2 is the English name for the error code.</extracomment>
+        <translation>خطأ المقبس %1: %2</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1 (error %2)</source>
+        <extracomment>This is a network socket error message. %1 is the error message, %2 is an error code number.</extracomment>
+        <translation>%1 (خطأ %2)</translation>
+    </message>
+</context>
+<context>
+    <name>tools::TransformSettings</name>
+    <message>
+        <location filename="../tools/transform.cpp" line="+425"/>
+        <source>You don&apos;t have permission to transform selections.</source>
+        <translation>ليس لديك إذن لتحويل التحديدات.</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>No canvas present.</source>
+        <translation>لا يوجد لوحه .</translation>
+    </message>
+    <message>
+        <location line="-254"/>
+        <source>You don&apos;t have permission for that transformation.</source>
+        <translation>ليس لديك إذن بهذا التحويل.</translation>
+    </message>
+    <message>
+        <location line="+207"/>
+        <source>You don&apos;t have permission to stamp selections.</source>
+        <translation>ليس لديك إذن لتحويل التحديدات.</translation>
+    </message>
+    <message>
+        <location line="+63"/>
+        <source>Nothing selected that could be transformed.</source>
+        <translation>لم يتم تحديد أي شيء يمكن تحويله.</translation>
+    </message>
+</context>
+<context>
+    <name>utils::HostPresetModel</name>
+    <message>
+        <location filename="../utils/hostpresetmodel.cpp" line="+57"/>
+        <source>Defaults</source>
+        <translation>حدد تلقائيًا</translation>
     </message>
 </context>
 <context>
     <name>utils::News</name>
     <message>
-        <location filename="../utils/news.cpp" line="+280"/>
+        <location filename="../utils/news.cpp" line="+286"/>
         <location line="+41"/>
         <source>Checking for updates…</source>
         <translation>جار التحقق من وجود تحديثات…</translation>
@@ -1558,7 +1905,7 @@
     <message>
         <location line="-23"/>
         <source>Automatic update checking is disabled, &lt;a href=&quot;#autoupdate&quot;&gt;click here to enable it&lt;/a&gt;.</source>
-        <translation>تم تعطيل التحقق التلقائي من التحديثات، &lt;a href=&quot;#autoupdate&quot;&gt;انقر هنا لتمكينه&lt;/a&gt;.</translation>
+        <translation>تم تعطيل التحقق التلقائي من التحديثات، &lt;a href=&quot;#autoupdate&quot;&gt;انقر هنا لتفعيله&lt;/a&gt;.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1599,6 +1946,29 @@
         <location line="+8"/>
         <source>No news available.</source>
         <translation>لا توجد أخبار متوفرة.</translation>
+    </message>
+</context>
+<context>
+    <name>wasmsupport</name>
+    <message>
+        <location filename="../wasmsupport.cpp" line="+109"/>
+        <source>You&apos;re not using the official client on web.drawpile.net. Most servers do not allow connections from elsewhere.</source>
+        <translation>أنت لا تستخدم العميل الرسمي على web.drawpile.net. لا تسمح معظم الخوادم بالاتصالات من مكان آخر.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The session address does not look like a valid WebSocket URL.</source>
+        <translation>لا يبدو عنوان الجلسة كعنوان URL صالح لـ WebSocket.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re trying to connect to an IP address instead of a proper domain name. This usually doesn&apos;t work unless you&apos;ve configured your browser to allow this first.</source>
+        <translation>أنت تحاول الاتصال بعنوان IP بدلاً من اسم المجال الصحيح. لا يعمل هذا عادةً إلا إذا قمت بتكوين متصفحك للسماح بذلك أولاً.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The server may not support joining via web browser.</source>
+        <translation>قد لا يدعم الخادم الانضمام عبر متصفح الويب.</translation>
     </message>
 </context>
 </TS>

@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-
 #ifndef CANVAS_SCENE_H
 #define CANVAS_SCENE_H
-
 #include "desktop/scene/toggleitem.h"
-#include "libclient/canvas/selection.h"
+#include <QColor>
 #include <QGraphicsScene>
 #include <QHash>
 
 namespace canvas {
 class CanvasModel;
-class Selection;
 }
 
 namespace drawdance {
@@ -23,10 +20,14 @@ namespace drawingboard {
 class AnnotationItem;
 class CanvasItem;
 class CatchupItem;
+class ColorPickItem;
 class LaserTrailItem;
+class MaskPreviewItem;
 class NoticeItem;
 class OutlineItem;
+class PathPreviewItem;
 class SelectionItem;
+class TransformItem;
 class UserMarkerItem;
 #ifdef HAVE_EMULATED_BITMAP_CURSOR
 class CursorItem;
@@ -49,6 +50,7 @@ public:
 
 	QTransform canvasTransform() const;
 	void setCanvasTransform(const QTransform &matrix);
+	void setZoom(qreal zoom);
 
 	void setCanvasPixelGrid(bool pixelGrid);
 
@@ -67,6 +69,10 @@ public:
 	void showLockNotice(const QString &text);
 	void hideLockNotice();
 
+	void showPopupNotice(const QString &text);
+
+	void setToolNotice(const QString &text);
+
 	ToggleItem::Action
 	checkHover(const QPointF &scenePos, bool *outWasHovering = nullptr);
 
@@ -81,17 +87,32 @@ public:
 	//! Get an annotation item
 	AnnotationItem *getAnnotationItem(int id);
 
+	void setSelectionIgnored(bool selectionIgnored);
+	void setShowSelectionMask(bool showSelectionMask);
+
+	void setTransformToolState(int mode, int handle, bool dragging);
+
 	void setShowOwnUserMarker(bool showOwnUserMarker);
 	void setUserMarkerPersistence(int userMarkerPersistence);
 
 	bool hasCatchup() const { return m_catchup != nullptr; }
+
+	void setMaskPreview(const QPoint &pos, const QImage &mask);
+	void setPathPreview(const QPainterPath &path);
 
 	void setOutline(qreal size, qreal width);
 	void setOutlineTransform(const QPointF &pos, qreal angle);
 	void setOutlineSquare(bool square);
 	void setOutlineWidth(qreal width);
 	void setOutlineVisibleInMode(bool visibleInMode);
+	void setForegroundColor(const QColor &foregroundColor);
+	void setComparisonColor(const QColor &comparisonColor);
+	bool showColorPick(int source, const QPointF &pos);
+	void hideColorPick();
+	void setColorPickVisibility(int colorPickVisibility);
+	bool isCursorOnCanvas() const { return m_cursorOnCanvas; }
 	void setCursorOnCanvas(bool onCanvas);
+	const QPointF &cursorPos() const { return m_cursorPos; }
 	void setCursorPos(const QPointF &pos);
 #ifdef HAVE_EMULATED_BITMAP_CURSOR
 	void setCursor(const QCursor &cursor);
@@ -133,6 +154,8 @@ public slots:
 
 	void setCatchupProgress(int percent);
 
+	void setStreamResetProgress(int percent);
+
 signals:
 	//! Canvas size has just changed
 	void canvasResized(int xoffset, int yoffset, const QSize &oldSize);
@@ -141,7 +164,6 @@ signals:
 	void annotationDeleted(int id);
 
 private slots:
-	void onSelectionChanged(canvas::Selection *sel);
 	void onUserJoined(int id, const QString &name);
 	void handleCanvasResize(
 		const QSize newSize, const QPoint &offset, const QSize &oldSize);
@@ -155,13 +177,20 @@ private slots:
 	void annotationsChanged(const drawdance::AnnotationList &al);
 	void previewAnnotation(int id, const QRect &shape);
 
+	void setSelection(bool valid, const QRect &bounds, const QImage &mask);
+	void onTransformChanged();
+
 private:
 	static constexpr qreal NOTICE_OFFSET = 16.0;
 	static constexpr qreal NOTICE_PERSIST = 1.0;
+	static constexpr qreal POPUP_PERSIST = 3.0;
 
 	void setTransformNoticePosition();
 	void setLockNoticePosition();
+	void setToolNoticePosition();
+	void setPopupNoticePosition();
 	void setCatchupPosition();
+	void setStreamResetNoticePosition();
 
 	//! The actual canvas model
 	canvas::CanvasModel *m_model;
@@ -178,16 +207,24 @@ private:
 	//! User cursor items
 	QHash<uint8_t, UserMarkerItem *> m_usermarkers;
 
-	//! Current selection
+	MaskPreviewItem *m_maskPreview;
+	PathPreviewItem *m_pathPreview;
 	SelectionItem *m_selection;
+	TransformItem *m_transform;
 
 	qreal m_topOffset = 0.0;
 	NoticeItem *m_transformNotice;
 	NoticeItem *m_lockNotice;
+	NoticeItem *m_toolNotice;
+	NoticeItem *m_popupNotice = nullptr;
 	CatchupItem *m_catchup;
+	NoticeItem *m_streamResetNotice;
 	QVector<ToggleItem *> m_toggleItems;
 
 	OutlineItem *m_outlineItem;
+	ColorPickItem *m_colorPick = nullptr;
+	QColor m_foregroundColor;
+	QColor m_comparisonColor;
 #ifdef HAVE_EMULATED_BITMAP_CURSOR
 	CursorItem *m_cursorItem;
 #endif
@@ -202,7 +239,11 @@ private:
 	bool m_showLaserTrails;
 	bool m_showOwnUserMarker;
 	bool m_cursorOnCanvas;
+	bool m_selectionIgnored;
+	bool m_showSelectionMask;
 	int m_userMarkerPersistence;
+	int m_colorPickVisibility;
+	qreal m_zoom = 1.0;
 	QPointF m_cursorPos;
 
 	QRectF m_sceneBounds;

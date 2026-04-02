@@ -104,6 +104,18 @@ endif()
 message(STATUS "Project version: ${PROJECT_VERSION}")
 message(STATUS "Protocol version: ${DRAWPILE_PROTO_SERVER_VERSION}.${DRAWPILE_PROTO_MAJOR_VERSION}.${DRAWPILE_PROTO_MINOR_VERSION}")
 
+if(ANDROID)
+	if(BUILD_ANDROID_VERSION_CODE STREQUAL "")
+		calculate_android_version_code(DRAWPILE_ANDROID_VERSION_CODE "${PROJECT_VERSION}" "${ANDROID_ABI}")
+		if(DRAWPILE_ANDROID_VERSION_CODE LESS_EQUAL 0)
+			message(FATAL_ERROR "Unable to determine version code from '${PROJECT_VERSION}', specify -DBUILD_VERSION_CODE explicitly")
+		endif()
+	else()
+		set(DRAWPILE_ANDROID_VERSION_CODE "${BUILD_ANDROID_VERSION_CODE}")
+	endif()
+	message(STATUS "Android version code: ${DRAWPILE_ANDROID_VERSION_CODE}")
+endif()
+
 # https://doc.qt.io/qt-6/cmake-qt5-and-qt6-compatibility.html
 
 if(QT_VERSION)
@@ -140,6 +152,11 @@ if(CLIENT OR SERVER)
 	# Finding Qt needs to come first, otherwise automoc gets confused about
 	# being unable to generate a MOC for the cmake-config directory below.
 	find_package(${QT_PACKAGE_NAME} REQUIRED COMPONENTS Core Network)
+	# This alters how some Android properties are handled in ways that don't
+	# matter to us, so we just set this policy so that we don't get a warning.
+	if(ANDROID AND QT_VERSION VERSION_GREATER_EQUAL 6.6.0)
+		qt_policy(SET QTP0002 NEW)
+	endif()
 endif()
 
 # This must be included *after* drawdance is added to make sure that we do not
@@ -198,16 +215,6 @@ if(CLIENT OR SERVER)
 	add_feature_info("Translations" ${QT_PACKAGE_NAME}LinguistTools_FOUND "")
 	add_feature_info("Ext-auth support" "TARGET libsodium::libsodium" "")
 	add_feature_info("WebSocket support" "TARGET ${QT_PACKAGE_NAME}::WebSockets" "")
-
-	#find_package(KF5DNSSD NO_MODULE) # disabled pending built-in server rewrite
-	if(TARGET KF5::DNSSD)
-		add_compile_definitions(HAVE_DNSSD)
-		# KF5DNSSD 5.84.0 moves a bunch of headers to a different place.
-		if("${KF5DNSSD_VERSION}" VERSION_LESS "5.84.0")
-			add_compile_definitions(HAVE_DNSSD_BEFORE_5_84_0)
-		endif()
-	endif()
-	add_feature_info("Zeroconf support" "TARGET KF5::DNSSD" "")
 
 	message(STATUS "Adding drawdance")
 	add_subdirectory(src/drawdance)
@@ -306,6 +313,11 @@ if(DIST_BUILD AND NOT ANDROID)
 endif()
 
 include(DrawpilePackaging)
+
+if(ANDROID)
+    add_feature_info("Android minimumum SDK version (ANDROID_MIN_SDK_VERSION)" ON ${ANDROID_MIN_SDK_VERSION})
+    add_feature_info("Android target SDK version (ANDROID_TARGET_SDK_VERSION)" ON ${ANDROID_TARGET_SDK_VERSION})
+endif()
 
 feature_summary(WHAT PACKAGES_NOT_FOUND ENABLED_FEATURES DISABLED_FEATURES)
 

@@ -6,6 +6,7 @@ extern "C" {
 }
 #include "libserver/sessionhistory.h"
 #include "libshared/net/protover.h"
+#include "libshared/util/passwordhash.h"
 #include "libshared/util/validators.h"
 #include "thinsrv/templatefiles.h"
 #include <QFileSystemWatcher>
@@ -56,15 +57,15 @@ void TemplateFiles::scanDirectory()
 	m_templates = templates;
 }
 
-QJsonArray TemplateFiles::templateDescriptions() const
+QVector<QJsonObject> TemplateFiles::templateDescriptions() const
 {
-	QJsonArray a;
+	QVector<QJsonObject> descriptions;
 	for(const Template &t : m_templates) {
-		if(!t.description.isEmpty())
-			a << t.description;
+		if(!t.description.isEmpty()) {
+			descriptions.append(t.description);
+		}
 	}
-
-	return a;
+	return descriptions;
 }
 
 QJsonObject TemplateFiles::templateDescription(const QString &alias) const
@@ -156,6 +157,9 @@ QJsonObject TemplateFiles::templateFileDescription(
 		{"hasPassword", !getHeaderString(header, "password").isEmpty()},
 		{"title", getHeaderString(header, "title")},
 		{"nsfm", getHeaderBool(header, "nsfm")},
+		{"authOnly", getHeaderBool(header, "authOnly")},
+		{"allowWeb", getHeaderBool(header, "allowWeb")},
+		{"invites", getHeaderBool(header, "invites")},
 	};
 
 	DP_player_free(player);
@@ -189,6 +193,7 @@ bool TemplateFiles::init(SessionHistory *session) const
 		return false;
 	}
 
+	DP_player_pass_set(player, DP_PLAYER_PASS_FEATURE_ACCESS);
 	JSON_Value *header_value = DP_player_header(player);
 	JSON_Object *header = json_value_get_object(header_value);
 
@@ -197,8 +202,29 @@ bool TemplateFiles::init(SessionHistory *session) const
 		protocol::ProtocolVersion::fromString(
 			getHeaderString(header, "version")) == session->protocolVersion());
 	session->setMaxUsers(getHeaderMaxUserCount(header));
-	session->setPasswordHash(getHeaderString(header, "password").toUtf8());
-	session->setOpwordHash(getHeaderString(header, "opword").toUtf8());
+
+	QByteArray password = getHeaderString(header, "password").toUtf8();
+	if(!password.isEmpty()) {
+		if(passwordhash::isValidHash(password)) {
+			session->setPasswordHash(password);
+		} else {
+			qWarning("Invalid password hash in template, assuming it's a plain "
+					 "password");
+			session->setPassword(password);
+		}
+	}
+
+	QByteArray opword = getHeaderString(header, "opword").toUtf8();
+	if(!opword.isEmpty()) {
+		if(passwordhash::isValidHash(opword)) {
+			session->setOpwordHash(opword);
+		} else {
+			qWarning("Invalid opword hash in template, assuming it's a plain "
+					 "password");
+			session->setOpword(opword);
+		}
+	}
+
 	session->setTitle(getHeaderString(header, "title"));
 
 	QString announce = getHeaderString(header, "announce");
@@ -215,6 +241,14 @@ bool TemplateFiles::init(SessionHistory *session) const
 		flags |= SessionHistory::PreserveChat;
 	if(getHeaderBool(header, "deputies"))
 		flags |= SessionHistory::Deputies;
+	if(getHeaderBool(header, "authOnly"))
+		flags |= SessionHistory::AuthOnly;
+	if(getHeaderBool(header, "idleOverride"))
+		flags |= SessionHistory::IdleOverride;
+	if(getHeaderBool(header, "allowWeb"))
+		flags |= SessionHistory::AllowWeb;
+	if(getHeaderBool(header, "invites"))
+		flags |= SessionHistory::Invites;
 	session->setFlags(flags);
 
 	// Set initial history

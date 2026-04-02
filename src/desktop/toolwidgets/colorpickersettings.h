@@ -49,6 +49,9 @@ public:
 
 	QString toolType() const override { return QStringLiteral("picker"); }
 
+	bool affectsCanvas() override { return true; }
+	bool affectsLayer() override { return true; }
+
 	ToolProperties saveToolSettings() override;
 	void restoreToolSettings(const ToolProperties &cfg) override;
 
@@ -57,7 +60,6 @@ public:
 	void stepAdjust1(bool increase) override;
 
 	int getSize() const override;
-	bool getSubpixelMode() const override { return false; }
 
 	QWidget *getHeaderWidget() override { return m_headerWidget; }
 

@@ -5,13 +5,14 @@ extern "C" {
 #include "desktop/main.h"
 #include "desktop/scene/toggleitem.h"
 #include "desktop/utils/qtguicompat.h"
+#include "desktop/utils/touchhandler.h"
 #include "desktop/view/canvascontroller.h"
 #include "desktop/view/canvasinterface.h"
 #include "desktop/view/canvasscene.h"
 #include "libclient/canvas/canvasmodel.h"
 #include "libclient/canvas/paintengine.h"
 #include "libclient/drawdance/eventlog.h"
-#include "libshared/util/qtcompat.h"
+#include "libclient/utils/cursors.h"
 #include <QDateTime>
 #include <QGestureEvent>
 #include <QKeyEvent>
@@ -25,40 +26,151 @@ extern "C" {
 
 using libclient::settings::zoomMax;
 using libclient::settings::zoomMin;
+using utils::Cursors;
 
 namespace view {
+
+class CanvasController::SetDragParams {
+public:
+	static SetDragParams fromNone()
+	{
+		return SetDragParams(
+			CanvasShortcuts::Action::NO_ACTION, Qt::NoButton, Qt::NoModifier,
+			false, false, int(ViewDragMode::None));
+	}
+
+	static SetDragParams fromKeyMatch(const CanvasShortcuts::Match &match)
+	{
+		return SetDragParams(
+			match.action(), Qt::NoButton, match.shortcut->mods,
+			match.inverted(), match.swapAxes(), -1);
+	}
+
+	static SetDragParams fromMouseMatch(const CanvasShortcuts::Match &match)
+	{
+		return SetDragParams(
+			match.action(), match.shortcut->button, match.shortcut->mods,
+			match.inverted(), match.swapAxes(), -1);
+	}
+
+	SetDragParams(
+		CanvasShortcuts::Action action, Qt::MouseButton button,
+		Qt::KeyboardModifiers modifiers, bool inverted, bool swapAxes,
+		int dragMode)
+		: m_action(action)
+		, m_button(button)
+		, m_modifiers(modifiers)
+		, m_dragMode(dragMode)
+		, m_inverted(inverted)
+		, m_swapAxes(swapAxes)
+	{
+	}
+
+	CanvasShortcuts::Action action() const { return m_action; }
+	Qt::MouseButton button() const { return m_button; }
+	Qt::KeyboardModifiers modifiers() const { return m_modifiers; }
+	bool inverted() const { return m_inverted; }
+	bool swapAxes() const { return m_swapAxes; }
+
+	bool hasPenMode() const { return m_penMode != -1; }
+	PenMode penMode() const { return PenMode(m_penMode); }
+	SetDragParams &setPenMode(PenMode penMode)
+	{
+		m_penMode = int(penMode);
+		return *this;
+	}
+
+	bool isDragConditionFulfilled() const { return m_dragCondition; }
+	SetDragParams &setDragCondition(bool dragCondition)
+	{
+		m_dragCondition = dragCondition;
+		return *this;
+	}
+	SetDragParams &setDragConditionClearDragModeOnFailure(bool dragCondition)
+	{
+		m_dragCondition = dragCondition;
+		m_clearDragModeOnFailedCondition = true;
+		return *this;
+	}
+
+	bool hasDragMode() const { return m_dragMode != -1; }
+	ViewDragMode dragMode() const { return ViewDragMode(m_dragMode); }
+	SetDragParams &setDragMode(ViewDragMode dragMode)
+	{
+		m_dragMode = int(dragMode);
+		return *this;
+	}
+
+	bool resetDragPoints() const { return m_resetDragPoints; }
+	SetDragParams &setResetDragPoints()
+	{
+		m_resetDragPoints = true;
+		return *this;
+	}
+
+	bool resetDragRotation() const { return m_resetDragRotation; }
+	SetDragParams &setResetDragRotation()
+	{
+		m_resetDragRotation = true;
+		return *this;
+	}
+
+	bool updateOutline() const { return m_updateOutline; }
+	SetDragParams &setUpdateOutline()
+	{
+		m_updateOutline = true;
+		return *this;
+	}
+
+	bool resetCursor() const { return m_resetCursor; }
+	SetDragParams &setResetCursor()
+	{
+		m_resetCursor = true;
+		return *this;
+	}
+
+private:
+	CanvasShortcuts::Action m_action;
+	Qt::MouseButton m_button;
+	Qt::KeyboardModifiers m_modifiers;
+	int m_penMode = -1;
+	int m_dragMode;
+	bool m_inverted;
+	bool m_swapAxes;
+	bool m_dragCondition = true;
+	bool m_clearDragModeOnFailedCondition = false;
+	bool m_resetDragPoints = false;
+	bool m_resetDragRotation = false;
+	bool m_updateOutline = false;
+	bool m_resetCursor = false;
+};
 
 CanvasController::CanvasController(CanvasScene *scene, QWidget *parent)
 	: QObject(parent)
 	, m_scene(scene)
-	, m_dotCursor(generateDotCursor())
-	, m_triangleRightCursor(
-		  QCursor(QPixmap(":/cursors/triangle-right.png"), 14, 14))
-	, m_triangleLeftCursor(
-		  QCursor(QPixmap(":/cursors/triangle-left.png"), 14, 14))
-	, m_eraserCursor(QCursor(QPixmap(":/cursors/eraser.png"), 2, 2))
-	, m_colorPickCursor(QCursor(QPixmap(":/cursors/colorpicker.png"), 2, 29))
-	, m_layerPickCursor(QCursor(QPixmap(":/cursors/layerpicker.png"), 2, 29))
-	, m_zoomCursor(QCursor(QPixmap(":/cursors/zoom.png"), 8, 8))
-	, m_rotateCursor(QCursor(QPixmap(":/cursors/rotate.png"), 16, 16))
-	, m_rotateDiscreteCursor(
-		  QCursor(QPixmap(":/cursors/rotate-discrete.png"), 16, 16))
 	, m_currentCursor(Qt::BlankCursor)
 	, m_brushCursorStyle(int(Cursor::TriangleRight))
 	, m_eraseCursorStyle(int(Cursor::SameAsBrush))
 	, m_alphaLockCursorStyle(int(Cursor::SameAsBrush))
 	, m_brushBlendMode(DP_BLEND_MODE_NORMAL)
+	, m_touch(new TouchHandler(this))
+	, m_toolState(int(tools::ToolState::Normal))
+	, m_hudActionToActivate(int(drawingboard::ToggleItem::Action::None))
+#ifdef Q_OS_LINUX
+	, m_waylandWorkarounds(
+		  QGuiApplication::platformName() == QStringLiteral("wayland"))
+#endif
 {
-	desktop::settings::Settings &settings = dpApp().settings();
+	DrawpileApp &app = dpApp();
+	connect(
+		&app, &DrawpileApp::tabletDriverChanged, this,
+		&CanvasController::resetTabletFilter, Qt::QueuedConnection);
+
+	desktop::settings::Settings &settings = app.settings();
 	settings.bindCanvasViewBackgroundColor(
 		this, &CanvasController::setClearColor);
 	settings.bindRenderSmooth(this, &CanvasController::setRenderSmooth);
 	settings.bindTabletEvents(this, &CanvasController::setTabletEnabled);
-	settings.bindMouseSmoothing(this, &CanvasController::setMouseSmoothing);
-	settings.bindOneFingerScroll(this, &CanvasController::setEnableTouchScroll);
-	settings.bindOneFingerDraw(this, &CanvasController::setEnableTouchDraw);
-	settings.bindTwoFingerZoom(this, &CanvasController::setEnableTouchPinch);
-	settings.bindTwoFingerRotate(this, &CanvasController::setEnableTouchTwist);
 	settings.bindBrushOutlineWidth(this, &CanvasController::setOutlineWidth);
 	settings.bindGlobalPressureCurve(
 		this, &CanvasController::setSerializedPressureCurve);
@@ -69,6 +181,33 @@ CanvasController::CanvasController(CanvasScene *scene, QWidget *parent)
 	settings.bindEraseCursor(this, &CanvasController::setEraseCursorStyle);
 	settings.bindAlphaLockCursor(
 		this, &CanvasController::setAlphaLockCursorStyle);
+	settings.bindTabletPressTimerDelay(
+		this, &CanvasController::setTabletEventTimerDelay);
+
+	connect(
+		m_touch, &TouchHandler::touchPressed, this,
+		&CanvasController::touchPressEvent, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchMoved, this,
+		&CanvasController::touchMoveEvent, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchReleased, this,
+		&CanvasController::touchReleaseEvent, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchScrolledBy, this,
+		&CanvasController::scrollByF, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchZoomedRotated, this,
+		&CanvasController::touchZoomRotate, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchTapActionActivated, this,
+		&CanvasController::touchTapActionActivated, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchColorPicked, this,
+		&CanvasController::touchColorPick, Qt::DirectConnection);
+	connect(
+		m_touch, &TouchHandler::touchColorPickFinished, this,
+		&CanvasController::hideSceneColorPick, Qt::DirectConnection);
 
 	resetCanvasTransform();
 }
@@ -99,6 +238,21 @@ bool CanvasController::shouldRenderSmooth() const
 			 std::fmod(std::fabs(rotation()), 90.0) < 0.01);
 }
 
+bool CanvasController::isTouchDrawEnabled() const
+{
+	return m_touch->isTouchDrawEnabled();
+}
+
+bool CanvasController::isTouchPanEnabled() const
+{
+	return m_touch->isTouchPanEnabled();
+}
+
+bool CanvasController::isTouchDrawOrPanEnabled() const
+{
+	return m_touch->isTouchDrawOrPanEnabled();
+}
+
 void CanvasController::setCanvasVisible(bool canvasVisible)
 {
 	if(m_canvasVisible != canvasVisible) {
@@ -118,7 +272,8 @@ void CanvasController::scrollTo(const QPointF &point)
 	updateCanvasTransform([&] {
 		QTransform matrix = calculateCanvasTransformFrom(
 			QPointF(), m_zoom, m_rotation, m_mirror, m_flip);
-		m_pos = matrix.map(point);
+		m_pos = matrix.map(
+			point - viewTransformOffset() / (m_zoom > 0.0 ? m_zoom : 1.0));
 	});
 }
 
@@ -158,9 +313,14 @@ void CanvasController::setZoomAt(qreal zoom, const QPointF &point)
 	}
 }
 
-void CanvasController::resetZoom()
+void CanvasController::resetZoomCenter()
 {
 	setZoom(1.0);
+}
+
+void CanvasController::resetZoomCursor()
+{
+	setZoomAt(1.0, cursorPosOrCenter());
 }
 
 void CanvasController::zoomTo(const QRect &rect, int steps)
@@ -182,14 +342,24 @@ void CanvasController::zoomToFit()
 	setZoomToFit(Qt::Horizontal | Qt::Vertical);
 }
 
-void CanvasController::zoomIn()
+void CanvasController::zoomInCenter()
 {
 	zoomSteps(1);
 }
 
-void CanvasController::zoomOut()
+void CanvasController::zoomInCursor()
+{
+	zoomStepsAt(1, cursorPosOrCenter());
+}
+
+void CanvasController::zoomOutCenter()
 {
 	zoomSteps(-1);
+}
+
+void CanvasController::zoomOutCursor()
+{
+	zoomStepsAt(-1, cursorPosOrCenter());
 }
 
 void CanvasController::zoomToFitWidth()
@@ -364,10 +534,8 @@ void CanvasController::updateCanvasSize(
 
 	emitScrollAreaChanged();
 	emitViewRectChanged();
-	if(offsetX != 0 && offsetY != 0) {
-		if(m_canvasModel) {
-			m_canvasModel->offsetCanvas(offsetX, offsetY);
-		}
+
+	if(offsetX != 0 || offsetY != 0) {
 		emit canvasOffset(offsetX, offsetY);
 	}
 }
@@ -385,16 +553,19 @@ void CanvasController::handleEnter()
 	m_showOutline = true;
 	m_scene->setCursorOnCanvas(true);
 	updateOutline();
+	m_tabletFilter.reset();
 }
 
 void CanvasController::handleLeave()
 {
 	m_showOutline = false;
 	m_scene->setCursorOnCanvas(false);
+	m_hudActionToActivate = int(drawingboard::ToggleItem::Action::None);
 	m_hoveringOverHud = false;
 	m_scene->removeHover();
 	updateOutline();
 	resetCursor();
+	m_tabletFilter.reset();
 }
 
 void CanvasController::handleFocusIn()
@@ -405,25 +576,27 @@ void CanvasController::handleFocusIn()
 void CanvasController::clearKeys()
 {
 	m_keysDown.clear();
-	m_dragMode = ViewDragMode::None;
-	m_penMode = PenMode::Normal;
-	updateOutline();
-	resetCursor();
+	setDrag(SetDragParams::fromNone()
+				.setPenMode(PenMode::Normal)
+				.setUpdateOutline()
+				.setResetCursor());
 }
 
 void CanvasController::handleMouseMove(QMouseEvent *event)
 {
 	QPointF posf = mousePosF(event);
 	Qt::MouseButtons buttons = event->buttons();
+	bool touching = m_touch->isTouching();
 	DP_EVENT_LOG(
 		"mouse_move x=%f y=%f buttons=0x%x modifiers=0x%x source=0x%x "
 		"penstate=%d touching=%d timestamp=%llu",
 		posf.x(), posf.y(), unsigned(buttons), unsigned(event->modifiers()),
-		unsigned(event->source()), int(m_penState), int(m_touching),
+		unsigned(event->source()), int(m_penState), int(touching),
 		qulonglong(event->timestamp()));
 
 	if((!m_tabletEnabled || !isSynthetic(event)) && !isSyntheticTouch(event) &&
-	   m_penState != PenState::TabletDown && !m_touching) {
+	   m_penState != PenState::TabletDown && !touching &&
+	   (m_penState == PenState::Up || m_tabletEventTimer.hasExpired())) {
 		if(m_penState != PenState::Up && buttons == Qt::NoButton) {
 			handleMouseRelease(event);
 		} else {
@@ -438,34 +611,39 @@ void CanvasController::handleMouseMove(QMouseEvent *event)
 void CanvasController::handleMousePress(QMouseEvent *event)
 {
 	QPointF posf = mousePosF(event);
+	bool touching = m_touch->isTouching();
 	DP_EVENT_LOG(
 		"mouse_press x=%f y=%f buttons=0x%x modifiers=0x%x source=0x%x "
 		"penstate=%d touching=%d timestamp=%llu",
 		posf.x(), posf.y(), unsigned(event->buttons()),
 		unsigned(event->modifiers()), unsigned(event->source()),
-		int(m_penState), int(m_touching), qulonglong(event->timestamp()));
+		int(m_penState), int(touching), qulonglong(event->timestamp()));
 
+	Qt::MouseButton button = event->button();
 	if(((!m_tabletEnabled || !isSynthetic(event))) &&
-	   !isSyntheticTouch(event) && !m_touching) {
+	   !isSyntheticTouch(event) && !touching &&
+	   (button != Qt::LeftButton || m_tabletEventTimer.hasExpired())) {
 		event->accept();
 		penPressEvent(
 			QDateTime::currentMSecsSinceEpoch(), posf, 1.0, 0.0, 0.0, 0.0,
-			event->button(), getMouseModifiers(event), false, false);
+			button, getMouseModifiers(event), int(tools::DeviceType::Mouse),
+			false);
 	}
 }
 
 void CanvasController::handleMouseRelease(QMouseEvent *event)
 {
 	QPointF posf = mousePosF(event);
+	bool touching = m_touch->isTouching();
 	DP_EVENT_LOG(
 		"mouse_release x=%f y=%f buttons=0x%x modifiers=0x%x source=0x%x "
 		"penstate=%d touching=%d timestamp=%llu",
 		posf.x(), posf.y(), unsigned(event->buttons()),
 		unsigned(event->modifiers()), unsigned(event->source()),
-		int(m_penState), int(m_touching), qulonglong(event->timestamp()));
+		int(m_penState), int(touching), qulonglong(event->timestamp()));
 
 	if((!m_tabletEnabled || !isSynthetic(event)) && !isSyntheticTouch(event) &&
-	   !m_touching) {
+	   !touching) {
 		event->accept();
 		penReleaseEvent(
 			QDateTime::currentMSecsSinceEpoch(), posf, event->button(),
@@ -484,19 +662,28 @@ void CanvasController::handleTabletMove(QTabletEvent *event)
 		qreal xTilt = event->xTilt();
 		qreal yTilt = event->yTilt();
 		Qt::KeyboardModifiers modifiers = getTabletModifiers(event);
+		Qt::MouseButtons buttons = event->buttons();
+		bool ignore = m_tabletFilter.shouldIgnore(event);
 		DP_EVENT_LOG(
 			"tablet_move spontaneous=%d x=%f y=%f pressure=%f xtilt=%f "
 			"ytilt=%f rotation=%f buttons=0x%x modifiers=0x%x penstate=%d "
-			"touching=%d effectivemodifiers=0x%u",
+			"touching=%d effectivemodifiers=0x%u ignore=%d",
 			int(event->spontaneous()), posf.x(), posf.y(), pressure, xTilt,
-			yTilt, rotation, unsigned(event->buttons()),
-			unsigned(event->modifiers()), int(m_penState), int(m_touching),
-			unsigned(modifiers));
+			yTilt, rotation, unsigned(buttons), unsigned(event->modifiers()),
+			int(m_penState), int(m_touch->isTouching()), unsigned(modifiers),
+			int(ignore));
+		if(ignore) {
+			return;
+		}
 
 		// Under Windows Ink, some tablets report bogus zero-pressure inputs.
 		// We accept them so that they don't result in synthesized mouse events,
-		// but don't actually act on them.
-		if(m_penState == PenState::Up || pressure != 0.0) {
+		// but don't actually act on them. Getting zero-pressure inputs for
+		// buttons other than the left button (i.e. the actual pen) is expected
+		// though, so we do handle those.
+		if(m_penState == PenState::Up || pressure != 0.0 ||
+		   buttons != Qt::LeftButton) {
+			startTabletEventTimer();
 			penMoveEvent(
 				QDateTime::currentMSecsSinceEpoch(), posf,
 				qBound(0.0, pressure, 1.0), xTilt, yTilt, rotation, modifiers);
@@ -508,6 +695,7 @@ void CanvasController::handleTabletPress(QTabletEvent *event)
 {
 	if(m_tabletEnabled) {
 		event->accept();
+		startTabletEventTimer();
 
 		QPointF posf = tabletPosF(event);
 		qreal rotation = qDegreesToRadians(event->rotation());
@@ -516,13 +704,18 @@ void CanvasController::handleTabletPress(QTabletEvent *event)
 		qreal xTilt = event->xTilt();
 		qreal yTilt = event->yTilt();
 		Qt::KeyboardModifiers modifiers = getTabletModifiers(event);
+		bool ignore = m_tabletFilter.shouldIgnore(event);
 		DP_EVENT_LOG(
 			"tablet_press spontaneous=%d x=%f y=%f pressure=%f xtilt=%f "
 			"ytilt=%f rotation=%f buttons=0x%x modifiers=0x%x penstate=%d "
-			"touching=%d effectivemodifiers=0x%u",
+			"touching=%d effectivemodifiers=0x%u ignore=%d",
 			int(event->spontaneous()), posf.x(), posf.y(), pressure, xTilt,
 			yTilt, rotation, unsigned(buttons), unsigned(event->modifiers()),
-			int(m_penState), int(m_touching), unsigned(modifiers));
+			int(m_penState), int(m_touch->isTouching()), unsigned(modifiers),
+			int(ignore));
+		if(ignore) {
+			return;
+		}
 
 		Qt::MouseButton button;
 		bool eraserOverride;
@@ -544,7 +737,7 @@ void CanvasController::handleTabletPress(QTabletEvent *event)
 		penPressEvent(
 			QDateTime::currentMSecsSinceEpoch(), posf,
 			qBound(0.0, pressure, 1.0), xTilt, yTilt, rotation, button,
-			modifiers, true, eraserOverride);
+			modifiers, int(tools::DeviceType::Tablet), eraserOverride);
 	}
 }
 
@@ -552,15 +745,20 @@ void CanvasController::handleTabletRelease(QTabletEvent *event)
 {
 	if(m_tabletEnabled) {
 		event->accept();
+		startTabletEventTimer();
 
 		QPointF posf = tabletPosF(event);
 		Qt::KeyboardModifiers modifiers = getTabletModifiers(event);
+		bool ignore = m_tabletFilter.shouldIgnore(event);
 		DP_EVENT_LOG(
 			"tablet_release spontaneous=%d x=%f y=%f buttons=0x%x penstate=%d "
-			"touching=%d effectivemodifiers=0x%u",
+			"touching=%d effectivemodifiers=0x%u ignore=%d",
 			int(event->spontaneous()), posf.x(), posf.y(),
-			unsigned(event->buttons()), int(m_penState), int(m_touching),
-			unsigned(modifiers));
+			unsigned(event->buttons()), int(m_penState),
+			int(m_touch->isTouching()), unsigned(modifiers), int(ignore));
+		if(ignore) {
+			return;
+		}
 
 		penReleaseEvent(
 			QDateTime::currentMSecsSinceEpoch(), posf, event->button(),
@@ -571,308 +769,41 @@ void CanvasController::handleTabletRelease(QTabletEvent *event)
 void CanvasController::handleTouchBegin(QTouchEvent *event)
 {
 	event->accept();
-	const QList<compat::TouchPoint> &points = compat::touchPoints(*event);
-	int pointsCount = points.size();
-
-	QPointF posf = compat::touchPos(points.first());
-	int action = m_scene->checkHover(posf.toPoint());
-	if(action != int(drawingboard::ToggleItem::Action::None)) {
-		emit toggleActionActivated(action);
-		m_hoveringOverHud = false;
-		m_scene->removeHover();
-		resetCursor();
-		return;
-	}
-
-	m_touchDrawBuffer.clear();
-	m_touchRotating = false;
-	if(m_enableTouchDraw && pointsCount == 1 && !compat::isTouchPad(event)) {
-		DP_EVENT_LOG(
-			"touch_draw_begin x=%f y=%f penstate=%d touching=%d type=%d "
-			"device=%s points=%s timestamp=%llu",
-			posf.x(), posf.y(), int(m_penState), int(m_touching),
-			compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
-		if(m_enableTouchScroll || m_enableTouchPinch || m_enableTouchTwist) {
-			// Buffer the touch first, since it might end up being the
-			// beginning of an action that involves multiple fingers.
-			m_touchDrawBuffer.append(
-				{QDateTime::currentMSecsSinceEpoch(), posf});
-			m_touchMode = TouchMode::Unknown;
-		} else {
-			// There's no other actions other than drawing enabled, so we
-			// can just start drawing without awaiting what happens next.
-			m_touchMode = TouchMode::Drawing;
-			touchPressEvent(QDateTime::currentMSecsSinceEpoch(), posf);
+	if(m_hudActionToActivate == int(drawingboard::ToggleItem::Action::None)) {
+		const QList<compat::TouchPoint> &points = compat::touchPoints(*event);
+		int pointsCount = points.size();
+		if(pointsCount > 0) {
+			int action =
+				m_scene->checkHover(compat::touchPos(points.first()).toPoint());
+			if(action == int(drawingboard::ToggleItem::Action::None)) {
+				m_touch->handleTouchBegin(event);
+			} else {
+				m_hudActionToActivate = action;
+			}
 		}
-	} else {
-		DP_EVENT_LOG(
-			"touch_begin penstate=%d touching=%d type=%d device=%s "
-			"points=%s timestamp=%llu",
-			int(m_penState), int(m_touching), compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
-		m_touchMode = TouchMode::Moving;
 	}
 }
 
 void CanvasController::handleTouchUpdate(QTouchEvent *event)
 {
 	event->accept();
-	const QList<compat::TouchPoint> &points = compat::touchPoints(*event);
-	int pointsCount = points.size();
-
-	if(m_enableTouchDraw &&
-	   ((pointsCount == 1 && m_touchMode == TouchMode::Unknown) ||
-		m_touchMode == TouchMode::Drawing) &&
-	   !compat::isTouchPad(event)) {
-		QPointF posf = compat::touchPos(compat::touchPoints(*event).first());
-		DP_EVENT_LOG(
-			"touch_draw_update x=%f y=%f penstate=%d touching=%d type=%d "
-			"device=%s points=%s timestamp=%llu",
-			posf.x(), posf.y(), int(m_penState), int(m_touching),
-			compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
-		int bufferCount = m_touchDrawBuffer.size();
-		if(bufferCount == 0) {
-			if(m_touchMode == TouchMode::Drawing) {
-				touchMoveEvent(QDateTime::currentMSecsSinceEpoch(), posf);
-			} else { // Shouldn't happen, but we'll deal with it anyway.
-				m_touchMode = TouchMode::Drawing;
-				touchPressEvent(QDateTime::currentMSecsSinceEpoch(), posf);
-			}
-		} else {
-			// This still might be the beginning of a multitouch operation.
-			// If the finger didn't move enough of a distance and we didn't
-			// buffer an excessive amount of touches yet. Buffer the touched
-			// point and wait a bit more as to what's going to happen.
-			bool shouldAppend =
-				bufferCount < TOUCH_DRAW_BUFFER_COUNT &&
-				QLineF(m_touchDrawBuffer.first().second, posf).length() <
-					TOUCH_DRAW_DISTANCE;
-			if(shouldAppend) {
-				m_touchDrawBuffer.append(
-					{QDateTime::currentMSecsSinceEpoch(), posf});
-			} else {
-				m_touchMode = TouchMode::Drawing;
-				flushTouchDrawBuffer();
-				touchMoveEvent(QDateTime::currentMSecsSinceEpoch(), posf);
-			}
-		}
-	} else {
-		m_touchMode = TouchMode::Moving;
-
-		QPointF startCenter, lastCenter, center;
-		for(const auto &tp : compat::touchPoints(*event)) {
-			startCenter += compat::touchStartPos(tp);
-			lastCenter += compat::touchLastPos(tp);
-			center += compat::touchPos(tp);
-		}
-		startCenter /= pointsCount;
-		lastCenter /= pointsCount;
-		center /= pointsCount;
-
-		DP_EVENT_LOG(
-			"touch_update x=%f y=%f penstate=%d touching=%d type=%d "
-			"device=%s points=%s timestamp=%llu",
-			center.x(), center.y(), int(m_penState), int(m_touching),
-			compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
-
-		if(!m_touching) {
-			m_touchStartZoom = zoom();
-			m_touchStartRotate = rotation();
-		}
-
-		// We want to pan with one finger if one-finger pan is enabled and
-		// also when pinching to zoom. Slightly non-obviously, we also want
-		// to pan with one finger when finger drawing is enabled, because if
-		// we got here with one finger, we've come out of a multitouch
-		// operation and aren't going to be drawing until all fingers leave
-		// the surface anyway, so panning is the only sensible option.
-		bool haveMultiTouch = pointsCount >= 2;
-		bool havePinchOrTwist =
-			haveMultiTouch && (m_enableTouchPinch || m_enableTouchTwist);
-		bool havePan = havePinchOrTwist ||
-					   ((m_enableTouchScroll || m_enableTouchDraw) &&
-						(haveMultiTouch || !compat::isTouchPad(event)));
-		if(havePan) {
-			m_touching = true;
-			qreal dx = center.x() - lastCenter.x();
-			qreal dy = center.y() - lastCenter.y();
-			scrollByF(-dx, -dy);
-		}
-
-		// Scaling and rotation with two fingers
-		if(havePinchOrTwist) {
-			m_touching = true;
-			qreal startAvgDist = 0.0;
-			qreal avgDist = 0.0;
-			for(const compat::TouchPoint &tp : compat::touchPoints(*event)) {
-				startAvgDist +=
-					squareDist(compat::touchStartPos(tp) - startCenter);
-				avgDist += squareDist(compat::touchPos(tp) - center);
-			}
-			startAvgDist = sqrt(startAvgDist);
-
-			qreal touchZoom = zoom();
-			if(m_enableTouchPinch) {
-				avgDist = sqrt(avgDist);
-				qreal dZoom = avgDist / startAvgDist;
-				touchZoom = m_touchStartZoom * dZoom;
-			}
-
-			qreal touchRotation = rotation();
-			if(m_enableTouchTwist) {
-				QLineF l1(
-					compat::touchStartPos(points.first()),
-					compat::touchStartPos(points.last()));
-				QLineF l2(
-					compat::touchPos(points.first()),
-					compat::touchPos(points.last()));
-				qreal dAngle = l1.angle() - l2.angle();
-
-				// Require a small nudge to activate rotation to avoid
-				// rotating when the user just wanted to zoom. Also only
-				// rotate when touch points start out far enough from each
-				// other. Initial angle measurement is inaccurate when
-				// touchpoints are close together.
-				if(startAvgDist * devicePixelRatioF() > 80.0 &&
-				   (qAbs(dAngle) > 3.0 || m_touchRotating)) {
-					m_touchRotating = true;
-					touchRotation = m_touchStartRotate + dAngle;
-				}
-			}
-
-			{
-				QScopedValueRollback<bool> rollback(m_blockNotices, true);
-				setZoom(touchZoom);
-				setRotation(touchRotation);
-			}
-
-			showTouchTransformNotice();
-		}
+	if(m_hudActionToActivate == int(drawingboard::ToggleItem::Action::None)) {
+		m_touch->handleTouchUpdate(
+			event, zoom(), rotation(), devicePixelRatioF());
 	}
 }
 
 void CanvasController::handleTouchEnd(QTouchEvent *event, bool cancel)
 {
 	event->accept();
-	const QList<compat::TouchPoint> &points = compat::touchPoints(*event);
-	if(m_enableTouchDraw &&
-	   ((m_touchMode == TouchMode::Unknown && !m_touchDrawBuffer.isEmpty()) ||
-		m_touchMode == TouchMode::Drawing)) {
-		DP_EVENT_LOG(
-			"touch_draw_%s penstate=%d touching=%d type=%d device=%s "
-			"points=%s timestamp=%llu",
-			cancel ? "cancel" : "end", int(m_penState), int(m_touching),
-			compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
-		flushTouchDrawBuffer();
-		touchReleaseEvent(
-			QDateTime::currentMSecsSinceEpoch(),
-			compat::touchPos(compat::touchPoints(*event).first()));
-	} else {
-		DP_EVENT_LOG(
-			"touch_%s penstate=%d touching=%d type=%d device=%s points=%s "
-			"timestamp=%llu",
-			cancel ? "cancel" : "end", int(m_penState), int(m_touching),
-			compat::touchDeviceType(event),
-			qUtf8Printable(compat::touchDeviceName(event)),
-			qUtf8Printable(compat::debug(points)),
-			qulonglong(event->timestamp()));
+	if(!activatePendingToggleAction()) {
+		m_touch->handleTouchEnd(event, cancel);
 	}
-	m_touching = false;
 }
 
 void CanvasController::handleGesture(QGestureEvent *event)
 {
-	const QPinchGesture *pinch =
-		static_cast<const QPinchGesture *>(event->gesture(Qt::PinchGesture));
-	bool hadPinchUpdate = false;
-	if(pinch) {
-		Qt::GestureState pinchState = pinch->state();
-		QPinchGesture::ChangeFlags cf = pinch->changeFlags();
-		DP_EVENT_LOG(
-			"pinch state=0x%x, change=0x%x scale=%f rotation=%f penstate=%d "
-			"touching=%d",
-			unsigned(pinchState), unsigned(cf), pinch->totalScaleFactor(),
-			pinch->totalRotationAngle(), int(m_penState), int(m_touching));
-
-		switch(pinch->state()) {
-		case Qt::GestureStarted:
-			m_gestureStartZoom = m_zoom;
-			m_gestureStartAngle = m_rotation;
-			Q_FALLTHROUGH();
-		case Qt::GestureUpdated:
-		case Qt::GestureFinished:
-			if((m_enableTouchScroll || m_enableTouchDraw) &&
-			   cf.testFlag(QPinchGesture::CenterPointChanged)) {
-				QPointF d = pinch->centerPoint() - pinch->lastCenterPoint();
-				scrollByF(-d.x(), -d.y());
-			}
-
-			{
-				QScopedValueRollback<bool> rollback(m_blockNotices, true);
-				if(m_enableTouchPinch &&
-				   cf.testFlag(QPinchGesture::ScaleFactorChanged)) {
-					setZoom(m_gestureStartZoom * pinch->totalScaleFactor());
-				}
-				if(m_enableTouchTwist &&
-				   cf.testFlag(QPinchGesture::RotationAngleChanged)) {
-					setRotation(
-						m_gestureStartAngle + pinch->totalRotationAngle());
-				}
-			}
-
-			showTouchTransformNotice();
-			hadPinchUpdate = true;
-			Q_FALLTHROUGH();
-		case Qt::GestureCanceled:
-			event->accept();
-			break;
-		default:
-			break;
-		}
-	}
-
-	const QPanGesture *pan =
-		static_cast<const QPanGesture *>(event->gesture(Qt::PanGesture));
-	if(pan) {
-		Qt::GestureState panState = pan->state();
-		QPointF delta = pan->delta();
-		DP_EVENT_LOG(
-			"pan state=0x%x dx=%f dy=%f penstate=%d touching=%d",
-			unsigned(panState), delta.x(), delta.y(), int(m_penState),
-			int(m_touching));
-
-		switch(pan->state()) {
-		case Qt::GestureStarted:
-			m_gestureStartZoom = m_zoom;
-			m_gestureStartAngle = m_rotation;
-			Q_FALLTHROUGH();
-		case Qt::GestureUpdated:
-		case Qt::GestureFinished:
-			if(!hadPinchUpdate && (m_enableTouchScroll || m_enableTouchDraw)) {
-				scrollByF(delta.x() / -2.0, delta.y() / -2.0);
-			}
-			Q_FALLTHROUGH();
-		case Qt::GestureCanceled:
-			event->accept();
-			break;
-		default:
-			break;
-		}
-	}
+	m_touch->handleGesture(event, m_zoom, m_rotation);
 }
 
 void CanvasController::handleWheel(QWheelEvent *event)
@@ -885,7 +816,7 @@ void CanvasController::handleWheel(QWheelEvent *event)
 		"penstate=%d touching=%d",
 		angleDelta.x(), angleDelta.y(), posf.x(), posf.y(),
 		unsigned(event->buttons()), unsigned(event->modifiers()),
-		int(m_penState), int(m_touching));
+		int(m_penState), int(m_touch->isTouching()));
 
 	Qt::KeyboardModifiers modifiers = getWheelModifiers(event);
 	CanvasShortcuts::Match match =
@@ -910,6 +841,7 @@ void CanvasController::handleWheel(QWheelEvent *event)
 		break;
 	case CanvasShortcuts::CANVAS_ROTATE:
 	case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+	case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 	case CanvasShortcuts::CANVAS_ZOOM: {
 		event->accept();
 		m_zoomWheelDelta += deltaY;
@@ -917,9 +849,11 @@ void CanvasController::handleWheel(QWheelEvent *event)
 		m_zoomWheelDelta -= steps * 120;
 		if(steps != 0) {
 			if(action == CanvasShortcuts::CANVAS_ROTATE) {
-				setRotation(rotation() + steps * 10);
+				setRotationSnap(rotation() + steps * 10);
 			} else if(action == CanvasShortcuts::CANVAS_ROTATE_DISCRETE) {
 				rotateByDiscreteSteps(steps);
+			} else if(action == CanvasShortcuts::CANVAS_ROTATE_NO_SNAP) {
+				setRotation(rotation() + steps * 10);
 			} else {
 				zoomStepsAt(steps, mapPointToCanvasF(posf));
 			}
@@ -929,7 +863,7 @@ void CanvasController::handleWheel(QWheelEvent *event)
 	// Color and layer picking by spinning the scroll wheel is weird, but okay.
 	case CanvasShortcuts::COLOR_PICK:
 		event->accept();
-		if(m_allowColorPick && m_canvasModel) {
+		if(toolAllowsColorPick() && m_canvasModel) {
 			QPointF p = mapPointToCanvasF(posf);
 			m_canvasModel->pickColor(p.x(), p.y(), 0, 0);
 		}
@@ -943,14 +877,37 @@ void CanvasController::handleWheel(QWheelEvent *event)
 		break;
 	}
 	case CanvasShortcuts::TOOL_ADJUST:
-		event->accept();
-		if(m_allowToolAdjust) {
-			emit quickAdjust(deltaY / (30 * 4.0));
-		}
+		wheelAdjust(
+			event, int(tools::QuickAdjustType::Tool), toolAllowsToolAdjust(),
+			deltaY);
+		break;
+	case CanvasShortcuts::COLOR_H_ADJUST:
+		wheelAdjust(
+			event, int(tools::QuickAdjustType::ColorH), toolAllowsColorPick(),
+			deltaY);
+		break;
+	case CanvasShortcuts::COLOR_S_ADJUST:
+		wheelAdjust(
+			event, int(tools::QuickAdjustType::ColorS), toolAllowsColorPick(),
+			deltaY);
+		break;
+	case CanvasShortcuts::COLOR_V_ADJUST:
+		wheelAdjust(
+			event, int(tools::QuickAdjustType::ColorV), toolAllowsColorPick(),
+			deltaY);
 		break;
 	default:
 		qWarning("Unhandled mouse wheel canvas shortcut %u", match.action());
 		break;
+	}
+}
+
+void CanvasController::wheelAdjust(
+	QWheelEvent *event, int param, bool allowed, int delta)
+{
+	event->accept();
+	if(allowed) {
+		emit quickAdjust(param, qreal(delta) / 120.0);
 	}
 }
 
@@ -978,15 +935,15 @@ void CanvasController::handleKeyPress(QKeyEvent *event)
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
 		case CanvasShortcuts::TOOL_ADJUST:
-			m_dragAction = mouseMatch.action();
-			m_dragButton = mouseMatch.shortcut->button;
-			m_dragModifiers = mouseMatch.shortcut->mods;
-			m_dragInverted = mouseMatch.inverted();
-			m_dragSwapAxes = mouseMatch.swapAxes();
-			updateOutline();
-			resetCursor();
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setUpdateOutline()
+						.setResetCursor());
 			break;
 		default:
 			break;
@@ -1001,56 +958,68 @@ void CanvasController::handleKeyPress(QKeyEvent *event)
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
 		case CanvasShortcuts::TOOL_ADJUST:
-			m_penMode = PenMode::Normal;
-			m_dragMode = ViewDragMode::Started;
-			m_dragAction = keyMatch.action();
-			m_dragButton = Qt::NoButton;
-			m_dragModifiers = keyMatch.shortcut->mods;
-			m_dragInverted = keyMatch.inverted();
-			m_dragSwapAxes = keyMatch.swapAxes();
-			m_dragLastPoint = mapPointFromGlobal(QCursor::pos());
-			m_dragCanvasPoint = mapPointToCanvasF(m_dragLastPoint);
-			m_dragDiscreteRotation = 0.0;
-			updateOutline();
-			resetCursor();
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromKeyMatch(keyMatch)
+						.setPenMode(PenMode::Normal)
+						.setDragMode(ViewDragMode::Started)
+						.setResetDragPoints()
+						.setResetDragRotation());
 			break;
 		default:
-			break;
-		}
-
-		CanvasShortcuts::Match mouseMatch = m_canvasShortcuts.matchMouseButton(
-			modifiers, m_keysDown, Qt::LeftButton);
-		switch(mouseMatch.action()) {
-		case CanvasShortcuts::TOOL_ADJUST:
-			if(!m_allowToolAdjust) {
+			CanvasShortcuts::Match mouseMatch =
+				m_canvasShortcuts.matchMouseButton(
+					modifiers, m_keysDown, Qt::LeftButton);
+			switch(mouseMatch.action()) {
+			case CanvasShortcuts::TOOL_ADJUST:
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared)
+							.setDragCondition(toolAllowsToolAdjust()));
+				if(!toolAllowsToolAdjust()) {
+					emitPenModify(modifiers);
+				}
+				break;
+			case CanvasShortcuts::COLOR_H_ADJUST:
+			case CanvasShortcuts::COLOR_S_ADJUST:
+			case CanvasShortcuts::COLOR_V_ADJUST:
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared)
+							.setDragCondition(toolAllowsColorPick()));
+				if(!toolAllowsColorPick()) {
+					emitPenModify(modifiers);
+				}
+				break;
+			case CanvasShortcuts::CANVAS_PAN:
+			case CanvasShortcuts::CANVAS_ROTATE:
+			case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+			case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
+			case CanvasShortcuts::CANVAS_ZOOM:
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared));
+				break;
+			case CanvasShortcuts::COLOR_PICK:
+				m_penMode = toolAllowsColorPick() ? PenMode::Colorpick
+												  : PenMode::Normal;
+				break;
+			case CanvasShortcuts::LAYER_PICK:
+				m_penMode = PenMode::Layerpick;
+				break;
+			default:
 				m_penMode = PenMode::Normal;
+				emitPenModify(modifiers);
 				break;
 			}
-			Q_FALLTHROUGH();
-		case CanvasShortcuts::CANVAS_PAN:
-		case CanvasShortcuts::CANVAS_ROTATE:
-		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
-		case CanvasShortcuts::CANVAS_ZOOM:
-			m_penMode = PenMode::Normal;
-			m_dragMode = ViewDragMode::Prepared;
-			m_dragAction = mouseMatch.action();
-			m_dragButton = mouseMatch.shortcut->button;
-			m_dragModifiers = mouseMatch.shortcut->mods;
-			m_dragInverted = mouseMatch.inverted();
-			m_dragSwapAxes = mouseMatch.swapAxes();
-			break;
-		case CanvasShortcuts::COLOR_PICK:
-			m_penMode = m_allowColorPick ? PenMode::Colorpick : PenMode::Normal;
-			break;
-		case CanvasShortcuts::LAYER_PICK:
-			m_penMode = PenMode::Layerpick;
-			break;
-		default:
-			m_penMode = PenMode::Normal;
 			break;
 		}
+	} else {
+		emitPenModify(modifiers);
 	}
 
 	updateOutline();
@@ -1081,11 +1050,15 @@ void CanvasController::handleKeyRelease(QKeyEvent *event)
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
 		case CanvasShortcuts::TOOL_ADJUST:
-			m_dragMode = ViewDragMode::None;
-			updateOutline();
-			resetCursor();
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			updateOutlinePos(mapPointToCanvasF(m_dragLastPoint));
+			setDrag(
+				SetDragParams::fromNone().setUpdateOutline().setResetCursor());
 			break;
 		default:
 			break;
@@ -1102,17 +1075,17 @@ void CanvasController::handleKeyRelease(QKeyEvent *event)
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
 		case CanvasShortcuts::TOOL_ADJUST:
-			m_dragMode = ViewDragMode::Started;
-			m_dragAction = mouseMatch.action();
-			m_dragButton = mouseMatch.shortcut->button;
-			m_dragModifiers = mouseMatch.shortcut->mods;
-			m_dragInverted = mouseMatch.inverted();
-			m_dragSwapAxes = mouseMatch.swapAxes();
-			m_dragDiscreteRotation = 0.0;
-			updateOutline();
-			resetCursor();
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setDragMode(ViewDragMode::Started)
+						.setResetDragRotation()
+						.setUpdateOutline()
+						.setResetCursor());
 			break;
 		default:
 			break;
@@ -1125,24 +1098,29 @@ void CanvasController::handleKeyRelease(QKeyEvent *event)
 	if(m_dragMode == ViewDragMode::Prepared) {
 		switch(mouseMatch.action()) {
 		case CanvasShortcuts::TOOL_ADJUST:
-			if(!m_allowToolAdjust) {
-				m_dragMode = ViewDragMode::None;
-				break;
-			}
-			Q_FALLTHROUGH();
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setDragMode(ViewDragMode::Prepared)
+						.setDragConditionClearDragModeOnFailure(
+							toolAllowsToolAdjust()));
+			break;
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setDragMode(ViewDragMode::Prepared)
+						.setDragConditionClearDragModeOnFailure(
+							toolAllowsColorPick()));
+			break;
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
-			m_dragMode = ViewDragMode::Prepared;
-			m_dragAction = mouseMatch.action();
-			m_dragButton = mouseMatch.shortcut->button;
-			m_dragModifiers = mouseMatch.shortcut->mods;
-			m_dragInverted = mouseMatch.inverted();
-			m_dragSwapAxes = mouseMatch.swapAxes();
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setDragMode(ViewDragMode::Prepared));
 			break;
 		default:
-			m_dragMode = ViewDragMode::None;
+			setDrag(SetDragParams::fromNone());
 			break;
 		}
 	}
@@ -1150,33 +1128,23 @@ void CanvasController::handleKeyRelease(QKeyEvent *event)
 	if(m_penState == PenState::Up) {
 		switch(mouseMatch.action()) {
 		case CanvasShortcuts::COLOR_PICK:
-			m_penMode = m_allowColorPick ? PenMode::Colorpick : PenMode::Normal;
+			m_penMode =
+				toolAllowsColorPick() ? PenMode::Colorpick : PenMode::Normal;
 			break;
 		case CanvasShortcuts::LAYER_PICK:
 			m_penMode = PenMode::Layerpick;
 			break;
 		default:
 			m_penMode = PenMode::Normal;
+			emitPenModify(modifiers);
 			break;
 		}
+	} else {
+		emitPenModify(modifiers);
 	}
 
 	updateOutline();
 	resetCursor();
-}
-
-void CanvasController::flushTouchDrawBuffer()
-{
-	int bufferCount = m_touchDrawBuffer.size();
-	if(bufferCount != 0) {
-		const QPair<long long, QPointF> &press = m_touchDrawBuffer.first();
-		touchPressEvent(press.first, press.second);
-		for(int i = 0; i < bufferCount; ++i) {
-			const QPair<long long, QPointF> &move = m_touchDrawBuffer[i];
-			touchMoveEvent(move.first, move.second);
-		}
-		m_touchDrawBuffer.clear();
-	}
 }
 
 void CanvasController::setClearColor(const QColor clearColor)
@@ -1198,31 +1166,6 @@ void CanvasController::setRenderSmooth(bool renderSmooth)
 void CanvasController::setTabletEnabled(bool tabletEnabled)
 {
 	m_tabletEnabled = tabletEnabled;
-}
-
-void CanvasController::setMouseSmoothing(bool mouseSmoothing)
-{
-	m_mouseSmoothing = mouseSmoothing;
-}
-
-void CanvasController::setEnableTouchScroll(bool enableTouchScroll)
-{
-	m_enableTouchScroll = enableTouchScroll;
-}
-
-void CanvasController::setEnableTouchDraw(bool enableTouchDraw)
-{
-	m_enableTouchDraw = enableTouchDraw;
-}
-
-void CanvasController::setEnableTouchPinch(bool enableTouchPinch)
-{
-	m_enableTouchPinch = enableTouchPinch;
-}
-
-void CanvasController::setEnableTouchTwist(bool enableTouchTwist)
-{
-	m_enableTouchTwist = enableTouchTwist;
 }
 
 void CanvasController::setSerializedPressureCurve(
@@ -1266,10 +1209,10 @@ void CanvasController::setLockReasons(QFlags<view::Lock::Reason> reasons)
 	}
 }
 
-void CanvasController::setBusy(bool busy)
+void CanvasController::setToolState(int toolState)
 {
-	if(busy != m_busy) {
-		m_busy = busy;
+	if(toolState != m_toolState) {
+		m_toolState = toolState;
 		updateOutline();
 		resetCursor();
 	}
@@ -1324,12 +1267,10 @@ void CanvasController::setPointerTracking(bool pointerTracking)
 	m_pointerTracking = pointerTracking;
 }
 
-void CanvasController::setToolCapabilities(
-	bool allowColorPick, bool allowToolAdjust, bool toolHandlesRightClick)
+void CanvasController::setToolCapabilities(unsigned int toolCapabilities)
 {
-	m_allowColorPick = allowColorPick;
-	m_allowToolAdjust = allowToolAdjust;
-	m_toolHandlesRightClick = toolHandlesRightClick;
+	m_toolCapabilities = tools::Capabilities(toolCapabilities);
+	m_touch->setAllowColorPick(toolAllowsColorPick());
 }
 
 void CanvasController::setToolCursor(const QCursor &toolCursor)
@@ -1381,10 +1322,33 @@ void CanvasController::setShowTransformNotices(bool showTransformNotices)
 	m_showTransformNotices = showTransformNotices;
 }
 
+void CanvasController::setTabletEventTimerDelay(int tabletEventTimerDelay)
+{
+	m_tabletEventTimerDelay = tabletEventTimerDelay;
+	m_tabletEventTimer.setRemainingTime(0);
+}
+
+void CanvasController::startTabletEventTimer()
+{
+	m_touch->onTabletEventReceived();
+	if(m_tabletEventTimerDelay > 0) {
+		m_tabletEventTimer.setRemainingTime(m_tabletEventTimerDelay);
+	}
+}
+
+void CanvasController::resetTabletFilter()
+{
+	m_tabletFilter.reset();
+}
+
 void CanvasController::penMoveEvent(
 	long long timeMsec, const QPointF &posf, qreal pressure, qreal xtilt,
 	qreal ytilt, qreal rotation, Qt::KeyboardModifiers modifiers)
 {
+	if(m_hudActionToActivate != int(drawingboard::ToggleItem::Action::None)) {
+		return;
+	}
+
 	canvas::Point point =
 		mapPenPointToCanvasF(timeMsec, posf, pressure, xtilt, ytilt, rotation);
 	emit coordinatesChanged(point);
@@ -1394,9 +1358,13 @@ void CanvasController::penMoveEvent(
 	if(m_dragMode == ViewDragMode::Started) {
 		moveDrag(posf.toPoint());
 	} else {
-		if(!m_prevPoint.intSame(point)) {
+		if(toolFractional() || !m_prevPoint.intSame(point)) {
 			if(m_penState == PenState::Up) {
-				emit penHover(point);
+				CanvasShortcuts::ConstraintMatch match =
+					m_canvasShortcuts.matchConstraints(modifiers, m_keysDown);
+				emit penHover(
+					point, m_rotation, m_zoom / devicePixelRatioF(), m_mirror,
+					m_flip, match.toolConstraint1(), match.toolConstraint2());
 				if(m_pointerTracking && m_canvasModel) {
 					emit pointerMove(point);
 				}
@@ -1418,7 +1386,7 @@ void CanvasController::penMoveEvent(
 							modifiers, m_keysDown);
 					switch(m_penMode) {
 					case PenMode::Normal:
-						if(!m_locked) {
+						if(!m_locked || toolSendsNoMessages()) {
 							emit penMove(
 								point.timeMsec(), point, point.pressure(),
 								point.xtilt(), point.ytilt(), point.rotation(),
@@ -1427,7 +1395,8 @@ void CanvasController::penMoveEvent(
 						}
 						break;
 					case PenMode::Colorpick:
-						m_canvasModel->pickColor(point.x(), point.y(), 0, 0);
+						pickColor(
+							int(tools::ColorPickSource::Canvas), point, posf);
 						break;
 					case PenMode::Layerpick:
 						m_canvasModel->pickLayer(point.x(), point.y());
@@ -1446,8 +1415,12 @@ void CanvasController::penMoveEvent(
 void CanvasController::penPressEvent(
 	long long timeMsec, const QPointF &posf, qreal pressure, qreal xtilt,
 	qreal ytilt, qreal rotation, Qt::MouseButton button,
-	Qt::KeyboardModifiers modifiers, bool isStylus, bool eraserOverride)
+	Qt::KeyboardModifiers modifiers, int deviceType, bool eraserOverride)
 {
+	if(m_hudActionToActivate != int(drawingboard::ToggleItem::Action::None)) {
+		return;
+	}
+
 	if(m_penState == PenState::Up) {
 		bool wasHovering;
 		int action = m_scene->checkHover(posf.toPoint(), &wasHovering);
@@ -1458,10 +1431,7 @@ void CanvasController::penPressEvent(
 			resetCursor();
 		}
 		if(m_hoveringOverHud) {
-			emit toggleActionActivated(action);
-			m_hoveringOverHud = false;
-			m_scene->removeHover();
-			resetCursor();
+			m_hudActionToActivate = action;
 			return;
 		}
 
@@ -1469,7 +1439,7 @@ void CanvasController::penPressEvent(
 			m_canvasShortcuts.matchMouseButton(modifiers, m_keysDown, button);
 		// If the tool wants to receive right clicks (e.g. to undo the last
 		// point in a bezier curve), we have to override that shortcut.
-		if(m_toolHandlesRightClick &&
+		if(toolHandlesRightClick() &&
 		   match.isUnmodifiedClick(Qt::RightButton)) {
 			match.shortcut = nullptr;
 		}
@@ -1480,26 +1450,33 @@ void CanvasController::penPressEvent(
 		case CanvasShortcuts::NO_ACTION:
 			break;
 		case CanvasShortcuts::TOOL_ADJUST:
-			if(!m_allowToolAdjust) {
-				break;
-			}
-			Q_FALLTHROUGH();
+			setDrag(SetDragParams::fromMouseMatch(match)
+						.setDragMode(ViewDragMode::Prepared)
+						.setDragCondition(
+							toolAllowsToolAdjust() &&
+							m_dragMode != ViewDragMode::Started)
+						.setUpdateOutline());
+			break;
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromMouseMatch(match)
+						.setDragMode(ViewDragMode::Prepared)
+						.setDragCondition(
+							toolAllowsColorPick() &&
+							m_dragMode != ViewDragMode::Started));
+			break;
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
-			if(m_dragMode != ViewDragMode::Started) {
-				m_dragMode = ViewDragMode::Prepared;
-				m_dragAction = match.action();
-				m_dragButton = match.shortcut->button;
-				m_dragModifiers = match.shortcut->mods;
-				m_dragInverted = match.inverted();
-				m_dragSwapAxes = match.swapAxes();
-				updateOutline();
-			}
+			setDrag(SetDragParams::fromMouseMatch(match)
+						.setDragMode(ViewDragMode::Prepared)
+						.setDragCondition(m_dragMode != ViewDragMode::Started));
 			break;
 		case CanvasShortcuts::COLOR_PICK:
-			if(m_allowColorPick) {
+			if(toolAllowsColorPick()) {
 				penMode = PenMode::Colorpick;
 			}
 			break;
@@ -1515,16 +1492,18 @@ void CanvasController::penPressEvent(
 		if(m_dragMode == ViewDragMode::Prepared) {
 			m_dragLastPoint = posf.toPoint();
 			m_dragCanvasPoint = mapPointToCanvas(m_dragLastPoint);
-			m_dragMode = ViewDragMode::Started;
-			m_dragButton = button;
-			m_dragModifiers = modifiers;
-			m_dragDiscreteRotation = 0.0;
-			resetCursor();
-
+			setDrag(SetDragParams(
+						m_dragAction, button, modifiers, m_dragInverted,
+						m_dragSwapAxes, int(ViewDragMode::Started))
+						.setResetDragRotation()
+						.setResetCursor());
 		} else if(
-			(button == Qt::LeftButton || button == Qt::RightButton) &&
+			(button == Qt::LeftButton || button == Qt::RightButton ||
+			 penMode != PenMode::Normal) &&
 			m_dragMode == ViewDragMode::None) {
-			m_penState = isStylus ? PenState::TabletDown : PenState::MouseDown;
+			m_penState = deviceType == int(tools::DeviceType::Tablet)
+							 ? PenState::TabletDown
+							 : PenState::MouseDown;
 			m_pointerDistance = 0;
 			m_pointerVelocity = 0;
 			canvas::Point point = mapPenPointToCanvasF(
@@ -1539,15 +1518,22 @@ void CanvasController::penPressEvent(
 			if(m_canvasModel) {
 				switch(m_penMode) {
 				case PenMode::Normal:
-					if(!m_locked)
+					if(!m_locked || toolSendsNoMessages()) {
+						CanvasShortcuts::ConstraintMatch constraintMatch =
+							m_canvasShortcuts.matchConstraints(
+								modifiers, m_keysDown);
 						emit penDown(
 							point.timeMsec(), point, point.pressure(),
 							point.xtilt(), point.ytilt(), point.rotation(),
-							button == Qt::RightButton, m_zoom, posf,
-							isStylus || m_mouseSmoothing, eraserOverride);
+							button == Qt::RightButton, m_rotation,
+							m_zoom / devicePixelRatioF(), m_mirror, m_flip,
+							constraintMatch.toolConstraint1(),
+							constraintMatch.toolConstraint2(), posf, deviceType,
+							eraserOverride);
+					}
 					break;
 				case PenMode::Colorpick:
-					m_canvasModel->pickColor(point.x(), point.y(), 0, 0);
+					pickColor(int(tools::ColorPickSource::Canvas), point, posf);
 					break;
 				case PenMode::Layerpick:
 					m_canvasModel->pickLayer(point.x(), point.y());
@@ -1562,6 +1548,8 @@ void CanvasController::penReleaseEvent(
 	long long timeMsec, const QPointF &posf, Qt::MouseButton button,
 	Qt::KeyboardModifiers modifiers)
 {
+	activatePendingToggleAction();
+
 	canvas::Point point =
 		mapPenPointToCanvasF(timeMsec, posf, 0.0, 0.0, 0.0, 0.0);
 	m_prevPoint = point;
@@ -1573,17 +1561,17 @@ void CanvasController::penReleaseEvent(
 		case CanvasShortcuts::CANVAS_PAN:
 		case CanvasShortcuts::CANVAS_ROTATE:
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 		case CanvasShortcuts::CANVAS_ZOOM:
 		case CanvasShortcuts::TOOL_ADJUST:
-			m_dragMode = ViewDragMode::Prepared;
-			m_dragAction = mouseMatch.action();
-			m_dragButton = mouseMatch.shortcut->button;
-			m_dragModifiers = mouseMatch.shortcut->mods;
-			m_dragInverted = mouseMatch.inverted();
-			m_dragSwapAxes = mouseMatch.swapAxes();
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
+			setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+						.setDragMode(ViewDragMode::Prepared));
 			break;
 		default:
-			m_dragMode = ViewDragMode::None;
+			setDrag(SetDragParams::fromNone());
 			break;
 		}
 
@@ -1592,9 +1580,19 @@ void CanvasController::penReleaseEvent(
 		((button == Qt::LeftButton || button == Qt::RightButton) &&
 		 m_penState == PenState::MouseDown)) {
 
-		if(!m_locked && m_penMode == PenMode::Normal) {
-			emit penUp();
+		if((!m_locked || toolSendsNoMessages()) &&
+		   m_penMode == PenMode::Normal) {
+			CanvasShortcuts::ConstraintMatch constraintMatch =
+				m_canvasShortcuts.matchConstraints(modifiers, m_keysDown);
+			emit penUp(
+				constraintMatch.toolConstraint1(),
+				constraintMatch.toolConstraint2());
 		}
+
+		if(m_pickingColor) {
+			hideSceneColorPick();
+		}
+
 		m_penState = PenState::Up;
 
 		m_hoveringOverHud = m_scene->checkHover(posf.toPoint()) !=
@@ -1602,25 +1600,30 @@ void CanvasController::penReleaseEvent(
 		if(!m_hoveringOverHud) {
 			switch(mouseMatch.action()) {
 			case CanvasShortcuts::TOOL_ADJUST:
-				if(!m_allowToolAdjust) {
-					m_penMode = PenMode::Normal;
-					break;
-				}
-				Q_FALLTHROUGH();
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared)
+							.setDragCondition(toolAllowsToolAdjust()));
+				break;
+			case CanvasShortcuts::COLOR_H_ADJUST:
+			case CanvasShortcuts::COLOR_S_ADJUST:
+			case CanvasShortcuts::COLOR_V_ADJUST:
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared)
+							.setDragCondition(toolAllowsColorPick()));
+				break;
 			case CanvasShortcuts::CANVAS_PAN:
 			case CanvasShortcuts::CANVAS_ROTATE:
 			case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+			case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
 			case CanvasShortcuts::CANVAS_ZOOM:
-				m_penMode = PenMode::Normal;
-				m_dragMode = ViewDragMode::Prepared;
-				m_dragAction = mouseMatch.action();
-				m_dragButton = mouseMatch.shortcut->button;
-				m_dragModifiers = mouseMatch.shortcut->mods;
-				m_dragInverted = mouseMatch.inverted();
-				m_dragSwapAxes = mouseMatch.swapAxes();
+				setDrag(SetDragParams::fromMouseMatch(mouseMatch)
+							.setPenMode(PenMode::Normal)
+							.setDragMode(ViewDragMode::Prepared));
 				break;
 			case CanvasShortcuts::COLOR_PICK:
-				if(m_allowColorPick) {
+				if(toolAllowsColorPick()) {
 					m_penMode = PenMode::Colorpick;
 				}
 				break;
@@ -1639,22 +1642,93 @@ void CanvasController::penReleaseEvent(
 	resetCursor();
 }
 
-void CanvasController::touchPressEvent(long long timeMsec, const QPointF &posf)
+void CanvasController::touchPressEvent(
+	QEvent *event, long long timeMsec, const QPointF &posf, qreal pressure)
 {
+	Q_UNUSED(event);
 	penPressEvent(
-		timeMsec, posf, 1.0, 0.0, 0.0, 0.0, Qt::LeftButton, Qt::NoModifier,
-		false, false);
+		timeMsec, posf, pressure, 0.0, 0.0, 0.0, Qt::LeftButton, Qt::NoModifier,
+		int(tools::DeviceType::Touch), false);
 }
 
-void CanvasController::touchMoveEvent(long long timeMsec, const QPointF &posf)
+void CanvasController::touchMoveEvent(
+	long long timeMsec, const QPointF &posf, qreal pressure)
 {
-	penMoveEvent(timeMsec, posf, 1.0, 0.0, 0.0, 0.0, Qt::NoModifier);
+	penMoveEvent(timeMsec, posf, pressure, 0.0, 0.0, 0.0, Qt::NoModifier);
 }
 
 void CanvasController::touchReleaseEvent(
 	long long timeMsec, const QPointF &posf)
 {
 	penReleaseEvent(timeMsec, posf, Qt::LeftButton, Qt::NoModifier);
+}
+
+void CanvasController::touchZoomRotate(qreal zoom, qreal rotation)
+{
+	{
+		QScopedValueRollback<bool> rollback(m_blockNotices, true);
+		setZoom(zoom);
+		setRotation(rotation);
+	}
+	showTouchTransformNotice();
+}
+
+void CanvasController::setDrag(const SetDragParams &params)
+{
+	ViewDragMode prevMode = m_dragMode;
+	CanvasShortcuts::Action prevAction = m_dragAction;
+
+	if(params.hasPenMode()) {
+		m_penMode = params.penMode();
+	}
+
+	if(params.isDragConditionFulfilled()) {
+		bool shouldSetDragParams = true;
+		if(params.hasDragMode()) {
+			m_dragMode = params.dragMode();
+			if(m_dragMode == ViewDragMode::None) {
+				shouldSetDragParams = false;
+			}
+		}
+
+		if(shouldSetDragParams) {
+			m_dragAction = params.action();
+			m_dragButton = params.button();
+			m_dragModifiers = params.modifiers();
+			m_dragInverted = params.inverted();
+			m_dragSwapAxes = params.swapAxes();
+
+			if(params.resetDragPoints()) {
+				m_dragLastPoint = mapPointFromGlobal(QCursor::pos());
+				m_dragCanvasPoint = mapPointToCanvasF(m_dragLastPoint);
+			}
+
+			if(params.resetDragRotation()) {
+				m_dragDiscreteRotation = 0.0;
+				m_dragSnapRotation = rotation();
+			}
+		}
+
+		if(params.updateOutline()) {
+			updateOutline();
+		}
+
+		if(params.resetCursor()) {
+			resetCursor();
+		}
+	}
+
+	if(m_dragMode == ViewDragMode::Started) {
+		if(prevMode != ViewDragMode::Started &&
+		   CanvasShortcuts::isColorAdjustAction(m_dragAction)) {
+			m_scene->showColorPick(
+				int(tools::ColorPickSource::Adjust), m_dragLastPoint);
+		}
+	} else if(
+		prevMode == ViewDragMode::Started &&
+		CanvasShortcuts::isColorAdjustAction(prevAction)) {
+		m_scene->hideColorPick();
+	}
 }
 
 void CanvasController::moveDrag(const QPoint &point)
@@ -1674,7 +1748,8 @@ void CanvasController::moveDrag(const QPoint &point)
 		scrollBy(deltaX, deltaY);
 		break;
 	case CanvasShortcuts::CANVAS_ROTATE:
-	case CanvasShortcuts::CANVAS_ROTATE_DISCRETE: {
+	case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
+	case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP: {
 		QSizeF halfSize = viewSizeF() / 2.0;
 		qreal hw = halfSize.width();
 		qreal hh = halfSize.height();
@@ -1683,8 +1758,9 @@ void CanvasController::moveDrag(const QPoint &point)
 		qreal ad = qRadiansToDegrees(a1 - a2);
 		qreal r = m_dragInverted ? -ad : ad;
 		if(m_dragAction == CanvasShortcuts::CANVAS_ROTATE) {
-			setRotation(rotation() + r);
-		} else {
+			m_dragSnapRotation += r;
+			setRotationSnap(m_dragSnapRotation);
+		} else if(m_dragAction == CanvasShortcuts::CANVAS_ROTATE_DISCRETE) {
 			m_dragDiscreteRotation += r;
 			qreal discrete = m_dragDiscreteRotation / DISCRETE_ROTATION_STEP;
 			if(discrete >= 1.0) {
@@ -1696,6 +1772,8 @@ void CanvasController::moveDrag(const QPoint &point)
 				m_dragDiscreteRotation += steps * -DISCRETE_ROTATION_STEP;
 				rotateByDiscreteSteps(steps);
 			}
+		} else {
+			setRotation(rotation() + r);
 		}
 		break;
 	}
@@ -1710,19 +1788,54 @@ void CanvasController::moveDrag(const QPoint &point)
 		}
 		break;
 	case CanvasShortcuts::TOOL_ADJUST:
-		// Horizontally, dragging right (+X) is higher and left (-X) is lower,
-		// but vertically, dragging up (-Y) is higher and down (+Y) is lower.
-		// We have to invert in one of those cases to match with that logic.
-		if(!m_dragSwapAxes) {
-			deltaX = -deltaX;
-		}
-		emit quickAdjust(qBound(-2.0, deltaX / 10.0, 2.0));
+		dragAdjust(int(tools::QuickAdjustType::Tool), deltaX, 1.2);
+		break;
+	case CanvasShortcuts::COLOR_H_ADJUST:
+		dragAdjust(int(tools::QuickAdjustType::ColorH), deltaX, 1.0);
+		break;
+	case CanvasShortcuts::COLOR_S_ADJUST:
+		dragAdjust(int(tools::QuickAdjustType::ColorS), deltaX, 1.0);
+		break;
+	case CanvasShortcuts::COLOR_V_ADJUST:
+		dragAdjust(int(tools::QuickAdjustType::ColorV), deltaX, 1.0);
 		break;
 	default:
 		qWarning("Unhandled drag action %u", m_dragAction);
+		break;
 	}
 
 	m_dragLastPoint = point;
+}
+
+void CanvasController::dragAdjust(int type, int delta, qreal acceleration)
+{
+	// Horizontally, dragging right (+X) is higher and left (-X) is lower,
+	// but vertically, dragging up (-Y) is higher and down (+Y) is lower.
+	// We have to invert in one of those cases to match with that logic.
+	qreal d = qreal(m_dragSwapAxes ? delta : -delta);
+	if(acceleration != -1) {
+		d = std::copysign(std::pow(std::abs(d), acceleration), d);
+	}
+	emit quickAdjust(type, d * 0.1);
+}
+
+void CanvasController::pickColor(
+	int source, const QPointF &point, const QPointF &posf)
+{
+	m_canvasModel->pickColor(point.x(), point.y(), 0, 0);
+	m_pickingColor = m_scene->showColorPick(source, posf);
+}
+
+void CanvasController::touchColorPick(const QPointF &posf)
+{
+	pickColor(
+		int(tools::ColorPickSource::Touch), mapPointToCanvasF(posf), posf);
+}
+
+void CanvasController::hideSceneColorPick()
+{
+	m_scene->hideColorPick();
+	m_pickingColor = false;
 }
 
 void CanvasController::resetCursor()
@@ -1735,15 +1848,19 @@ void CanvasController::resetCursor()
 													: Qt::OpenHandCursor);
 			break;
 		case CanvasShortcuts::CANVAS_ROTATE:
-			setViewportCursor(m_rotateCursor);
+		case CanvasShortcuts::CANVAS_ROTATE_NO_SNAP:
+			setViewportCursor(Cursors::rotate());
 			break;
 		case CanvasShortcuts::CANVAS_ROTATE_DISCRETE:
-			setViewportCursor(m_rotateDiscreteCursor);
+			setViewportCursor(Cursors::rotateDiscrete());
 			break;
 		case CanvasShortcuts::CANVAS_ZOOM:
-			setViewportCursor(m_zoomCursor);
+			setViewportCursor(Cursors::zoom());
 			break;
 		case CanvasShortcuts::TOOL_ADJUST:
+		case CanvasShortcuts::COLOR_H_ADJUST:
+		case CanvasShortcuts::COLOR_S_ADJUST:
+		case CanvasShortcuts::COLOR_V_ADJUST:
 			setViewportCursor(
 				m_dragSwapAxes ? Qt::SplitVCursor : Qt::SplitHCursor);
 			break;
@@ -1763,17 +1880,17 @@ void CanvasController::resetCursor()
 	case PenMode::Normal:
 		break;
 	case PenMode::Colorpick:
-		setViewportCursor(m_colorPickCursor);
+		setViewportCursor(Cursors::colorPick());
 		return;
 	case PenMode::Layerpick:
-		setViewportCursor(m_layerPickCursor);
+		setViewportCursor(Cursors::layerPick());
 		return;
 	}
 
-	if(m_locked) {
+	if(m_locked && !toolSendsNoMessages()) {
 		setViewportCursor(Qt::ForbiddenCursor);
 		return;
-	} else if(m_busy) {
+	} else if(m_toolState == int(tools::ToolState::Busy)) {
 		setViewportCursor(Qt::WaitCursor);
 		return;
 	}
@@ -1781,7 +1898,7 @@ void CanvasController::resetCursor()
 	if(m_toolCursor.shape() == Qt::CrossCursor) {
 		switch(getCurrentCursorStyle()) {
 		case int(view::Cursor::Dot):
-			setViewportCursor(m_dotCursor);
+			setViewportCursor(Cursors::dot());
 			break;
 		case int(view::Cursor::Cross):
 			setViewportCursor(Qt::CrossCursor);
@@ -1790,16 +1907,16 @@ void CanvasController::resetCursor()
 			setViewportCursor(Qt::ArrowCursor);
 			break;
 		case int(view::Cursor::TriangleLeft):
-			setViewportCursor(m_triangleLeftCursor);
+			setViewportCursor(Cursors::triangleLeft());
 			break;
 		case int(view::Cursor::TriangleRight):
-			setViewportCursor(m_triangleRightCursor);
+			setViewportCursor(Cursors::triangleRight());
 			break;
 		case int(view::Cursor::Eraser):
-			setViewportCursor(m_eraserCursor);
+			setViewportCursor(Cursors::eraser());
 			break;
 		default:
-			setViewportCursor(m_triangleRightCursor);
+			setViewportCursor(Cursors::triangleRight());
 			break;
 		}
 	} else {
@@ -1871,7 +1988,8 @@ void CanvasController::updateOutlineVisibleInMode()
 	m_outlineVisibleInMode =
 		!m_hoveringOverHud &&
 		(m_dragMode == ViewDragMode::None
-			 ? m_penMode == PenMode::Normal && !m_locked && !m_busy
+			 ? m_penMode == PenMode::Normal && !m_locked &&
+				   m_toolState == int(tools::ToolState::Normal)
 			 : m_dragAction == CanvasShortcuts::TOOL_ADJUST);
 }
 
@@ -1898,16 +2016,6 @@ void CanvasController::changeOutline(const std::function<void()> &block)
 	if(isVisible || wasVisible != isVisible) {
 		emit outlineChanged();
 	}
-}
-
-QCursor CanvasController::generateDotCursor()
-{
-	QPixmap dot(8, 8);
-	dot.fill(Qt::transparent);
-	QPainter p(&dot);
-	p.setPen(Qt::white);
-	p.drawPoint(0, 0);
-	return QCursor(dot, 0, 0);
 }
 
 void CanvasController::setViewportCursor(const QCursor &cursor)
@@ -1994,6 +2102,12 @@ CanvasController::getTabletModifiers(const QTabletEvent *event) const
 	Q_UNUSED(event);
 	return getFallbackModifiers();
 #else
+#	ifdef Q_OS_LINUX
+	// Tablet event modifiers aren't reported properly on Wayland.
+	if(m_waylandWorkarounds) {
+		return getFallbackModifiers();
+	}
+#	endif
 	return event->modifiers();
 #endif
 }
@@ -2082,6 +2196,7 @@ void CanvasController::updateSceneTransform()
 {
 	m_scene->setCanvasTransform(calculateCanvasTransformFrom(
 		m_pos + viewToCanvasOffset(), m_zoom, m_rotation, m_mirror, m_flip));
+	m_scene->setZoom(m_zoom / devicePixelRatioF());
 }
 
 void CanvasController::updatePosBounds()
@@ -2111,7 +2226,7 @@ QTransform CanvasController::calculateCanvasTransformFrom(
 	bool flip) const
 {
 	QTransform matrix;
-	matrix.translate(-pos.x(), -pos.y());
+	matrix.translate(-std::round(pos.x()), -std::round(pos.y()));
 	qreal scale = actualZoomFor(zoom);
 	matrix.scale(scale, scale);
 	mirrorFlip(matrix, mirror, flip);
@@ -2157,7 +2272,11 @@ void CanvasController::setZoomToFit(Qt::Orientations orientations)
 		{
 			QSignalBlocker blocker(this);
 			QScopedValueRollback<bool> rollback(m_blockNotices, true);
-			setZoomAt(scale, center);
+			qreal newZoom = qBound(zoomMin, scale, zoomMax);
+			updateCanvasTransform([&] {
+				m_pos += center * (newZoom - m_zoom);
+				m_zoom = newZoom;
+			});
 			setRotation(rotation);
 			setMirror(mirror);
 			setFlip(flip);
@@ -2166,6 +2285,11 @@ void CanvasController::setZoomToFit(Qt::Orientations orientations)
 		showTransformNotice(getZoomNoticeText());
 		emitTransformChanged();
 	}
+}
+
+void CanvasController::setRotationSnap(qreal degrees)
+{
+	setRotation(qAbs(std::fmod(degrees, 360.0)) < 5.0 ? 0.0 : degrees);
 }
 
 void CanvasController::rotateByDiscreteSteps(int steps)
@@ -2186,6 +2310,21 @@ void CanvasController::rotateByDiscreteSteps(int steps)
 
 	if(steps != 0) {
 		setRotation((qRound(m_rotation / FULL) + steps) * FULL);
+	}
+}
+
+bool CanvasController::activatePendingToggleAction()
+{
+	if(int action = m_hudActionToActivate;
+	   action != int(drawingboard::ToggleItem::Action::None)) {
+		m_hudActionToActivate = int(drawingboard::ToggleItem::Action::None);
+		m_hoveringOverHud = false;
+		m_scene->removeHover();
+		resetCursor();
+		emit toggleActionActivated(action);
+		return true;
+	} else {
+		return false;
 	}
 }
 
@@ -2234,6 +2373,13 @@ void CanvasController::emitScrollAreaChanged()
 			emit scrollAreaChanged(0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 		}
 	}
+}
+
+void CanvasController::emitPenModify(Qt::KeyboardModifiers modifiers)
+{
+	CanvasShortcuts::ConstraintMatch match =
+		m_canvasShortcuts.matchConstraints(modifiers, m_keysDown);
+	emit penModify(match.toolConstraint1(), match.toolConstraint2());
 }
 
 QRect CanvasController::canvasRect() const
@@ -2296,6 +2442,12 @@ void CanvasController::translateByViewTransformOffset(
 	}
 }
 
+QPointF CanvasController::cursorPosOrCenter() const
+{
+	return mapPointToCanvasF(
+		m_scene->isCursorOnCanvas() ? m_scene->cursorPos() : viewCenterF());
+}
+
 QString CanvasController::getZoomNoticeText() const
 {
 	return QCoreApplication::translate("widgets::CanvasView", "Zoom: %1%")
@@ -2310,14 +2462,14 @@ QString CanvasController::getRotationNoticeText() const
 
 void CanvasController::showTouchTransformNotice()
 {
-	if(m_enableTouchPinch) {
-		if(m_enableTouchTwist) {
+	if(m_touch->isTouchPinchEnabled()) {
+		if(m_touch->isTouchTwistEnabled()) {
 			showTransformNotice(QStringLiteral("%1\n%2").arg(
 				getZoomNoticeText(), getRotationNoticeText()));
 		} else {
 			showTransformNotice(getZoomNoticeText());
 		}
-	} else if(m_enableTouchTwist) {
+	} else if(m_touch->isTouchTwistEnabled()) {
 		showTransformNotice(getRotationNoticeText());
 	}
 }
