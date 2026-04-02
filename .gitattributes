@@ -1,7 +1,24 @@
+[attr]generated  linguist-generated
+[attr]lockfile  merge=ours
+[attr]vendored  linguist-vendored
+
+# GitLab languages: https://github.com/rouge-ruby/rouge/raw/v4.6.0/docs/Languages.md
+# Linguist languages: https://github.com/github-linguist/linguist/raw/v9.2.0/lib/linguist/langauges.yml
+[attr]language-shell  gitlab-language=shell linguist-language=Shell
+[attr]language-json   gitlab-language=json  linguist-language=JSON
+
 * text=auto eol=lf
-*.png -text
-*.jpg -text
-*.jpeg -text
 *.db -text
 *.diff text !eol
 *.reg text eol=crlf
+
+# media
+*.png -text
+*.jpg -text
+*.jpeg -text
+
+# Direnv
+.envrc  language-shell
+
+# Nix
+flake.lock  language-json generated lockfile

@@ -4,8 +4,11 @@ builds.
 #]]
 
 unset(dist_targets)
-if(CLIENT)
+if(CLIENT_GUI)
 	list(APPEND dist_targets drawpile)
+endif()
+if(CLIENT_HEADLESS)
+	list(APPEND dist_targets drawpile-headless-client)
 endif()
 if(SERVER)
 	list(APPEND dist_targets drawpile-srv)
